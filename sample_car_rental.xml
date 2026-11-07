@@ -1,0 +1,1417 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Workbook xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet" xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns:html="http://www.w3.org/TR/REC-html40" xmlns="urn:schemas-microsoft-com:office:spreadsheet">
+ <ss:Worksheet ss:Name="Sheet1">
+  <Table>
+   <Row>
+    <Cell><Data ss:Type="String">رقم السند</Data></Cell>
+    <Cell><Data ss:Type="String">تسلسل الفرع</Data></Cell>
+    <Cell><Data ss:Type="String">اسم الفرع</Data></Cell>
+    <Cell><Data ss:Type="String">التاريخ والوقت</Data></Cell>
+    <Cell><Data ss:Type="String">هوية العميل</Data></Cell>
+    <Cell><Data ss:Type="String">اسم العميل</Data></Cell>
+    <Cell><Data ss:Type="String">رقم اللوحة</Data></Cell>
+    <Cell><Data ss:Type="String">نوع الحركة</Data></Cell>
+    <Cell><Data ss:Type="String">نوع العملية</Data></Cell>
+    <Cell><Data ss:Type="String">العملية</Data></Cell>
+    <Cell><Data ss:Type="String">قبض</Data></Cell>
+    <Cell><Data ss:Type="String">صرف</Data></Cell>
+    <Cell><Data ss:Type="String">رقم العقد</Data></Cell>
+    <Cell><Data ss:Type="String">العقد الورقي</Data></Cell>
+    <Cell><Data ss:Type="String">البــيـان</Data></Cell>
+    <Cell><Data ss:Type="String">طريقة الدفع</Data></Cell>
+    <Cell><Data ss:Type="String">من حساب</Data></Cell>
+    <Cell><Data ss:Type="String">معتمد</Data></Cell>
+    <Cell><Data ss:Type="String">رقم الموافقة</Data></Cell>
+    <Cell><Data ss:Type="String">أضيف بواسطة</Data></Cell>
+    <Cell><Data ss:Type="String">تاريخ الإضافة</Data></Cell>
+    <Cell><Data ss:Type="String">عُدل بواسطة</Data></Cell>
+    <Cell><Data ss:Type="String">تاريخ التعديل</Data></Cell>
+    <Cell><Data ss:Type="String">معلومات الجهاز</Data></Cell>
+    <Cell><Data ss:Type="String">اسم المورد</Data></Cell>
+    <Cell><Data ss:Type="String">الرقم الضريبي</Data></Cell>
+    <Cell><Data ss:Type="String">مركز التكلفة</Data></Cell>
+    <Cell><Data ss:Type="String">فرع العقد</Data></Cell>
+   </Row>
+   <Row>
+    <Cell><Data ss:Type="Number">260115</Data></Cell>
+    <Cell><Data ss:Type="Number">260115</Data></Cell>
+    <Cell><Data ss:Type="String">الإدارة الرئيسية</Data></Cell>
+    <Cell><Data ss:Type="DateTime">2026-11-05T00:00:00</Data></Cell>
+    <Cell />
+    <Cell><Data ss:Type="String">نورة محمد درويش السليماني</Data></Cell>
+    <Cell><Data ss:Type="String">ر ن ط 5199</Data></Cell>
+    <Cell><Data ss:Type="String">سند خصم</Data></Cell>
+    <Cell><Data ss:Type="String">فاتورة</Data></Cell>
+    <Cell><Data ss:Type="String">مصروفات</Data></Cell>
+    <Cell><Data ss:Type="Number">0</Data></Cell>
+    <Cell><Data ss:Type="Number">0</Data></Cell>
+    <Cell><Data ss:Type="Number">181444</Data></Cell>
+    <Cell />
+    <Cell><Data ss:Type="String">سند خصم بقيمة (83.48) خصم المرة الاولى للعقد رقم 181444 للسيارة رقم ر ن ط 5199</Data></Cell>
+    <Cell><Data ss:Type="String">فاتورة</Data></Cell>
+    <Cell><Data ss:Type="String">الصندوق</Data></Cell>
+    <Cell><Data ss:Type="Boolean">1</Data></Cell>
+    <Cell />
+    <Cell><Data ss:Type="String">يزن SysVR(1.7.4.6)USER|DESKTOP-48SG9EJDesktop|DellInc.|Vostro3910</Data></Cell>
+    <Cell><Data ss:Type="DateTime">2026-11-05T00:00:00</Data></Cell>
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell />
+   </Row>
+   <Row>
+    <Cell><Data ss:Type="Number">260116</Data></Cell>
+    <Cell><Data ss:Type="Number">260116</Data></Cell>
+    <Cell><Data ss:Type="String">الإدارة الرئيسية</Data></Cell>
+    <Cell><Data ss:Type="DateTime">2026-11-05T00:00:00</Data></Cell>
+    <Cell />
+    <Cell><Data ss:Type="String">يسر عبده احمد قايد الرزاحي</Data></Cell>
+    <Cell><Data ss:Type="String">ر د ن 4056</Data></Cell>
+    <Cell><Data ss:Type="String">سند خصم</Data></Cell>
+    <Cell><Data ss:Type="String">فاتورة</Data></Cell>
+    <Cell><Data ss:Type="String">مصروفات</Data></Cell>
+    <Cell><Data ss:Type="Number">0</Data></Cell>
+    <Cell><Data ss:Type="Number">0</Data></Cell>
+    <Cell><Data ss:Type="Number">166629</Data></Cell>
+    <Cell />
+    <Cell><Data ss:Type="String">سند خصم بقيمة (1126.09) VIP للعقد رقم 166629 للسيارة رقم ر د ن 4056</Data></Cell>
+    <Cell><Data ss:Type="String">فاتورة</Data></Cell>
+    <Cell><Data ss:Type="String">الصندوق</Data></Cell>
+    <Cell><Data ss:Type="Boolean">1</Data></Cell>
+    <Cell />
+    <Cell><Data ss:Type="String">يزن SysVR(1.7.4.6)USER|DESKTOP-48SG9EJDesktop|DellInc.|Vostro3910</Data></Cell>
+    <Cell><Data ss:Type="DateTime">2026-11-05T00:00:00</Data></Cell>
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell />
+   </Row>
+   <Row>
+    <Cell><Data ss:Type="Number">260117</Data></Cell>
+    <Cell><Data ss:Type="Number">260117</Data></Cell>
+    <Cell><Data ss:Type="String">الإدارة الرئيسية</Data></Cell>
+    <Cell><Data ss:Type="DateTime">2026-11-05T00:00:00</Data></Cell>
+    <Cell />
+    <Cell><Data ss:Type="String">يسر عبده احمد قايد الرزاحي</Data></Cell>
+    <Cell><Data ss:Type="String">ر د ن 4056</Data></Cell>
+    <Cell><Data ss:Type="String">سند خصم</Data></Cell>
+    <Cell><Data ss:Type="String">فاتورة</Data></Cell>
+    <Cell><Data ss:Type="String">مصروفات</Data></Cell>
+    <Cell><Data ss:Type="Number">0</Data></Cell>
+    <Cell><Data ss:Type="Number">0</Data></Cell>
+    <Cell><Data ss:Type="Number">166629</Data></Cell>
+    <Cell />
+    <Cell><Data ss:Type="String">سند خصم بقيمة (24.35) تصفية للعقد رقم 166629 للسيارة رقم ر د ن 4056</Data></Cell>
+    <Cell><Data ss:Type="String">فاتورة</Data></Cell>
+    <Cell><Data ss:Type="String">الصندوق</Data></Cell>
+    <Cell><Data ss:Type="Boolean">1</Data></Cell>
+    <Cell />
+    <Cell><Data ss:Type="String">يزن SysVR(1.7.4.6)USER|DESKTOP-48SG9EJDesktop|DellInc.|Vostro3910</Data></Cell>
+    <Cell><Data ss:Type="DateTime">2026-11-05T00:00:00</Data></Cell>
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell />
+   </Row>
+   <Row>
+    <Cell><Data ss:Type="Number">260118</Data></Cell>
+    <Cell><Data ss:Type="Number">260118</Data></Cell>
+    <Cell><Data ss:Type="String">الإدارة الرئيسية</Data></Cell>
+    <Cell><Data ss:Type="DateTime">2026-11-05T00:00:00</Data></Cell>
+    <Cell />
+    <Cell><Data ss:Type="String">عبدالرحمن ظريف النكدلي</Data></Cell>
+    <Cell><Data ss:Type="String">س ب ن 6910</Data></Cell>
+    <Cell><Data ss:Type="String">سند خصم</Data></Cell>
+    <Cell><Data ss:Type="String">فاتورة</Data></Cell>
+    <Cell><Data ss:Type="String">مصروفات</Data></Cell>
+    <Cell><Data ss:Type="Number">0</Data></Cell>
+    <Cell><Data ss:Type="Number">0</Data></Cell>
+    <Cell><Data ss:Type="Number">177306</Data></Cell>
+    <Cell />
+    <Cell><Data ss:Type="String">سند خصم بقيمة (224.35) عرض 9 للعقد رقم 177306 للسيارة رقم س ب ن 6910</Data></Cell>
+    <Cell><Data ss:Type="String">فاتورة</Data></Cell>
+    <Cell><Data ss:Type="String">الصندوق</Data></Cell>
+    <Cell><Data ss:Type="Boolean">1</Data></Cell>
+    <Cell />
+    <Cell><Data ss:Type="String">يزن SysVR(1.7.4.6)USER|DESKTOP-48SG9EJDesktop|DellInc.|Vostro3910</Data></Cell>
+    <Cell><Data ss:Type="DateTime">2026-11-05T00:00:00</Data></Cell>
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell />
+   </Row>
+   <Row>
+    <Cell><Data ss:Type="Number">260119</Data></Cell>
+    <Cell><Data ss:Type="Number">260119</Data></Cell>
+    <Cell><Data ss:Type="String">الإدارة الرئيسية</Data></Cell>
+    <Cell><Data ss:Type="DateTime">2026-11-05T00:00:00</Data></Cell>
+    <Cell />
+    <Cell><Data ss:Type="String">عبدالرحمن ظريف النكدلي</Data></Cell>
+    <Cell><Data ss:Type="String">س ب ن 6910</Data></Cell>
+    <Cell><Data ss:Type="String">سند خصم</Data></Cell>
+    <Cell><Data ss:Type="String">فاتورة</Data></Cell>
+    <Cell><Data ss:Type="String">مصروفات</Data></Cell>
+    <Cell><Data ss:Type="Number">0</Data></Cell>
+    <Cell><Data ss:Type="Number">0</Data></Cell>
+    <Cell><Data ss:Type="Number">177306</Data></Cell>
+    <Cell />
+    <Cell><Data ss:Type="String">سند خصم بقيمة (43.48) كوبون مشرف فرع للعقد رقم 177306 للسيارة رقم س ب ن 6910</Data></Cell>
+    <Cell><Data ss:Type="String">فاتورة</Data></Cell>
+    <Cell><Data ss:Type="String">الصندوق</Data></Cell>
+    <Cell><Data ss:Type="Boolean">1</Data></Cell>
+    <Cell />
+    <Cell><Data ss:Type="String">يزن SysVR(1.7.4.6)USER|DESKTOP-48SG9EJDesktop|DellInc.|Vostro3910</Data></Cell>
+    <Cell><Data ss:Type="DateTime">2026-11-05T00:00:00</Data></Cell>
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell />
+   </Row>
+   <Row>
+    <Cell><Data ss:Type="Number">260120</Data></Cell>
+    <Cell><Data ss:Type="Number">260120</Data></Cell>
+    <Cell><Data ss:Type="String">الإدارة الرئيسية</Data></Cell>
+    <Cell><Data ss:Type="DateTime">2026-11-05T00:00:00</Data></Cell>
+    <Cell />
+    <Cell><Data ss:Type="String">احمد عبدالباقي احمد عبدالباقي</Data></Cell>
+    <Cell><Data ss:Type="String">ر ط ر 5039</Data></Cell>
+    <Cell><Data ss:Type="String">سند خصم</Data></Cell>
+    <Cell><Data ss:Type="String">فاتورة</Data></Cell>
+    <Cell><Data ss:Type="String">مصروفات</Data></Cell>
+    <Cell><Data ss:Type="Number">0</Data></Cell>
+    <Cell><Data ss:Type="Number">0</Data></Cell>
+    <Cell><Data ss:Type="Number">173830</Data></Cell>
+    <Cell />
+    <Cell><Data ss:Type="String">سند خصم بقيمة (2000) توازن للعقد رقم 173830 للسيارة رقم ر ط ر 5039</Data></Cell>
+    <Cell><Data ss:Type="String">فاتورة</Data></Cell>
+    <Cell><Data ss:Type="String">الصندوق</Data></Cell>
+    <Cell><Data ss:Type="Boolean">1</Data></Cell>
+    <Cell />
+    <Cell><Data ss:Type="String">يزن SysVR(1.7.4.6)USER|DESKTOP-48SG9EJDesktop|DellInc.|Vostro3910</Data></Cell>
+    <Cell><Data ss:Type="DateTime">2026-11-05T00:00:00</Data></Cell>
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell />
+   </Row>
+   <Row>
+    <Cell><Data ss:Type="Number">260121</Data></Cell>
+    <Cell><Data ss:Type="Number">260121</Data></Cell>
+    <Cell><Data ss:Type="String">الإدارة الرئيسية</Data></Cell>
+    <Cell><Data ss:Type="DateTime">2026-11-05T00:00:00</Data></Cell>
+    <Cell />
+    <Cell><Data ss:Type="String">يوسف عبدالباقي احمد عبدالباقي</Data></Cell>
+    <Cell><Data ss:Type="String">ر ع م 8410</Data></Cell>
+    <Cell><Data ss:Type="String">سند خصم</Data></Cell>
+    <Cell><Data ss:Type="String">فاتورة</Data></Cell>
+    <Cell><Data ss:Type="String">مصروفات</Data></Cell>
+    <Cell><Data ss:Type="Number">0</Data></Cell>
+    <Cell><Data ss:Type="Number">0</Data></Cell>
+    <Cell><Data ss:Type="Number">171829</Data></Cell>
+    <Cell />
+    <Cell><Data ss:Type="String">سند خصم بقيمة (2000) توازن للعقد رقم 171829 للسيارة رقم ر ع م 8410</Data></Cell>
+    <Cell><Data ss:Type="String">فاتورة</Data></Cell>
+    <Cell><Data ss:Type="String">الصندوق</Data></Cell>
+    <Cell><Data ss:Type="Boolean">1</Data></Cell>
+    <Cell />
+    <Cell><Data ss:Type="String">يزن SysVR(1.7.4.6)USER|DESKTOP-48SG9EJDesktop|DellInc.|Vostro3910</Data></Cell>
+    <Cell><Data ss:Type="DateTime">2026-11-05T00:00:00</Data></Cell>
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell />
+   </Row>
+   <Row>
+    <Cell><Data ss:Type="Number">260135</Data></Cell>
+    <Cell><Data ss:Type="Number">260135</Data></Cell>
+    <Cell><Data ss:Type="String">فرع 10 (الحسن بن علي)</Data></Cell>
+    <Cell><Data ss:Type="DateTime">2026-11-05T00:00:00</Data></Cell>
+    <Cell />
+    <Cell><Data ss:Type="String">محمد بن بجاد العتيبي</Data></Cell>
+    <Cell><Data ss:Type="String">ر م ص 7356</Data></Cell>
+    <Cell><Data ss:Type="String">تكلفة إصلاحات</Data></Cell>
+    <Cell><Data ss:Type="String">فاتورة</Data></Cell>
+    <Cell><Data ss:Type="String">إيرادات</Data></Cell>
+    <Cell><Data ss:Type="Number">0</Data></Cell>
+    <Cell><Data ss:Type="Number">0</Data></Cell>
+    <Cell><Data ss:Type="Number">129837</Data></Cell>
+    <Cell />
+    <Cell><Data ss:Type="String">تكلفة إصلاحات بقيمة (1521.7) كسر في الشمعة الجزء الامامي للعقد رقم 129837 للسيارة رقم ر م ص 7356</Data></Cell>
+    <Cell><Data ss:Type="String">فاتورة</Data></Cell>
+    <Cell><Data ss:Type="String">الصندوق</Data></Cell>
+    <Cell><Data ss:Type="Boolean">1</Data></Cell>
+    <Cell />
+    <Cell><Data ss:Type="String">احمد عبدالباسط</Data></Cell>
+    <Cell><Data ss:Type="DateTime">2026-11-05T00:00:00</Data></Cell>
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell />
+   </Row>
+   <Row>
+    <Cell><Data ss:Type="Number">260164</Data></Cell>
+    <Cell><Data ss:Type="Number">260164</Data></Cell>
+    <Cell><Data ss:Type="String">الإدارة الرئيسية</Data></Cell>
+    <Cell><Data ss:Type="DateTime">2026-11-05T00:00:00</Data></Cell>
+    <Cell />
+    <Cell><Data ss:Type="String">ندا عبدالحسين خيريان</Data></Cell>
+    <Cell><Data ss:Type="String">ر ل د 6412</Data></Cell>
+    <Cell><Data ss:Type="String">غرامة مخالفات</Data></Cell>
+    <Cell><Data ss:Type="String">فاتورة</Data></Cell>
+    <Cell><Data ss:Type="String">إيرادات</Data></Cell>
+    <Cell><Data ss:Type="Number">0</Data></Cell>
+    <Cell><Data ss:Type="Number">0</Data></Cell>
+    <Cell><Data ss:Type="Number">179023</Data></Cell>
+    <Cell />
+    <Cell><Data ss:Type="String">غرامة مخالفات بقيمة (375) استخدام السائق بيده أي جهاز محمول اثناء سير المركبة للسيارة رقم ر ل د 6412</Data></Cell>
+    <Cell><Data ss:Type="String">فاتورة</Data></Cell>
+    <Cell><Data ss:Type="String">الصندوق</Data></Cell>
+    <Cell><Data ss:Type="Boolean">1</Data></Cell>
+    <Cell />
+    <Cell><Data ss:Type="String">مهاب صابر</Data></Cell>
+    <Cell><Data ss:Type="DateTime">2026-11-05T00:00:00</Data></Cell>
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell />
+   </Row>
+   <Row>
+    <Cell><Data ss:Type="Number">260204</Data></Cell>
+    <Cell><Data ss:Type="Number">260204</Data></Cell>
+    <Cell><Data ss:Type="String">الإدارة الرئيسية</Data></Cell>
+    <Cell><Data ss:Type="DateTime">2026-11-05T00:00:00</Data></Cell>
+    <Cell />
+    <Cell><Data ss:Type="String">علي اكبر محمد بشير</Data></Cell>
+    <Cell><Data ss:Type="String">ب ط ل 4212</Data></Cell>
+    <Cell><Data ss:Type="String">غرامات أخرى</Data></Cell>
+    <Cell><Data ss:Type="String">فاتورة</Data></Cell>
+    <Cell><Data ss:Type="String">إيرادات</Data></Cell>
+    <Cell><Data ss:Type="Number">0</Data></Cell>
+    <Cell><Data ss:Type="Number">0</Data></Cell>
+    <Cell><Data ss:Type="Number">161809</Data></Cell>
+    <Cell />
+    <Cell><Data ss:Type="String">غرامات أخرى بقيمة (18782.61) فاتورة ايجار للعقد رقم 161809 للسيارة رقم ب ط ل 4212</Data></Cell>
+    <Cell><Data ss:Type="String">فاتورة</Data></Cell>
+    <Cell><Data ss:Type="String">الصندوق</Data></Cell>
+    <Cell><Data ss:Type="Boolean">1</Data></Cell>
+    <Cell />
+    <Cell><Data ss:Type="String">محمد عبد الحليم</Data></Cell>
+    <Cell><Data ss:Type="DateTime">2026-11-05T00:00:00</Data></Cell>
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell />
+   </Row>
+   <Row>
+    <Cell><Data ss:Type="Number">260210</Data></Cell>
+    <Cell><Data ss:Type="Number">260210</Data></Cell>
+    <Cell><Data ss:Type="String">فرع 5</Data></Cell>
+    <Cell><Data ss:Type="DateTime">2026-11-05T00:00:00</Data></Cell>
+    <Cell />
+    <Cell><Data ss:Type="String">شركة الدريس / صلاح احمد دسوقي</Data></Cell>
+    <Cell><Data ss:Type="String">ر ط م 4493</Data></Cell>
+    <Cell><Data ss:Type="String">تكلفة شحن</Data></Cell>
+    <Cell><Data ss:Type="String">فاتورة</Data></Cell>
+    <Cell><Data ss:Type="String">إيرادات</Data></Cell>
+    <Cell><Data ss:Type="Number">0</Data></Cell>
+    <Cell><Data ss:Type="Number">0</Data></Cell>
+    <Cell><Data ss:Type="Number">173201</Data></Cell>
+    <Cell />
+    <Cell><Data ss:Type="String">تكلفة شحن بقيمة (250) تكلفة إعادة شحن السيارة من مدينة الرياض إلى مدينة الدمام للعقد رقم 173201</Data></Cell>
+    <Cell><Data ss:Type="String">فاتورة</Data></Cell>
+    <Cell><Data ss:Type="String">الصندوق</Data></Cell>
+    <Cell><Data ss:Type="Boolean">1</Data></Cell>
+    <Cell />
+    <Cell><Data ss:Type="String">سعود القحطاني</Data></Cell>
+    <Cell><Data ss:Type="DateTime">2026-11-05T00:00:00</Data></Cell>
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell />
+   </Row>
+   <Row>
+    <Cell><Data ss:Type="Number">753338</Data></Cell>
+    <Cell><Data ss:Type="Number">109184</Data></Cell>
+    <Cell><Data ss:Type="String">فرع 9 (خالد بن وليد)</Data></Cell>
+    <Cell><Data ss:Type="DateTime">2026-11-05T08:05:30</Data></Cell>
+    <Cell><Data ss:Type="String">1051214755</Data></Cell>
+    <Cell><Data ss:Type="String">علي بن سليمان بن عبيدالله بن حسن</Data></Cell>
+    <Cell><Data ss:Type="String">س س ع 5658</Data></Cell>
+    <Cell><Data ss:Type="String">صرف للعميل</Data></Cell>
+    <Cell><Data ss:Type="String">صرف من البنك</Data></Cell>
+    <Cell><Data ss:Type="String">مصروفات</Data></Cell>
+    <Cell><Data ss:Type="Number">0</Data></Cell>
+    <Cell><Data ss:Type="Number">207</Data></Cell>
+    <Cell><Data ss:Type="Number">182266</Data></Cell>
+    <Cell><Data ss:Type="String">7298</Data></Cell>
+    <Cell><Data ss:Type="String">تكرار</Data></Cell>
+    <Cell><Data ss:Type="String">صرف من البنك</Data></Cell>
+    <Cell><Data ss:Type="String">بنك الراجحي شبكة</Data></Cell>
+    <Cell><Data ss:Type="Boolean">1</Data></Cell>
+    <Cell><Data ss:Type="String">93856023</Data></Cell>
+    <Cell><Data ss:Type="String">عبد الرحمن العيسى</Data></Cell>
+    <Cell><Data ss:Type="DateTime">2026-11-05T08:05:30</Data></Cell>
+    <Cell><Data ss:Type="String">عبد الرحمن العيسى</Data></Cell>
+    <Cell><Data ss:Type="DateTime">2026-11-05T08:10:30</Data></Cell>
+    <Cell><Data ss:Type="String">DELL OptiPlex</Data></Cell>
+    <Cell />
+    <Cell />
+    <Cell><Data ss:Type="String">فرع 9 (خالد بن وليد)</Data></Cell>
+    <Cell><Data ss:Type="String">فرع 9 (خالد بن وليد)</Data></Cell>
+   </Row>
+   <Row>
+    <Cell><Data ss:Type="Number">753339</Data></Cell>
+    <Cell><Data ss:Type="Number">109234</Data></Cell>
+    <Cell><Data ss:Type="String">فرع 16 وادي لبن (2)</Data></Cell>
+    <Cell><Data ss:Type="DateTime">2026-11-05T09:11:22</Data></Cell>
+    <Cell><Data ss:Type="String">2297443869</Data></Cell>
+    <Cell><Data ss:Type="String">فهد احمد</Data></Cell>
+    <Cell><Data ss:Type="String">ر ق ب 6530</Data></Cell>
+    <Cell><Data ss:Type="String">تصفية عقد</Data></Cell>
+    <Cell><Data ss:Type="String">قبض نقداً</Data></Cell>
+    <Cell><Data ss:Type="String">إيرادات</Data></Cell>
+    <Cell><Data ss:Type="Number">92</Data></Cell>
+    <Cell><Data ss:Type="Number">0</Data></Cell>
+    <Cell><Data ss:Type="Number">182217</Data></Cell>
+    <Cell><Data ss:Type="String">4873</Data></Cell>
+    <Cell><Data ss:Type="String">تصفية عقد أفراد رقم (182217) للسيارة ر ق ب 6530</Data></Cell>
+    <Cell><Data ss:Type="String">نقداً</Data></Cell>
+    <Cell><Data ss:Type="String">الصندوق</Data></Cell>
+    <Cell><Data ss:Type="Boolean">1</Data></Cell>
+    <Cell><Data ss:Type="String">43578974</Data></Cell>
+    <Cell><Data ss:Type="String">فهد المطيري</Data></Cell>
+    <Cell><Data ss:Type="DateTime">2026-11-05T09:11:23</Data></Cell>
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell><Data ss:Type="String">فرع 16 وادي لبن (2)</Data></Cell>
+    <Cell><Data ss:Type="String">فرع 16 وادي لبن (2)</Data></Cell>
+   </Row>
+   <Row>
+    <Cell><Data ss:Type="Number">753367</Data></Cell>
+    <Cell><Data ss:Type="Number">107705</Data></Cell>
+    <Cell><Data ss:Type="String">فرع الخبر (22)</Data></Cell>
+    <Cell><Data ss:Type="DateTime">2026-11-05T09:30:48</Data></Cell>
+    <Cell><Data ss:Type="String">2321540821</Data></Cell>
+    <Cell><Data ss:Type="String">رياس هامسات هامسات</Data></Cell>
+    <Cell><Data ss:Type="String">ر ن و 5292</Data></Cell>
+    <Cell><Data ss:Type="String">تصفية عقد</Data></Cell>
+    <Cell><Data ss:Type="String">إيداع بطاقة صراف مدى</Data></Cell>
+    <Cell><Data ss:Type="String">إيرادات</Data></Cell>
+    <Cell><Data ss:Type="Number">90</Data></Cell>
+    <Cell><Data ss:Type="Number">0</Data></Cell>
+    <Cell><Data ss:Type="Number">182252</Data></Cell>
+    <Cell><Data ss:Type="String">3710</Data></Cell>
+    <Cell><Data ss:Type="String">تصفية عقد أفراد رقم (182252) للسيارة ر ن و 5292</Data></Cell>
+    <Cell><Data ss:Type="String">بطاقة صراف مدى</Data></Cell>
+    <Cell><Data ss:Type="String">بنك الراجحي شبكة</Data></Cell>
+    <Cell><Data ss:Type="Boolean">1</Data></Cell>
+    <Cell />
+    <Cell><Data ss:Type="String">بدر بن سعود</Data></Cell>
+    <Cell><Data ss:Type="DateTime">2026-11-05T09:30:48</Data></Cell>
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell><Data ss:Type="String">فرع الخبر (22)</Data></Cell>
+    <Cell><Data ss:Type="String">فرع الخبر (22)</Data></Cell>
+   </Row>
+   <Row>
+    <Cell><Data ss:Type="Number">753371</Data></Cell>
+    <Cell><Data ss:Type="Number">110091</Data></Cell>
+    <Cell><Data ss:Type="String">فرع 11</Data></Cell>
+    <Cell><Data ss:Type="DateTime">2026-11-05T09:47:13</Data></Cell>
+    <Cell><Data ss:Type="String">1083909968</Data></Cell>
+    <Cell><Data ss:Type="String">معاذ بن محمد بن عبدالله الرومي</Data></Cell>
+    <Cell><Data ss:Type="String">س ا ا 3168</Data></Cell>
+    <Cell><Data ss:Type="String">تمديد عقد</Data></Cell>
+    <Cell><Data ss:Type="String">إيداع تحويل</Data></Cell>
+    <Cell><Data ss:Type="String">إيرادات</Data></Cell>
+    <Cell><Data ss:Type="Number">3000</Data></Cell>
+    <Cell><Data ss:Type="Number">0</Data></Cell>
+    <Cell><Data ss:Type="Number">171635</Data></Cell>
+    <Cell><Data ss:Type="String">13216</Data></Cell>
+    <Cell><Data ss:Type="String">تمديد عقد أفراد رقم (171635) للسيارة س ا ا 3168</Data></Cell>
+    <Cell><Data ss:Type="String">تحويل بنكي</Data></Cell>
+    <Cell><Data ss:Type="String">بنك الراجحى 566</Data></Cell>
+    <Cell><Data ss:Type="Boolean">1</Data></Cell>
+    <Cell><Data ss:Type="String">شركة العضيد للاستقدام</Data></Cell>
+    <Cell><Data ss:Type="String">محمد عبد الحليم</Data></Cell>
+    <Cell><Data ss:Type="DateTime">2026-11-05T09:48:03</Data></Cell>
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell><Data ss:Type="String">فرع 11</Data></Cell>
+    <Cell><Data ss:Type="String">فرع 11</Data></Cell>
+   </Row>
+   <Row>
+    <Cell><Data ss:Type="Number">753373</Data></Cell>
+    <Cell><Data ss:Type="Number">105036</Data></Cell>
+    <Cell><Data ss:Type="String">فرع طويق</Data></Cell>
+    <Cell><Data ss:Type="DateTime">2026-11-05T09:49:58</Data></Cell>
+    <Cell><Data ss:Type="String">1123567339</Data></Cell>
+    <Cell><Data ss:Type="String">باتع مشعل الخليدي القثامي</Data></Cell>
+    <Cell><Data ss:Type="String">ر ع ق 8368</Data></Cell>
+    <Cell><Data ss:Type="String">تمديد عقد</Data></Cell>
+    <Cell><Data ss:Type="String">إيداع بطاقة صراف مدى</Data></Cell>
+    <Cell><Data ss:Type="String">إيرادات</Data></Cell>
+    <Cell><Data ss:Type="Number">780</Data></Cell>
+    <Cell><Data ss:Type="Number">0</Data></Cell>
+    <Cell><Data ss:Type="Number">182302</Data></Cell>
+    <Cell><Data ss:Type="String">204</Data></Cell>
+    <Cell><Data ss:Type="String">تمديد عقد أفراد رقم (182302) للسيارة ر ع ق 8368</Data></Cell>
+    <Cell><Data ss:Type="String">بطاقة صراف مدى</Data></Cell>
+    <Cell><Data ss:Type="String">بنك الراجحي شبكة</Data></Cell>
+    <Cell><Data ss:Type="Boolean">1</Data></Cell>
+    <Cell />
+    <Cell><Data ss:Type="String">اديب المدني</Data></Cell>
+    <Cell><Data ss:Type="DateTime">2026-11-05T09:50:25</Data></Cell>
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell><Data ss:Type="String">فرع طويق</Data></Cell>
+    <Cell><Data ss:Type="String">فرع طويق</Data></Cell>
+   </Row>
+   <Row>
+    <Cell><Data ss:Type="Number">753374</Data></Cell>
+    <Cell><Data ss:Type="Number">105037</Data></Cell>
+    <Cell><Data ss:Type="String">فرع طويق</Data></Cell>
+    <Cell><Data ss:Type="DateTime">2026-11-05T09:50:47</Data></Cell>
+    <Cell><Data ss:Type="String">1123567339</Data></Cell>
+    <Cell><Data ss:Type="String">باتع مشعل الخليدي القثامي</Data></Cell>
+    <Cell><Data ss:Type="String">ر ع ق 8368</Data></Cell>
+    <Cell><Data ss:Type="String">تمديد عقد</Data></Cell>
+    <Cell><Data ss:Type="String">قبض نقداً</Data></Cell>
+    <Cell><Data ss:Type="String">إيرادات</Data></Cell>
+    <Cell><Data ss:Type="Number">900</Data></Cell>
+    <Cell><Data ss:Type="Number">0</Data></Cell>
+    <Cell><Data ss:Type="Number">182302</Data></Cell>
+    <Cell><Data ss:Type="String">204</Data></Cell>
+    <Cell><Data ss:Type="String">تمديد عقد أفراد رقم (182302) للسيارة ر ع ق 8368</Data></Cell>
+    <Cell><Data ss:Type="String">نقداً</Data></Cell>
+    <Cell><Data ss:Type="String">الصندوق</Data></Cell>
+    <Cell><Data ss:Type="Boolean">1</Data></Cell>
+    <Cell><Data ss:Type="String">58197553</Data></Cell>
+    <Cell><Data ss:Type="String">اديب المدني</Data></Cell>
+    <Cell><Data ss:Type="DateTime">2026-11-05T09:50:47</Data></Cell>
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell><Data ss:Type="String">فرع طويق</Data></Cell>
+    <Cell><Data ss:Type="String">فرع طويق</Data></Cell>
+   </Row>
+   <Row>
+    <Cell><Data ss:Type="Number">753376</Data></Cell>
+    <Cell><Data ss:Type="Number">108702</Data></Cell>
+    <Cell><Data ss:Type="String">فرع 1</Data></Cell>
+    <Cell><Data ss:Type="DateTime">2026-11-05T10:06:45</Data></Cell>
+    <Cell><Data ss:Type="String">2573833569</Data></Cell>
+    <Cell><Data ss:Type="String">ابراهيم طه المبارك ادريس</Data></Cell>
+    <Cell><Data ss:Type="String">ر ن و 6171</Data></Cell>
+    <Cell><Data ss:Type="String">تمديد عقد</Data></Cell>
+    <Cell><Data ss:Type="String">إيداع بطاقة صراف مدى</Data></Cell>
+    <Cell><Data ss:Type="String">إيرادات</Data></Cell>
+    <Cell><Data ss:Type="Number">2150</Data></Cell>
+    <Cell><Data ss:Type="Number">0</Data></Cell>
+    <Cell><Data ss:Type="Number">134143</Data></Cell>
+    <Cell><Data ss:Type="String">2153</Data></Cell>
+    <Cell><Data ss:Type="String">تمديد عقد أفراد رقم (134143) للسيارة ر ن و 6171</Data></Cell>
+    <Cell><Data ss:Type="String">بطاقة صراف مدى</Data></Cell>
+    <Cell><Data ss:Type="String">بنك الراجحي شبكة</Data></Cell>
+    <Cell><Data ss:Type="Boolean">1</Data></Cell>
+    <Cell />
+    <Cell><Data ss:Type="String">فارس الجساس</Data></Cell>
+    <Cell><Data ss:Type="DateTime">2026-11-05T10:06:59</Data></Cell>
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell><Data ss:Type="String">فرع 1</Data></Cell>
+    <Cell><Data ss:Type="String">فرع 1</Data></Cell>
+   </Row>
+   <Row>
+    <Cell><Data ss:Type="Number">753378</Data></Cell>
+    <Cell><Data ss:Type="Number">108053</Data></Cell>
+    <Cell><Data ss:Type="String">بارك النرجس (21)</Data></Cell>
+    <Cell><Data ss:Type="DateTime">2026-11-05T10:25:41</Data></Cell>
+    <Cell><Data ss:Type="String">2597831276</Data></Cell>
+    <Cell><Data ss:Type="String">احمد بشار عبدالغني</Data></Cell>
+    <Cell><Data ss:Type="String">ر ن ب 7028</Data></Cell>
+    <Cell><Data ss:Type="String">تمديد عقد</Data></Cell>
+    <Cell><Data ss:Type="String">إيداع بطاقة صراف مدى</Data></Cell>
+    <Cell><Data ss:Type="String">إيرادات</Data></Cell>
+    <Cell><Data ss:Type="Number">1000</Data></Cell>
+    <Cell><Data ss:Type="Number">0</Data></Cell>
+    <Cell><Data ss:Type="Number">182304</Data></Cell>
+    <Cell><Data ss:Type="String">2879</Data></Cell>
+    <Cell><Data ss:Type="String">تمديد عقد أفراد رقم (182304) للسيارة ر ن ب 7028</Data></Cell>
+    <Cell><Data ss:Type="String">بطاقة صراف مدى</Data></Cell>
+    <Cell><Data ss:Type="String">بنك الراجحي شبكة</Data></Cell>
+    <Cell><Data ss:Type="Boolean">1</Data></Cell>
+    <Cell />
+    <Cell><Data ss:Type="String">عبدالرحمن بن عسوج الشمري</Data></Cell>
+    <Cell><Data ss:Type="DateTime">2026-11-05T10:25:51</Data></Cell>
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell><Data ss:Type="String">بارك النرجس (21)</Data></Cell>
+    <Cell><Data ss:Type="String">بارك النرجس (21)</Data></Cell>
+   </Row>
+   <Row>
+    <Cell><Data ss:Type="Number">753407</Data></Cell>
+    <Cell><Data ss:Type="Number">109813</Data></Cell>
+    <Cell><Data ss:Type="String">فرع 5</Data></Cell>
+    <Cell><Data ss:Type="DateTime">2026-11-05T10:38:57</Data></Cell>
+    <Cell><Data ss:Type="String">2581031750</Data></Cell>
+    <Cell><Data ss:Type="String">نهال ابراهيم محمد البدرى</Data></Cell>
+    <Cell><Data ss:Type="String">ر ط ك 7370</Data></Cell>
+    <Cell><Data ss:Type="String">تمديد عقد</Data></Cell>
+    <Cell><Data ss:Type="String">إيداع تحويل</Data></Cell>
+    <Cell><Data ss:Type="String">إيرادات</Data></Cell>
+    <Cell><Data ss:Type="Number">3020</Data></Cell>
+    <Cell><Data ss:Type="Number">0</Data></Cell>
+    <Cell><Data ss:Type="Number">162653</Data></Cell>
+    <Cell><Data ss:Type="String">8842</Data></Cell>
+    <Cell><Data ss:Type="String">تمديد عقد أفراد رقم (162653) للسيارة ر ط ك 7370</Data></Cell>
+    <Cell><Data ss:Type="String">تحويل بنكي</Data></Cell>
+    <Cell><Data ss:Type="String">بنك الراجحى 566</Data></Cell>
+    <Cell><Data ss:Type="Boolean">1</Data></Cell>
+    <Cell><Data ss:Type="String">نهال ابراهيم محمد البدرى</Data></Cell>
+    <Cell><Data ss:Type="String">سعود القحطاني</Data></Cell>
+    <Cell><Data ss:Type="DateTime">2026-11-05T10:39:22</Data></Cell>
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell><Data ss:Type="String">فرع 5</Data></Cell>
+    <Cell><Data ss:Type="String">فرع 5</Data></Cell>
+   </Row>
+   <Row>
+    <Cell><Data ss:Type="Number">753416</Data></Cell>
+    <Cell><Data ss:Type="Number">107466</Data></Cell>
+    <Cell><Data ss:Type="String">فرع الشفا (20)</Data></Cell>
+    <Cell><Data ss:Type="DateTime">2026-11-05T10:45:00</Data></Cell>
+    <Cell><Data ss:Type="String">2346023019</Data></Cell>
+    <Cell><Data ss:Type="String">محمد السيد محمد سالم</Data></Cell>
+    <Cell><Data ss:Type="String">ر م م 1176</Data></Cell>
+    <Cell><Data ss:Type="String">صرف من رصيد العميل</Data></Cell>
+    <Cell><Data ss:Type="String">صرف نقداً</Data></Cell>
+    <Cell><Data ss:Type="String">مصروفات</Data></Cell>
+    <Cell><Data ss:Type="Number">0</Data></Cell>
+    <Cell><Data ss:Type="Number">797</Data></Cell>
+    <Cell><Data ss:Type="Number">177293</Data></Cell>
+    <Cell><Data ss:Type="String">1256</Data></Cell>
+    <Cell><Data ss:Type="String">صرف مبلغ من رصيد العميل ، عقد رقم 177293 للسيارة ر م م 1176</Data></Cell>
+    <Cell><Data ss:Type="String">نقداً</Data></Cell>
+    <Cell><Data ss:Type="String">الصندوق</Data></Cell>
+    <Cell><Data ss:Type="Boolean">1</Data></Cell>
+    <Cell />
+    <Cell><Data ss:Type="String">عبد الله الشهري</Data></Cell>
+    <Cell><Data ss:Type="DateTime">2026-11-05T10:45:00</Data></Cell>
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell><Data ss:Type="String">فرع الشفا (20)</Data></Cell>
+    <Cell><Data ss:Type="String">فرع الشفا (20)</Data></Cell>
+   </Row>
+   <Row>
+    <Cell><Data ss:Type="Number">753417</Data></Cell>
+    <Cell><Data ss:Type="Number">107467</Data></Cell>
+    <Cell><Data ss:Type="String">فرع الشفا (20)</Data></Cell>
+    <Cell><Data ss:Type="DateTime">2026-11-05T10:45:16</Data></Cell>
+    <Cell><Data ss:Type="String">2346023019</Data></Cell>
+    <Cell><Data ss:Type="String">محمد السيد محمد سالم</Data></Cell>
+    <Cell><Data ss:Type="String">ر ق ه 5142</Data></Cell>
+    <Cell><Data ss:Type="String">تمديد عقد</Data></Cell>
+    <Cell><Data ss:Type="String">قبض نقداً</Data></Cell>
+    <Cell><Data ss:Type="String">إيرادات</Data></Cell>
+    <Cell><Data ss:Type="Number">797</Data></Cell>
+    <Cell><Data ss:Type="Number">0</Data></Cell>
+    <Cell><Data ss:Type="Number">182309</Data></Cell>
+    <Cell><Data ss:Type="String">1320</Data></Cell>
+    <Cell><Data ss:Type="String">تمديد عقد أفراد رقم (182309) للسيارة ر ق ه 5142</Data></Cell>
+    <Cell><Data ss:Type="String">نقداً</Data></Cell>
+    <Cell><Data ss:Type="String">الصندوق</Data></Cell>
+    <Cell><Data ss:Type="Boolean">1</Data></Cell>
+    <Cell><Data ss:Type="String">63022184</Data></Cell>
+    <Cell><Data ss:Type="String">عبد الله الشهري</Data></Cell>
+    <Cell><Data ss:Type="DateTime">2026-11-05T10:45:16</Data></Cell>
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell><Data ss:Type="String">فرع الشفا (20)</Data></Cell>
+    <Cell><Data ss:Type="String">فرع الشفا (20)</Data></Cell>
+   </Row>
+   <Row>
+    <Cell><Data ss:Type="Number">753437</Data></Cell>
+    <Cell><Data ss:Type="Number">109191</Data></Cell>
+    <Cell><Data ss:Type="String">فرع 9 (خالد بن وليد)</Data></Cell>
+    <Cell><Data ss:Type="DateTime">2026-11-05T10:50:03</Data></Cell>
+    <Cell><Data ss:Type="String">2257467213</Data></Cell>
+    <Cell><Data ss:Type="String">عبدالحميد عزت عبدالحميد سليمان</Data></Cell>
+    <Cell><Data ss:Type="String">س س ي 7598</Data></Cell>
+    <Cell><Data ss:Type="String">تصفية عقد</Data></Cell>
+    <Cell><Data ss:Type="String">إيداع تحويل</Data></Cell>
+    <Cell><Data ss:Type="String">إيرادات</Data></Cell>
+    <Cell><Data ss:Type="Number">834</Data></Cell>
+    <Cell><Data ss:Type="Number">0</Data></Cell>
+    <Cell><Data ss:Type="Number">180947</Data></Cell>
+    <Cell><Data ss:Type="String">7196</Data></Cell>
+    <Cell><Data ss:Type="String">تصفية عقد أفراد رقم (180947) للسيارة س س ي 7598</Data></Cell>
+    <Cell><Data ss:Type="String">تحويل بنكي</Data></Cell>
+    <Cell><Data ss:Type="String">بنك الراجحى 566</Data></Cell>
+    <Cell><Data ss:Type="Boolean">1</Data></Cell>
+    <Cell />
+    <Cell><Data ss:Type="String">عبد الرحمن العيسى</Data></Cell>
+    <Cell><Data ss:Type="DateTime">2026-11-05T10:50:03</Data></Cell>
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell><Data ss:Type="String">فرع 9 (خالد بن وليد)</Data></Cell>
+    <Cell><Data ss:Type="String">فرع 9 (خالد بن وليد)</Data></Cell>
+   </Row>
+   <Row>
+    <Cell><Data ss:Type="Number">753463</Data></Cell>
+    <Cell><Data ss:Type="Number">108957</Data></Cell>
+    <Cell><Data ss:Type="String">فرع عثمان بن عفان</Data></Cell>
+    <Cell><Data ss:Type="DateTime">2026-11-05T11:01:20</Data></Cell>
+    <Cell><Data ss:Type="String">6161160283</Data></Cell>
+    <Cell><Data ss:Type="String">FRANCESCO GIARDION</Data></Cell>
+    <Cell><Data ss:Type="String">س ب ه 2408</Data></Cell>
+    <Cell><Data ss:Type="String">تمديد عقد</Data></Cell>
+    <Cell><Data ss:Type="String">إيداع بطاقة صراف مدى</Data></Cell>
+    <Cell><Data ss:Type="String">إيرادات</Data></Cell>
+    <Cell><Data ss:Type="Number">4140</Data></Cell>
+    <Cell><Data ss:Type="Number">0</Data></Cell>
+    <Cell><Data ss:Type="Number">179635</Data></Cell>
+    <Cell><Data ss:Type="String">3003</Data></Cell>
+    <Cell><Data ss:Type="String">تمديد عقد أفراد رقم (179635) للسيارة س ب ه 2408</Data></Cell>
+    <Cell><Data ss:Type="String">بطاقة صراف مدى</Data></Cell>
+    <Cell><Data ss:Type="String">بنك الراجحي شبكة</Data></Cell>
+    <Cell><Data ss:Type="Boolean">1</Data></Cell>
+    <Cell />
+    <Cell><Data ss:Type="String">سلمان القحطاني</Data></Cell>
+    <Cell><Data ss:Type="DateTime">2026-11-05T11:01:28</Data></Cell>
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell><Data ss:Type="String">فرع عثمان بن عفان</Data></Cell>
+    <Cell><Data ss:Type="String">فرع عثمان بن عفان</Data></Cell>
+   </Row>
+   <Row>
+    <Cell><Data ss:Type="Number">753476</Data></Cell>
+    <Cell><Data ss:Type="Number">109788</Data></Cell>
+    <Cell><Data ss:Type="String">فرع 8 </Data></Cell>
+    <Cell><Data ss:Type="DateTime">2026-11-05T11:10:48</Data></Cell>
+    <Cell><Data ss:Type="String">2535118984</Data></Cell>
+    <Cell><Data ss:Type="String">محمد محمود شندب</Data></Cell>
+    <Cell><Data ss:Type="String">ر ك د 4525</Data></Cell>
+    <Cell><Data ss:Type="String">تمديد عقد</Data></Cell>
+    <Cell><Data ss:Type="String">إيداع بطاقة صراف مدى</Data></Cell>
+    <Cell><Data ss:Type="String">إيرادات</Data></Cell>
+    <Cell><Data ss:Type="Number">390</Data></Cell>
+    <Cell><Data ss:Type="Number">0</Data></Cell>
+    <Cell><Data ss:Type="Number">182313</Data></Cell>
+    <Cell><Data ss:Type="String">5592</Data></Cell>
+    <Cell><Data ss:Type="String">تمديد عقد أفراد رقم (182313) للسيارة ر ك د 4525</Data></Cell>
+    <Cell><Data ss:Type="String">بطاقة صراف مدى</Data></Cell>
+    <Cell><Data ss:Type="String">بنك الراجحي شبكة</Data></Cell>
+    <Cell><Data ss:Type="Boolean">1</Data></Cell>
+    <Cell />
+    <Cell><Data ss:Type="String">عوض الصيعري</Data></Cell>
+    <Cell><Data ss:Type="DateTime">2026-11-05T11:10:58</Data></Cell>
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell><Data ss:Type="String">فرع 8 </Data></Cell>
+    <Cell><Data ss:Type="String">فرع 8 </Data></Cell>
+   </Row>
+   <Row>
+    <Cell><Data ss:Type="Number">753477</Data></Cell>
+    <Cell><Data ss:Type="Number">110096</Data></Cell>
+    <Cell><Data ss:Type="String">فرع 11</Data></Cell>
+    <Cell><Data ss:Type="DateTime">2026-11-05T11:11:09</Data></Cell>
+    <Cell><Data ss:Type="String">1005618291</Data></Cell>
+    <Cell><Data ss:Type="String">عبدالرحمن بن فهد الهذيل</Data></Cell>
+    <Cell><Data ss:Type="String">ر م م 1174</Data></Cell>
+    <Cell><Data ss:Type="String">مقدم عقد</Data></Cell>
+    <Cell><Data ss:Type="String">إيداع بطاقة صراف مدى</Data></Cell>
+    <Cell><Data ss:Type="String">إيرادات</Data></Cell>
+    <Cell><Data ss:Type="Number">1490</Data></Cell>
+    <Cell><Data ss:Type="Number">0</Data></Cell>
+    <Cell><Data ss:Type="Number">182314</Data></Cell>
+    <Cell><Data ss:Type="String">14054</Data></Cell>
+    <Cell><Data ss:Type="String">مقدم إيجار عقد أفراد رقم (182314) للسيارة ر م م 1174</Data></Cell>
+    <Cell><Data ss:Type="String">بطاقة صراف مدى</Data></Cell>
+    <Cell><Data ss:Type="String">بنك الراجحي شبكة</Data></Cell>
+    <Cell><Data ss:Type="Boolean">1</Data></Cell>
+    <Cell />
+    <Cell><Data ss:Type="String">فهد السلمان</Data></Cell>
+    <Cell><Data ss:Type="DateTime">2026-11-05T11:11:09</Data></Cell>
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell><Data ss:Type="String">فرع 11</Data></Cell>
+    <Cell><Data ss:Type="String">فرع 11</Data></Cell>
+   </Row>
+   <Row>
+    <Cell><Data ss:Type="Number">753481</Data></Cell>
+    <Cell><Data ss:Type="Number">109031</Data></Cell>
+    <Cell><Data ss:Type="String">فرع قرطبة</Data></Cell>
+    <Cell><Data ss:Type="DateTime">2026-11-05T11:12:28</Data></Cell>
+    <Cell><Data ss:Type="String">2464168547</Data></Cell>
+    <Cell><Data ss:Type="String">مصطفى ابراهيم محمود</Data></Cell>
+    <Cell><Data ss:Type="String">ر ن ق 5328</Data></Cell>
+    <Cell><Data ss:Type="String">تصفية عقد</Data></Cell>
+    <Cell><Data ss:Type="String">إيداع بطاقة صراف مدى</Data></Cell>
+    <Cell><Data ss:Type="String">إيرادات</Data></Cell>
+    <Cell><Data ss:Type="Number">610.01</Data></Cell>
+    <Cell><Data ss:Type="Number">0</Data></Cell>
+    <Cell><Data ss:Type="Number">182213</Data></Cell>
+    <Cell><Data ss:Type="String">6579</Data></Cell>
+    <Cell><Data ss:Type="String">تصفية عقد أفراد رقم (182213) للسيارة ر ن ق 5328</Data></Cell>
+    <Cell><Data ss:Type="String">بطاقة صراف مدى</Data></Cell>
+    <Cell><Data ss:Type="String">بنك الراجحي شبكة</Data></Cell>
+    <Cell><Data ss:Type="Boolean">1</Data></Cell>
+    <Cell />
+    <Cell><Data ss:Type="String">فهد حمدي</Data></Cell>
+    <Cell><Data ss:Type="DateTime">2026-11-05T11:12:28</Data></Cell>
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell><Data ss:Type="String">فرع قرطبة</Data></Cell>
+    <Cell><Data ss:Type="String">فرع قرطبة</Data></Cell>
+   </Row>
+   <Row>
+    <Cell><Data ss:Type="Number">753504</Data></Cell>
+    <Cell><Data ss:Type="Number">109789</Data></Cell>
+    <Cell><Data ss:Type="String">فرع 8 </Data></Cell>
+    <Cell><Data ss:Type="DateTime">2026-11-05T11:21:08</Data></Cell>
+    <Cell><Data ss:Type="String">4266741349</Data></Cell>
+    <Cell><Data ss:Type="String">MINGTIAN LEI</Data></Cell>
+    <Cell><Data ss:Type="String">ر ق ا 5281</Data></Cell>
+    <Cell><Data ss:Type="String">تمديد عقد</Data></Cell>
+    <Cell><Data ss:Type="String">إيداع بطاقة صراف مدى</Data></Cell>
+    <Cell><Data ss:Type="String">إيرادات</Data></Cell>
+    <Cell><Data ss:Type="Number">3330</Data></Cell>
+    <Cell><Data ss:Type="Number">0</Data></Cell>
+    <Cell><Data ss:Type="Number">182303</Data></Cell>
+    <Cell><Data ss:Type="String">5588</Data></Cell>
+    <Cell><Data ss:Type="String">تمديد عقد أفراد رقم (182303) للسيارة ر ق ا 5281</Data></Cell>
+    <Cell><Data ss:Type="String">بطاقة صراف مدى</Data></Cell>
+    <Cell><Data ss:Type="String">بنك الراجحي شبكة</Data></Cell>
+    <Cell><Data ss:Type="Boolean">1</Data></Cell>
+    <Cell />
+    <Cell><Data ss:Type="String">عوض الصيعري</Data></Cell>
+    <Cell><Data ss:Type="DateTime">2026-11-05T11:21:19</Data></Cell>
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell><Data ss:Type="String">فرع 8 </Data></Cell>
+    <Cell><Data ss:Type="String">فرع 8 </Data></Cell>
+   </Row>
+   <Row>
+    <Cell><Data ss:Type="Number">753508</Data></Cell>
+    <Cell><Data ss:Type="Number">109205</Data></Cell>
+    <Cell><Data ss:Type="String">فرع 3 </Data></Cell>
+    <Cell><Data ss:Type="DateTime">2026-11-05T11:25:19</Data></Cell>
+    <Cell><Data ss:Type="String">1054099609</Data></Cell>
+    <Cell><Data ss:Type="String">روان بن عبدالقادر</Data></Cell>
+    <Cell><Data ss:Type="String">ر ن ط 5642</Data></Cell>
+    <Cell><Data ss:Type="String">تمديد عقد</Data></Cell>
+    <Cell><Data ss:Type="String">إيداع تحويل</Data></Cell>
+    <Cell><Data ss:Type="String">إيرادات</Data></Cell>
+    <Cell><Data ss:Type="Number">2900</Data></Cell>
+    <Cell><Data ss:Type="Number">0</Data></Cell>
+    <Cell><Data ss:Type="Number">177315</Data></Cell>
+    <Cell><Data ss:Type="String">7871</Data></Cell>
+    <Cell><Data ss:Type="String">تمديد عقد أفراد رقم (177315) للسيارة ر ن ط 5642</Data></Cell>
+    <Cell><Data ss:Type="String">تحويل بنكي</Data></Cell>
+    <Cell><Data ss:Type="String">بنك الراجحى 566</Data></Cell>
+    <Cell><Data ss:Type="Boolean">1</Data></Cell>
+    <Cell><Data ss:Type="String">روان عبدالقادر</Data></Cell>
+    <Cell><Data ss:Type="String">مراد</Data></Cell>
+    <Cell><Data ss:Type="DateTime">2026-11-05T11:25:35</Data></Cell>
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell><Data ss:Type="String">فرع 3 </Data></Cell>
+    <Cell><Data ss:Type="String">فرع 3 </Data></Cell>
+   </Row>
+   <Row>
+    <Cell><Data ss:Type="Number">753533</Data></Cell>
+    <Cell><Data ss:Type="Number">109607</Data></Cell>
+    <Cell><Data ss:Type="String">فرع فلسطين - جدة</Data></Cell>
+    <Cell><Data ss:Type="DateTime">2026-11-05T11:44:45</Data></Cell>
+    <Cell><Data ss:Type="String">2404221851</Data></Cell>
+    <Cell><Data ss:Type="String">يحيى الديب محمد محمد</Data></Cell>
+    <Cell><Data ss:Type="String">س ح د 5465</Data></Cell>
+    <Cell><Data ss:Type="String">تمديد عقد</Data></Cell>
+    <Cell><Data ss:Type="String">إيداع تحويل</Data></Cell>
+    <Cell><Data ss:Type="String">إيرادات</Data></Cell>
+    <Cell><Data ss:Type="Number">414</Data></Cell>
+    <Cell><Data ss:Type="Number">0</Data></Cell>
+    <Cell><Data ss:Type="Number">181853</Data></Cell>
+    <Cell><Data ss:Type="String">958</Data></Cell>
+    <Cell><Data ss:Type="String">تمديد عقد أفراد رقم (181853) للسيارة س ح د 5465</Data></Cell>
+    <Cell><Data ss:Type="String">تحويل بنكي</Data></Cell>
+    <Cell><Data ss:Type="String">بنك الراجحى 566</Data></Cell>
+    <Cell><Data ss:Type="Boolean">1</Data></Cell>
+    <Cell><Data ss:Type="String">يحيى الديب</Data></Cell>
+    <Cell><Data ss:Type="String">مهند بن صالح</Data></Cell>
+    <Cell><Data ss:Type="DateTime">2026-11-05T11:45:11</Data></Cell>
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell><Data ss:Type="String">فرع فلسطين - جدة</Data></Cell>
+    <Cell><Data ss:Type="String">فرع فلسطين - جدة</Data></Cell>
+   </Row>
+   <Row>
+    <Cell><Data ss:Type="Number">753534</Data></Cell>
+    <Cell><Data ss:Type="Number">110099</Data></Cell>
+    <Cell><Data ss:Type="String">فرع 11</Data></Cell>
+    <Cell><Data ss:Type="DateTime">2026-11-05T11:49:32</Data></Cell>
+    <Cell><Data ss:Type="String">2557159940</Data></Cell>
+    <Cell><Data ss:Type="String">مخابز الكعكي مازن يحيى</Data></Cell>
+    <Cell><Data ss:Type="String">ر ح ط 6807</Data></Cell>
+    <Cell><Data ss:Type="String">تمديد عقد</Data></Cell>
+    <Cell><Data ss:Type="String">إيداع تحويل</Data></Cell>
+    <Cell><Data ss:Type="String">إيرادات</Data></Cell>
+    <Cell><Data ss:Type="Number">2000</Data></Cell>
+    <Cell><Data ss:Type="Number">0</Data></Cell>
+    <Cell><Data ss:Type="Number">177230</Data></Cell>
+    <Cell><Data ss:Type="String">13669</Data></Cell>
+    <Cell><Data ss:Type="String">تمديد عقد أفراد رقم (177230) للسيارة ر ح ط 6807</Data></Cell>
+    <Cell><Data ss:Type="String">تحويل بنكي</Data></Cell>
+    <Cell><Data ss:Type="String">بنك الراجحى 566</Data></Cell>
+    <Cell><Data ss:Type="Boolean">1</Data></Cell>
+    <Cell />
+    <Cell><Data ss:Type="String">فهد السلمان</Data></Cell>
+    <Cell><Data ss:Type="DateTime">2026-11-05T11:49:44</Data></Cell>
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell><Data ss:Type="String">فرع 11</Data></Cell>
+    <Cell><Data ss:Type="String">فرع 11</Data></Cell>
+   </Row>
+   <Row>
+    <Cell><Data ss:Type="Number">753536</Data></Cell>
+    <Cell><Data ss:Type="Number">109817</Data></Cell>
+    <Cell><Data ss:Type="String">فرع 13 ( الملز)</Data></Cell>
+    <Cell><Data ss:Type="DateTime">2026-11-05T11:51:29</Data></Cell>
+    <Cell><Data ss:Type="String">2531847552</Data></Cell>
+    <Cell><Data ss:Type="String">shouaa al sarah / يوسف عبدالحميد</Data></Cell>
+    <Cell><Data ss:Type="String">ر ق ر 2260</Data></Cell>
+    <Cell><Data ss:Type="String">تمديد عقد</Data></Cell>
+    <Cell><Data ss:Type="String">إيداع تحويل</Data></Cell>
+    <Cell><Data ss:Type="String">إيرادات</Data></Cell>
+    <Cell><Data ss:Type="Number">3100</Data></Cell>
+    <Cell><Data ss:Type="Number">0</Data></Cell>
+    <Cell><Data ss:Type="Number">175676</Data></Cell>
+    <Cell><Data ss:Type="String">5808</Data></Cell>
+    <Cell><Data ss:Type="String">تمديد عقد أفراد رقم (175676) للسيارة ر ق ر 2260</Data></Cell>
+    <Cell><Data ss:Type="String">تحويل بنكي</Data></Cell>
+    <Cell><Data ss:Type="String">بنك الراجحى 566</Data></Cell>
+    <Cell><Data ss:Type="Boolean">1</Data></Cell>
+    <Cell><Data ss:Type="String">شركه الصرح الوطنيه</Data></Cell>
+    <Cell><Data ss:Type="String">عبد العزيز الدهاش</Data></Cell>
+    <Cell><Data ss:Type="DateTime">2026-11-05T11:52:03</Data></Cell>
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell><Data ss:Type="String">فرع 13 ( الملز)</Data></Cell>
+    <Cell><Data ss:Type="String">فرع 13 ( الملز)</Data></Cell>
+   </Row>
+   <Row>
+    <Cell><Data ss:Type="Number">753557</Data></Cell>
+    <Cell><Data ss:Type="Number">109608</Data></Cell>
+    <Cell><Data ss:Type="String">فرع فلسطين - جدة</Data></Cell>
+    <Cell><Data ss:Type="DateTime">2026-11-05T13:46:07</Data></Cell>
+    <Cell><Data ss:Type="String">1084457389</Data></Cell>
+    <Cell><Data ss:Type="String">سمر علي عبدالله السعدي الزهراني</Data></Cell>
+    <Cell><Data ss:Type="String">س ح د 9376</Data></Cell>
+    <Cell><Data ss:Type="String">تسديد مديونية</Data></Cell>
+    <Cell><Data ss:Type="String">إيداع تحويل</Data></Cell>
+    <Cell><Data ss:Type="String">إيرادات</Data></Cell>
+    <Cell><Data ss:Type="Number">465</Data></Cell>
+    <Cell><Data ss:Type="Number">0</Data></Cell>
+    <Cell><Data ss:Type="Number">169280</Data></Cell>
+    <Cell><Data ss:Type="String">578</Data></Cell>
+    <Cell><Data ss:Type="String">تسديد مبلغ من المديونية ، عقد رقم 169280 للسيارة س ح د 9376</Data></Cell>
+    <Cell><Data ss:Type="String">تحويل بنكي</Data></Cell>
+    <Cell><Data ss:Type="String">بنك الراجحى 566</Data></Cell>
+    <Cell><Data ss:Type="Boolean">1</Data></Cell>
+    <Cell><Data ss:Type="String">تنفيذ قضائي</Data></Cell>
+    <Cell><Data ss:Type="String">احمد ابو العز</Data></Cell>
+    <Cell><Data ss:Type="DateTime">2026-11-05T13:46:07</Data></Cell>
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell><Data ss:Type="String">فرع فلسطين - جدة</Data></Cell>
+    <Cell><Data ss:Type="String">فرع فلسطين - جدة</Data></Cell>
+   </Row>
+   <Row>
+    <Cell><Data ss:Type="Number">753567</Data></Cell>
+    <Cell><Data ss:Type="Number">110102</Data></Cell>
+    <Cell><Data ss:Type="String">فرع 11</Data></Cell>
+    <Cell><Data ss:Type="DateTime">2026-11-05T14:12:40</Data></Cell>
+    <Cell><Data ss:Type="String">2630502520</Data></Cell>
+    <Cell><Data ss:Type="String">احمد محمد عبدالخالق</Data></Cell>
+    <Cell><Data ss:Type="String">ر ق ه 5123</Data></Cell>
+    <Cell><Data ss:Type="String">تصفية عقد مديونية</Data></Cell>
+    <Cell><Data ss:Type="String">إيداع تحويل</Data></Cell>
+    <Cell><Data ss:Type="String">إيرادات</Data></Cell>
+    <Cell><Data ss:Type="Number">2401</Data></Cell>
+    <Cell><Data ss:Type="Number">0</Data></Cell>
+    <Cell><Data ss:Type="Number">177158</Data></Cell>
+    <Cell><Data ss:Type="String">13663</Data></Cell>
+    <Cell><Data ss:Type="String">تصفية عقد مديونية رقم (177158) للسيارة ر ق ه 5123</Data></Cell>
+    <Cell><Data ss:Type="String">تحويل بنكي</Data></Cell>
+    <Cell><Data ss:Type="String">بنك الراجحى 566</Data></Cell>
+    <Cell><Data ss:Type="Boolean">1</Data></Cell>
+    <Cell><Data ss:Type="String">تنفيذ قضائي</Data></Cell>
+    <Cell><Data ss:Type="String">فهد السلمان</Data></Cell>
+    <Cell><Data ss:Type="DateTime">2026-11-05T14:12:40</Data></Cell>
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell><Data ss:Type="String">فرع 11</Data></Cell>
+    <Cell><Data ss:Type="String">فرع 11</Data></Cell>
+   </Row>
+   <Row>
+    <Cell><Data ss:Type="Number">753610</Data></Cell>
+    <Cell><Data ss:Type="Number">109082</Data></Cell>
+    <Cell><Data ss:Type="String">فرع 10 (الحسن بن علي)</Data></Cell>
+    <Cell><Data ss:Type="DateTime">2026-11-05T16:18:55</Data></Cell>
+    <Cell><Data ss:Type="String">1112110224</Data></Cell>
+    <Cell><Data ss:Type="String">خالد حمدي علي الحربي</Data></Cell>
+    <Cell><Data ss:Type="String">ر س ع 6183</Data></Cell>
+    <Cell><Data ss:Type="String">تصفية عقد مديونية</Data></Cell>
+    <Cell><Data ss:Type="String">إيداع تحويل</Data></Cell>
+    <Cell><Data ss:Type="String">إيرادات</Data></Cell>
+    <Cell><Data ss:Type="Number">5561</Data></Cell>
+    <Cell><Data ss:Type="Number">0</Data></Cell>
+    <Cell><Data ss:Type="Number">99799</Data></Cell>
+    <Cell><Data ss:Type="String">4380</Data></Cell>
+    <Cell><Data ss:Type="String">تصفية عقد مديونية رقم (99799) للسيارة ر س ع 6183</Data></Cell>
+    <Cell><Data ss:Type="String">تحويل بنكي</Data></Cell>
+    <Cell><Data ss:Type="String">بنك الراجحى 566</Data></Cell>
+    <Cell><Data ss:Type="Boolean">1</Data></Cell>
+    <Cell><Data ss:Type="String">تنفيذ قضائي</Data></Cell>
+    <Cell><Data ss:Type="String">فارس القناص</Data></Cell>
+    <Cell><Data ss:Type="DateTime">2026-11-05T16:18:55</Data></Cell>
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell><Data ss:Type="String">فرع 10 (الحسن بن علي)</Data></Cell>
+    <Cell><Data ss:Type="String">فرع 10 (الحسن بن علي)</Data></Cell>
+   </Row>
+   <Row>
+    <Cell><Data ss:Type="Number">753726</Data></Cell>
+    <Cell><Data ss:Type="Number">109087</Data></Cell>
+    <Cell><Data ss:Type="String">فرع 10 (الحسن بن علي)</Data></Cell>
+    <Cell><Data ss:Type="DateTime">2026-11-05T19:29:23</Data></Cell>
+    <Cell><Data ss:Type="String">2577663756</Data></Cell>
+    <Cell><Data ss:Type="String">الامين حسن علي</Data></Cell>
+    <Cell><Data ss:Type="String">س د و 5035</Data></Cell>
+    <Cell><Data ss:Type="String">تمديد عقد</Data></Cell>
+    <Cell><Data ss:Type="String">إيداع تحويل</Data></Cell>
+    <Cell><Data ss:Type="String">إيرادات</Data></Cell>
+    <Cell><Data ss:Type="Number">1056</Data></Cell>
+    <Cell><Data ss:Type="Number">0</Data></Cell>
+    <Cell><Data ss:Type="Number">182357</Data></Cell>
+    <Cell><Data ss:Type="String">7276</Data></Cell>
+    <Cell><Data ss:Type="String">تمديد عقد أفراد رقم (182357) للسيارة س د و 5035</Data></Cell>
+    <Cell><Data ss:Type="String">تحويل بنكي</Data></Cell>
+    <Cell><Data ss:Type="String">تابي</Data></Cell>
+    <Cell><Data ss:Type="Boolean">1</Data></Cell>
+    <Cell />
+    <Cell><Data ss:Type="String">يزن</Data></Cell>
+    <Cell><Data ss:Type="DateTime">2026-11-05T19:29:36</Data></Cell>
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell><Data ss:Type="String">فرع 10 (الحسن بن علي)</Data></Cell>
+    <Cell><Data ss:Type="String">فرع 10 (الحسن بن علي)</Data></Cell>
+   </Row>
+   <Row>
+    <Cell><Data ss:Type="Number">753782</Data></Cell>
+    <Cell><Data ss:Type="Number">105041</Data></Cell>
+    <Cell><Data ss:Type="String">فرع طويق</Data></Cell>
+    <Cell><Data ss:Type="DateTime">2026-11-05T20:54:56</Data></Cell>
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell><Data ss:Type="String">إيداع نقدي</Data></Cell>
+    <Cell><Data ss:Type="String">إيداع نقدي</Data></Cell>
+    <Cell><Data ss:Type="String">مصروفات</Data></Cell>
+    <Cell><Data ss:Type="Number">0</Data></Cell>
+    <Cell><Data ss:Type="Number">900</Data></Cell>
+    <Cell><Data ss:Type="Number">0</Data></Cell>
+    <Cell />
+    <Cell><Data ss:Type="String">تسليم إيرادات فرع فرع طويق للمشرف مازن</Data></Cell>
+    <Cell><Data ss:Type="String">نقداً</Data></Cell>
+    <Cell><Data ss:Type="String">الصندوق</Data></Cell>
+    <Cell><Data ss:Type="Boolean">1</Data></Cell>
+    <Cell><Data ss:Type="String">0</Data></Cell>
+    <Cell><Data ss:Type="String">اديب المدني</Data></Cell>
+    <Cell><Data ss:Type="DateTime">2026-11-05T20:54:56</Data></Cell>
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell><Data ss:Type="String">فرع طويق</Data></Cell>
+    <Cell />
+   </Row>
+   <Row>
+    <Cell><Data ss:Type="Number">753820</Data></Cell>
+    <Cell><Data ss:Type="Number">108335</Data></Cell>
+    <Cell><Data ss:Type="String">فرع 15 (العروبة)</Data></Cell>
+    <Cell><Data ss:Type="DateTime">2026-11-05T22:41:26</Data></Cell>
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell><Data ss:Type="String">إيداع نقدي</Data></Cell>
+    <Cell><Data ss:Type="String">إيداع نقدي</Data></Cell>
+    <Cell><Data ss:Type="String">مصروفات</Data></Cell>
+    <Cell><Data ss:Type="Number">0</Data></Cell>
+    <Cell><Data ss:Type="Number">2400</Data></Cell>
+    <Cell><Data ss:Type="Number">0</Data></Cell>
+    <Cell />
+    <Cell><Data ss:Type="String">تسليم إيرادات فرع فرع 15 (العروبة) للمشرف مازن</Data></Cell>
+    <Cell><Data ss:Type="String">نقداً</Data></Cell>
+    <Cell><Data ss:Type="String">الصندوق</Data></Cell>
+    <Cell><Data ss:Type="Boolean">1</Data></Cell>
+    <Cell><Data ss:Type="String">0</Data></Cell>
+    <Cell><Data ss:Type="String">ممدوح العميري</Data></Cell>
+    <Cell><Data ss:Type="DateTime">2026-11-05T22:41:26</Data></Cell>
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell><Data ss:Type="String">فرع 15 (العروبة)</Data></Cell>
+    <Cell />
+   </Row>
+   <Row>
+    <Cell><Data ss:Type="Number">753821</Data></Cell>
+    <Cell><Data ss:Type="Number">110127</Data></Cell>
+    <Cell><Data ss:Type="String">فرع 11</Data></Cell>
+    <Cell><Data ss:Type="DateTime">2026-11-05T22:43:30</Data></Cell>
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell><Data ss:Type="String">إيداع نقدي</Data></Cell>
+    <Cell><Data ss:Type="String">إيداع نقدي</Data></Cell>
+    <Cell><Data ss:Type="String">مصروفات</Data></Cell>
+    <Cell><Data ss:Type="Number">0</Data></Cell>
+    <Cell><Data ss:Type="Number">1750</Data></Cell>
+    <Cell><Data ss:Type="Number">0</Data></Cell>
+    <Cell />
+    <Cell><Data ss:Type="String">تسليم إيرادات فرع فرع 11 للمشرف مازن</Data></Cell>
+    <Cell><Data ss:Type="String">نقداً</Data></Cell>
+    <Cell><Data ss:Type="String">الصندوق</Data></Cell>
+    <Cell><Data ss:Type="Boolean">1</Data></Cell>
+    <Cell><Data ss:Type="String">0</Data></Cell>
+    <Cell><Data ss:Type="String">فهد السلمان</Data></Cell>
+    <Cell><Data ss:Type="DateTime">2026-11-05T22:43:30</Data></Cell>
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell><Data ss:Type="String">فرع 11</Data></Cell>
+    <Cell />
+   </Row>
+   <Row>
+    <Cell><Data ss:Type="Number">753822</Data></Cell>
+    <Cell><Data ss:Type="Number">108971</Data></Cell>
+    <Cell><Data ss:Type="String">فرع عثمان بن عفان</Data></Cell>
+    <Cell><Data ss:Type="DateTime">2026-11-05T22:48:12</Data></Cell>
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell><Data ss:Type="String">إيداع نقدي</Data></Cell>
+    <Cell><Data ss:Type="String">إيداع نقدي</Data></Cell>
+    <Cell><Data ss:Type="String">مصروفات</Data></Cell>
+    <Cell><Data ss:Type="Number">0</Data></Cell>
+    <Cell><Data ss:Type="Number">750</Data></Cell>
+    <Cell><Data ss:Type="Number">0</Data></Cell>
+    <Cell />
+    <Cell><Data ss:Type="String">تسليم إيرادات فرع فرع عثمان بن عفان للمشرف مازن</Data></Cell>
+    <Cell><Data ss:Type="String">نقداً</Data></Cell>
+    <Cell><Data ss:Type="String">الصندوق</Data></Cell>
+    <Cell><Data ss:Type="Boolean">1</Data></Cell>
+    <Cell><Data ss:Type="String">0</Data></Cell>
+    <Cell><Data ss:Type="String">سلمان القحطاني</Data></Cell>
+    <Cell><Data ss:Type="DateTime">2026-11-05T22:48:12</Data></Cell>
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell><Data ss:Type="String">فرع عثمان بن عفان</Data></Cell>
+    <Cell />
+   </Row>
+   <Row>
+    <Cell><Data ss:Type="Number">753823</Data></Cell>
+    <Cell><Data ss:Type="Number">107760</Data></Cell>
+    <Cell><Data ss:Type="String">فرع الدمام</Data></Cell>
+    <Cell><Data ss:Type="DateTime">2026-11-05T22:48:38</Data></Cell>
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell><Data ss:Type="String">إيداع نقدي</Data></Cell>
+    <Cell><Data ss:Type="String">إيداع نقدي</Data></Cell>
+    <Cell><Data ss:Type="String">مصروفات</Data></Cell>
+    <Cell><Data ss:Type="Number">0</Data></Cell>
+    <Cell><Data ss:Type="Number">2079.9</Data></Cell>
+    <Cell><Data ss:Type="Number">0</Data></Cell>
+    <Cell />
+    <Cell><Data ss:Type="String">تسليم إيرادات فرع فرع الدمام للمشرف محمد عمر</Data></Cell>
+    <Cell><Data ss:Type="String">نقداً</Data></Cell>
+    <Cell><Data ss:Type="String">الصندوق</Data></Cell>
+    <Cell><Data ss:Type="Boolean">1</Data></Cell>
+    <Cell><Data ss:Type="String">0</Data></Cell>
+    <Cell><Data ss:Type="String">مصعب النوري</Data></Cell>
+    <Cell><Data ss:Type="DateTime">2026-11-05T22:48:38</Data></Cell>
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell><Data ss:Type="String">فرع الدمام</Data></Cell>
+    <Cell />
+   </Row>
+   <Row>
+    <Cell><Data ss:Type="Number">753829</Data></Cell>
+    <Cell><Data ss:Type="Number">108729</Data></Cell>
+    <Cell><Data ss:Type="String">فرع 1</Data></Cell>
+    <Cell><Data ss:Type="DateTime">2026-11-05T22:51:53</Data></Cell>
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell><Data ss:Type="String">إيداع نقدي</Data></Cell>
+    <Cell><Data ss:Type="String">إيداع نقدي</Data></Cell>
+    <Cell><Data ss:Type="String">مصروفات</Data></Cell>
+    <Cell><Data ss:Type="Number">0</Data></Cell>
+    <Cell><Data ss:Type="Number">3670</Data></Cell>
+    <Cell><Data ss:Type="Number">0</Data></Cell>
+    <Cell />
+    <Cell><Data ss:Type="String">تسليم إيرادات فرع فرع 1 للمشرف مازن</Data></Cell>
+    <Cell><Data ss:Type="String">نقداً</Data></Cell>
+    <Cell><Data ss:Type="String">الصندوق</Data></Cell>
+    <Cell><Data ss:Type="Boolean">1</Data></Cell>
+    <Cell><Data ss:Type="String">0</Data></Cell>
+    <Cell><Data ss:Type="String">فارس الجساس</Data></Cell>
+    <Cell><Data ss:Type="DateTime">2026-11-05T22:51:53</Data></Cell>
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell><Data ss:Type="String">فرع 1</Data></Cell>
+    <Cell />
+   </Row>
+   <Row>
+    <Cell><Data ss:Type="Number">753830</Data></Cell>
+    <Cell><Data ss:Type="Number">109262</Data></Cell>
+    <Cell><Data ss:Type="String">فرع 16 وادي لبن (2)</Data></Cell>
+    <Cell><Data ss:Type="DateTime">2026-11-05T22:52:29</Data></Cell>
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell><Data ss:Type="String">إيداع نقدي</Data></Cell>
+    <Cell><Data ss:Type="String">إيداع نقدي</Data></Cell>
+    <Cell><Data ss:Type="String">مصروفات</Data></Cell>
+    <Cell><Data ss:Type="Number">0</Data></Cell>
+    <Cell><Data ss:Type="Number">184</Data></Cell>
+    <Cell><Data ss:Type="Number">0</Data></Cell>
+    <Cell />
+    <Cell><Data ss:Type="String">تسليم إيرادات فرع فرع 16 وادي لبن (2) للمشرف مازن</Data></Cell>
+    <Cell><Data ss:Type="String">نقداً</Data></Cell>
+    <Cell><Data ss:Type="String">الصندوق</Data></Cell>
+    <Cell><Data ss:Type="Boolean">1</Data></Cell>
+    <Cell><Data ss:Type="String">0</Data></Cell>
+    <Cell><Data ss:Type="String">خالد  العتيبي</Data></Cell>
+    <Cell><Data ss:Type="DateTime">2026-11-05T22:52:29</Data></Cell>
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell><Data ss:Type="String">فرع 16 وادي لبن (2)</Data></Cell>
+    <Cell />
+   </Row>
+   <Row>
+    <Cell><Data ss:Type="Number">753838</Data></Cell>
+    <Cell><Data ss:Type="Number">109817</Data></Cell>
+    <Cell><Data ss:Type="String">فرع 8 </Data></Cell>
+    <Cell><Data ss:Type="DateTime">2026-11-05T23:03:57</Data></Cell>
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell><Data ss:Type="String">إيداع نقدي</Data></Cell>
+    <Cell><Data ss:Type="String">إيداع نقدي</Data></Cell>
+    <Cell><Data ss:Type="String">مصروفات</Data></Cell>
+    <Cell><Data ss:Type="Number">0</Data></Cell>
+    <Cell><Data ss:Type="Number">1568</Data></Cell>
+    <Cell><Data ss:Type="Number">0</Data></Cell>
+    <Cell />
+    <Cell><Data ss:Type="String">تسليم إيرادات فرع فرع 8 للمشرف مازن</Data></Cell>
+    <Cell><Data ss:Type="String">نقداً</Data></Cell>
+    <Cell><Data ss:Type="String">الصندوق</Data></Cell>
+    <Cell><Data ss:Type="Boolean">1</Data></Cell>
+    <Cell><Data ss:Type="String">0</Data></Cell>
+    <Cell><Data ss:Type="String">عوض الصيعري</Data></Cell>
+    <Cell><Data ss:Type="DateTime">2026-11-05T23:03:57</Data></Cell>
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell><Data ss:Type="String">فرع 8 </Data></Cell>
+    <Cell />
+   </Row>
+   <Row>
+    <Cell><Data ss:Type="Number">753839</Data></Cell>
+    <Cell><Data ss:Type="Number">109828</Data></Cell>
+    <Cell><Data ss:Type="String">فرع 13 ( الملز)</Data></Cell>
+    <Cell><Data ss:Type="DateTime">2026-11-05T23:04:29</Data></Cell>
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell><Data ss:Type="String">إيداع نقدي</Data></Cell>
+    <Cell><Data ss:Type="String">إيداع نقدي</Data></Cell>
+    <Cell><Data ss:Type="String">مصروفات</Data></Cell>
+    <Cell><Data ss:Type="Number">0</Data></Cell>
+    <Cell><Data ss:Type="Number">3320</Data></Cell>
+    <Cell><Data ss:Type="Number">0</Data></Cell>
+    <Cell />
+    <Cell><Data ss:Type="String">تسليم إيرادات فرع فرع 13 ( الملز) للمشرف مازن</Data></Cell>
+    <Cell><Data ss:Type="String">نقداً</Data></Cell>
+    <Cell><Data ss:Type="String">الصندوق</Data></Cell>
+    <Cell><Data ss:Type="Boolean">1</Data></Cell>
+    <Cell><Data ss:Type="String">0</Data></Cell>
+    <Cell><Data ss:Type="String">عبد العزيز الدهاش</Data></Cell>
+    <Cell><Data ss:Type="DateTime">2026-11-05T23:04:29</Data></Cell>
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell><Data ss:Type="String">فرع 13 ( الملز)</Data></Cell>
+    <Cell />
+   </Row>
+   <Row>
+    <Cell><Data ss:Type="Number">753990</Data></Cell>
+    <Cell><Data ss:Type="Number">102527</Data></Cell>
+    <Cell><Data ss:Type="String">فرع ابحر الشمالية - جدة</Data></Cell>
+    <Cell><Data ss:Type="DateTime">2026-11-05T10:41:16</Data></Cell>
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell><Data ss:Type="String">إيداع نقدي</Data></Cell>
+    <Cell><Data ss:Type="String">إيداع نقدي</Data></Cell>
+    <Cell><Data ss:Type="String">مصروفات</Data></Cell>
+    <Cell><Data ss:Type="Number">0</Data></Cell>
+    <Cell><Data ss:Type="Number">1302.01</Data></Cell>
+    <Cell><Data ss:Type="Number">0</Data></Cell>
+    <Cell />
+    <Cell><Data ss:Type="String">تسليم إيرادات فرع الإدارة الرئيسية للمشرف مدير النظام</Data></Cell>
+    <Cell><Data ss:Type="String">نقداً</Data></Cell>
+    <Cell><Data ss:Type="String">الصندوق</Data></Cell>
+    <Cell><Data ss:Type="Boolean">1</Data></Cell>
+    <Cell><Data ss:Type="String">0</Data></Cell>
+    <Cell><Data ss:Type="String">حسن علي</Data></Cell>
+    <Cell><Data ss:Type="DateTime">2026-11-07T10:41:16</Data></Cell>
+    <Cell><Data ss:Type="String">حسن علي</Data></Cell>
+    <Cell><Data ss:Type="DateTime">2026-11-07T10:42:16</Data></Cell>
+    <Cell />
+    <Cell />
+    <Cell />
+    <Cell><Data ss:Type="String">فرع ابحر الشمالية - جدة</Data></Cell>
+    <Cell />
+   </Row>
+  </Table>
+ </ss:Worksheet>
+</Workbook>

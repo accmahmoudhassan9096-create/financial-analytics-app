@@ -6,17 +6,16 @@ import plotly.express as px
 import plotly.graph_objects as go
 
 from data_processor import (
-    map_dataframe_columns,
-    clean_financial_data,
-    calculate_kpis,
-    get_monthly_summary
+    load_any_sheet,
+    is_rental_operations_sheet,
+    process_rental_sheet,
+    calculate_rental_kpis
 )
-from sample_data import generate_sample_financial_data
 
 # إعداد الصفحة
 st.set_page_config(
-    page_title="منظومة التحليل المالي الذكي",
-    page_icon="💼",
+    page_title="منظومة التحليل المالي والقرارات التنفيذية",
+    page_icon="🚗",
     layout="wide",
     initial_sidebar_state="expanded"
 )
@@ -24,7 +23,7 @@ st.set_page_config(
 # تخصيص التصميم والاتجاه (RTL) والألوان للواجهة العربية
 st.markdown("""
 <style>
-    @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap');
     
     html, body, [class*="css"], [class*="st-"] {
         font-family: 'Cairo', sans-serif !important;
@@ -41,365 +40,562 @@ st.markdown("""
     }
     
     .stMetric label {
-        font-size: 0.9rem !important;
+        font-size: 0.88rem !important;
         color: #64748b !important;
-        font-weight: 600;
+        font-weight: 700;
     }
     
     .stMetric div[data-testid="stMetricValue"] {
-        font-size: 1.6rem !important;
-        font-weight: 700;
+        font-size: 1.55rem !important;
+        font-weight: 800;
         color: #0f172a;
     }
 
-    div[data-testid="stSidebarNav"] {
-        direction: rtl;
-    }
-    
     .header-box {
-        background: linear-gradient(135deg, #1e3a8a 0%, #0284c7 100%);
+        background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 50%, #0284c7 100%);
         color: white;
-        padding: 24px;
+        padding: 22px 28px;
         border-radius: 16px;
-        margin-bottom: 24px;
+        margin-bottom: 22px;
         box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
     }
     
     .header-box h1 {
         margin: 0;
-        font-size: 1.9rem;
-        font-weight: 800;
+        font-size: 1.85rem;
+        font-weight: 900;
         color: #ffffff;
     }
     
     .header-box p {
-        margin: 8px 0 0 0;
-        color: #e0f2fe;
-        font-size: 1rem;
+        margin: 6px 0 0 0;
+        color: #bae6fd;
+        font-size: 0.98rem;
+    }
+    
+    .badge-card {
+        background: #f8fafc;
+        border-right: 4px solid #0284c7;
+        padding: 10px 14px;
+        border-radius: 8px;
+        font-size: 0.88rem;
+        color: #334155;
+        margin-bottom: 12px;
     }
 </style>
 """, unsafe_allow_html=True)
 
-# ترويسة الصفحة
+# ترويسة المنظومة
 st.markdown("""
 <div class="header-box">
-    <h1>💼 منظومة التحليل المالي ولوحة التحكم التنفيذية</h1>
-    <p>منصة مستقلة لتحليل الإيرادات، المصروفات، قائمة الدخل (P&L)، وحركة التدفقات النقدية للشركة بدقة وسهولة.</p>
+    <h1>🚗 منظومة التحليل المالي والقرارات التشغيلية اليومية</h1>
+    <p>تحليل فوري لحركات الصناديق، التحصيلات، أداء الفروع، تدقيق الخصومات، والسيولة النقدية لدعم القرار المالي.</p>
 </div>
 """, unsafe_allow_html=True)
 
-# الشريط الجانبي (تحميل البيانات والفلاتر)
+# الشريط الجانبي: رفع الملف والفلاتر
 with st.sidebar:
-    st.header("📂 مصدر البيانات")
+    st.header("📂 رفع الشيت اليومي")
     
-    base_dir = os.path.dirname(__file__) or "."
-    sample_file_path = os.path.join(base_dir, "sample_financial_data.xlsx")
-    if not os.path.exists(sample_file_path):
-        try:
-            generate_sample_financial_data(sample_file_path)
-        except Exception:
-            pass
+    sample_xml_path = os.path.join(os.path.dirname(__file__) or ".", "sample_car_rental.xml")
+    sample_xlsx_path = os.path.join(os.path.dirname(__file__) or ".", "sample_car_rental.xlsx")
 
     uploaded_file = st.file_uploader(
-        "ارفع ملف البيانات المالية (Excel أو CSV):",
-        type=["xlsx", "xls", "csv"],
-        help="الملف يمكن أن يحتوي على أعمدة: التاريخ، المبلغ، النوع (إيراد/مصروف)، التصنيف، الوصف، إلخ."
+        "ارفع ملف الشيت اليومي (Excel أو XML أو CSV):",
+        type=["xlsx", "xls", "xml", "csv"],
+        help="ارفع شيت العمليات اليومية المستخرج من نظام الشركة مباشرة."
     )
 
     use_sample = False
     if uploaded_file is None:
-        st.info("💡 يمكنك تجربة المنصة مباشرة باستخدام بيانات تجريبية واقعية.")
-        if st.button("📊 تحميل البيانات التجريبية", use_container_width=True, type="primary"):
-            st.session_state["use_sample"] = True
+        st.info("💡 يمكنك فحص المنظومة على الشيت اليومي الفعلي بنقرة زر واحدة:")
+        if st.button("📊 تشغيل الشيت اليومي الفعلي", use_container_width=True, type="primary"):
+            st.session_state["load_real_sample"] = True
 
-    if st.session_state.get("use_sample", False) and uploaded_file is None:
+    if st.session_state.get("load_real_sample", False) and uploaded_file is None:
         use_sample = True
 
-# تحميل البيانات في الذاكرة
-raw_df = None
+# تحميل البيانات
+df_raw = None
 if uploaded_file is not None:
-    st.session_state["use_sample"] = False
+    st.session_state["load_real_sample"] = False
     try:
-        if uploaded_file.name.endswith(".csv"):
-            raw_df = pd.read_csv(uploaded_file)
-        else:
-            raw_df = pd.read_excel(uploaded_file)
-        st.sidebar.success(f"تم تحميل الملف بنجاح ({len(raw_df)} سجل)")
+        df_raw = load_any_sheet(uploaded_file)
+        st.sidebar.success(f"تم تحميل الملف ({len(df_raw)} حركة)")
     except Exception as e:
         st.sidebar.error(f"خطأ أثناء قراءة الملف: {e}")
 elif use_sample:
-    raw_df = pd.read_excel(sample_file_path)
-    st.sidebar.success("يتم الآن عرض البيانات التجريبية")
+    if os.path.exists(sample_xml_path):
+        df_raw = load_any_sheet(sample_xml_path)
+    elif os.path.exists(sample_xlsx_path):
+        df_raw = load_any_sheet(sample_xlsx_path)
+    st.sidebar.success(f"يتم الآن تحليل شيت اليوم الفعلي ({len(df_raw)} حركة)")
 
-if raw_df is None:
-    st.warning("👈 الرجاء رفع ملف إكسل/CSV من الشريط الجانبي أو الضغط على 'تحميل البيانات التجريبية' للبدء.")
+if df_raw is None or df_raw.empty:
+    st.warning("👈 الرجاء رفع ملف الشيت من الشريط الجانبي أو الضغط على 'تشغيل الشيت اليومي الفعلي' للبدء.")
     st.stop()
 
-# معالجة ومطابقة الأعمدة
-_, col_map = map_dataframe_columns(raw_df)
+# معالجة الشيت
+df = process_rental_sheet(df_raw)
 
-with st.sidebar.expander("⚙️ مطابقة وتخصيص الأعمدة", expanded=False):
-    st.caption("التعرف التلقائي على الأعمدة:")
-    for std_col in ["date", "amount", "type", "category", "department", "status"]:
-        options = ["(تلقائي)"] + list(raw_df.columns)
-        current_val = col_map.get(std_col, "(تلقائي)")
-        idx = options.index(current_val) if current_val in options else 0
-        selected = st.selectbox(f"عمود {std_col}", options, index=idx, key=f"col_{std_col}")
-        if selected != "(تلقائي)":
-            col_map[std_col] = selected
-
-clean_df = clean_financial_data(raw_df, col_map)
-
-# فلاتر البحث في الشريط الجانبي
+# فلاتر الشريط الجانبي
 with st.sidebar:
     st.markdown("---")
-    st.header("🔍 فلاتر التحليل")
+    st.header("🔍 فلاتر القرار المالي")
     
-    # فلتر التواريخ
-    min_date = clean_df["Date"].min().date() if not clean_df.empty else pd.Timestamp.now().date()
-    max_date = clean_df["Date"].max().date() if not clean_df.empty else pd.Timestamp.now().date()
+    # فلتر الفروع
+    all_branches = sorted(df["Branch"].unique().tolist())
+    selected_branches = st.multiselect("الفروع:", all_branches, default=all_branches)
     
-    date_range = st.date_input(
-        "النطاق الزمني:",
-        value=(min_date, max_date),
-        min_value=min_date,
-        max_value=max_date
-    )
+    # فلتر وسيلة الدفع
+    all_payment_cats = sorted(df["Payment_Category"].unique().tolist())
+    selected_payments = st.multiselect("طريقة التحصيل:", all_payment_cats, default=all_payment_cats)
     
-    # فلتر الأقسام / مراكز التكلفة
-    all_depts = sorted(clean_df["Department"].unique().tolist())
-    selected_depts = st.multiselect("مركز التكلفة / القسم:", all_depts, default=all_depts)
+    # فلتر نوع الحركة
+    all_actions = sorted(df["Action_Type"].unique().tolist())
+    selected_actions = st.multiselect("نوع الحركة:", all_actions, default=all_actions)
     
-    # فلتر التصنيفات
-    all_cats = sorted(clean_df["Category"].unique().tolist())
-    selected_cats = st.multiselect("التصنيفات المالية:", all_cats, default=all_cats)
+    # فلتر الموظف
+    all_employees = sorted(df["Employee"].unique().tolist())
+    selected_employees = st.multiselect("الموظف:", all_employees, default=all_employees)
 
 # تطبيق الفلاتر
-filtered_df = clean_df.copy()
-if isinstance(date_range, tuple) and len(date_range) == 2:
-    start_dt, end_dt = pd.to_datetime(date_range[0]), pd.to_datetime(date_range[1]) + pd.Timedelta(days=1)
-    filtered_df = filtered_df[(filtered_df["Date"] >= start_dt) & (filtered_df["Date"] < end_dt)]
-
-if selected_depts:
-    filtered_df = filtered_df[filtered_df["Department"].isin(selected_depts)]
-
-if selected_cats:
-    filtered_df = filtered_df[filtered_df["Category"].isin(selected_cats)]
+filtered_df = df[
+    (df["Branch"].isin(selected_branches)) &
+    (df["Payment_Category"].isin(selected_payments)) &
+    (df["Action_Type"].isin(selected_actions)) &
+    (df["Employee"].isin(selected_employees))
+].copy()
 
 # حساب المؤشرات
-kpis = calculate_kpis(filtered_df)
-monthly_summary = get_monthly_summary(filtered_df)
+kpis = calculate_rental_kpis(filtered_df)
 
-# تبويبات لوحة التحكم
-tab1, tab2, tab3, tab4 = st.tabs([
-    "📈 لوحة المؤشرات والأرباح (P&L)",
-    "📊 تفصيل المصروفات والإيرادات",
-    "💧 حركة التدفقات النقدية (Cash Flow)",
-    "📑 سجل الحركات وتصدير التقارير"
+# تبويبات التحليل والقرار المالي
+tab1, tab2, tab3, tab4, tab5, tab6, tab7 = st.tabs([
+    "📈 لوحة القرار المالي اليومي",
+    "🏢 تقرير مقارنة الفروع",
+    "🔄 مصادر الإيرادات والأنشطة",
+    "⚠️ تدقيق الخصومات والفاقد المالي",
+    "💵 حركة الصناديق وتسليم المشرفين",
+    "👥 إنتاجية الموظفين والسيارات",
+    "📑 مستكشف السجلات والتصدير"
 ])
 
-# ----------------- التبويب 1: نظرة عامة و P&L -----------------
+# ----------------- التبويب 1: نظرة عامة والمؤشرات التنفيذية -----------------
 with tab1:
-    st.subheader("📌 المؤشرات المالية الرئيسية")
+    st.subheader("📌 مؤشرات السيولة والأداء المالي لليوم")
     
-    col1, col2, col3, col4 = st.columns(4)
-    with col1:
+    c1, c2, c3, c4 = st.columns(4)
+    with c1:
         st.metric(
-            label="إجمالي الإيرادات",
-            value=f"{kpis['total_revenue']:,.2f}",
-            delta=f"{kpis['tx_count']} حركة"
+            label="إجمالي المقبوضات (Inflow)",
+            value=f"{kpis['total_inflow']:,.2f} ر.س",
+            delta=f"{kpis['tx_count']} حركة مسجلة"
         )
-    with col2:
+    with c2:
         st.metric(
-            label="إجمالي المصروفات",
-            value=f"{kpis['total_expenses']:,.2f}",
+            label="إجمالي المدفوعات (Outflow)",
+            value=f"{kpis['total_outflow']:,.2f} ر.س",
             delta_color="inverse"
         )
-    with col3:
+    with c3:
         st.metric(
-            label="صافي الأرباح (P&L)",
-            value=f"{kpis['net_profit']:,.2f}",
-            delta=f"هامش {kpis['profit_margin']:.1f}%"
+            label="صافي التدفق المالي المحصل",
+            value=f"{kpis['net_cash']:,.2f} ر.س",
+            help="إجمالي المقبوضات النقدية والبنكية مطروحاً منها المصروفات والاستردادات"
         )
-    with col4:
+    with c4:
         st.metric(
-            label="صافي التدفق النقدي الفعلي",
-            value=f"{kpis['net_cash_flow']:,.2f}",
-            help="المقبوضات النقدية المحصلة فعلاً مطروحاً منها المدفوعات المسددة فعلاً"
+            label="إجمالي الخصومات الممنوحة",
+            value=f"{kpis['total_discounts']:,.2f} ر.س",
+            delta=f"{len(filtered_df[filtered_df['Discount_Amount'] > 0])} سند خصم",
+            delta_color="inverse"
         )
 
     st.markdown("---")
-    
-    # رسم بياني: اتجاه الإيرادات والمصروفات وصافي الربح
-    st.subheader("📊 مسار الإيرادات والمصروفات وصافي الربح الشهري")
-    if not monthly_summary.empty:
-        fig_trend = go.Figure()
-        
-        fig_trend.add_trace(go.Bar(
-            x=monthly_summary["YearMonth"],
-            y=monthly_summary["الإيرادات"],
-            name="الإيرادات",
-            marker_color="#10b981"
-        ))
-        
-        fig_trend.add_trace(go.Bar(
-            x=monthly_summary["YearMonth"],
-            y=monthly_summary["المصروفات"],
-            name="المصروفات",
-            marker_color="#ef4444"
-        ))
-        
-        fig_trend.add_trace(go.Scatter(
-            x=monthly_summary["YearMonth"],
-            y=monthly_summary["صافي الربح"],
-            name="صافي الربح",
-            mode="lines+markers",
-            line=dict(color="#2563eb", width=3),
-            marker=dict(size=7)
-        ))
-        
-        fig_trend.update_layout(
-            barmode="group",
-            xaxis_title="الشهر",
-            yaxis_title="المبلغ",
-            legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
-            margin=dict(l=20, r=20, t=30, b=20),
-            hovermode="x unified"
-        )
-        st.plotly_chart(fig_trend, use_container_width=True)
-    else:
-        st.info("لا توجد بيانات للفترة المحددة.")
 
-# ----------------- التبويب 2: تفصيل المصروفات والإيرادات -----------------
+    col_pay_chart, col_hourly_chart = st.columns(2)
+    with col_pay_chart:
+        st.subheader("💳 قنوات التحصيل ووسائل السداد")
+        pay_summary = filtered_df[filtered_df["قبض"] > 0].groupby("Payment_Category")["قبض"].sum().reset_index()
+        if not pay_summary.empty:
+            fig_pay = px.pie(
+                pay_summary,
+                values="قبض",
+                names="Payment_Category",
+                hole=0.45,
+                color="Payment_Category",
+                color_discrete_map={
+                    "بطاقة مدى (شبكة)": "#0284c7",
+                    "تحويل بنكي": "#10b981",
+                    "نقداً (كاش)": "#f59e0b",
+                    "تابي (تقسيط)": "#8b5cf6",
+                    "قيد محاسبي / فاتورة": "#64748b"
+                }
+            )
+            fig_pay.update_traces(textposition="inside", textinfo="percent+label")
+            fig_pay.update_layout(margin=dict(l=10, r=10, t=10, b=10))
+            st.plotly_chart(fig_pay, use_container_width=True)
+            
+            # ملخص سريع لقنوات الدفع
+            digital_total = kpis['pos_mada'] + kpis['bank_transfer'] + kpis['tabby']
+            digital_pct = (digital_total / kpis['total_inflow'] * 100) if kpis['total_inflow'] > 0 else 0
+            st.caption(f"💡 **نسبة التحصيل الرقمي (مدى + تحويلات + تابي):** `{digital_pct:.1f}%` مقابل `{100-digital_pct:.1f}%` تحصيل نقدي (كاش).")
+        else:
+            st.info("لا توجد مقبوضات في الفترة المحددة.")
+
+    with col_hourly_chart:
+        st.subheader("⏰ مسار التحصيل والمصروفات حسب ساعات اليوم")
+        hourly = filtered_df.groupby("Time_Hour")[["قبض", "صرف"]].sum().reset_index()
+        if not hourly.empty:
+            fig_hour = go.Figure()
+            fig_hour.add_trace(go.Bar(
+                x=hourly["Time_Hour"],
+                y=hourly["قبض"],
+                name="مقبوضات",
+                marker_color="#10b981"
+            ))
+            fig_hour.add_trace(go.Bar(
+                x=hourly["Time_Hour"],
+                y=hourly["صرف"],
+                name="مدفوعات",
+                marker_color="#ef4444"
+            ))
+            fig_hour.update_layout(
+                barmode="group",
+                xaxis_title="الساعة (24h)",
+                yaxis_title="المبلغ (ر.س)",
+                legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
+                margin=dict(l=10, r=10, t=20, b=10)
+            )
+            st.plotly_chart(fig_hour, use_container_width=True)
+        else:
+            st.info("لا توجد بيانات زمنية.")
+
+# ----------------- التبويب 2: تقرير مقارنة الفروع -----------------
 with tab2:
-    col_exp, col_rev = st.columns(2)
+    st.subheader("🏢 مقارنة وترتيب الفروع حسب الإيراد والنشاط")
     
-    with col_exp:
-        st.subheader("🔴 توزيع المصروفات حسب التصنيف")
-        exp_df = filtered_df[filtered_df["Type"] == "مصروف"]
-        if not exp_df.empty:
-            cat_exp = exp_df.groupby("Category")["Amount"].sum().reset_index()
-            fig_exp_pie = px.pie(
-                cat_exp,
-                values="Amount",
-                names="Category",
-                hole=0.45,
-                color_discrete_sequence=px.colors.sequential.Reds_r
-            )
-            fig_exp_pie.update_traces(textposition="inside", textinfo="percent+label")
-            fig_exp_pie.update_layout(margin=dict(l=10, r=10, t=20, b=20))
-            st.plotly_chart(fig_exp_pie, use_container_width=True)
-        else:
-            st.info("لا توجد مصروفات مسجلة.")
+    branch_agg = filtered_df.groupby("Branch").agg(
+        إجمالي_المقبوضات=("قبض", "sum"),
+        إجمالي_المدفوعات=("صرف", "sum"),
+        صافي_الفرع=("صافي_المبلغ", "sum"),
+        إجمالي_الخصومات=("Discount_Amount", "sum"),
+        الكاش_المسلم=("Handover_Amount", "sum"),
+        عدد_العمليات=("رقم السند", "count")
+    ).reset_index().sort_values(by="إجمالي_المقبوضات", ascending=False)
 
-    with col_rev:
-        st.subheader("🟢 مصادر الإيرادات حسب التصنيف")
-        rev_df = filtered_df[filtered_df["Type"] == "إيراد"]
-        if not rev_df.empty:
-            cat_rev = rev_df.groupby("Category")["Amount"].sum().reset_index()
-            fig_rev_pie = px.pie(
-                cat_rev,
-                values="Amount",
-                names="Category",
-                hole=0.45,
-                color_discrete_sequence=px.colors.sequential.Greens_r
-            )
-            fig_rev_pie.update_traces(textposition="inside", textinfo="percent+label")
-            fig_rev_pie.update_layout(margin=dict(l=10, r=10, t=20, b=20))
-            st.plotly_chart(fig_rev_pie, use_container_width=True)
-        else:
-            st.info("لا توجد إيرادات مسجلة.")
-
-    st.markdown("---")
-    st.subheader("🏢 توزيع الأداء المالي حسب الأقسام ومراكز التكلفة")
-    dept_pnl = filtered_df.groupby(["Department", "Type"])["Amount"].sum().unstack(fill_value=0.0).reset_index()
-    if "إيراد" not in dept_pnl.columns:
-        dept_pnl["إيراد"] = 0.0
-    if "مصروف" not in dept_pnl.columns:
-        dept_pnl["مصروف"] = 0.0
-    dept_pnl["الصافي"] = dept_pnl["إيراد"] - dept_pnl["مصروف"]
-
-    fig_dept = px.bar(
-        dept_pnl,
-        x="Department",
-        y=["إيراد", "مصروف"],
-        barmode="group",
-        color_discrete_map={"إيراد": "#10b981", "مصروف": "#ef4444"},
-        labels={"value": "المبلغ", "Department": "القسم / مركز التكلفة", "variable": "النوع"}
-    )
-    st.plotly_chart(fig_dept, use_container_width=True)
-
-# ----------------- التبويب 3: حركة التدفقات النقدية -----------------
-with tab3:
-    st.subheader("💧 تحليل التدفقات النقدية والسيولة الفعلية")
-    
-    col_c1, col_c2, col_c3 = st.columns(3)
-    with col_c1:
-        st.metric("المقبوضات النقدية المحصلة", f"{kpis['cash_inflow']:,.2f}")
-    with col_c2:
-        st.metric("المدفوعات النقدية المسددة", f"{kpis['cash_outflow']:,.2f}")
-    with col_c3:
-        st.metric("مستحقات معلقة للقبض (Receivables)", f"{kpis['receivables']:,.2f}")
-
-    st.markdown("---")
-    
-    st.subheader("📈 مسار التدفق النقدي التراكمي (Cumulative Cash Flow)")
-    if not monthly_summary.empty:
-        fig_cum = go.Figure()
-        fig_cum.add_trace(go.Scatter(
-            x=monthly_summary["YearMonth"],
-            y=monthly_summary["التدفق النقدي التراكمي"],
-            mode="lines+markers",
-            fill="tozeroy",
-            line=dict(color="#0ea5e9", width=3),
-            name="التراكمي"
-        ))
-        fig_cum.update_layout(
-            xaxis_title="الشهر",
-            yaxis_title="الرصيد التراكمي",
-            margin=dict(l=20, r=20, t=20, b=20)
+    col_b1, col_b2 = st.columns([3, 2])
+    with col_b1:
+        fig_branches = px.bar(
+            branch_agg,
+            x="إجمالي_المقبوضات",
+            y="Branch",
+            orientation="h",
+            color="إجمالي_المقبوضات",
+            color_continuous_scale="Blues",
+            labels={"إجمالي_المقبوضات": "المقبوضات (ر.س)", "Branch": "الفرع"},
+            title="ترتيب الفروع حسب حجم التحصيل"
         )
-        st.plotly_chart(fig_cum, use_container_width=True)
-    else:
-        st.info("لا توجد بيانات كافية لحساب التدفق التراكمي.")
+        fig_branches.update_layout(yaxis=dict(autorange="reversed"), margin=dict(l=10, r=10, t=30, b=10))
+        st.plotly_chart(fig_branches, use_container_width=True)
 
-# ----------------- التبويب 4: سجل الحركات وتصدير التقارير -----------------
-with tab4:
-    st.subheader("📑 جدول الحركات المالية المفصلة")
+    with col_b2:
+        # تفصيل طرق الدفع لكل فرع
+        branch_pay = filtered_df[filtered_df["قبض"] > 0].groupby(["Branch", "Payment_Category"])["قبض"].sum().reset_index()
+        fig_b_pay = px.bar(
+            branch_pay,
+            x="Branch",
+            y="قبض",
+            color="Payment_Category",
+            title="قنوات التحصيل بكل فرع",
+            labels={"قبض": "المبلغ (ر.س)", "Branch": "الفرع", "Payment_Category": "القناة"}
+        )
+        fig_b_pay.update_layout(margin=dict(l=10, r=10, t=30, b=10), xaxis_tickangle=-45)
+        st.plotly_chart(fig_b_pay, use_container_width=True)
+
+    st.markdown("#### 📋 جدول تفصيل الأداء المالي لكل فرع")
+    st.dataframe(
+        branch_agg.rename(columns={
+            "Branch": "اسم الفرع",
+            "إجمالي_المقبوضات": "إجمالي المقبوضات (ر.س)",
+            "إجمالي_المدفوعات": "إجمالي المدفوعات (ر.س)",
+            "صافي_الفرع": "صافي الفرع (ر.س)",
+            "إجمالي_الخصومات": "الخصومات الممنوحة (ر.س)",
+            "الكاش_المسلم": "الكاش المسلم للمشرفين (ر.س)",
+            "عدد_العمليات": "عدد الحركات"
+        }).style.format({
+            "إجمالي المقبوضات (ر.س)": "{:,.2f}",
+            "إجمالي المدفوعات (ر.س)": "{:,.2f}",
+            "صافي الفرع (ر.س)": "{:,.2f}",
+            "الخصومات الممنوحة (ر.س)": "{:,.2f}",
+            "الكاش المسلم للمشرفين (ر.س)": "{:,.2f}",
+            "عدد الحركات": "{:d}"
+        }),
+        use_container_width=True,
+        hide_index=True
+    )
+
+# ----------------- التبويب 3: مصادر الإيرادات والأنشطة -----------------
+with tab3:
+    st.subheader("🔄 تحليل أنشطة التأجير وتوزيع مصادر الدخل")
     
-    # أزرار التصدير
-    col_d1, col_d2 = st.columns([1, 4])
-    with col_d1:
-        # تصدير إلى إكسل
+    col_act1, col_act2 = st.columns(2)
+    with col_act1:
+        action_inflow = filtered_df[filtered_df["قبض"] > 0].groupby("Action_Type")["قبض"].sum().reset_index().sort_values(by="قبض", ascending=False)
+        fig_act = px.pie(
+            action_inflow,
+            values="قبض",
+            names="Action_Type",
+            hole=0.4,
+            title="مساهمة كل نشاط تشغيلي في الإيرادات",
+            color_discrete_sequence=px.colors.sequential.Teal
+        )
+        st.plotly_chart(fig_act, use_container_width=True)
+
+    with col_act2:
+        action_counts = filtered_df["Action_Type"].value_counts().reset_index()
+        action_counts.columns = ["Action_Type", "Count"]
+        fig_act_cnt = px.bar(
+            action_counts.head(10),
+            x="Count",
+            y="Action_Type",
+            orientation="h",
+            title="أكثر الحركات تكراراً (عدد العمليات)",
+            color="Count",
+            color_continuous_scale="Viridis",
+            labels={"Count": "عدد الحركات", "Action_Type": "نوع الحركة"}
+        )
+        fig_act_cnt.update_layout(yaxis=dict(autorange="reversed"))
+        st.plotly_chart(fig_act_cnt, use_container_width=True)
+
+    # تحليل العقود الملغاة
+    cancel_df = filtered_df[filtered_df["Action_Type"].str.contains("إلغاء|الغاء", case=False, na=False)]
+    if not cancel_df.empty:
+        st.markdown(f"#### ⚠️ تنبيه العقود الملغاة ({len(cancel_df)} عقد ملغي اليوم)")
+        st.dataframe(
+            cancel_df[["رقم السند", "Branch", "اسم العميل", "Plate", "رقم العقد", "البــيـان", "Employee"]].rename(columns={
+                "رقم السند": "رقم السند",
+                "Branch": "الفرع",
+                "اسم العميل": "العميل",
+                "Plate": "رقم اللوحة",
+                "رقم العقد": "العقد",
+                "البــيـان": "سبب الإلغاء والبيان",
+                "Employee": "الموظف"
+            }),
+            use_container_width=True,
+            hide_index=True
+        )
+
+# ----------------- التبويب 4: تدقيق الخصومات والفاقد المالي -----------------
+with tab4:
+    st.subheader("⚠️ تدقيق وضبط الخصومات (Discounts Audit)")
+    
+    disc_df = filtered_df[filtered_df["Discount_Amount"] > 0]
+    total_disc = disc_df["Discount_Amount"].sum()
+    
+    cd1, cd2, cd3 = st.columns(3)
+    with cd1:
+        st.metric("إجمالي مبالغ الخصم الممنوحة", f"{total_disc:,.2f} ر.س")
+    with cd2:
+        st.metric("عدد سندات الخصم", f"{len(disc_df)} سند")
+    with cd3:
+        disc_ratio = (total_disc / kpis["total_inflow"] * 100) if kpis["total_inflow"] > 0 else 0
+        st.metric("نسبة الخصم من إجمالي التحصيل", f"{disc_ratio:.2f}%")
+
+    st.markdown("---")
+    
+    col_disc_b, col_disc_emp = st.columns(2)
+    with col_disc_b:
+        st.markdown("##### 🏢 الفروع الأكثر منحاً للخصومات")
+        b_disc = disc_df.groupby("Branch")["Discount_Amount"].sum().reset_index().sort_values(by="Discount_Amount", ascending=False)
+        fig_b_disc = px.bar(
+            b_disc.head(8),
+            x="Discount_Amount",
+            y="Branch",
+            orientation="h",
+            color="Discount_Amount",
+            color_continuous_scale="Reds",
+            labels={"Discount_Amount": "مبلغ الخصم (ر.س)", "Branch": "الفرع"}
+        )
+        fig_b_disc.update_layout(yaxis=dict(autorange="reversed"))
+        st.plotly_chart(fig_b_disc, use_container_width=True)
+
+    with col_disc_emp:
+        st.markdown("##### 👤 الموظفون الأكثر تسجيلاً لسندات الخصم")
+        emp_disc = disc_df.groupby("Employee")["Discount_Amount"].sum().reset_index().sort_values(by="Discount_Amount", ascending=False)
+        fig_emp_disc = px.bar(
+            emp_disc.head(8),
+            x="Discount_Amount",
+            y="Employee",
+            orientation="h",
+            color="Discount_Amount",
+            color_continuous_scale="Purples",
+            labels={"Discount_Amount": "مبلغ الخصم (ر.س)", "Employee": "الموظف"}
+        )
+        fig_emp_disc.update_layout(yaxis=dict(autorange="reversed"))
+        st.plotly_chart(fig_emp_disc, use_container_width=True)
+
+    st.markdown("##### 📋 تفاصيل سندات الخصم المسجلة")
+    st.dataframe(
+        disc_df[["رقم السند", "Branch", "اسم العميل", "Plate", "Discount_Amount", "البــيـان", "Employee"]].rename(columns={
+            "رقم السند": "السند",
+            "Branch": "الفرع",
+            "اسم العميل": "العميل",
+            "Plate": "اللوحة",
+            "Discount_Amount": "قيمة الخصم (ر.س)",
+            "البــيـان": "مبرر وتفاصيل الخصم",
+            "Employee": "الموظف"
+        }).style.format({"قيمة الخصم (ر.س)": "{:,.2f}"}),
+        use_container_width=True,
+        hide_index=True
+    )
+
+# ----------------- التبويب 5: حركة الصناديق وتسليم المشرفين -----------------
+with tab5:
+    st.subheader("💵 تدقيق حركة الكاش وتسليمات المشرفين")
+    
+    handovers_df = filtered_df[filtered_df["Handover_Amount"] > 0]
+    total_handovers = handovers_df["Handover_Amount"].sum()
+    total_cash_collected = filtered_df[filtered_df["Payment_Category"] == "نقداً (كاش)"]["قبض"].sum()
+    cash_in_branches = total_cash_collected - total_handovers
+
+    c_c1, c_c2, c_c3 = st.columns(3)
+    with c_c1:
+        st.metric("إجمالي الكاش المحصل من العملاء", f"{total_cash_collected:,.2f} ر.س")
+    with c_c2:
+        st.metric("إجمالي الكاش المسلم للمشرفين", f"{total_handovers:,.2f} ر.س")
+    with c_c3:
+        st.metric("المتبقي في صناديق الفروع", f"{cash_in_branches:,.2f} ر.س", help="الفارق بين الكاش المستلم من العملاء والكاش المودع للمشرفين")
+
+    st.markdown("---")
+    
+    st.markdown("##### 📋 سندات إيداع وتسليم الكاش للمشرفين")
+    if not handovers_df.empty:
+        sup_agg = handovers_df.groupby("Supervisor_Name")["Handover_Amount"].sum().reset_index()
+        fig_sup = px.bar(
+            sup_agg,
+            x="Supervisor_Name",
+            y="Handover_Amount",
+            color="Supervisor_Name",
+            title="المبالغ المسلمة لكل مشرف",
+            labels={"Handover_Amount": "المبلغ المسلم (ر.س)", "Supervisor_Name": "اسم المشرف"}
+        )
+        st.plotly_chart(fig_sup, use_container_width=True)
+
+        st.dataframe(
+            handovers_df[["رقم السند", "Branch", "Supervisor_Name", "Handover_Amount", "البــيـان", "Employee"]].rename(columns={
+                "رقم السند": "السند",
+                "Branch": "فرع التسليم",
+                "Supervisor_Name": "المشرف المستلم",
+                "Handover_Amount": "المبلغ المسلم (ر.س)",
+                "البــيـان": "البيان والتفاصيل",
+                "Employee": "الموظف المسلم"
+            }).style.format({"المبلغ المسلم (ر.س)": "{:,.2f}"}),
+            use_container_width=True,
+            hide_index=True
+        )
+    else:
+        st.info("لا توجد حركات تسليم كاش للمشرفين في البيانات المحددة.")
+
+# ----------------- التبويب 6: إنتاجية الموظفين والسيارات -----------------
+with tab6:
+    col_emp_tab, col_car_tab = st.columns(2)
+    
+    with col_emp_tab:
+        st.subheader("👥 تصنيف الموظفين حسب قيمة التحصيل")
+        emp_summary = filtered_df[filtered_df["قبض"] > 0].groupby("Employee")["قبض"].sum().reset_index().sort_values(by="قبض", ascending=False)
+        fig_emp = px.bar(
+            emp_summary.head(10),
+            x="قبض",
+            y="Employee",
+            orientation="h",
+            color="قبض",
+            color_continuous_scale="Blues",
+            labels={"قبض": "التحصيل (ر.س)", "Employee": "الموظف"}
+        )
+        fig_emp.update_layout(yaxis=dict(autorange="reversed"))
+        st.plotly_chart(fig_emp, use_container_width=True)
+
+    with col_car_tab:
+        st.subheader("🚗 أعلى السيارات تحقيقاً للدخل")
+        plate_summary = filtered_df[(filtered_df["Plate"] != "-") & (filtered_df["قبض"] > 0)].groupby("Plate")["قبض"].sum().reset_index().sort_values(by="قبض", ascending=False)
+        fig_car = px.bar(
+            plate_summary.head(10),
+            x="قبض",
+            y="Plate",
+            orientation="h",
+            color="قبض",
+            color_continuous_scale="Greens",
+            labels={"قبض": "الإيراد (ر.س)", "Plate": "رقم اللوحة"}
+        )
+        fig_car.update_layout(yaxis=dict(autorange="reversed"))
+        st.plotly_chart(fig_car, use_container_width=True)
+
+    # كشف صدمات وإصلاحات السيارات
+    repairs_df = filtered_df[filtered_df["Action_Type"].str.contains("إصلاح|اصلاح|صدم|شمعة|رفرف|صدام", case=False, na=False)]
+    if not repairs_df.empty:
+        st.markdown(f"#### 🛠️ كشف تكاليف الصدمات والإصلاحات المقيدة اليوم ({len(repairs_df)} حالة)")
+        st.dataframe(
+            repairs_df[["رقم السند", "Branch", "Plate", "اسم العميل", "البــيـان", "قبض", "Employee"]].rename(columns={
+                "رقم السند": "السند",
+                "Branch": "الفرع",
+                "Plate": "اللوحة",
+                "اسم العميل": "العميل",
+                "البــيـان": "وصف التلف / الصدمة",
+                "قبض": "المبلغ المحصل (ر.س)",
+                "Employee": "الموظف"
+            }),
+            use_container_width=True,
+            hide_index=True
+        )
+
+# ----------------- التبويب 7: مستكشف السجلات والتصدير -----------------
+with tab7:
+    st.subheader("📑 جدول الحركات المالية وتصدير التقارير التنفيذية")
+    
+    col_exp_btn, _ = st.columns([1, 4])
+    with col_exp_btn:
         output = io.BytesIO()
         with pd.ExcelWriter(output, engine="xlsxwriter") as writer:
-            filtered_df.to_excel(writer, index=False, sheet_name="Financial_Data")
-            monthly_summary.to_excel(writer, index=False, sheet_name="Monthly_Summary")
+            filtered_df.to_excel(writer, index=False, sheet_name="Daily_Operations")
+            branch_agg.to_excel(writer, index=False, sheet_name="Branch_Performance")
         excel_data = output.getvalue()
         
         st.download_button(
-            label="📥 تصدير التقرير إلى Excel",
+            label="📥 تصدير التقرير التحليلي الكامل إلى Excel",
             data=excel_data,
-            file_name="تقرير_التحليل_المالي.xlsx",
+            file_name="تقرير_العمليات_المالية_اليومي.xlsx",
             mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
             type="primary"
         )
         
-    table_df = filtered_df[[
-        "Date", "Type", "Category", "Amount", "Description", "Department", "Status"
-    ]].copy()
-    table_df["Date"] = table_df["Date"].dt.strftime("%Y-%m-%d")
-    table_df["Amount"] = table_df["Amount"].apply(lambda x: f"{x:,.2f}")
+    display_cols = [
+        "رقم السند", "Date", "Branch", "Action_Type", "Payment_Category",
+        "قبض", "صرف", "Plate", "اسم العميل", "البــيـان", "Employee"
+    ]
+    avail_cols = [c for c in display_cols if c in filtered_df.columns]
     
+    table_view = filtered_df[avail_cols].copy()
+    if "Date" in table_view.columns:
+        table_view["Date"] = table_view["Date"].dt.strftime("%Y-%m-%d %H:%M")
+        
     st.dataframe(
-        table_df.rename(columns={
-            "Date": "التاريخ",
-            "Type": "نوع الحركة",
-            "Category": "التصنيف",
-            "Amount": "المبلغ",
-            "Description": "الوصف والبيان",
-            "Department": "مركز التكلفة / القسم",
-            "Status": "الحالة"
+        table_view.rename(columns={
+            "رقم السند": "رقم السند",
+            "Date": "التاريخ والوقت",
+            "Branch": "الفرع",
+            "Action_Type": "نوع الحركة",
+            "Payment_Category": "وسيلة التحصيل",
+            "قبض": "مقبوضات",
+            "صرف": "مدفوعات",
+            "Plate": "اللوحة",
+            "اسم العميل": "العميل",
+            "البــيـان": "البيان والتفاصيل",
+            "Employee": "الموظف"
+        }).style.format({
+            "مقبوضات": "{:,.2f}",
+            "مدفوعات": "{:,.2f}"
         }),
         use_container_width=True,
         hide_index=True
