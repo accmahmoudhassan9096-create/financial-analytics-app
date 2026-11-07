@@ -988,6 +988,10 @@
           <i class="fa-solid fa-arrows-rotate"></i>
           <span>جلب من Supabase</span>
         </button>
+        <button class="btn-outline-white" style="background: rgba(16, 185, 129, 0.25); border-color: rgba(16, 185, 129, 0.5); color: #ffffff;" onclick="generateDailyClosingPDF()" title="توليد وطباعة تقرير الإقفال المالي اليومي الرسمي">
+          <i class="fa-solid fa-file-pdf"></i>
+          <span>تقرير الإقفال PDF</span>
+        </button>
         <button class="btn-glow" onclick="triggerFileUpload()">
           <i class="fa-solid fa-file-excel"></i>
           <span>رفع الشيت اليومي</span>
@@ -1413,6 +1417,86 @@
         </div>
       </div> <!-- End #section-forecast -->
 
+      <!-- ================= DISCOUNTS AUDIT SECTION ================= -->
+      <div id="section-discounts" style="display: none; flex-direction: column; gap: 20px;">
+        <div style="background: #fff; padding: 20px 24px; border-radius: 16px; border: 1px solid var(--border-color); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px;">
+          <div>
+            <h2 style="font-size: 1.3rem; font-weight: 800; color: #0f172a; display: flex; align-items: center; gap: 10px;">
+              <i class="fa-solid fa-tags" style="color: #ef4444;"></i>
+              <span>نظام تدقيق الخصومات والفاقد المالي (Discounts & Leakage Audit)</span>
+            </h2>
+            <p style="font-size: 0.88rem; color: #64748b; margin-top: 4px;">رصد الخصومات الاستثنائية، سقف الصلاحيات لكل موظف، وحماية أرباح الشركة من الهدر</p>
+          </div>
+          <span style="background: #fef2f2; border: 1px solid #fecaca; color: #ef4444; padding: 6px 14px; border-radius: 20px; font-weight: 700; font-size: 0.85rem;" id="audit-alert-badge">
+            <i class="fa-solid fa-triangle-exclamation"></i> تدقيق الخصومات نشط
+          </span>
+        </div>
+
+        <!-- Discounts 4 KPI Cards -->
+        <div class="compare-card-grid">
+          <div class="kpi-card">
+            <div class="kpi-header">
+              <span class="kpi-title">إجمالي الخصومات الممنوحة</span>
+              <div class="kpi-icon-badge badge-expense"><i class="fa-solid fa-hand-holding-dollar"></i></div>
+            </div>
+            <div class="kpi-value" id="audit-total-disc">0.00 ر.س</div>
+            <div class="kpi-delta negative" id="audit-disc-rate">0% من الإيرادات</div>
+            <div style="font-size: 0.75rem; color: #94a3b8; margin-top: 6px;">السقف المستهدف المسموح به: أقل من 5%</div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-header">
+              <span class="kpi-title">عدد سندات الخصم</span>
+              <div class="kpi-icon-badge badge-margin"><i class="fa-solid fa-receipt"></i></div>
+            </div>
+            <div class="kpi-value" id="audit-disc-count">0 سند</div>
+            <div class="kpi-delta" id="audit-disc-avg">متوسط: 0 ر.س / سند</div>
+            <div style="font-size: 0.75rem; color: #94a3b8; margin-top: 6px;">يشمل سندات عروض وجبر كسور</div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-header">
+              <span class="kpi-title">خصومات استثنائية (+100 ر.س)</span>
+              <div class="kpi-icon-badge badge-expense" style="background:#fff1f2; color:#e11d48;"><i class="fa-solid fa-triangle-exclamation"></i></div>
+            </div>
+            <div class="kpi-value" id="audit-high-disc-count">0 حالة</div>
+            <div class="kpi-delta negative">تتطلب مراجعة واعتماد الإدارة</div>
+            <div style="font-size: 0.75rem; color: #94a3b8; margin-top: 6px;">خصومات VIP وتوازن تتجاوز 100 ر.س</div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-header">
+              <span class="kpi-title">أعلى فرع في الخصم</span>
+              <div class="kpi-icon-badge badge-revenue"><i class="fa-solid fa-building-circle-exclamation"></i></div>
+            </div>
+            <div class="kpi-value" id="audit-top-branch" style="font-size: 1.3rem;">-</div>
+            <div class="kpi-delta" id="audit-top-branch-val">0 ر.س</div>
+            <div style="font-size: 0.75rem; color: #94a3b8; margin-top: 6px;">أعلى فرع منح خصومات اليوم</div>
+          </div>
+        </div>
+
+        <!-- Charts: Discounts by Branch & Discounts by Employee -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+          <div class="dashboard-card">
+            <div class="card-title-row">
+              <h3><i class="fa-solid fa-building"></i> <span>توزيع الخصومات حسب الفروع (ر.س)</span></h3>
+            </div>
+            <div style="position: relative; height: 260px;">
+              <canvas id="discountsBranchChart"></canvas>
+            </div>
+          </div>
+
+          <div class="dashboard-card">
+            <div class="card-title-row">
+              <h3><i class="fa-solid fa-user-tie"></i> <span>أعلى الموظفين تسجيلاً لسندات الخصم</span></h3>
+            </div>
+            <div style="position: relative; height: 260px;">
+              <canvas id="discountsEmployeeChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div> <!-- End #section-discounts -->
+
       <!-- Live Detailed Data Table Container -->
       <div class="table-container" id="operations-table-section">
         <div class="card-title-row">
@@ -1456,6 +1540,8 @@
   let branchCompareChartInstance = null;
   let paymentMixCompareChartInstance = null;
   let predictiveChartInstance = null;
+  let discBranchChartInstance = null;
+  let discEmployeeChartInstance = null;
   let currentCompareMode = 'dod';
 
   // Initialize
@@ -1464,7 +1550,7 @@
     loadDefaultData();
   });
 
-  // Switch Sections (Dashboard, Comparisons, Forecast, Table)
+  // Switch Sections (Dashboard, Comparisons, Forecast, Discounts, Table)
   function switchSection(section, element) {
     document.querySelectorAll('.sidebar-item').forEach(el => el.classList.remove('active'));
     if (element) {
@@ -1474,12 +1560,14 @@
     const secDash = document.getElementById('section-dashboard');
     const secComp = document.getElementById('section-comparisons');
     const secFc = document.getElementById('section-forecast');
+    const secDisc = document.getElementById('section-discounts');
     const tableSec = document.getElementById('operations-table-section');
 
     // Reset visibility
     secDash.style.display = 'none';
     secComp.style.display = 'none';
     secFc.style.display = 'none';
+    secDisc.style.display = 'none';
 
     if (section === 'dashboard') {
       secDash.style.display = 'block';
@@ -1498,7 +1586,13 @@
       document.getElementById('hero-subtitle').innerText = 'توقع إيرادات الشهر، واستمرار تمديدات العقود، ومحاكي السيناريوهات الذكي';
       renderForecastView();
       window.scrollTo({ top: 0, behavior: 'smooth' });
-    } else if (section === 'table' || section === 'branches' || section === 'discounts' || section === 'debts') {
+    } else if (section === 'discounts') {
+      secDisc.style.display = 'flex';
+      document.getElementById('hero-title').innerText = 'نظام تدقيق الخصومات والفاقد المالي';
+      document.getElementById('hero-subtitle').innerText = 'كشف الخصومات الاستثنائية، سقف الصلاحيات لكل موظف، وحماية أرباح الشركة';
+      renderDiscountsAuditView();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else if (section === 'table' || section === 'branches' || section === 'debts') {
       secDash.style.display = 'block';
       tableSec.scrollIntoView({ behavior: 'smooth' });
     } else {
@@ -1741,6 +1835,299 @@
     document.getElementById('sim-outcome-monthly').innerText = `+${totalMonthlyGain.toLocaleString('en-US')} ر.س`;
     document.getElementById('sim-outcome-yearly').innerText = `+${totalYearlyGain.toLocaleString('en-US')} ر.س`;
     document.getElementById('sim-outcome-margin').innerText = `+${marginBoost}%`;
+  }
+
+  // ===================== DISCOUNTS & LEAKAGE AUDIT ENGINE =====================
+  function renderDiscountsAuditView() {
+    let totalDisc = 0;
+    let discCount = 0;
+    let highDiscCount = 0;
+    let totalInflow = 0;
+    const branchDiscs = {};
+    const employeeDiscs = {};
+
+    globalData.forEach(r => {
+      const inVal = parseFloat(String(r['قبض'] || 0).replace(/[^\d.-]/g, '')) || 0;
+      const outVal = parseFloat(String(r['صرف'] || 0).replace(/[^\d.-]/g, '')) || 0;
+      totalInflow += inVal;
+
+      const note = String(r['البــيـان'] || '');
+      const action = String(r['نوع الحركة'] || '');
+      let discVal = 0;
+      if (action.includes('خصم') || note.includes('خصم')) {
+        const match = note.match(/بقيمة\s*\(?([\d,.]+)\)?/);
+        if (match) {
+          discVal = parseFloat(match[1].replace(/,/g, '')) || 0;
+        } else if (outVal > 0) {
+          discVal = outVal;
+        }
+      }
+
+      if (discVal > 0) {
+        totalDisc += discVal;
+        discCount++;
+        if (discVal >= 100) highDiscCount++;
+
+        const b = String(r['اسم الفرع'] || r['الفرع'] || 'عام').trim();
+        branchDiscs[b] = (branchDiscs[b] || 0) + discVal;
+
+        const emp = String(r['أضيف بواسطة'] || 'عام').split('SysVR')[0].trim();
+        employeeDiscs[emp] = (employeeDiscs[emp] || 0) + discVal;
+      }
+    });
+
+    const rate = totalInflow > 0 ? (totalDisc / totalInflow * 100) : 0;
+    const avgDisc = discCount > 0 ? (totalDisc / discCount) : 0;
+    const topBranch = Object.entries(branchDiscs).sort((a,b) => b[1] - a[1])[0] || ['-', 0];
+
+    document.getElementById('audit-total-disc').innerText = totalDisc.toLocaleString('en-US', { maximumFractionDigits: 2 }) + ' ر.س';
+    document.getElementById('audit-disc-rate').innerText = rate.toFixed(1) + '% من الإيرادات';
+    document.getElementById('audit-disc-count').innerText = discCount + ' سند';
+    document.getElementById('audit-disc-avg').innerText = 'متوسط: ' + avgDisc.toFixed(1) + ' ر.س / سند';
+    document.getElementById('audit-high-disc-count').innerText = highDiscCount + ' حالة';
+    document.getElementById('audit-top-branch').innerText = topBranch[0];
+    document.getElementById('audit-top-branch-val').innerText = topBranch[1].toLocaleString('en-US') + ' ر.س';
+
+    // Chart: Discounts by Branch
+    const sortedBranches = Object.entries(branchDiscs).sort((a,b) => b[1] - a[1]).slice(0, 8);
+    const ctxB = document.getElementById('discountsBranchChart').getContext('2d');
+    if (discBranchChartInstance) discBranchChartInstance.destroy();
+    discBranchChartInstance = new Chart(ctxB, {
+      type: 'bar',
+      data: {
+        labels: sortedBranches.map(s => s[0]),
+        datasets: [{
+          label: 'مبالغ الخصومات',
+          data: sortedBranches.map(s => s[1]),
+          backgroundColor: '#ef4444',
+          borderRadius: 6
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: { x: { grid: { display: false } }, y: { ticks: { callback: v => v.toLocaleString() } } }
+      }
+    });
+
+    // Chart: Discounts by Employee
+    const sortedEmps = Object.entries(employeeDiscs).sort((a,b) => b[1] - a[1]).slice(0, 8);
+    const ctxE = document.getElementById('discountsEmployeeChart').getContext('2d');
+    if (discEmployeeChartInstance) discEmployeeChartInstance.destroy();
+    discEmployeeChartInstance = new Chart(ctxE, {
+      type: 'bar',
+      data: {
+        labels: sortedEmps.map(s => s[0]),
+        datasets: [{
+          label: 'مبالغ الخصومات',
+          data: sortedEmps.map(s => s[1]),
+          backgroundColor: '#8b5cf6',
+          borderRadius: 6
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: { x: { grid: { display: false } }, y: { ticks: { callback: v => v.toLocaleString() } } }
+      }
+    });
+  }
+
+  // ===================== OFFICIAL DAILY CLOSING PDF REPORT =====================
+  function generateDailyClosingPDF() {
+    if (!globalData || globalData.length === 0) {
+      alert('لا توجد بيانات متاحة للإقفال المالي. يرجى رفع الشيت اليومي أولاً.');
+      return;
+    }
+
+    let totalInflow = 0;
+    let totalOutflow = 0;
+    let madaVal = 0;
+    let bankVal = 0;
+    let cashVal = 0;
+    let tabbyVal = 0;
+    let totalDiscounts = 0;
+    const branchSummary = {};
+    const handovers = [];
+
+    globalData.forEach(r => {
+      const inVal = parseFloat(String(r['قبض'] || 0).replace(/[^\d.-]/g, '')) || 0;
+      const outVal = parseFloat(String(r['صرف'] || 0).replace(/[^\d.-]/g, '')) || 0;
+      totalInflow += inVal;
+      totalOutflow += outVal;
+
+      const payStr = (String(r['طريقة الدفع'] || '') + ' ' + String(r['نوع العملية'] || '') + ' ' + String(r['من حساب'] || '')).toLowerCase();
+      if (payStr.includes('مدى') || payStr.includes('شبكة') || payStr.includes('بطاقة')) madaVal += inVal;
+      else if (payStr.includes('تحويل') || payStr.includes('الراجحى') || payStr.includes('بنك')) bankVal += inVal;
+      else if (payStr.includes('تابي')) tabbyVal += inVal;
+      else if (payStr.includes('نقد') || payStr.includes('كاش')) cashVal += inVal;
+
+      const note = String(r['البــيـان'] || '');
+      const action = String(r['نوع الحركة'] || '');
+      if (action.includes('خصم') || note.includes('خصم')) {
+        const m = note.match(/بقيمة\s*\(?([\d,.]+)\)?/);
+        totalDiscounts += m ? (parseFloat(m[1].replace(/,/g, '')) || 0) : outVal;
+      }
+
+      if (action.includes('إيداع نقدي') || note.includes('تسليم')) {
+        const m = note.match(/للمشرف\s+([^سند]+?)(?:\s+سند|\s*$|\s*للمراقبة)/);
+        handovers.push({
+          branch: r['اسم الفرع'] || 'عام',
+          supervisor: m ? m[1].trim() : 'المشرف',
+          amount: outVal,
+          user: String(r['أضيف بواسطة'] || '').split('SysVR')[0].trim(),
+          voucher: r['رقم السند'] || '-'
+        });
+      }
+
+      const b = String(r['اسم الفرع'] || r['الفرع'] || 'عام').trim();
+      if (!branchSummary[b]) branchSummary[b] = { in: 0, out: 0, count: 0 };
+      branchSummary[b].in += inVal;
+      branchSummary[b].out += outVal;
+      branchSummary[b].count++;
+    });
+
+    const netCash = totalInflow - totalOutflow;
+    const printWindow = window.open('', '_blank');
+    const todayStr = new Date().toISOString().split('T')[0];
+
+    const branchRowsHTML = Object.entries(branchSummary).map(([bName, bData]) => `
+      <tr>
+        <td style="font-weight:bold;">${bName}</td>
+        <td>${bData.count}</td>
+        <td style="color:#15803d; font-weight:bold;">${bData.in.toLocaleString('en-US', {maximumFractionDigits:2})} ر.س</td>
+        <td style="color:#b91c1c;">${bData.out.toLocaleString('en-US', {maximumFractionDigits:2})} ر.س</td>
+        <td style="font-weight:bold;">${(bData.in - bData.out).toLocaleString('en-US', {maximumFractionDigits:2})} ر.س</td>
+      </tr>
+    `).join('');
+
+    const handoversHTML = handovers.length > 0 ? handovers.map(h => `
+      <tr>
+        <td>#${h.voucher}</td>
+        <td>${h.branch}</td>
+        <td style="font-weight:bold; color:#0369a1;">${h.supervisor}</td>
+        <td style="font-weight:bold;">${h.amount.toLocaleString('en-US', {maximumFractionDigits:2})} ر.س</td>
+        <td>${h.user}</td>
+        <td style="border-bottom:1px dashed #94a3b8; width:120px;"></td>
+      </tr>
+    `).join('') : '<tr><td colspan="6" style="text-align:center; color:#64748b;">لا توجد حركات تسليم كاش مسجلة</td></tr>';
+
+    printWindow.document.write(`
+      <!DOCTYPE html>
+      <html lang="ar" dir="rtl">
+      <head>
+        <meta charset="UTF-8">
+        <title>محضر الإقفال المالي اليومي - ${todayStr}</title>
+        <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+        <style>
+          body { font-family: 'Cairo', sans-serif; direction: rtl; padding: 24px; color: #0f172a; margin: 0; }
+          .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 3px double #0284c7; padding-bottom: 14px; margin-bottom: 20px; }
+          .title-area h1 { margin: 0; font-size: 20px; color: #0f172a; font-weight: 900; }
+          .title-area p { margin: 4px 0 0; color: #64748b; font-size: 13px; font-weight: 700; }
+          .kpi-table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+          .kpi-table td { border: 1px solid #cbd5e1; padding: 10px 14px; font-size: 13px; }
+          .kpi-label { background: #f8fafc; font-weight: bold; width: 25%; }
+          .kpi-val { font-weight: 800; font-size: 15px; color: #0284c7; }
+          table.data { width: 100%; border-collapse: collapse; margin-bottom: 24px; font-size: 12px; }
+          table.data th { background: #0f172a; color: white; padding: 8px 10px; font-size: 12px; border: 1px solid #0f172a; }
+          table.data td { border: 1px solid #cbd5e1; padding: 8px 10px; text-align: center; }
+          .section-title { font-size: 14px; font-weight: 800; color: #1e3a8a; margin: 18px 0 8px; border-right: 4px solid #0284c7; padding-right: 8px; }
+          .signatures { display: flex; justify-content: space-between; margin-top: 40px; padding-top: 20px; page-break-inside: avoid; }
+          .sig-box { width: 22%; text-align: center; border-top: 1px solid #0f172a; padding-top: 8px; font-size: 13px; font-weight: bold; }
+          @media print { body { padding: 0; } .btn-print { display: none; } }
+        </style>
+      </head>
+      <body>
+        <div style="text-align: left; margin-bottom: 10px;">
+          <button class="btn-print" onclick="window.print()" style="background:#0284c7; color:#fff; border:none; padding:8px 20px; border-radius:6px; cursor:pointer; font-family:'Cairo'; font-weight:bold; font-size:14px;">🖨️ طباعة التقرير (Print PDF)</button>
+        </div>
+
+        <div class="header">
+          <div class="title-area">
+            <h1>شركة تأجير السيارات - الإدارة المالية</h1>
+            <p>محضر الإقفال المالي وحركة الصناديق والتحصيل اليومي</p>
+          </div>
+          <div style="text-align: left; font-size: 12px; line-height: 1.6;">
+            <div><strong>تاريخ الإقفال:</strong> ${todayStr}</div>
+            <div><strong>مسؤول الإقفال:</strong> محمود حسن (مدير النظام)</div>
+            <div><strong>إجمالي السجلات:</strong> ${globalData.length} حركة</div>
+          </div>
+        </div>
+
+        <div class="section-title">أولاً: ملخص حركة السيولة والتحصيلات النقدية والبنكية</div>
+        <table class="kpi-table">
+          <tr>
+            <td class="kpi-label">إجمالي المقبوضات (Inflow):</td>
+            <td class="kpi-val" style="color:#15803d;">${totalInflow.toLocaleString('en-US', {maximumFractionDigits:2})} ر.س</td>
+            <td class="kpi-label">إجمالي المدفوعات (Outflow):</td>
+            <td class="kpi-val" style="color:#b91c1c;">${totalOutflow.toLocaleString('en-US', {maximumFractionDigits:2})} ر.س</td>
+          </tr>
+          <tr>
+            <td class="kpi-label">صافي النقدية والسيولة اليومية:</td>
+            <td class="kpi-val">${netCash.toLocaleString('en-US', {maximumFractionDigits:2})} ر.س</td>
+            <td class="kpi-label">إجمالي الخصومات الممنوحة:</td>
+            <td class="kpi-val" style="color:#b91c1c;">${totalDiscounts.toLocaleString('en-US', {maximumFractionDigits:2})} ر.س</td>
+          </tr>
+          <tr>
+            <td class="kpi-label">تحصيلات شبكة مدى:</td>
+            <td class="kpi-val">${madaVal.toLocaleString('en-US', {maximumFractionDigits:2})} ر.س</td>
+            <td class="kpi-label">تحويلات بنك الراجحي:</td>
+            <td class="kpi-val">${bankVal.toLocaleString('en-US', {maximumFractionDigits:2})} ر.س</td>
+          </tr>
+          <tr>
+            <td class="kpi-label">النقد المستلم بالصناديق (كاش):</td>
+            <td class="kpi-val" style="color:#b45309;">${cashVal.toLocaleString('en-US', {maximumFractionDigits:2})} ر.س</td>
+            <td class="kpi-label">تحصيلات تابي (تقسيط):</td>
+            <td class="kpi-val">${tabbyVal.toLocaleString('en-US', {maximumFractionDigits:2})} ر.س</td>
+          </tr>
+        </table>
+
+        <div class="section-title">ثانياً: بيان تسليم المبالغ النقدية (الكاش) للمشرفين والعهد</div>
+        <table class="data">
+          <thead>
+            <tr>
+              <th>رقم السند</th>
+              <th>فرع التسليم</th>
+              <th>المشرف المستلم</th>
+              <th>المبلغ المسلم</th>
+              <th>الموظف المسلم</th>
+              <th>توقيع المشرف المستلم</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${handoversHTML}
+          </tbody>
+        </table>
+
+        <div class="section-title">ثالثاً: جدول إقفال وتحصيلات الفروع</div>
+        <table class="data">
+          <thead>
+            <tr>
+              <th>اسم الفرع</th>
+              <th>عدد الحركات</th>
+              <th>إجمالي المقبوضات</th>
+              <th>إجمالي المدفوعات</th>
+              <th>صافي دخل الفرع</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${branchRowsHTML}
+          </tbody>
+        </table>
+
+        <div class="signatures">
+          <div class="sig-box">أمين الصندوق / الكاشير</div>
+          <div class="sig-box">مشرف عام الفروع</div>
+          <div class="sig-box">المراجع المالي</div>
+          <div class="sig-box">المدير العام / الاعتماد</div>
+        </div>
+      </body>
+      </html>
+    `);
+
+    printWindow.document.close();
   }
 
   // Trigger File Upload
