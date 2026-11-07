@@ -878,7 +878,7 @@
       display: none;
     }
 
-    /* ============ COMPACT · MODERN · RESPONSIVE · DARK (v2.5.0) ============ */
+    /* ============ COMPACT · MODERN · RESPONSIVE · DARK (v2.6.0) ============ */
     html { scroll-behavior: smooth; }
     body { font-size: 13.5px; line-height: 1.45; }
     .sidebar { width: 210px; }
@@ -1029,7 +1029,7 @@
       .hero-text p { font-size: 0.72rem; }
       th, td { font-size: 0.7rem; padding: 6px 6px; }
     }
-    /* Toast (v2.5.0) */
+    /* Toast (v2.6.0) */
     #toast-wrap { position: fixed; bottom: 16px; left: 16px; z-index: 1200; display: flex; flex-direction: column; gap: 8px; max-width: min(92vw, 340px); }
     .toast { display: flex; gap: 8px; align-items: flex-start; background: #0f172a; color: #e2e8f0; border: 1px solid #263554; border-radius: 10px; padding: 9px 11px; font-size: 0.78rem; line-height: 1.45; box-shadow: 0 8px 24px rgba(0,0,0,0.28); transform: translateY(8px); opacity: 0; transition: all 0.22s ease; }
     .toast.show { transform: none; opacity: 1; }
@@ -1037,7 +1037,7 @@
     .toast.error { border-color: #7f1d1d; background: #2a0e0e; }
     .toast.info { border-color: #1e3a5f; background: #0b1e3a; }
     .toast i:first-child { margin-top: 1px; font-size: 0.85rem; }
-    /* Drag & Drop overlay (v2.5.0) */
+    /* Drag & Drop overlay (v2.6.0) */
     #drop-overlay { display: none; position: fixed; inset: 0; background: rgba(9,25,49,0.72); backdrop-filter: blur(3px); z-index: 1100; align-items: center; justify-content: center; }
     #drop-overlay.show { display: flex; }
     #drop-overlay .drop-box { border: 2px dashed #38bdf8; border-radius: 16px; padding: 28px 34px; color: #e0f2fe; text-align: center; background: rgba(2,132,199,0.12); }
@@ -1080,7 +1080,7 @@
     <div class="sidebar-footer">
       <a class="sidebar-item" onclick="triggerFileUpload()"><i class="fa-solid fa-cloud-arrow-up"></i><span>رفع شيت جديد</span></a>
       <a class="sidebar-item" style="color: #f87171;"><i class="fa-solid fa-arrow-right-from-bracket"></i><span>تسجيل الخروج</span></a>
-      <div class="version-row"><span>الإصدار</span><b id="app-version-sidebar">v2.5.0</b><span>Nov 2026</span></div>
+      <div class="version-row"><span>الإصدار</span><b id="app-version-sidebar">v2.6.0</b><span>Nov 2026</span></div>
     </div>
   </aside>
 
@@ -1138,7 +1138,7 @@
     <!-- Hero Panoramic Banner -->
     <section class="hero-banner">
       <div class="hero-text">
-        <h1><span id="hero-title">لوحة المؤشرات والقرارات المالية</span><span class="version-badge" id="app-version-hero">v2.5.0</span></h1>
+        <h1><span id="hero-title">لوحة المؤشرات والقرارات المالية</span><span class="version-badge" id="app-version-hero">v2.6.0</span></h1>
         <p id="hero-subtitle">تحليل فوري لكافة حركات الصناديق، تحصيلات الفروع، والتدفقات النقدية اليومية</p>
       </div>
       <div class="hero-controls">
@@ -1660,7 +1660,223 @@
           </div>
         </div>
       </div> <!-- End #section-discounts -->
-=======
+
+      <!-- ================= DEBTS & LEGAL ENFORCEMENT SECTION ================= -->
+      <div id="section-debts" style="display: none; flex-direction: column; gap: 14px;">
+        <div style="background: #fff; padding: 12px 18px; border-radius: 12px; border: 1px solid var(--border-color); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
+          <div>
+            <h2 style="font-size: 1.15rem; font-weight: 800; color: #0f172a; display: flex; align-items: center; gap: 10px; margin: 0;">
+              <i class="fa-solid fa-users-gear" style="color: #8b5cf6;"></i>
+              <span>تحليل المديونيات وقضايا التنفيذ القضائي</span>
+            </h2>
+            <p style="font-size: 0.8rem; color: #64748b; margin: 4px 0 0;">متابعة المبالغ المحصلة عبر محاكم التنفيذ، والعقود المحولة للمديونيات لحماية حقوق الشركة</p>
+          </div>
+          <span style="background: #f5f3ff; border: 1px solid #ddd6fe; color: #7c3aed; padding: 5px 12px; border-radius: 20px; font-weight: 700; font-size: 0.8rem;">
+            <i class="fa-solid fa-gavel"></i> التحصيل القضائي نشط
+          </span>
+        </div>
+
+        <div class="compare-card-grid">
+          <div class="kpi-card">
+            <div class="kpi-header">
+              <span class="kpi-title">المديونيات المحصلة (تنفيذ قضائي)</span>
+              <div class="kpi-icon-badge badge-profit"><i class="fa-solid fa-scale-balanced"></i></div>
+            </div>
+            <div class="kpi-value" id="debts-recovered-val">0.00 ر.س</div>
+            <div class="kpi-delta"><i class="fa-solid fa-check"></i> تحصيل مالي مباشر</div>
+            <div style="font-size: 0.72rem; color: #94a3b8; margin-top: 4px;">يشمل سدادات قضايا التنفيذ بمحاكم التنفيذ</div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-header">
+              <span class="kpi-title">عقود محولة للمديونيات</span>
+              <div class="kpi-icon-badge badge-expense"><i class="fa-solid fa-file-invoice-dollar"></i></div>
+            </div>
+            <div class="kpi-value" id="debts-transferred-val">0.00 ر.س</div>
+            <div class="kpi-delta negative" id="debts-transferred-count">0 عقد محول</div>
+            <div style="font-size: 0.72rem; color: #94a3b8; margin-top: 4px;">عقود أغلقت بإدارة الفروع وتم تحويلها للمطالبة</div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-header">
+              <span class="kpi-title">متوسط المطالبة للعقد</span>
+              <div class="kpi-icon-badge badge-margin"><i class="fa-solid fa-calculator"></i></div>
+            </div>
+            <div class="kpi-value" id="debts-avg-val">0.00 ر.س</div>
+            <div class="kpi-delta">متوسط مستحقات العقد</div>
+            <div style="font-size: 0.72rem; color: #94a3b8; margin-top: 4px;">للعقود المحولة لقسم التحصيل</div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-header">
+              <span class="kpi-title">أعلى تحصيل قضائي اليوم</span>
+              <div class="kpi-icon-badge badge-revenue"><i class="fa-solid fa-award"></i></div>
+            </div>
+            <div class="kpi-value" id="debts-top-val" style="font-size: 1.15rem;">-</div>
+            <div class="kpi-delta" id="debts-top-client">العميل: -</div>
+            <div style="font-size: 0.72rem; color: #94a3b8; margin-top: 4px;">أكبر سداد مديونية مسجل اليوم</div>
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px;">
+          <div class="dashboard-card">
+            <div class="card-title-row">
+              <h3><i class="fa-solid fa-gavel"></i> <span>سدادات التنفيذ القضائي المسجلة</span></h3>
+            </div>
+            <div style="overflow-x: auto; max-height: 280px;">
+              <table style="font-size: 0.8rem;">
+                <thead><tr><th>السند</th><th>العميل</th><th>المبلغ المحصل</th><th>الفرع</th><th>الموظف</th></tr></thead>
+                <tbody id="debts-recovered-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="dashboard-card">
+            <div class="card-title-row">
+              <h3><i class="fa-solid fa-file-export"></i> <span>العقود المحولة لقسم المديونيات اليوم</span></h3>
+            </div>
+            <div style="overflow-x: auto; max-height: 280px;">
+              <table style="font-size: 0.8rem;">
+                <thead><tr><th>العقد</th><th>العميل</th><th>المبلغ المطالب به</th><th>الفرع</th><th>السيارة</th></tr></thead>
+                <tbody id="debts-transferred-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div> <!-- End #section-debts -->
+
+      <!-- ================= FINANCIAL STATEMENTS & P&L SECTION ================= -->
+      <div id="section-reports" style="display: none; flex-direction: column; gap: 14px;">
+        <div style="background: #fff; padding: 12px 18px; border-radius: 12px; border: 1px solid var(--border-color); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
+          <div>
+            <h2 style="font-size: 1.15rem; font-weight: 800; color: #0f172a; display: flex; align-items: center; gap: 10px; margin: 0;">
+              <i class="fa-solid fa-chart-column" style="color: #0284c7;"></i>
+              <span>قائمة الدخل والأداء المالي التشغيلي (P&L Income Statement)</span>
+            </h2>
+            <p style="font-size: 0.8rem; color: #64748b; margin: 4px 0 0;">تقرير الإيرادات والمصروفات وصافي الربح التشغيلي المعتمد</p>
+          </div>
+          <button class="btn-glow" onclick="exportToExcel()">
+            <i class="fa-solid fa-file-excel"></i>
+            <span>تصدير قائمة الدخل</span>
+          </button>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px;">
+          <!-- Formal P&L Table -->
+          <div class="dashboard-card" style="flex: 2;">
+            <div class="card-title-row">
+              <h3><i class="fa-solid fa-list-check"></i> <span>قائمة الدخل التشغيلية التفصيلية</span></h3>
+            </div>
+            <table style="font-size: 0.85rem;">
+              <tbody>
+                <tr style="background:#f8fafc; font-weight:bold;"><td colspan="2">🟢 الإيرادات التشغيلية المباشرة</td></tr>
+                <tr><td>إيرادات تمديد العقود وإيجار السيارات</td><td id="pnl-rentals" style="font-weight:700; color:#10b981; text-align:left;">0.00 ر.س</td></tr>
+                <tr><td>إيرادات مقدمات العقود الجديدة</td><td id="pnl-advances" style="font-weight:700; color:#10b981; text-align:left;">0.00 ر.س</td></tr>
+                <tr><td>إيرادات الغرامات والمخالفات وتكاليف الإصلاح</td><td id="pnl-fines" style="font-weight:700; color:#10b981; text-align:left;">0.00 ر.س</td></tr>
+                <tr><td>تحصيلات المديونيات وقضايا التنفيذ القضائي</td><td id="pnl-debts" style="font-weight:700; color:#10b981; text-align:left;">0.00 ر.س</td></tr>
+                <tr style="background:#f1f5f9; font-weight:bold;"><td>إجمالي الإيرادات الإجمالية (Gross Revenue)</td><td id="pnl-gross-rev" style="font-weight:900; color:#0284c7; text-align:left;">0.00 ر.س</td></tr>
+                <tr style="background:#f8fafc; font-weight:bold;"><td colspan="2">🔴 المصروفات والاستردادات والخصومات</td></tr>
+                <tr><td>المصروفات والاستردادات المصروفة للعملاء</td><td id="pnl-outflow" style="font-weight:700; color:#ef4444; text-align:left;">0.00 ر.س</td></tr>
+                <tr><td>مبالغ الخصومات والتخفيضات الممنوحة</td><td id="pnl-discounts" style="font-weight:700; color:#ef4444; text-align:left;">0.00 ر.س</td></tr>
+                <tr style="background:#fef2f2; font-weight:bold;"><td>إجمالي المصروفات والخصومات</td><td id="pnl-total-exp" style="font-weight:900; color:#ef4444; text-align:left;">0.00 ر.س</td></tr>
+                <tr style="background:#ecfdf5; font-weight:900; font-size:0.95rem;"><td>صافي الدخل التشغيلي (Net Operating Income)</td><td id="pnl-net-income" style="font-weight:900; color:#047857; text-align:left;">0.00 ر.س</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Margin Metrics Card -->
+          <div class="dashboard-card" style="justify-content: space-between;">
+            <div>
+              <div class="card-title-row">
+                <h3><i class="fa-solid fa-percent"></i> <span>نسب وهوامش الربحية</span></h3>
+              </div>
+              <div style="display:flex; flex-direction:column; gap:12px; margin-top:8px;">
+                <div style="background:#f8fafc; padding:12px; border-radius:10px; border:1px solid #e2e8f0;">
+                  <div style="font-size:0.75rem; color:#64748b; font-weight:bold;">هامش الربح التشغيلي:</div>
+                  <div style="font-size:1.4rem; font-weight:900; color:#10b981;" id="pnl-margin-pct">0%</div>
+                </div>
+                <div style="background:#f8fafc; padding:12px; border-radius:10px; border:1px solid #e2e8f0;">
+                  <div style="font-size:0.75rem; color:#64748b; font-weight:bold;">نسبة الخصم من الدخل:</div>
+                  <div style="font-size:1.4rem; font-weight:900; color:#ef4444;" id="pnl-disc-pct">0%</div>
+                </div>
+                <div style="background:#f8fafc; padding:12px; border-radius:10px; border:1px solid #e2e8f0;">
+                  <div style="font-size:0.75rem; color:#64748b; font-weight:bold;">نسبة التحصيل الرقمي:</div>
+                  <div style="font-size:1.4rem; font-weight:900; color:#0284c7;" id="pnl-digital-pct">0%</div>
+                </div>
+              </div>
+            </div>
+            <button class="btn-glow" style="width:100%; justify-content:center; margin-top:14px;" onclick="generateDailyClosingPDF()">
+              <i class="fa-solid fa-file-pdf"></i>
+              <span>طباعة القائمة مع محضر الإقفال</span>
+            </button>
+          </div>
+        </div>
+      </div> <!-- End #section-reports -->
+
+      <!-- ================= CASH FLOW & CUSTODY AUDIT SECTION ================= -->
+      <div id="section-cashflow" style="display: none; flex-direction: column; gap: 14px;">
+        <div style="background: #fff; padding: 12px 18px; border-radius: 12px; border: 1px solid var(--border-color); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
+          <div>
+            <h2 style="font-size: 1.15rem; font-weight: 800; color: #0f172a; display: flex; align-items: center; gap: 10px; margin: 0;">
+              <i class="fa-solid fa-arrow-right-arrow-left" style="color: #0284c7;"></i>
+              <span>حركة التدفقات النقدية والسيولة والصناديق</span>
+            </h2>
+            <p style="font-size: 0.8rem; color: #64748b; margin: 4px 0 0;">تدقيق حركة الكاش المقبوض، المودع للمشرفين، وأرصدة البنوك والشبكة</p>
+          </div>
+          <span style="background: #ecfdf5; border: 1px solid #a7f3d0; color: #047857; padding: 5px 12px; border-radius: 20px; font-weight: 700; font-size: 0.8rem;">
+            <i class="fa-solid fa-vault"></i> مطابقة الصناديق نشطة
+          </span>
+        </div>
+
+        <div class="compare-card-grid">
+          <div class="kpi-card">
+            <div class="kpi-header"><span class="kpi-title">مقبوضات شبكة مدى (بنكية)</span><div class="kpi-icon-badge badge-revenue"><i class="fa-solid fa-credit-card"></i></div></div>
+            <div class="kpi-value" id="cf-mada-val">0.00 ر.س</div>
+            <div class="kpi-delta">مودعة بحسابات الشبكة مباشرة</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-header"><span class="kpi-title">تحويلات بنك الراجحي</span><div class="kpi-icon-badge badge-profit"><i class="fa-solid fa-building-columns"></i></div></div>
+            <div class="kpi-value" id="cf-bank-val">0.00 ر.س</div>
+            <div class="kpi-delta">حساب الراجحي الرئيسي (566)</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-header"><span class="kpi-title">الكاش المسلم للمشرفين</span><div class="kpi-icon-badge badge-expense"><i class="fa-solid fa-hand-holding-dollar"></i></div></div>
+            <div class="kpi-value" id="cf-handover-val">0.00 ر.س</div>
+            <div class="kpi-delta negative">مسلمة بإيصالات استلام</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-header"><span class="kpi-title">الرصيد النقدي المتبقي بالفروع</span><div class="kpi-icon-badge badge-margin"><i class="fa-solid fa-cash-register"></i></div></div>
+            <div class="kpi-value" id="cf-remain-val">0.00 ر.س</div>
+            <div class="kpi-delta">في عهدة كاشيرات الفروع</div>
+          </div>
+        </div>
+
+        <div class="dashboard-card">
+          <div class="card-title-row">
+            <h3><i class="fa-solid fa-hand-holding-dollar"></i> <span>بيان تسليم الكاش للمشرفين وحركات الإيداع النقدي</span></h3>
+            <span style="font-size:0.75rem; color:#64748b;">مطابقة استلام المشرفين لكاش الفروع</span>
+          </div>
+          <div style="overflow-x: auto; max-height: 280px;">
+            <table style="font-size: 0.8rem;">
+              <thead>
+                <tr>
+                  <th>السند</th>
+                  <th>التاريخ والوقت</th>
+                  <th>الفرع</th>
+                  <th>المشرف المستلم</th>
+                  <th>المبلغ المسلم (ر.س)</th>
+                  <th>الموظف المودع</th>
+                  <th>البيان والتفاصيل</th>
+                </tr>
+              </thead>
+              <tbody id="cf-handovers-tbody">
+                <!-- Dynamically populated -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div> <!-- End #section-cashflow -->
+
       <!-- ================= SETTINGS & HELP SECTIONS ================= -->
       <div id="section-settings" style="display: none; flex-direction: column; gap: 12px;">
         <div class="dashboard-card">
@@ -1672,7 +1888,7 @@
             <button class="btn-outline-white" style="color:#0f172a;border-color:#cbd5e1;background:#fff;" onclick="triggerFileUpload()"><i class="fa-solid fa-cloud-arrow-up"></i><span>رفع شيت</span></button>
             <button class="btn-glow" onclick="exportToExcel()"><i class="fa-solid fa-download"></i><span>تصدير Excel</span></button>
           </div>
-          <div class="settings-help-empty" style="margin-top:14px;">الإصدار الحالي: <b id="app-version-settings">v2.5.0</b> • تحديثات التوقعات والمقارنات 2026 • لا توجد إعدادات مخزنة بعد</div>
+          <div class="settings-help-empty" style="margin-top:14px;">الإصدار الحالي: <b id="app-version-settings">v2.6.0</b> • تحديثات التوقعات والمقارنات 2026 • لا توجد إعدادات مخزنة بعد</div>
         </div>
       </div>
 
@@ -1722,7 +1938,7 @@
 </div>
 
 <script>
-  const APP_VERSION = 'v2.5.0';
+  const APP_VERSION = 'v2.6.0';
   // State
   let globalData = [];
   let currentFilteredData = [];
@@ -1772,7 +1988,7 @@
     document.body.classList.remove('sidebar-open');
     try { history.replaceState(null, '', '#/' + section); } catch (e) { try { location.hash = '/' + section; } catch (err) {} }
 
-    const ids = ['section-dashboard','section-comparisons','section-forecast','section-discounts','section-settings','section-help'];
+    const ids = ['section-dashboard','section-comparisons','section-forecast','section-discounts','section-debts','section-reports','section-cashflow','section-settings','section-help'];
     ids.forEach(id => { const el = document.getElementById(id); if (el) el.style.display = 'none'; });
     document.querySelectorAll('.card-focus-highlight').forEach(el => el.classList.remove('card-focus-highlight'));
 
@@ -1780,67 +1996,54 @@
     const secComp = document.getElementById('section-comparisons');
     const secFc = document.getElementById('section-forecast');
     const secDisc = document.getElementById('section-discounts');
+    const secDebts = document.getElementById('section-debts');
+    const secReports = document.getElementById('section-reports');
+    const secCash = document.getElementById('section-cashflow');
     const secSettings = document.getElementById('section-settings');
     const secHelp = document.getElementById('section-help');
     const tableSec = document.getElementById('operations-table-section');
     const setHero = (t, s) => { document.getElementById('hero-title').innerText = t; document.getElementById('hero-subtitle').innerText = s; };
-    const showDashAndFocus = (sel) => {
-      secDash.style.display = 'block';
-      if (sel) {
-        const target = sel.startsWith('#') ? document.querySelector(sel) : null;
-        if (target) { target.scrollIntoView({ behavior: 'smooth', block: 'center' }); target.classList.add('card-focus-highlight'); setTimeout(() => target.classList.remove('card-focus-highlight'), 2200); }
-      }
-    };
 
     // Reset visibility
-    secDash.style.display = 'none';
-    secComp.style.display = 'none';
-    secFc.style.display = 'none';
-    secDisc.style.display = 'none';
-    if (secSettings) secSettings.style.display = 'none';
-    if (secHelp) secHelp.style.display = 'none';
-
+    ids.forEach(id => { const el = document.getElementById(id); if (el) el.style.display = 'none'; });
 
     if (section === 'dashboard') {
-      document.getElementById('section-dashboard').style.display = 'block';
+      if (secDash) secDash.style.display = 'block';
       setHero('لوحة المؤشرات والقرارات المالية', 'تحليل فوري لكافة حركات الصناديق، تحصيلات الفروع، والتدفقات النقدية اليومية');
       window.scrollTo({ top: 0, behavior: 'smooth' });
-    } else if (section === 'comparisons') {
-      document.getElementById('section-comparisons').style.display = 'flex';
-      setHero('المقارنات الزمنية وأداء الفترات', 'مقارنة أداء اليوم بالأمس، والأسبوع السابق، ونمو الفروع وقنوات الدفع');
+    } else if (section === 'comparisons' || section === 'branches') {
+      if (secComp) secComp.style.display = 'flex';
+      setHero('المقارنات الزمنية وأداء الفروع', 'مقارنة أداء اليوم بالأمس، ونمو الفروع وقنوات الدفع');
       renderComparisonsView();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } else if (section === 'forecast') {
-      document.getElementById('section-forecast').style.display = 'flex';
+      if (secFc) secFc.style.display = 'flex';
       setHero('التوقعات المالية والذكاء التنبؤي', 'توقع إيرادات الشهر، واستمرار تمديدات العقود، ومحاكي السيناريوهات الذكي');
       renderForecastView();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } else if (section === 'discounts') {
-      secDisc.style.display = 'flex';
+      if (secDisc) secDisc.style.display = 'flex';
       setHero('تدقيق الخصومات والفاقد المالي', 'كشف الخصومات الاستثنائية، سقف الصلاحيات لكل موظف، وحماية أرباح الشركة');
       renderDiscountsAuditView();
       window.scrollTo({ top: 0, behavior: 'smooth' });
-    } else if (section === 'branches') {
-      setHero('مقارنة الفروع', 'تحليل النشاط والإيرادات حسب الفرع');
-      showDashAndFocus('#operations-table-section');
-    } else if (section === 'reports') {
-      setHero('التقارير المالية', 'أحدث التقارير المتاحة للتنزيل والطباعة');
-      showDashAndFocus('.bottom-grid');
-    } else if (section === 'revenue') {
-      setHero('تحليل الإيرادات', 'تحليل الإيرادات وحجم التحصيل على مدار الفترة');
-      showDashAndFocus('#performanceChart');
-    } else if (section === 'expense') {
-      setHero('تحليل المصروفات', 'توزيع المصروفات وقنوات الدفع');
-      showDashAndFocus('#expenseDonutChart');
-    } else if (section === 'cashflow') {
-      setHero('التدفقات النقدية', 'تحليل الأداء المالي وسرعة التحصيل والسيولة');
-      showDashAndFocus('#trendCurveChart');
     } else if (section === 'debts') {
-      setHero('تحليل المديونيات', 'متابعة الالتزامات والمديونيات والتحصيل المتأخر');
-      if (tableSec) tableSec.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      if (secDebts) secDebts.style.display = 'flex';
+      setHero('تحليل المديونيات وقضايا التنفيذ القضائي', 'متابعة المبالغ المحصلة عبر محاكم التنفيذ، والعقود المحولة للمديونيات');
+      renderDebtsView();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else if (section === 'reports' || section === 'revenue' || section === 'expense') {
+      if (secReports) secReports.style.display = 'flex';
+      setHero('قائمة الدخل والأداء المالي التشغيلي (P&L)', 'تقرير الإيرادات والمصروفات وصافي الربح التشغيلي المعتمد');
+      renderPnlView();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else if (section === 'cashflow') {
+      if (secCash) secCash.style.display = 'flex';
+      setHero('حركة التدفقات النقدية والسيولة والصناديق', 'تدقيق حركة الكاش المقبوض، المودع للمشرفين، وأرصدة البنوك والشبكة');
+      renderCashflowView();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     } else if (section === 'table') {
-      setHero('سجل العمليات اليومية', 'جدول الحركات المالية والتحصيلات');
-      secDash.style.display = 'block';
+      setHero('سجل العمليات اليومية', 'جدول الحركات المالية والتحصيلات المباشرة');
+      if (secDash) secDash.style.display = 'block';
       if (tableSec) tableSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
     } else if (section === 'settings') {
       setHero('إعدادات المنصة', 'إدارة المظهر والبيانات والربط السحابي');
@@ -1851,7 +2054,7 @@
       if (secHelp) secHelp.style.display = 'flex';
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } else {
-      document.getElementById('section-dashboard').style.display = 'block';
+      if (secDash) secDash.style.display = 'block';
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   }
@@ -2190,6 +2393,269 @@
     });
   }
 
+  // ===================== DEBTS & LEGAL ENFORCEMENT ENGINE =====================
+  function renderDebtsView() {
+    let recoveredTotal = 0;
+    let transferredTotal = 0;
+    let transferredCount = 0;
+    let topRecoveredVal = 0;
+    let topRecoveredClient = '-';
+
+    const recoveredRows = [];
+    const transferredRows = [];
+
+    globalData.forEach(r => {
+      const inVal = parseFloat(String(r['قبض'] || 0).replace(/[^\d.-]/g, '')) || 0;
+      const outVal = parseFloat(String(r['صرف'] || 0).replace(/[^\d.-]/g, '')) || 0;
+      const action = String(r['نوع الحركة'] || '');
+      const note = String(r['البــيـان'] || '');
+      const operation = String(r['نوع العملية'] || '');
+      const client = String(r['اسم العميل'] || '-');
+      const branch = String(r['اسم الفرع'] || r['الفرع'] || '-').trim();
+      const user = String(r['أضيف بواسطة'] || '-').split('SysVR')[0].trim();
+      const contract = String(r['رقم العقد'] || '-');
+      const voucher = String(r['رقم السند'] || '-');
+      const plate = String(r['رقم اللوحة'] || '-');
+
+      const isLegal = action.includes('تنفيذ قضائي') || note.includes('تنفيذ قضائي') || operation.includes('تنفيذ قضائي') || action.includes('تسديد مديونية') || action.includes('تصفية عقد مديونية');
+      const isTransfer = action.includes('تحويل عقد') || note.includes('تحويل عقد') || (action.includes('تصفية') && (note.includes('مديونية') || note.includes('تحويل')));
+
+      if (isLegal && inVal > 0) {
+        recoveredTotal += inVal;
+        if (inVal > topRecoveredVal) {
+          topRecoveredVal = inVal;
+          topRecoveredClient = client;
+        }
+        recoveredRows.push({ voucher, client, inVal, branch, user });
+      }
+
+      if (isTransfer || (action.includes('تصفية عقد مديونية') && inVal === 0)) {
+        const match = note.match(/بقيمة\s*\(?([\d,.]+)\)?/) || note.match(/مبلغ\s*\(?([\d,.]+)\)?/);
+        const claimVal = match ? (parseFloat(match[1].replace(/,/g, '')) || 0) : (outVal > 0 ? outVal : inVal);
+        transferredTotal += claimVal;
+        transferredCount++;
+        transferredRows.push({ contract, client, claimVal, branch, plate });
+      }
+    });
+
+    const avgDebt = transferredCount > 0 ? (transferredTotal / transferredCount) : 0;
+
+    const elRecVal = document.getElementById('debts-recovered-val');
+    const elTransVal = document.getElementById('debts-transferred-val');
+    const elTransCount = document.getElementById('debts-transferred-count');
+    const elAvgVal = document.getElementById('debts-avg-val');
+    const elTopVal = document.getElementById('debts-top-val');
+    const elTopClient = document.getElementById('debts-top-client');
+
+    if (elRecVal) elRecVal.innerText = recoveredTotal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ر.س';
+    if (elTransVal) elTransVal.innerText = transferredTotal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ر.س';
+    if (elTransCount) elTransCount.innerText = `${transferredCount} عقد محول`;
+    if (elAvgVal) elAvgVal.innerText = avgDebt.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ر.س';
+    if (elTopVal) elTopVal.innerText = topRecoveredVal > 0 ? topRecoveredVal.toLocaleString('en-US') + ' ر.س' : '-';
+    if (elTopClient) elTopClient.innerText = 'العميل: ' + topRecoveredClient;
+
+    const recTbody = document.getElementById('debts-recovered-tbody');
+    if (recTbody) {
+      recTbody.innerHTML = '';
+      if (recoveredRows.length === 0) {
+        recTbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:#94a3b8; padding:16px;">لا توجد سدادات تنفيذ قضائي مسجلة اليوم</td></tr>';
+      } else {
+        recoveredRows.forEach(row => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td style="font-weight:700; color:#0284c7;">#${row.voucher}</td>
+            <td style="font-weight:600;">${row.client}</td>
+            <td style="font-weight:800; color:#10b981;">${row.inVal.toLocaleString('en-US')} ر.س</td>
+            <td>${row.branch}</td>
+            <td style="color:#64748b;">${row.user}</td>
+          `;
+          recTbody.appendChild(tr);
+        });
+      }
+    }
+
+    const trTbody = document.getElementById('debts-transferred-tbody');
+    if (trTbody) {
+      trTbody.innerHTML = '';
+      if (transferredRows.length === 0) {
+        trTbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:#94a3b8; padding:16px;">لا توجد عقود محولة للمديونيات اليوم</td></tr>';
+      } else {
+        transferredRows.forEach(row => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td style="font-weight:700; color:#8b5cf6;">#${row.contract}</td>
+            <td style="font-weight:600;">${row.client}</td>
+            <td style="font-weight:800; color:#ef4444;">${row.claimVal.toLocaleString('en-US')} ر.س</td>
+            <td>${row.branch}</td>
+            <td style="font-weight:700;">${row.plate}</td>
+          `;
+          trTbody.appendChild(tr);
+        });
+      }
+    }
+  }
+
+  // ===================== P&L FINANCIAL STATEMENT ENGINE =====================
+  function renderPnlView() {
+    let rentals = 0;
+    let advances = 0;
+    let fines = 0;
+    let debts = 0;
+    let otherInflow = 0;
+
+    let outflows = 0;
+    let discounts = 0;
+    let digitalInflow = 0;
+
+    globalData.forEach(r => {
+      const inVal = parseFloat(String(r['قبض'] || 0).replace(/[^\d.-]/g, '')) || 0;
+      const outVal = parseFloat(String(r['صرف'] || 0).replace(/[^\d.-]/g, '')) || 0;
+      outflows += outVal;
+
+      const action = String(r['نوع الحركة'] || '');
+      const note = String(r['البــيـان'] || '');
+      const payStr = (String(r['طريقة الدفع'] || '') + ' ' + String(r['نوع العملية'] || '') + ' ' + String(r['من حساب'] || '')).toLowerCase();
+
+      if (payStr.includes('مدى') || payStr.includes('شبكة') || payStr.includes('بطاقة') || payStr.includes('تحويل') || payStr.includes('تابي')) {
+        digitalInflow += inVal;
+      }
+
+      if (action.includes('تسديد مديونية') || action.includes('تصفية عقد مديونية') || note.includes('تنفيذ قضائي') || note.includes('مديونية')) {
+        debts += inVal;
+      } else if (action.includes('مقدم عقد') || note.includes('مقدم')) {
+        advances += inVal;
+      } else if (action.includes('غرامة') || action.includes('إصلاح') || action.includes('شحن') || note.includes('مخالفة') || note.includes('إصلاح')) {
+        fines += inVal;
+      } else if (action.includes('تمديد') || action.includes('تصفية') || action.includes('عقد')) {
+        rentals += inVal;
+      } else if (inVal > 0) {
+        otherInflow += inVal;
+      }
+
+      if (action.includes('خصم') || note.includes('خصم')) {
+        const match = note.match(/بقيمة\s*\(?([\d,.]+)\)?/);
+        if (match) {
+          discounts += parseFloat(match[1].replace(/,/g, '')) || 0;
+        } else if (outVal > 0) {
+          discounts += outVal;
+        }
+      }
+    });
+
+    const grossRev = rentals + advances + fines + debts + otherInflow;
+    const totalExp = outflows + discounts;
+    const netOperatingIncome = grossRev - totalExp;
+    const marginPct = grossRev > 0 ? (netOperatingIncome / grossRev * 100) : 0;
+    const discPct = grossRev > 0 ? (discounts / grossRev * 100) : 0;
+    const digitalPct = grossRev > 0 ? (digitalInflow / grossRev * 100) : 0;
+
+    const elRentals = document.getElementById('pnl-rentals');
+    const elAdvances = document.getElementById('pnl-advances');
+    const elFines = document.getElementById('pnl-fines');
+    const elDebts = document.getElementById('pnl-debts');
+    const elGrossRev = document.getElementById('pnl-gross-rev');
+    const elOutflow = document.getElementById('pnl-outflow');
+    const elDiscounts = document.getElementById('pnl-discounts');
+    const elTotalExp = document.getElementById('pnl-total-exp');
+    const elNetIncome = document.getElementById('pnl-net-income');
+    const elMarginPct = document.getElementById('pnl-margin-pct');
+    const elDiscPct = document.getElementById('pnl-disc-pct');
+    const elDigitalPct = document.getElementById('pnl-digital-pct');
+
+    if (elRentals) elRentals.innerText = rentals.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ر.س';
+    if (elAdvances) elAdvances.innerText = advances.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ر.س';
+    if (elFines) elFines.innerText = fines.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ر.س';
+    if (elDebts) elDebts.innerText = debts.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ر.س';
+    if (elGrossRev) elGrossRev.innerText = grossRev.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ر.س';
+
+    if (elOutflow) elOutflow.innerText = outflows.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ر.س';
+    if (elDiscounts) elDiscounts.innerText = discounts.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ر.س';
+    if (elTotalExp) elTotalExp.innerText = totalExp.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ر.س';
+
+    if (elNetIncome) elNetIncome.innerText = netOperatingIncome.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ر.س';
+    if (elMarginPct) elMarginPct.innerText = marginPct.toFixed(1) + '%';
+    if (elDiscPct) elDiscPct.innerText = discPct.toFixed(1) + '%';
+    if (elDigitalPct) elDigitalPct.innerText = digitalPct.toFixed(1) + '%';
+  }
+
+  // ===================== CASH FLOW & CUSTODY AUDIT ENGINE =====================
+  function renderCashflowView() {
+    let mada = 0;
+    let bank = 0;
+    let cashInflow = 0;
+    let cashOutflow = 0;
+    let supervisorHandovers = 0;
+    const handoverList = [];
+
+    globalData.forEach(r => {
+      const inVal = parseFloat(String(r['قبض'] || 0).replace(/[^\d.-]/g, '')) || 0;
+      const outVal = parseFloat(String(r['صرف'] || 0).replace(/[^\d.-]/g, '')) || 0;
+      const action = String(r['نوع الحركة'] || '');
+      const note = String(r['البــيـان'] || '');
+      const branch = String(r['اسم الفرع'] || r['الفرع'] || '-').trim();
+      const voucher = String(r['رقم السند'] || '-');
+      const date = String(r['التاريخ والوقت'] || '').replace('T', ' ').slice(0, 16);
+      const user = String(r['أضيف بواسطة'] || '-').split('SysVR')[0].trim();
+
+      const payStr = (String(r['طريقة الدفع'] || '') + ' ' + String(r['نوع العملية'] || '') + ' ' + String(r['من حساب'] || '')).toLowerCase();
+
+      if (payStr.includes('مدى') || payStr.includes('شبكة') || payStr.includes('بطاقة')) {
+        mada += inVal;
+      } else if (payStr.includes('تحويل') || payStr.includes('الراجحى') || payStr.includes('بنك')) {
+        bank += inVal;
+      } else if (payStr.includes('نقد') || payStr.includes('كاش')) {
+        cashInflow += inVal;
+      }
+
+      if (action.includes('إيداع نقدي') || note.includes('تسليم نقدية') || note.includes('مشرف') || note.includes('تسليم')) {
+        supervisorHandovers += outVal;
+        
+        let supervisor = 'المشرف المسؤول';
+        if (note.includes('مازن')) supervisor = 'مازن';
+        else if (note.includes('محمد عمر')) supervisor = 'محمد عمر';
+        else if (note.includes('ابو العز') || note.includes('أبو العز')) supervisor = 'أحمد أبو العز';
+
+        handoverList.push({ voucher, date, branch, supervisor, amount: outVal, user, note });
+      } else {
+        cashOutflow += outVal;
+      }
+    });
+
+    const cashRemainingInBranches = Math.max(0, cashInflow - supervisorHandovers - cashOutflow);
+
+    const elMada = document.getElementById('cf-mada-val');
+    const elBank = document.getElementById('cf-bank-val');
+    const elHandover = document.getElementById('cf-handover-val');
+    const elRemain = document.getElementById('cf-remain-val');
+
+    if (elMada) elMada.innerText = mada.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ر.س';
+    if (elBank) elBank.innerText = bank.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ر.س';
+    if (elHandover) elHandover.innerText = supervisorHandovers.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ر.س';
+    if (elRemain) elRemain.innerText = cashRemainingInBranches.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ر.س';
+
+    const tbody = document.getElementById('cf-handovers-tbody');
+    if (tbody) {
+      tbody.innerHTML = '';
+      if (handoverList.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:#94a3b8; padding:16px;">لا توجد حركات إيداع نقدي للمشرفين اليوم</td></tr>';
+      } else {
+        handoverList.forEach(item => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td style="font-weight:700; color:#0284c7;">#${item.voucher}</td>
+            <td style="color:#64748b;">${item.date}</td>
+            <td style="font-weight:700;">${item.branch}</td>
+            <td><span style="background:#e0f2fe; color:#0284c7; padding:2px 8px; border-radius:10px; font-weight:700;">${item.supervisor}</span></td>
+            <td style="font-weight:800; color:#ef4444;">${item.amount.toLocaleString('en-US')} ر.س</td>
+            <td style="color:#64748b;">${item.user}</td>
+            <td style="font-size:0.8rem; color:#64748b; max-width:240px;">${item.note}</td>
+          `;
+          tbody.appendChild(tr);
+        });
+      }
+    }
+  }
+
   // ===================== OFFICIAL DAILY CLOSING PDF REPORT =====================
   function generateDailyClosingPDF() {
     if (!globalData || globalData.length === 0) {
@@ -2510,7 +2976,7 @@
   }
 
   // Handle Uploaded File
-  // Drag & Drop + file handling (v2.5.0)
+  // Drag & Drop + file handling (v2.6.0)
   let _dragCount = 0;
   window.addEventListener('dragenter', (e) => { e.preventDefault(); _dragCount++; document.getElementById('drop-overlay').classList.add('show'); });
   window.addEventListener('dragover', (e) => e.preventDefault());
