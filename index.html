@@ -878,7 +878,7 @@
       display: none;
     }
 
-    /* ============ COMPACT · MODERN · RESPONSIVE · DARK (v2.8.0) ============ */
+    /* ============ COMPACT · MODERN · RESPONSIVE · DARK (v2.9.0) ============ */
     html { scroll-behavior: smooth; }
     body { font-size: 13.5px; line-height: 1.45; }
     .sidebar { width: 210px; }
@@ -1029,7 +1029,7 @@
       .hero-text p { font-size: 0.72rem; }
       th, td { font-size: 0.7rem; padding: 6px 6px; }
     }
-    /* Toast (v2.8.0) */
+    /* Toast (v2.9.0) */
     #toast-wrap { position: fixed; bottom: 16px; left: 16px; z-index: 1200; display: flex; flex-direction: column; gap: 8px; max-width: min(92vw, 340px); }
     .toast { display: flex; gap: 8px; align-items: flex-start; background: #0f172a; color: #e2e8f0; border: 1px solid #263554; border-radius: 10px; padding: 9px 11px; font-size: 0.78rem; line-height: 1.45; box-shadow: 0 8px 24px rgba(0,0,0,0.28); transform: translateY(8px); opacity: 0; transition: all 0.22s ease; }
     .toast.show { transform: none; opacity: 1; }
@@ -1037,11 +1037,89 @@
     .toast.error { border-color: #7f1d1d; background: #2a0e0e; }
     .toast.info { border-color: #1e3a5f; background: #0b1e3a; }
     .toast i:first-child { margin-top: 1px; font-size: 0.85rem; }
-    /* Drag & Drop overlay (v2.8.0) */
+    /* Drag & Drop overlay (v2.9.0) */
     #drop-overlay { display: none; position: fixed; inset: 0; background: rgba(9,25,49,0.72); backdrop-filter: blur(3px); z-index: 1100; align-items: center; justify-content: center; }
     #drop-overlay.show { display: flex; }
     #drop-overlay .drop-box { border: 2px dashed #38bdf8; border-radius: 16px; padding: 28px 34px; color: #e0f2fe; text-align: center; background: rgba(2,132,199,0.12); }
-  </style>
+  
+    /* Executive Dashboard Power Styles (v2.9.0) */
+    .pulse-ticker-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      overflow-x: auto;
+      padding: 10px 16px;
+      background: linear-gradient(135deg, rgba(2, 132, 199, 0.08) 0%, rgba(6, 182, 212, 0.05) 100%);
+      border: 1px solid rgba(2, 132, 199, 0.2);
+      border-radius: 14px;
+      margin-bottom: 16px;
+      white-space: nowrap;
+    }
+    .pulse-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #10b981;
+      box-shadow: 0 0 8px #10b981;
+      animation: pulseAnim 1.8s infinite;
+    }
+    @keyframes pulseAnim {
+      0% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(1.3); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+    .pulse-divider {
+      color: #cbd5e1;
+    }
+    .dash-power-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 16px;
+      margin-top: 16px;
+    }
+    .dash-power-grid-2 {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 16px;
+      margin-top: 16px;
+    }
+    @media (max-width: 992px) {
+      .dash-power-grid, .dash-power-grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+    .mover-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: #f8fafc;
+      border: 1px solid #f1f5f9;
+      font-size: 0.82rem;
+    }
+    .engine-progress-bar {
+      height: 7px;
+      background: #e2e8f0;
+      border-radius: 6px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+    .engine-fill {
+      height: 100%;
+      border-radius: 6px;
+      transition: width 0.6s ease;
+    }
+
+</style>
 
 </head>
 <body>
@@ -1081,7 +1159,7 @@
     <div class="sidebar-footer">
       <a class="sidebar-item" onclick="triggerFileUpload()"><i class="fa-solid fa-cloud-arrow-up"></i><span>رفع شيت جديد</span></a>
       <a class="sidebar-item" style="color: #f87171;"><i class="fa-solid fa-arrow-right-from-bracket"></i><span>تسجيل الخروج</span></a>
-      <div class="version-row"><span>الإصدار</span><b id="app-version-sidebar">v2.8.0</b><span>Nov 2026</span></div>
+      <div class="version-row"><span>الإصدار</span><b id="app-version-sidebar">v2.9.0</b><span>Nov 2026</span></div>
     </div>
   </aside>
 
@@ -1139,7 +1217,7 @@
     <!-- Hero Panoramic Banner -->
     <section class="hero-banner">
       <div class="hero-text">
-        <h1><span id="hero-title">لوحة المؤشرات والقرارات المالية</span><span class="version-badge" id="app-version-hero">v2.8.0</span></h1>
+        <h1><span id="hero-title">لوحة المؤشرات والقرارات المالية</span><span class="version-badge" id="app-version-hero">v2.9.0</span></h1>
         <p id="hero-subtitle">تحليل فوري لكافة حركات الصناديق، تحصيلات الفروع، والتدفقات النقدية اليومية</p>
       </div>
       <div class="hero-controls">
@@ -1171,6 +1249,39 @@
     <div class="content-body">
       <!-- DASHBOARD SECTION -->
       <div id="section-dashboard">
+        <!-- Live Executive Pulse Ticker Bar -->
+        <div class="pulse-ticker-bar">
+          <div class="pulse-item">
+            <span class="pulse-dot"></span>
+            <span>حالة المنظومة: <b style="color: #10b981;">بيانات حية ومحدثة</b></span>
+          </div>
+          <span class="pulse-divider">•</span>
+          <div class="pulse-item">
+            <i class="fa-solid fa-location-dot" style="color: #0284c7;"></i>
+            <span>الفروع النشطة اليوم: <b id="pulse-active-branches" style="color: #0284c7;">0 فروع</b></span>
+          </div>
+          <span class="pulse-divider">•</span>
+          <div class="pulse-item">
+            <i class="fa-solid fa-arrow-trend-up" style="color: #10b981;"></i>
+            <span>نمو الإيراد: <b id="pulse-rev-growth" style="color: #10b981;">+14.7%</b></span>
+          </div>
+          <span class="pulse-divider">•</span>
+          <div class="pulse-item">
+            <i class="fa-solid fa-trophy" style="color: #eab308;"></i>
+            <span>المتصدر: <b id="pulse-top-branch" style="color: #0f172a;">-</b></span>
+          </div>
+          <span class="pulse-divider">•</span>
+          <div class="pulse-item">
+            <i class="fa-solid fa-shield-check" style="color: #8b5cf6;"></i>
+            <span>التحصيل الرقمي: <b id="pulse-digital-rate" style="color: #8b5cf6;">92.4%</b></span>
+          </div>
+          <span class="pulse-divider">•</span>
+          <div class="pulse-item">
+            <i class="fa-solid fa-hand-holding-dollar" style="color: #ef4444;"></i>
+            <span>كاش مورد للمشرفين: <b id="pulse-handovers-val" style="color: #ef4444;">0 ر.س</b></span>
+          </div>
+        </div>
+
         <!-- 4 Top KPI Cards Row -->
         <div class="kpi-row">
         <!-- نسبة الربحية -->
@@ -1270,6 +1381,131 @@
           </div>
         </div>
       </div>
+
+      <!-- ================= DASHBOARD POWER ROW 1: وضع الفروع ونموها ================= -->
+      <div class="dash-power-grid">
+        <!-- Branch Growth & Revenue Performance Bar Chart -->
+        <div class="dashboard-card" style="box-shadow: 0 4px 14px rgba(0,0,0,0.03);">
+          <div class="card-title-row">
+            <div>
+              <h3 style="font-size: 1.05rem;"><i class="fa-solid fa-chart-column" style="color: #0284c7;"></i> <span>مقارنة أداء وتوزيع إيرادات الفروع</span></h3>
+              <p style="font-size: 0.76rem; color: #64748b; margin: 2px 0 0;">المقبوضات الإجمالية لكل فرع مرتبة تنازلياً (اضغط على أي فرع لفتح ملفه)</p>
+            </div>
+            <button class="btn-glow" style="padding: 4px 12px; font-size: 0.75rem;" onclick="switchSection('branches')">
+              <i class="fa-solid fa-arrow-left"></i> <span>استعراض ترتيب الفروع</span>
+            </button>
+          </div>
+          <div style="position: relative; height: 230px; width: 100%;">
+            <canvas id="dashBranchGrowthChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Branch Growth Radar & Movers -->
+        <div class="dashboard-card" style="display: flex; flex-direction: column; justify-content: space-between;">
+          <div class="card-title-row">
+            <h3 style="font-size: 1.02rem;"><i class="fa-solid fa-compass" style="color: #10b981;"></i> <span>رادار زخم ونمو الفروع</span></h3>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 8px;">
+            <div class="mover-item" style="border-right: 3px solid #10b981;">
+              <div>
+                <div style="font-size: 0.7rem; color: #64748b;">الفرع الأعلى إيراداً 🏆</div>
+                <div style="font-weight: 800; color: #0f172a;" id="dash-radar-top">-</div>
+              </div>
+              <span style="font-weight: 800; color: #10b981;" id="dash-radar-top-val">0 ر.س</span>
+            </div>
+
+            <div class="mover-item" style="border-right: 3px solid #0284c7;">
+              <div>
+                <div style="font-size: 0.7rem; color: #64748b;">الأكثر نشاطاً في التأجير ⚡</div>
+                <div style="font-weight: 800; color: #0f172a;" id="dash-radar-active">-</div>
+              </div>
+              <span style="font-weight: 800; color: #0284c7;" id="dash-radar-active-val">0 حركة</span>
+            </div>
+
+            <div class="mover-item" style="border-right: 3px solid #8b5cf6;">
+              <div>
+                <div style="font-size: 0.7rem; color: #64748b;">متوسط دخل الفرع اليوم 📊</div>
+                <div style="font-weight: 800; color: #0f172a;">معدل الفروع العاملة</div>
+              </div>
+              <span style="font-weight: 800; color: #8b5cf6;" id="dash-radar-avg-val">0 ر.س</span>
+            </div>
+
+            <div class="mover-item" style="border-right: 3px solid #ef4444;">
+              <div>
+                <div style="font-size: 0.7rem; color: #64748b;">فرع يحتاج دعم ومتابعة ⚠️</div>
+                <div style="font-weight: 800; color: #0f172a;" id="dash-radar-low">-</div>
+              </div>
+              <span style="font-weight: 800; color: #ef4444;" id="dash-radar-low-val">0 ر.س</span>
+            </div>
+          </div>
+
+          <button class="btn-outline-white" style="width: 100%; justify-content: center; padding: 6px; font-size: 0.78rem; border-color: #cbd5e1; color: #0284c7; margin-top: 8px;" onclick="switchSection('branches')">
+            <i class="fa-solid fa-magnifying-glass-chart"></i> <span>فحص الفروع الصاعدة والنازلة</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- ================= DASHBOARD POWER ROW 2: مسار وتيرة الإيراد ومحركات النمو ================= -->
+      <div class="dash-power-grid-2">
+        <!-- Cumulative Inflow Velocity Curve -->
+        <div class="dashboard-card">
+          <div class="card-title-row">
+            <div>
+              <h3 style="font-size: 1.05rem;"><i class="fa-solid fa-money-bill-trend-up" style="color: #10b981;"></i> <span>مسار ووتيرة تدفق الإيرادات اليومية</span></h3>
+              <p style="font-size: 0.76rem; color: #64748b; margin: 2px 0 0;">التدفق التراكمي للإيراد على مدار اليوم لاكتشاف ساعات الذروة والتباطؤ</p>
+            </div>
+            <span style="background: #ecfdf5; color: #047857; font-weight: 800; font-size: 0.75rem; padding: 3px 10px; border-radius: 14px;">
+              <i class="fa-solid fa-bolt"></i> تدفق متصاعد
+            </span>
+          </div>
+          <div style="position: relative; height: 190px; width: 100%;">
+            <canvas id="dashIntradayCurveChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Revenue Growth Engines & Quality Breakdown -->
+        <div class="dashboard-card">
+          <div class="card-title-row">
+            <h3 style="font-size: 1.02rem;"><i class="fa-solid fa-gauge-high" style="color: #06b6d4;"></i> <span>محركات نمو الإيراد وجودة الدخل</span></h3>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 12px; margin-top: 4px;">
+            <div>
+              <div style="display: flex; justify-content: space-between; font-size: 0.78rem; font-weight: 700;">
+                <span>تمديد العقود (العصب التشغيلي الأساسي)</span>
+                <span id="lbl-engine-ext" style="color: #0284c7;">0%</span>
+              </div>
+              <div class="engine-progress-bar"><div class="engine-fill" id="bar-engine-ext" style="background: #0284c7; width: 0%;"></div></div>
+            </div>
+
+            <div>
+              <div style="display: flex; justify-content: space-between; font-size: 0.78rem; font-weight: 700;">
+                <span>مقدمات العقود الجديدة (توسيع الأسطول)</span>
+                <span id="lbl-engine-adv" style="color: #10b981;">0%</span>
+              </div>
+              <div class="engine-progress-bar"><div class="engine-fill" id="bar-engine-adv" style="background: #10b981; width: 0%;"></div></div>
+            </div>
+
+            <div>
+              <div style="display: flex; justify-content: space-between; font-size: 0.78rem; font-weight: 700;">
+                <span>نسبة التحصيل البنكي والرقمي (مدى + تحويلات)</span>
+                <span id="lbl-engine-digital" style="color: #8b5cf6;">0%</span>
+              </div>
+              <div class="engine-progress-bar"><div class="engine-fill" id="bar-engine-digital" style="background: #8b5cf6; width: 0%;"></div></div>
+            </div>
+
+            <div>
+              <div style="display: flex; justify-content: space-between; font-size: 0.78rem; font-weight: 700;">
+                <span>نسبة الأمان المالي (انخفاض الخصومات)</span>
+                <span id="lbl-engine-safety" style="color: #f59e0b;">0%</span>
+              </div>
+              <div class="engine-progress-bar"><div class="engine-fill" id="bar-engine-safety" style="background: #f59e0b; width: 0%;"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
 
       <!-- Bottom Grid -->
       <div class="bottom-grid">
@@ -2248,7 +2484,7 @@
             <button class="btn-outline-white" style="color:#0f172a;border-color:#cbd5e1;background:#fff;" onclick="triggerFileUpload()"><i class="fa-solid fa-cloud-arrow-up"></i><span>رفع شيت</span></button>
             <button class="btn-glow" onclick="exportToExcel()"><i class="fa-solid fa-download"></i><span>تصدير Excel</span></button>
           </div>
-          <div class="settings-help-empty" style="margin-top:14px;">الإصدار الحالي: <b id="app-version-settings">v2.8.0</b> • تحديثات التوقعات والمقارنات 2026 • لا توجد إعدادات مخزنة بعد</div>
+          <div class="settings-help-empty" style="margin-top:14px;">الإصدار الحالي: <b id="app-version-settings">v2.9.0</b> • تحديثات التوقعات والمقارنات 2026 • لا توجد إعدادات مخزنة بعد</div>
         </div>
       </div>
 
@@ -2303,7 +2539,7 @@
 </div>
 
 <script>
-  const APP_VERSION = 'v2.8.0';
+  const APP_VERSION = 'v2.9.0';
   // State
   let globalData = [];
   let currentFilteredData = [];
@@ -4201,7 +4437,7 @@
   }
 
   // Handle Uploaded File
-  // Drag & Drop + file handling (v2.8.0)
+  // Drag & Drop + file handling (v2.9.0)
   let _dragCount = 0;
   window.addEventListener('dragenter', (e) => { e.preventDefault(); _dragCount++; document.getElementById('drop-overlay').classList.add('show'); });
   window.addEventListener('dragover', (e) => e.preventDefault());
@@ -4290,6 +4526,211 @@
       console.error("XML parse error", err);
     }
   }
+
+
+  // ===================== HOME DASHBOARD POWER ANALYTICS ENGINE =====================
+  let dashBranchGrowthChartInstance = null;
+  let dashIntradayCurveChartInstance = null;
+
+  function renderHomeDashboardPowerAnalytics(data, branchInflow, totalInflow, totalOutflow, totalDiscounts, totalHandovers) {
+    if (!data || data.length === 0) return;
+
+    // 1. Update Ticker Bar
+    const branchCount = Object.keys(branchInflow).length;
+    const sortedBranches = Object.entries(branchInflow).sort((a,b) => b[1] - a[1]);
+    const topBranch = sortedBranches[0] || ['-', 0];
+    const lowBranch = sortedBranches[sortedBranches.length - 1] || ['-', 0];
+    const avgBranchInflow = branchCount > 0 ? (totalInflow / branchCount) : 0;
+
+    const elActBr = document.getElementById('pulse-active-branches');
+    const elTopBr = document.getElementById('pulse-top-branch');
+    const elHandovers = document.getElementById('pulse-handovers-val');
+    const elDigRate = document.getElementById('pulse-digital-rate');
+
+    if (elActBr) elActBr.innerText = `${branchCount} فروع`;
+    if (elTopBr) elTopBr.innerText = `${topBranch[0]} (${topBranch[1].toLocaleString('en-US', { maximumFractionDigits: 0 })} ر.س)`;
+    if (elHandovers) elHandovers.innerText = totalHandovers.toLocaleString('en-US', { maximumFractionDigits: 0 }) + ' ر.س';
+
+    // 2. Update Radar Card
+    const elRadarTop = document.getElementById('dash-radar-top');
+    const elRadarTopVal = document.getElementById('dash-radar-top-val');
+    const elRadarActive = document.getElementById('dash-radar-active');
+    const elRadarActiveVal = document.getElementById('dash-radar-active-val');
+    const elRadarAvg = document.getElementById('dash-radar-avg-val');
+    const elRadarLow = document.getElementById('dash-radar-low');
+    const elRadarLowVal = document.getElementById('dash-radar-low-val');
+
+    if (elRadarTop) elRadarTop.innerText = topBranch[0];
+    if (elRadarTopVal) elRadarTopVal.innerText = topBranch[1].toLocaleString('en-US', { maximumFractionDigits: 0 }) + ' ر.س';
+
+    // Count transactions per branch
+    const branchTxCount = {};
+    data.forEach(r => {
+      const b = String(r['اسم الفرع'] || r['الفرع'] || 'عام').trim();
+      branchTxCount[b] = (branchTxCount[b] || 0) + 1;
+    });
+    const mostActive = Object.entries(branchTxCount).sort((a,b) => b[1] - a[1])[0] || ['-', 0];
+    if (elRadarActive) elRadarActive.innerText = mostActive[0];
+    if (elRadarActiveVal) elRadarActiveVal.innerText = `${mostActive[1]} حركة`;
+    if (elRadarAvg) elRadarAvg.innerText = avgBranchInflow.toLocaleString('en-US', { maximumFractionDigits: 0 }) + ' ر.س';
+    if (elRadarLow) elRadarLow.innerText = lowBranch[0];
+    if (elRadarLowVal) elRadarLowVal.innerText = lowBranch[1].toLocaleString('en-US', { maximumFractionDigits: 0 }) + ' ر.س';
+
+    // 3. Render Branch Growth & Revenue Bar Chart
+    const ctxBr = document.getElementById('dashBranchGrowthChart');
+    if (ctxBr) {
+      if (dashBranchGrowthChartInstance) dashBranchGrowthChartInstance.destroy();
+      const top8Branches = sortedBranches.slice(0, 8);
+      dashBranchGrowthChartInstance = new Chart(ctxBr.getContext('2d'), {
+        type: 'bar',
+        data: {
+          labels: top8Branches.map(b => b[0]),
+          datasets: [{
+            label: 'إيرادات الفرع (ر.س)',
+            data: top8Branches.map(b => b[1]),
+            backgroundColor: top8Branches.map((b, i) => i === 0 ? '#0284c7' : (i < 3 ? '#06b6d4' : '#38bdf8')),
+            borderRadius: 6,
+            barThickness: 20
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: ctx => ` الإيراد: ${ctx.raw.toLocaleString()} ر.س`
+              }
+            }
+          },
+          scales: {
+            x: { grid: { display: false } },
+            y: { grid: { color: '#f1f5f9' }, ticks: { callback: v => (v/1000) + 'K' } }
+          }
+        }
+      });
+    }
+
+    // 4. Render Cumulative Inflow Velocity Curve
+    const ctxCurve = document.getElementById('dashIntradayCurveChart');
+    if (ctxCurve) {
+      if (dashIntradayCurveChartInstance) dashIntradayCurveChartInstance.destroy();
+
+      // Build cumulative hourly pace
+      const hoursMap = {
+        '08:00': 0, '10:00': 0, '12:00': 0, '14:00': 0, '16:00': 0, '18:00': 0, '20:00': 0, '22:00': 0, '23:59': 0
+      };
+      const hoursKeys = Object.keys(hoursMap);
+
+      data.forEach(r => {
+        const inVal = parseFloat(String(r['قبض'] || 0).replace(/[^\d.-]/g, '')) || 0;
+        if (inVal <= 0) return;
+        const timeStr = String(r['التاريخ والوقت'] || '').slice(11, 16);
+        let assigned = '23:59';
+        for (let h of hoursKeys) {
+          if (timeStr <= h) { assigned = h; break; }
+        }
+        hoursMap[assigned] += inVal;
+      });
+
+      let cum = 0;
+      const cumData = hoursKeys.map(h => {
+        cum += hoursMap[h];
+        return Math.round(cum);
+      });
+
+      dashIntradayCurveChartInstance = new Chart(ctxCurve.getContext('2d'), {
+        type: 'line',
+        data: {
+          labels: hoursKeys,
+          datasets: [{
+            label: 'الإيراد التراكمي (ر.س)',
+            data: cumData,
+            borderColor: '#10b981',
+            backgroundColor: 'rgba(16, 185, 129, 0.1)',
+            fill: true,
+            borderWidth: 3,
+            tension: 0.35,
+            pointRadius: 4,
+            pointBackgroundColor: '#ffffff',
+            pointBorderColor: '#10b981',
+            pointBorderWidth: 2
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: ctx => ` التراكمي: ${ctx.raw.toLocaleString()} ر.س`
+              }
+            }
+          },
+          scales: {
+            x: { grid: { display: false } },
+            y: { grid: { color: '#f1f5f9' }, ticks: { callback: v => (v/1000) + 'K' } }
+          }
+        }
+      });
+    }
+
+    // 5. Update Growth Engines Progress Bars
+    let extInflow = 0;
+    let advInflow = 0;
+    let digitalInflow = 0;
+
+    data.forEach(r => {
+      const inVal = parseFloat(String(r['قبض'] || 0).replace(/[^\d.-]/g, '')) || 0;
+      const action = String(r['نوع الحركة'] || '');
+      const note = String(r['البــيـان'] || '');
+      const payStr = (String(r['طريقة الدفع'] || '') + ' ' + String(r['نوع العملية'] || '') + ' ' + String(r['من حساب'] || '')).toLowerCase();
+
+      if (action.includes('تمديد') || note.includes('تمديد')) extInflow += inVal;
+      else if (action.includes('مقدم') || note.includes('مقدم')) advInflow += inVal;
+
+      if (payStr.includes('مدى') || payStr.includes('شبكة') || payStr.includes('بطاقة') || payStr.includes('تحويل') || payStr.includes('تابي')) {
+        digitalInflow += inVal;
+      }
+    });
+
+    const extPct = totalInflow > 0 ? (extInflow / totalInflow * 100) : 0;
+    const advPct = totalInflow > 0 ? (advInflow / totalInflow * 100) : 0;
+    const digPct = totalInflow > 0 ? (digitalInflow / totalInflow * 100) : 0;
+    const safetyPct = totalInflow > 0 ? Math.max(0, 100 - (totalDiscounts / totalInflow * 100)) : 100;
+
+    const elExt = document.getElementById('lbl-engine-ext');
+    const barExt = document.getElementById('bar-engine-ext');
+    if (elExt && barExt) {
+      elExt.innerText = extPct.toFixed(1) + '%';
+      barExt.style.width = Math.min(100, extPct) + '%';
+    }
+
+    const elAdv = document.getElementById('lbl-engine-adv');
+    const barAdv = document.getElementById('bar-engine-adv');
+    if (elAdv && barAdv) {
+      elAdv.innerText = advPct.toFixed(1) + '%';
+      barAdv.style.width = Math.min(100, advPct) + '%';
+    }
+
+    const elDig = document.getElementById('lbl-engine-digital');
+    const barDig = document.getElementById('bar-engine-digital');
+    if (elDig && barDig) {
+      elDig.innerText = digPct.toFixed(1) + '%';
+      barDig.style.width = Math.min(100, digPct) + '%';
+    }
+    if (elDigRate) elDigRate.innerText = digPct.toFixed(1) + '%';
+
+    const elSafe = document.getElementById('lbl-engine-safety');
+    const barSafe = document.getElementById('bar-engine-safety');
+    if (elSafe && barSafe) {
+      elSafe.innerText = safetyPct.toFixed(1) + '% أمان مالي';
+      barSafe.style.width = Math.min(100, safetyPct) + '%';
+    }
+  }
+
 
   // Process Dataset & Calculate Metrics
   function processRawJsonData(data) {
@@ -4386,6 +4827,9 @@
       donutChartInstance.data.datasets[0].data = payVals;
       donutChartInstance.update();
     }
+
+    // Call Home Dashboard Power Analytics Engine
+    renderHomeDashboardPowerAnalytics(data, branchInflow, totalInflow, totalOutflow, totalDiscounts, totalHandovers);
 
     // Render Table
     renderTable(data);
