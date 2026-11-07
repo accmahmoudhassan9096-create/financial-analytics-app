@@ -878,11 +878,156 @@
       display: none;
     }
 
-    /* Responsive */
+    /* ============ COMPACT · MODERN · RESPONSIVE · DARK (v2.4.0) ============ */
+    html { scroll-behavior: smooth; }
+    body { font-size: 13.5px; line-height: 1.45; }
+    .sidebar { width: 210px; }
+    .main-wrapper { max-width: calc(100% - 210px); }
+    .sidebar-menu { padding: 10px 8px; gap: 3px; }
+    .sidebar-item { padding: 7px 10px; font-size: 0.84rem; gap: 8px; border-radius: 8px; }
+    .sidebar-item i { font-size: 0.95rem; width: 18px; opacity: 0.9; }
+    .sidebar-footer { padding: 10px 8px; display: flex; flex-direction: column; gap: 2px; }
+    .top-navbar { padding: 8px 16px; gap: 12px; }
+    .brand-section { gap: 8px; }
+    .brand-logo-icon { width: 32px; height: 32px; border-radius: 9px; font-size: 1rem; }
+    .brand-text h2 { font-size: 0.98rem; }
+    .brand-text span { font-size: 0.68rem; }
+    .search-box { width: 240px; }
+    .search-box input { padding: 6px 30px 6px 12px; font-size: 0.8rem; border-radius: 20px; }
+    .search-box i { right: 10px; font-size: 0.8rem; }
+    .nav-actions { gap: 6px; }
+    .icon-btn { width: 32px; height: 32px; font-size: 0.82rem; background: rgba(255,255,255,0.7); }
+    .icon-btn:hover { background: #e0f2fe; color: var(--primary-blue); }
+    .icon-badge { width: 14px; height: 14px; font-size: 0.58rem; top: -3px; right: -3px; border-width: 1px; }
+    .supabase-btn { padding: 4px 10px; font-size: 0.75rem; gap: 5px; border-radius: 16px; }
+    .supabase-btn i { font-size: 0.8rem; }
+    .profile-pill { padding: 3px 8px 3px 4px; gap: 6px; }
+    .profile-avatar { width: 26px; height: 26px; font-size: 0.75rem; }
+    .profile-name { font-size: 0.78rem; }
+    .profile-role { font-size: 0.66rem; }
+    .hero-banner { min-height: 104px; padding: 12px 18px; }
+    .hero-text h1 { font-size: 0.98rem; margin-bottom: 3px; }
+    .hero-text p { font-size: 0.76rem; }
+    .hero-controls { gap: 6px; flex-wrap: wrap; }
+    .btn-glow, .btn-outline-white { padding: 6px 11px; font-size: 0.78rem; gap: 5px; border-radius: 8px; box-shadow: 0 2px 8px rgba(6,182,212,0.22); }
+    .btn-glow i, .btn-outline-white i { font-size: 0.8rem; }
+    .btn-glow:hover, .btn-outline-white:hover { transform: translateY(-1px); }
+    .content-body { padding: 12px 16px; gap: 12px; }
+    .kpi-row, .compare-card-grid { gap: 12px; }
+    .kpi-card { padding: 10px 12px; border-radius: 12px; }
+    .kpi-header { margin-bottom: 6px; }
+    .kpi-title { font-size: 0.78rem; }
+    .kpi-icon-badge { width: 36px; height: 36px; font-size: 0.95rem; }
+    .kpi-value { font-size: 1.25rem; margin-bottom: 3px; }
+    .kpi-delta { font-size: 0.72rem; }
+    .kpi-wave-svg { height: 28px; }
+    .middle-grid, .bottom-grid { gap: 12px; }
+    .dashboard-card { padding: 12px; border-radius: 12px; }
+    .card-title-row { margin-bottom: 10px; }
+    .card-title-row h3 { font-size: 0.85rem; gap: 6px; }
+    .card-title-row h3 i { font-size: 0.85rem; }
+    .stat-tiles-grid { gap: 8px; }
+    .stat-tile { padding: 10px 6px; border-radius: 10px; }
+    .stat-tile i { font-size: 1rem; margin-bottom: 4px; }
+    .stat-tile-val { font-size: 1.05rem; }
+    .stat-tile-lbl { font-size: 0.68rem; }
+    .report-item { padding: 6px 8px; border-radius: 8px; }
+    .report-info { gap: 6px; }
+    .report-info i { font-size: 0.9rem; }
+    .report-name { font-size: 0.78rem; }
+    .report-date { font-size: 0.66rem; }
+    .report-badge { font-size: 0.62rem; padding: 2px 6px; }
+    .cta-card { padding: 14px; }
+    .cta-title { font-size: 1rem; margin-bottom: 4px; }
+    .cta-desc { font-size: 0.76rem; margin-bottom: 10px; }
+    .table-container { padding: 12px; }
+    table, th, td { font-size: 0.78rem; }
+    th, td { padding: 7px 8px; }
+    .period-pill { padding: 5px 10px; font-size: 0.76rem; }
+    .slider-header { font-size: 0.8rem; }
+    .compare-card-grid { margin-bottom: 12px; }
+    .modal-box { padding: 20px; border-radius: 16px; }
+    .modal-title { font-size: 1.05rem; }
+    .form-group { margin-bottom: 12px; }
+    .form-group label { font-size: 0.8rem; }
+    .form-group input { padding: 7px 10px; font-size: 0.82rem; }
+
+    /* Version + modern helpers */
+    .version-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: 8px; padding: 6px 8px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; font-size: 0.68rem; color: #94a3b8; }
+    .version-row b { color: #7dd3fc; font-weight: 800; letter-spacing: 0.3px; }
+    .version-badge { display: inline-block; margin-right: 6px; padding: 2px 8px; border-radius: 20px; background: rgba(125,211,252,0.18); border: 1px solid rgba(125,211,252,0.45); color: #bae6fd; font-size: 0.66rem; font-weight: 800; vertical-align: middle; }
+    .mobile-menu-btn { display: none; width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--border-color); background: #fff; color: #334155; cursor: pointer; align-items: center; justify-content: center; font-size: 0.9rem; }
+    #sidebar-backdrop { display: none; position: fixed; inset: 0; background: rgba(9,25,49,0.55); z-index: 55; backdrop-filter: blur(2px); }
+    .nav-section-label { font-size: 0.62rem; font-weight: 800; color: #64748b; padding: 8px 10px 4px; letter-spacing: 0.4px; text-transform: uppercase; }
+    .card-focus-highlight { outline: 2px solid #0284c7; outline-offset: 2px; box-shadow: 0 0 0 5px rgba(2,132,199,0.12); }
+    .settings-help-empty { background: #fff; border: 1px dashed #cbd5e1; border-radius: 12px; padding: 18px; text-align: center; color: #64748b; font-size: 0.82rem; }
+    .dark-toggle-icon { transition: transform 0.25s ease; }
+
+    /* Dark theme (working) */
+    body.dark-theme { background: #0a1120; color: #dbe7f5; }
+    body.dark-theme .top-navbar { background: rgba(15,23,42,0.92); border-color: #1e2e4d; }
+    body.dark-theme .brand-text h2 { color: #fff; }
+    body.dark-theme .profile-pill, body.dark-theme .icon-btn, body.dark-theme .mobile-menu-btn { background: #152238; border-color: #243a5c; color: #cbd5e1; }
+    body.dark-theme .supabase-btn { background: #152238; border-color: #243a5c; color: #e2e8f0; }
+    body.dark-theme .search-box input { background: #152238; border-color: #243a5c; color: #e2e8f0; }
+    body.dark-theme .search-box i { color: #94a3b8; }
+    body.dark-theme .kpi-card, body.dark-theme .dashboard-card, body.dark-theme .table-container, body.dark-theme .stat-tile, body.dark-theme .modal-box { background: #111c32; border-color: #1e2e4d; color: #e2e8f0; }
+    body.dark-theme .card-title-row h3, body.dark-theme .kpi-value, body.dark-theme .report-name, body.dark-theme td, body.dark-theme .modal-title { color: #f1f5f9; }
+    body.dark-theme .kpi-title, body.dark-theme .report-date, body.dark-theme .hero-text p { color: #94a3b8; }
+    body.dark-theme th { background: #152238; color: #cbd5e1; border-color: #243a5c; }
+    body.dark-theme td { border-color: #1e2e4d; }
+    body.dark-theme tr:hover td { background: #16213a; }
+    body.dark-theme .report-item { border-color: #1e2e4d; }
+    body.dark-theme .report-item:hover { background: #16213a; }
+    body.dark-theme .stat-tile { background: #16213a; }
+    body.dark-theme .stat-tile:hover { background: #1a2a4a; }
+    body.dark-theme .form-group label { color: #cbd5e1; }
+    body.dark-theme .form-group input { background: #152238; border-color: #243a5c; color: #e2e8f0; }
+    body.dark-theme .settings-help-empty { background: #111c32; border-color: #243a5c; color: #94a3b8; }
+    body.dark-theme .card-title-row a { color: #7dd3fc !important; }
+
+    /* Responsive · Tablet */
     @media (max-width: 1200px) {
       .kpi-row { grid-template-columns: repeat(2, 1fr); }
-      .middle-grid { grid-template-columns: 1fr; }
-      .bottom-grid { grid-template-columns: 1fr; }
+      .compare-card-grid { grid-template-columns: repeat(2, 1fr); }
+      .middle-grid, .bottom-grid, .compare-two-col { grid-template-columns: 1fr !important; }
+      .top-navbar { flex-wrap: wrap; }
+      .search-box { order: 3; width: 100%; }
+    }
+    /* Responsive · Mobile */
+    @media (max-width: 768px) {
+      .sidebar { position: fixed; right: 0; top: 0; height: 100dvh; width: 240px; transform: translateX(105%); z-index: 60; box-shadow: 0 0 30px rgba(0,0,0,0.35); }
+      body.sidebar-open .sidebar { transform: translateX(0); }
+      body.sidebar-open #sidebar-backdrop { display: block; }
+      .main-wrapper { max-width: 100%; }
+      .mobile-menu-btn { display: inline-flex; }
+      .top-navbar { padding: 7px 10px; gap: 8px; }
+      .brand-text h2 { font-size: 0.85rem; }
+      .brand-text span { font-size: 0.6rem; }
+      .profile-info { display: none; }
+      .profile-pill { padding: 3px; }
+      .nav-actions .supabase-btn span { display: none; }
+      .hero-banner { flex-direction: column; align-items: stretch; gap: 10px; min-height: 0; padding: 12px; }
+      .hero-controls { width: 100%; }
+      .hero-controls .btn-glow, .hero-controls .btn-outline-white { flex: 1 1 42%; justify-content: center; font-size: 0.74rem; padding: 6px 6px; }
+      .content-body { padding: 10px; gap: 10px; }
+      .kpi-row { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+      .kpi-card { padding: 8px 10px; }
+      .kpi-value { font-size: 1.05rem; }
+      .kpi-wave-svg { height: 22px; }
+      .compare-card-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+      .dashboard-card { padding: 10px; }
+      .table-container { padding: 8px; overflow-x: auto; }
+      .cta-card { padding: 12px; }
+      .modal-box { width: 94%; padding: 16px; margin: 12px; }
+    }
+    @media (max-width: 480px) {
+      .kpi-row { grid-template-columns: 1fr; }
+      .compare-card-grid { grid-template-columns: 1fr; }
+      .stat-tiles-grid { grid-template-columns: repeat(2, 1fr); }
+      .hero-text h1 { font-size: 0.9rem; }
+      .hero-text p { font-size: 0.72rem; }
+      th, td { font-size: 0.7rem; padding: 6px 6px; }
     }
   </style>
 </head>
@@ -920,13 +1065,16 @@
     <div class="sidebar-footer">
       <a class="sidebar-item" onclick="triggerFileUpload()"><i class="fa-solid fa-cloud-arrow-up"></i><span>رفع شيت جديد</span></a>
       <a class="sidebar-item" style="color: #f87171;"><i class="fa-solid fa-arrow-right-from-bracket"></i><span>تسجيل الخروج</span></a>
+      <div class="version-row"><span>الإصدار</span><b id="app-version-sidebar">v2.4.0</b><span>Nov 2026</span></div>
     </div>
   </aside>
 
   <!-- Main Content Wrapper -->
   <main class="main-wrapper">
+    <div id="sidebar-backdrop" onclick="toggleSidebar()"></div>
     <!-- Top Navbar -->
     <header class="top-navbar">
+      <button class="mobile-menu-btn" onclick="toggleSidebar()" aria-label="القائمة"><i class="fa-solid fa-bars"></i></button>
       <!-- User Profile (Rightmost in Arabic) -->
       <div class="profile-pill">
         <div class="profile-avatar">م</div>
@@ -975,7 +1123,7 @@
     <!-- Hero Panoramic Banner -->
     <section class="hero-banner">
       <div class="hero-text">
-        <h1 id="hero-title">لوحة المؤشرات والقرارات المالية</h1>
+        <h1><span id="hero-title">لوحة المؤشرات والقرارات المالية</span><span class="version-badge" id="app-version-hero">v2.4.0</span></h1>
         <p id="hero-subtitle">تحليل فوري لكافة حركات الصناديق، تحصيلات الفروع، والتدفقات النقدية اليومية</p>
       </div>
       <div class="hero-controls">
@@ -1062,7 +1210,7 @@
             <h3><i class="fa-solid fa-chart-column"></i> <span>الأداء المالي وحجم التحصيل</span></h3>
             <span id="peak-badge" style="background: #dcfce7; color: #166534; font-weight: 800; font-size: 0.8rem; padding: 4px 10px; border-radius: 20px;">الذروة: 4.8M</span>
           </div>
-          <div style="position: relative; height: 260px; width: 100%;">
+          <div style="position: relative; height: 180px; width: 100%;">
             <canvas id="performanceChart"></canvas>
           </div>
         </div>
@@ -1072,7 +1220,7 @@
           <div class="card-title-row">
             <h3 style="color: #fff;"><i class="fa-solid fa-chart-pie" style="color: #38bdf8;"></i> <span>توزيع المصروفات حسب الفئات</span></h3>
           </div>
-          <div style="position: relative; height: 260px; width: 100%; display: flex; align-items: center; justify-content: center;">
+          <div style="position: relative; height: 180px; width: 100%; display: flex; align-items: center; justify-content: center;">
             <canvas id="expenseDonutChart"></canvas>
           </div>
         </div>
@@ -1168,7 +1316,7 @@
             <h3><i class="fa-solid fa-wave-square"></i> <span>تحليل الأداء المالي وسرعة التحصيل</span></h3>
             <span style="background: #ecfdf5; color: #047857; font-weight: 800; font-size: 0.8rem; padding: 4px 10px; border-radius: 20px;">+14.7%</span>
           </div>
-          <div style="position: relative; height: 160px; width: 100%;">
+          <div style="position: relative; height: 110px; width: 100%;">
             <canvas id="trendCurveChart"></canvas>
           </div>
           <div style="display: flex; align-items: center; justify-content: space-between; border-top: 1px solid #f1f5f9; padding-top: 14px; margin-top: 10px;">
@@ -1262,13 +1410,13 @@
         </div>
 
         <!-- Comparison Middle Charts -->
-        <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 20px;">
+        <div class="compare-two-col" style="display: grid; grid-template-columns: 2fr 1fr; gap: 20px;">
           <div class="dashboard-card">
             <div class="card-title-row">
               <h3><i class="fa-solid fa-chart-bar"></i> <span>مقارنة أداء الفروع بين الفترتين (ر.س)</span></h3>
               <span style="font-size: 0.8rem; color: #64748b;">الحالي (كحلي) vs السابق (سماوي)</span>
             </div>
-            <div style="position: relative; height: 290px;">
+            <div style="position: relative; height: 180px;">
               <canvas id="branchCompareChart"></canvas>
             </div>
           </div>
@@ -1277,7 +1425,7 @@
             <div class="card-title-row">
               <h3><i class="fa-solid fa-pie-chart"></i> <span>تطور مزيج وسائل الدفع</span></h3>
             </div>
-            <div style="position: relative; height: 290px;">
+            <div style="position: relative; height: 180px;">
               <canvas id="paymentMixCompareChart"></canvas>
             </div>
           </div>
@@ -1349,13 +1497,13 @@
             <h3><i class="fa-solid fa-chart-line"></i> <span>مسار التنبؤ المالي المستقبلي لـ 30 يوماً</span></h3>
             <span style="background: #e0f2fe; color: #0284c7; padding: 4px 12px; border-radius: 20px; font-weight: 700; font-size: 0.8rem;">نطاق ثقة 95%</span>
           </div>
-          <div style="position: relative; height: 280px;">
+          <div style="position: relative; height: 180px;">
             <canvas id="predictiveTrajectoryChart"></canvas>
           </div>
         </div>
 
         <!-- Interactive What-If Simulator & Strategy Tiles -->
-        <div style="display: grid; grid-template-columns: 1.5fr 1fr; gap: 20px;">
+        <div class="compare-two-col" style="display: grid; grid-template-columns: 1.5fr 1fr; gap: 20px;">
           <!-- Simulator Sliders -->
           <div class="dashboard-card" style="border: 1px solid #cbd5e1; box-shadow: 0 4px 16px rgba(2, 132, 199, 0.08);">
             <div class="card-title-row">
@@ -1417,9 +1565,10 @@
         </div>
       </div> <!-- End #section-forecast -->
 
-      <!-- ================= DISCOUNTS AUDIT SECTION ================= -->
+      <!--
+========= DISCOUNTS AUDIT SECTION ================= -->
       <div id="section-discounts" style="display: none; flex-direction: column; gap: 20px;">
-        <div style="background: #fff; padding: 20px 24px; border-radius: 16px; border: 1px solid var(--border-color); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px;">
+        <div style="background: #fff; padding: 12px 18px; border-radius: 12px; border: 1px solid var(--border-color); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px;">
           <div>
             <h2 style="font-size: 1.3rem; font-weight: 800; color: #0f172a; display: flex; align-items: center; gap: 10px;">
               <i class="fa-solid fa-tags" style="color: #ef4444;"></i>
@@ -1476,12 +1625,12 @@
         </div>
 
         <!-- Charts: Discounts by Branch & Discounts by Employee -->
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+        <div class="compare-two-col" style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
           <div class="dashboard-card">
             <div class="card-title-row">
               <h3><i class="fa-solid fa-building"></i> <span>توزيع الخصومات حسب الفروع (ر.س)</span></h3>
             </div>
-            <div style="position: relative; height: 260px;">
+            <div style="position: relative; height: 180px;">
               <canvas id="discountsBranchChart"></canvas>
             </div>
           </div>
@@ -1490,12 +1639,39 @@
             <div class="card-title-row">
               <h3><i class="fa-solid fa-user-tie"></i> <span>أعلى الموظفين تسجيلاً لسندات الخصم</span></h3>
             </div>
-            <div style="position: relative; height: 260px;">
+            <div style="position: relative; height: 180px;">
               <canvas id="discountsEmployeeChart"></canvas>
             </div>
           </div>
         </div>
       </div> <!-- End #section-discounts -->
+=======
+      <!-- ================= SETTINGS & HELP SECTIONS ================= -->
+      <div id="section-settings" style="display: none; flex-direction: column; gap: 12px;">
+        <div class="dashboard-card">
+          <div class="card-title-row"><h3><i class="fa-solid fa-gear"></i><span>إعدادات المنصة</span></h3></div>
+          <p style="font-size: 0.8rem; color: #64748b; margin-bottom: 12px;">تحكم في المظهر والبيانات والقاعدة السحابية من هنا.</p>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+            <button class="btn-outline-white" style="color:#0f172a;border-color:#cbd5e1;background:#fff;" onclick="toggleDarkMode()"><i class="fa-solid fa-moon"></i><span>الوضع الليلي</span></button>
+            <button class="btn-outline-white" style="color:#0f172a;border-color:#cbd5e1;background:#fff;" onclick="openSupabaseModal()"><i class="fa-solid fa-database"></i><span>ربط Supabase</span></button>
+            <button class="btn-outline-white" style="color:#0f172a;border-color:#cbd5e1;background:#fff;" onclick="triggerFileUpload()"><i class="fa-solid fa-cloud-arrow-up"></i><span>رفع شيت</span></button>
+            <button class="btn-glow" onclick="exportToExcel()"><i class="fa-solid fa-download"></i><span>تصدير Excel</span></button>
+          </div>
+          <div class="settings-help-empty" style="margin-top:14px;">الإصدار الحالي: <b id="app-version-settings">v2.4.0</b> • تحديثات التوقعات والمقارنات 2026 • لا توجد إعدادات مخزنة بعد</div>
+        </div>
+      </div>
+
+      <div id="section-help" style="display: none; flex-direction: column; gap: 12px;">
+        <div class="dashboard-card">
+          <div class="card-title-row"><h3><i class="fa-solid fa-circle-question"></i><span>المساعدة</span></h3></div>
+          <div class="settings-help-empty" style="text-align:right;">
+            <p style="margin-bottom:8px;"><b>رفع الشيت:</b> اضغط "رفع الشيت اليومي" واختر ملف Excel/XML/CSV.</p>
+            <p style="margin-bottom:8px;"><b>المقارنات:</b> من تبويب "المقارنات الزمنية" بدّل بين يوم/أسبوع/شهر.</p>
+            <p style="margin-bottom:8px;"><b>التوقعات:</b> حرّك الشرائح في "What-If Simulator" لدراسة أثر السيناريو.</p>
+            <p style="margin:0;"><b>الليلي:</b> أيقونة القمر في الشريط العلوي • <b>الموبايل:</b> ≡ لفتح القائمة.</p>
+          </div>
+        </div>
+      </div>
 
       <!-- Live Detailed Data Table Container -->
       <div class="table-container" id="operations-table-section">
@@ -1531,6 +1707,7 @@
 </div>
 
 <script>
+  const APP_VERSION = 'v2.4.0';
   // State
   let globalData = [];
   let currentFilteredData = [];
@@ -1546,57 +1723,108 @@
 
   // Initialize
   window.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('#app-version-sidebar, #app-version-hero, #app-version-settings').forEach(el => el.textContent = APP_VERSION);
+    try { console.info('%cمنصة التحليل المالي ' + APP_VERSION, 'color:#0284c7;font-weight:bold;'); } catch (e) {}
+    if (localStorage.getItem('fa_theme') === 'dark') {
+      document.body.classList.add('dark-theme');
+      document.querySelectorAll('[title="المظهر الليلي"] i').forEach(i => i.className = 'fa-regular fa-sun dark-toggle-icon');
+    }
     initDefaultCharts();
     loadDefaultData();
   });
 
-  // Switch Sections (Dashboard, Comparisons, Forecast, Discounts, Table)
+  function toggleSidebar() {
+    document.body.classList.toggle('sidebar-open');
+  }
+
+  // Switch Sections — كل التبويبات تعمل فعلًا (واجهة + تركيز على الكارت ± ظهور قسم مخصص)
   function switchSection(section, element) {
-    document.querySelectorAll('.sidebar-item').forEach(el => el.classList.remove('active'));
     if (element) {
+      document.querySelectorAll('.sidebar-item').forEach(el => el.classList.remove('active'));
       element.classList.add('active');
     }
+    document.body.classList.remove('sidebar-open');
+
+    const ids = ['section-dashboard','section-comparisons','section-forecast','section-discounts','section-settings','section-help'];
+    ids.forEach(id => { const el = document.getElementById(id); if (el) el.style.display = 'none'; });
+    document.querySelectorAll('.card-focus-highlight').forEach(el => el.classList.remove('card-focus-highlight'));
 
     const secDash = document.getElementById('section-dashboard');
     const secComp = document.getElementById('section-comparisons');
     const secFc = document.getElementById('section-forecast');
     const secDisc = document.getElementById('section-discounts');
+    const secSettings = document.getElementById('section-settings');
+    const secHelp = document.getElementById('section-help');
     const tableSec = document.getElementById('operations-table-section');
+    const setHero = (t, s) => { document.getElementById('hero-title').innerText = t; document.getElementById('hero-subtitle').innerText = s; };
+    const showDashAndFocus = (sel) => {
+      secDash.style.display = 'block';
+      if (sel) {
+        const target = sel.startsWith('#') ? document.querySelector(sel) : null;
+        if (target) { target.scrollIntoView({ behavior: 'smooth', block: 'center' }); target.classList.add('card-focus-highlight'); setTimeout(() => target.classList.remove('card-focus-highlight'), 2200); }
+      }
+    };
 
     // Reset visibility
     secDash.style.display = 'none';
     secComp.style.display = 'none';
     secFc.style.display = 'none';
     secDisc.style.display = 'none';
+    if (secSettings) secSettings.style.display = 'none';
+    if (secHelp) secHelp.style.display = 'none';
+
 
     if (section === 'dashboard') {
-      secDash.style.display = 'block';
-      document.getElementById('hero-title').innerText = 'لوحة المؤشرات والقرارات المالية';
-      document.getElementById('hero-subtitle').innerText = 'تحليل فوري لكافة حركات الصناديق، تحصيلات الفروع، والتدفقات النقدية اليومية';
+      document.getElementById('section-dashboard').style.display = 'block';
+      setHero('لوحة المؤشرات والقرارات المالية', 'تحليل فوري لكافة حركات الصناديق، تحصيلات الفروع، والتدفقات النقدية اليومية');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } else if (section === 'comparisons') {
-      secComp.style.display = 'flex';
-      document.getElementById('hero-title').innerText = 'المقارنات الزمنية وأداء الفترات';
-      document.getElementById('hero-subtitle').innerText = 'مقارنة أداء اليوم بالأمس، والأسبوع السابق، ونمو الفروع وقنوات الدفع';
+      document.getElementById('section-comparisons').style.display = 'flex';
+      setHero('المقارنات الزمنية وأداء الفترات', 'مقارنة أداء اليوم بالأمس، والأسبوع السابق، ونمو الفروع وقنوات الدفع');
       renderComparisonsView();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } else if (section === 'forecast') {
-      secFc.style.display = 'flex';
-      document.getElementById('hero-title').innerText = 'التوقعات المالية والذكاء التنبؤي (Predictive AI)';
-      document.getElementById('hero-subtitle').innerText = 'توقع إيرادات الشهر، واستمرار تمديدات العقود، ومحاكي السيناريوهات الذكي';
+      document.getElementById('section-forecast').style.display = 'flex';
+      setHero('التوقعات المالية والذكاء التنبؤي', 'توقع إيرادات الشهر، واستمرار تمديدات العقود، ومحاكي السيناريوهات الذكي');
       renderForecastView();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } else if (section === 'discounts') {
       secDisc.style.display = 'flex';
-      document.getElementById('hero-title').innerText = 'نظام تدقيق الخصومات والفاقد المالي';
-      document.getElementById('hero-subtitle').innerText = 'كشف الخصومات الاستثنائية، سقف الصلاحيات لكل موظف، وحماية أرباح الشركة';
+      setHero('تدقيق الخصومات والفاقد المالي', 'كشف الخصومات الاستثنائية، سقف الصلاحيات لكل موظف، وحماية أرباح الشركة');
       renderDiscountsAuditView();
       window.scrollTo({ top: 0, behavior: 'smooth' });
-    } else if (section === 'table' || section === 'branches' || section === 'debts') {
+    } else if (section === 'branches') {
+      setHero('مقارنة الفروع', 'تحليل النشاط والإيرادات حسب الفرع');
+      showDashAndFocus('#operations-table-section');
+    } else if (section === 'reports') {
+      setHero('التقارير المالية', 'أحدث التقارير المتاحة للتنزيل والطباعة');
+      showDashAndFocus('.bottom-grid');
+    } else if (section === 'revenue') {
+      setHero('تحليل الإيرادات', 'تحليل الإيرادات وحجم التحصيل على مدار الفترة');
+      showDashAndFocus('#performanceChart');
+    } else if (section === 'expense') {
+      setHero('تحليل المصروفات', 'توزيع المصروفات وقنوات الدفع');
+      showDashAndFocus('#expenseDonutChart');
+    } else if (section === 'cashflow') {
+      setHero('التدفقات النقدية', 'تحليل الأداء المالي وسرعة التحصيل والسيولة');
+      showDashAndFocus('#trendCurveChart');
+    } else if (section === 'debts') {
+      setHero('تحليل المديونيات', 'متابعة الالتزامات والمديونيات والتحصيل المتأخر');
+      if (tableSec) tableSec.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    } else if (section === 'table') {
+      setHero('سجل العمليات اليومية', 'جدول الحركات المالية والتحصيلات');
       secDash.style.display = 'block';
-      tableSec.scrollIntoView({ behavior: 'smooth' });
+      if (tableSec) tableSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } else if (section === 'settings') {
+      setHero('إعدادات المنصة', 'إدارة المظهر والبيانات والربط السحابي');
+      if (secSettings) secSettings.style.display = 'flex';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else if (section === 'help') {
+      setHero('مساعدة المنصة', 'دليل سريع لاستخدام الرفع والتنقل والمزامنة');
+      if (secHelp) secHelp.style.display = 'flex';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     } else {
-      secDash.style.display = 'block';
+      document.getElementById('section-dashboard').style.display = 'block';
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   }
@@ -2135,9 +2363,12 @@
     document.getElementById('file-input').click();
   }
 
-  // Toggle Dark Mode
+  // Toggle Dark Mode (محفوظ في localStorage)
   function toggleDarkMode() {
-    document.body.classList.toggle('dark-theme');
+    const isDark = document.body.classList.toggle('dark-theme');
+    try { localStorage.setItem('fa_theme', isDark ? 'dark' : 'light'); } catch (e) {}
+    const icon = document.querySelector('[title="المظهر الليلي"] i');
+    if (icon) icon.className = isDark ? 'fa-regular fa-sun dark-toggle-icon' : 'fa-regular fa-moon dark-toggle-icon';
   }
 
   // Init Charts
