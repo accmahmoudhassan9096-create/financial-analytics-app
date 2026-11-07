@@ -3,100 +3,1413 @@
 <head>
   <meta charset="UTF-8" />
   <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
-  <title>منظومة التحليل المالي للشركة</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220%22><text y=%2226%22 font-size=%2226%22>💼</text></svg>">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@stlite/mountable@0.73.1/build/stlite.css" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>منصة التحليل المالي - رؤية أعمق .. لقرارات أفضل</title>
+  
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <!-- Google Font: Cairo -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  
+  <!-- Chart.js & SheetJS for full client-side parsing and rendering -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
   <style>
-    /* تحسين تجربة التحميل الأولي */
-    #loading-container {
-      position: fixed;
-      inset: 0;
+    :root {
+      --bg-main: #f0f5fa;
+      --card-bg: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --primary-blue: #0284c7;
+      --primary-cyan: #06b6d4;
+      --sidebar-bg: #091931;
+      --sidebar-card: rgba(14, 38, 74, 0.95);
+      --sidebar-active: linear-gradient(90deg, rgba(6, 182, 212, 0.25) 0%, rgba(2, 132, 199, 0.15) 100%);
+      --accent-green: #10b981;
+      --accent-red: #ef4444;
+      --accent-orange: #f59e0b;
+      --border-color: #e2e8f0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Cairo', sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      direction: rtl;
+      text-align: right;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    /* Container Layout */
+    .app-layout {
+      display: flex;
+      width: 100%;
+      min-height: 100vh;
+    }
+
+    /* Right Sidebar */
+    .sidebar {
+      width: 250px;
+      background: linear-gradient(180deg, #091830 0%, #0d2347 100%);
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      box-shadow: -4px 0 20px rgba(0, 0, 0, 0.15);
+      z-index: 50;
+      transition: all 0.3s ease;
+    }
+
+    .sidebar-menu {
+      list-style: none;
+      padding: 16px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex-grow: 1;
+    }
+
+    .sidebar-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 16px;
+      border-radius: 12px;
+      cursor: pointer;
+      color: #94a3b8;
+      font-weight: 600;
+      font-size: 0.94rem;
+      transition: all 0.25s ease;
+      text-decoration: none;
+    }
+
+    .sidebar-item i {
+      font-size: 1.15rem;
+      width: 22px;
+      text-align: center;
+      transition: color 0.25s ease;
+    }
+
+    .sidebar-item:hover {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .sidebar-item.active {
+      color: #ffffff;
+      background: var(--sidebar-active);
+      border: 1px solid rgba(6, 182, 212, 0.4);
+      box-shadow: 0 0 16px rgba(6, 182, 212, 0.25);
+    }
+
+    .sidebar-item.active i {
+      color: var(--primary-cyan);
+    }
+
+    .sidebar-footer {
+      padding: 16px 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    /* Main Content Area */
+    .main-wrapper {
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      max-width: calc(100% - 250px);
+    }
+
+    /* Top Navbar */
+    .top-navbar {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(240, 247, 255, 0.95) 100%);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-color);
+      padding: 14px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .brand-section {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-logo-icon {
+      width: 44px;
+      height: 44px;
+      background: linear-gradient(135deg, #0284c7 0%, #06b6d4 100%);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 1.4rem;
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.3);
+    }
+
+    .brand-text h2 {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #0f172a;
+      line-height: 1.2;
+    }
+
+    .brand-text span {
+      font-size: 0.78rem;
+      color: var(--primary-blue);
+      font-weight: 600;
+    }
+
+    /* Search bar */
+    .search-box {
+      position: relative;
+      width: 380px;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 9px 40px 9px 16px;
+      border-radius: 24px;
+      border: 1px solid #cbd5e1;
+      background-color: #ffffff;
+      font-family: inherit;
+      font-size: 0.9rem;
+      outline: none;
+      transition: all 0.25s ease;
+      box-shadow: inset 0 1px 2px rgba(0,0,0,0.04);
+    }
+
+    .search-box input:focus {
+      border-color: var(--primary-blue);
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+    }
+
+    .search-box i {
+      position: absolute;
+      right: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #94a3b8;
+    }
+
+    /* Profile and Actions */
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #475569;
+      cursor: pointer;
+      position: relative;
+      transition: all 0.2s ease;
+    }
+
+    .icon-btn:hover {
+      background: #f1f5f9;
+      color: var(--primary-blue);
+    }
+
+    .icon-badge {
+      position: absolute;
+      top: -2px;
+      right: -2px;
+      background: #ef4444;
+      color: white;
+      font-size: 0.65rem;
+      font-weight: 700;
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #ffffff;
+    }
+
+    .profile-pill {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 12px 4px 6px;
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      border-radius: 30px;
+      cursor: pointer;
+    }
+
+    .profile-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #0284c7 0%, #38bdf8 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 700;
+      font-size: 0.88rem;
+    }
+
+    .profile-info {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.15;
+    }
+
+    .profile-name {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .profile-role {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    /* Hero Banner Area */
+    .hero-banner {
+      background: linear-gradient(135deg, #091a36 0%, #0f3460 50%, #0284c7 100%);
+      position: relative;
+      padding: 24px 32px;
+      color: #ffffff;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .hero-banner::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: radial-gradient(circle at 80% 20%, rgba(6, 182, 212, 0.25) 0%, transparent 60%);
+      pointer-events: none;
+    }
+
+    .hero-text h1 {
+      font-size: 1.65rem;
+      font-weight: 900;
+      margin-bottom: 6px;
+    }
+
+    .hero-text p {
+      font-size: 0.95rem;
+      color: #bae6fd;
+    }
+
+    .hero-controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      z-index: 2;
+    }
+
+    .btn-glow {
+      background: linear-gradient(135deg, #06b6d4 0%, #0284c7 100%);
+      color: #ffffff;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 4px 14px rgba(6, 182, 212, 0.35);
+      transition: all 0.25s ease;
+    }
+
+    .btn-glow:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(6, 182, 212, 0.5);
+    }
+
+    .btn-outline-white {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.25s ease;
+    }
+
+    .btn-outline-white:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    /* Content Body */
+    .content-body {
+      padding: 24px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    /* 4 Top KPI Cards */
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+    }
+
+    .kpi-card {
+      background: var(--card-bg);
+      border-radius: 16px;
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+      position: relative;
+      overflow: hidden;
+      transition: all 0.25s ease;
+    }
+
+    .kpi-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+      border-color: #cbd5e1;
+    }
+
+    .kpi-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .kpi-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .kpi-icon-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+    }
+
+    .badge-revenue {
+      background: #e0f2fe;
+      color: #0284c7;
+    }
+
+    .badge-expense {
+      background: #fef2f2;
+      color: #ef4444;
+    }
+
+    .badge-profit {
+      background: #ecfdf5;
+      color: #10b981;
+    }
+
+    .badge-margin {
+      background: #f5f3ff;
+      color: #8b5cf6;
+    }
+
+    .kpi-value {
+      font-size: 1.85rem;
+      font-weight: 900;
+      color: #0f172a;
+      letter-spacing: -0.5px;
+      margin-bottom: 8px;
+    }
+
+    .kpi-delta {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--accent-green);
+    }
+
+    .kpi-delta.negative {
+      color: var(--accent-red);
+    }
+
+    .kpi-wave {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 6px;
+      background: linear-gradient(90deg, #0284c7 0%, #06b6d4 100%);
+      opacity: 0.85;
+    }
+
+    /* Middle Grid: Expense Donut (30%), 12 Month Chart (50%), Quick Metrics (20%) */
+    .middle-grid {
+      display: grid;
+      grid-template-columns: 2.2fr 1.3fr 1fr;
+      gap: 20px;
+    }
+
+    .dashboard-card {
+      background: var(--card-bg);
+      border-radius: 16px;
+      padding: 22px;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+
+    .card-title-row h3 {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-title-row h3 i {
+      color: var(--primary-blue);
+    }
+
+    /* 4 Quick Stat Tiles (Right of Middle Row) */
+    .stat-tiles-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      height: 100%;
+    }
+
+    .stat-tile {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 16px 12px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      background-color: #0f172a;
-      color: #ffffff;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      z-index: 9999;
-      transition: opacity 0.5s ease;
+      text-align: center;
+      transition: all 0.2s ease;
     }
-    .spinner {
-      width: 50px;
-      height: 50px;
-      border: 4px solid rgba(255, 255, 255, 0.15);
-      border-top-color: #38bdf8;
-      border-radius: 50%;
-      animation: spin 1s linear infinite;
-      margin-bottom: 20px;
+
+    .stat-tile:hover {
+      background: #ffffff;
+      border-color: #cbd5e1;
+      transform: translateY(-2px);
     }
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
-    .loading-title {
-      font-size: 1.25rem;
-      font-weight: 700;
+
+    .stat-tile i {
+      font-size: 1.35rem;
+      color: var(--primary-blue);
       margin-bottom: 8px;
     }
-    .loading-subtitle {
-      font-size: 0.9rem;
+
+    .stat-tile-val {
+      font-size: 1.35rem;
+      font-weight: 900;
+      color: #0f172a;
+    }
+
+    .stat-tile-lbl {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* Bottom Grid: Latest Reports, Performance Analytics, CTA Card */
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 1.5fr 1.1fr;
+      gap: 20px;
+    }
+
+    /* Reports List */
+    .report-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border-bottom: 1px solid #f1f5f9;
+      transition: background 0.2s ease;
+    }
+
+    .report-item:hover {
+      background: #f8fafc;
+    }
+
+    .report-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .report-info i {
+      color: #64748b;
+      font-size: 1.1rem;
+    }
+
+    .report-name {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #1e293b;
+    }
+
+    .report-date {
+      font-size: 0.75rem;
       color: #94a3b8;
+    }
+
+    .report-badge {
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 6px;
+      text-transform: uppercase;
+    }
+
+    .badge-xls {
+      background: #dcfce7;
+      color: #15803d;
+    }
+
+    .badge-pdf {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+
+    /* CTA Banner Card */
+    .cta-card {
+      background: linear-gradient(135deg, #091a36 0%, #0d284f 100%);
+      border-radius: 16px;
+      padding: 24px;
+      color: white;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .cta-card::before {
+      content: '';
+      position: absolute;
+      left: -20px;
+      bottom: -20px;
+      width: 140px;
+      height: 140px;
+      background: radial-gradient(circle, rgba(6, 182, 212, 0.3) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .cta-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .cta-desc {
+      font-size: 0.88rem;
+      color: #bae6fd;
+      line-height: 1.5;
+      margin-bottom: 18px;
+    }
+
+    /* Data Table Section (Hidden by default, shows on demand) */
+    .table-container {
+      background: #ffffff;
+      border-radius: 16px;
+      border: 1px solid var(--border-color);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+      padding: 20px;
+      margin-top: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    th {
+      background: #f8fafc;
+      padding: 12px 14px;
+      font-weight: 800;
+      color: #475569;
+      border-bottom: 2px solid #e2e8f0;
+      text-align: right;
+    }
+
+    td {
+      padding: 12px 14px;
+      border-bottom: 1px solid #f1f5f9;
+      color: #1e293b;
+    }
+
+    tr:hover td {
+      background-color: #f8fafc;
+    }
+
+    /* Hidden File Input */
+    #file-input {
+      display: none;
+    }
+
+    /* Responsive */
+    @media (max-width: 1200px) {
+      .kpi-row { grid-template-columns: repeat(2, 1fr); }
+      .middle-grid { grid-template-columns: 1fr; }
+      .bottom-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
-  <div id="loading-container">
-    <div class="spinner"></div>
-    <div class="loading-title">جاري تشغيل منظومة التحليل المالي...</div>
-    <div class="loading-subtitle">يتم تحميل بيئة بايثون السحابية (WebAssembly)</div>
-  </div>
 
-  <div id="root"></div>
+<div class="app-layout">
+  <!-- Right Navigation Sidebar -->
+  <aside class="sidebar">
+    <div style="padding: 24px 18px 12px; display: flex; align-items: center; gap: 10px;">
+      <div style="width: 36px; height: 36px; background: linear-gradient(135deg, #0284c7 0%, #06b6d4 100%); border-radius: 10px; display: flex; align-items: center; justify-content: center; color: white;">
+        <i class="fa-solid fa-chart-pie"></i>
+      </div>
+      <div>
+        <h3 style="font-size: 1.05rem; font-weight: 800; color: #fff;">التحليل المالي</h3>
+        <span style="font-size: 0.72rem; color: #38bdf8;">نسخة المؤسسات</span>
+      </div>
+    </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/@stlite/mountable@0.73.1/build/stlite.js"></script>
-  <script>
-    stlite.mount(
-      {
-        requirements: ["pandas", "plotly", "openpyxl", "xlsxwriter"],
-        entrypoint: "app.py",
-        files: {
-          "app.py": {
-            url: "app.py"
+    <ul class="sidebar-menu">
+      <li><a class="sidebar-item active" onclick="switchSection('dashboard')"><i class="fa-solid fa-house"></i><span>الرئيسية</span></a></li>
+      <li><a class="sidebar-item" onclick="switchSection('branches')"><i class="fa-solid fa-building"></i><span>مقارنة الفروع</span></a></li>
+      <li><a class="sidebar-item" onclick="switchSection('reports')"><i class="fa-solid fa-chart-column"></i><span>التقارير المالية</span></a></li>
+      <li><a class="sidebar-item" onclick="switchSection('revenue')"><i class="fa-solid fa-chart-line"></i><span>تحليل الإيرادات</span></a></li>
+      <li><a class="sidebar-item" onclick="switchSection('expense')"><i class="fa-solid fa-wallet"></i><span>تحليل المصروفات</span></a></li>
+      <li><a class="sidebar-item" onclick="switchSection('cashflow')"><i class="fa-solid fa-arrow-right-arrow-left"></i><span>التدفقات النقدية</span></a></li>
+      <li><a class="sidebar-item" onclick="switchSection('debts')"><i class="fa-solid fa-users-gear"></i><span>تحليل المديونيات</span></a></li>
+      <li><a class="sidebar-item" onclick="switchSection('discounts')"><i class="fa-solid fa-tags"></i><span>تدقيق الخصومات</span></a></li>
+      <li><a class="sidebar-item" onclick="switchSection('table')"><i class="fa-solid fa-table-list"></i><span>سجل العمليات اليومية</span></a></li>
+    </ul>
+
+    <div class="sidebar-footer">
+      <a class="sidebar-item" onclick="triggerFileUpload()"><i class="fa-solid fa-cloud-arrow-up"></i><span>رفع شيت جديد</span></a>
+      <a class="sidebar-item" style="color: #f87171;"><i class="fa-solid fa-arrow-right-from-bracket"></i><span>تسجيل الخروج</span></a>
+    </div>
+  </aside>
+
+  <!-- Main Content Wrapper -->
+  <main class="main-wrapper">
+    <!-- Top Navbar -->
+    <header class="top-navbar">
+      <!-- User Profile (Rightmost in Arabic) -->
+      <div class="profile-pill">
+        <div class="profile-avatar">م</div>
+        <div class="profile-info">
+          <span class="profile-name">محمود حسن</span>
+          <span class="profile-role">مدير النظام <i class="fa-solid fa-angle-down" style="font-size: 0.65rem;"></i></span>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="nav-actions">
+        <div class="icon-btn" title="الإشعارات">
+          <i class="fa-regular fa-bell"></i>
+          <span class="icon-badge">3</span>
+        </div>
+        <div class="icon-btn" title="المظهر الليلي" onclick="toggleDarkMode()">
+          <i class="fa-regular fa-moon"></i>
+        </div>
+        <div class="icon-btn" title="تحديث البيانات" onclick="loadDefaultData()">
+          <i class="fa-solid fa-arrows-rotate"></i>
+        </div>
+      </div>
+
+      <!-- Center Search -->
+      <div class="search-box">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" id="search-input" placeholder="بحث في التقارير والبيانات والعمليات..." oninput="handleSearch(this.value)" />
+      </div>
+
+      <!-- Left Brand & Logo -->
+      <div class="brand-section">
+        <div class="brand-text">
+          <h2>منصة التحليل المالي</h2>
+          <span>رؤية أعمق .. لقرارات أفضل</span>
+        </div>
+        <div class="brand-logo-icon">
+          <i class="fa-solid fa-chart-line"></i>
+        </div>
+      </div>
+    </header>
+
+    <!-- Hero Panoramic Banner -->
+    <section class="hero-banner">
+      <div class="hero-text">
+        <h1 id="hero-title">لوحة المؤشرات والقرارات المالية</h1>
+        <p id="hero-subtitle">تحليل فوري لكافة حركات الصناديق، تحصيلات الفروع، والتدفقات النقدية اليومية</p>
+      </div>
+      <div class="hero-controls">
+        <input type="file" id="file-input" accept=".xlsx,.xls,.xml,.csv" onchange="handleFileSelect(event)" />
+        <button class="btn-glow" onclick="triggerFileUpload()">
+          <i class="fa-solid fa-file-excel"></i>
+          <span>رفع الشيت اليومي</span>
+        </button>
+        <button class="btn-outline-white" onclick="exportToExcel()">
+          <i class="fa-solid fa-download"></i>
+          <span>تصدير التقرير</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Main Dynamic Content -->
+    <div class="content-body">
+      <!-- 4 Top KPI Cards Row -->
+      <div class="kpi-row">
+        <!-- نسبة الربحية -->
+        <div class="kpi-card">
+          <div class="kpi-header">
+            <span class="kpi-title">نسبة الربحية</span>
+            <div class="kpi-icon-badge badge-margin"><i class="fa-solid fa-chart-pie"></i></div>
+          </div>
+          <div class="kpi-value" id="kpi-margin">18.5%</div>
+          <div class="kpi-delta"><i class="fa-solid fa-arrow-trend-up"></i> +2.1% عن المستهدف</div>
+          <div class="kpi-wave" style="background: linear-gradient(90deg, #8b5cf6, #c084fc);"></div>
+        </div>
+
+        <!-- صافي الأرباح -->
+        <div class="kpi-card">
+          <div class="kpi-header">
+            <span class="kpi-title">صافي الأرباح</span>
+            <div class="kpi-icon-badge badge-profit"><i class="fa-solid fa-sack-dollar"></i></div>
+          </div>
+          <div class="kpi-value" id="kpi-profit">2,850,750</div>
+          <div class="kpi-delta"><i class="fa-solid fa-arrow-trend-up"></i> +12.5% نمو تراكمي</div>
+          <div class="kpi-wave" style="background: linear-gradient(90deg, #10b981, #34d399);"></div>
+        </div>
+
+        <!-- إجمالي المصروفات -->
+        <div class="kpi-card">
+          <div class="kpi-header">
+            <span class="kpi-title">إجمالي المصروفات</span>
+            <div class="kpi-icon-badge badge-expense"><i class="fa-solid fa-wallet"></i></div>
+          </div>
+          <div class="kpi-value" id="kpi-expense">1,950,320</div>
+          <div class="kpi-delta negative"><i class="fa-solid fa-arrow-trend-up"></i> +8.3% مصروفات تشغيلية</div>
+          <div class="kpi-wave" style="background: linear-gradient(90deg, #ef4444, #f87171);"></div>
+        </div>
+
+        <!-- إجمالي الإيرادات -->
+        <div class="kpi-card">
+          <div class="kpi-header">
+            <span class="kpi-title">إجمالي الإيرادات</span>
+            <div class="kpi-icon-badge badge-revenue"><i class="fa-solid fa-coins"></i></div>
+          </div>
+          <div class="kpi-value" id="kpi-revenue">4,801,070</div>
+          <div class="kpi-delta"><i class="fa-solid fa-arrow-trend-up"></i> +14.7% مقارنة بالفترة السابقة</div>
+          <div class="kpi-wave"></div>
+        </div>
+      </div>
+
+      <!-- Middle Charts Row -->
+      <div class="middle-grid">
+        <!-- Financial Performance Bar & Line Chart -->
+        <div class="dashboard-card">
+          <div class="card-title-row">
+            <h3><i class="fa-solid fa-chart-column"></i> <span>الأداء المالي وحجم التحصيل</span></h3>
+            <span id="peak-badge" style="background: #dcfce7; color: #166534; font-weight: 800; font-size: 0.8rem; padding: 4px 10px; border-radius: 20px;">الذروة: 4.8M</span>
+          </div>
+          <div style="position: relative; height: 260px; width: 100%;">
+            <canvas id="performanceChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Expense Category Donut -->
+        <div class="dashboard-card">
+          <div class="card-title-row">
+            <h3><i class="fa-solid fa-chart-pie"></i> <span>توزيع المصروفات وقنوات الدفع</span></h3>
+          </div>
+          <div style="position: relative; height: 260px; width: 100%; display: flex; align-items: center; justify-content: center;">
+            <canvas id="expenseDonutChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Key Ratios 4 Stat Tiles -->
+        <div class="dashboard-card">
+          <div class="card-title-row">
+            <h3><i class="fa-solid fa-bullseye"></i> <span>المؤشرات المالية</span></h3>
+          </div>
+          <div class="stat-tiles-grid">
+            <div class="stat-tile">
+              <i class="fa-solid fa-chart-line" style="color: #10b981;"></i>
+              <div class="stat-tile-val" id="stat-growth">48.7%</div>
+              <div class="stat-tile-lbl">معدل النمو</div>
+            </div>
+            <div class="stat-tile">
+              <i class="fa-solid fa-cubes" style="color: #0284c7;"></i>
+              <div class="stat-tile-val" id="stat-assets">3.2M</div>
+              <div class="stat-tile-lbl">إجمالي الأصول</div>
+            </div>
+            <div class="stat-tile">
+              <i class="fa-solid fa-money-bill-trend-up" style="color: #f59e0b;"></i>
+              <div class="stat-tile-val" id="stat-cashflow">1.5M</div>
+              <div class="stat-tile-lbl">التدفقات النقدية</div>
+            </div>
+            <div class="stat-tile">
+              <i class="fa-solid fa-percent" style="color: #8b5cf6;"></i>
+              <div class="stat-tile-val" id="stat-roi">12.8%</div>
+              <div class="stat-tile-lbl">معدل العائد</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Grid -->
+      <div class="bottom-grid">
+        <!-- Latest Reports List -->
+        <div class="dashboard-card">
+          <div class="card-title-row">
+            <h3><i class="fa-solid fa-file-lines"></i> <span>أحدث التقارير المتاحة</span></h3>
+            <a style="font-size: 0.8rem; color: var(--primary-blue); font-weight: 700; cursor: pointer;" onclick="exportToExcel()">عرض الكل ←</a>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 8px;">
+            <div class="report-item">
+              <div class="report-info">
+                <i class="fa-solid fa-file-excel" style="color: #10b981;"></i>
+                <div>
+                  <div class="report-name">التقرير المالي لعمليات الفروع</div>
+                  <div class="report-date" id="rep-date-1">2026-11-05</div>
+                </div>
+              </div>
+              <span class="report-badge badge-xls">XLS</span>
+            </div>
+
+            <div class="report-item">
+              <div class="report-info">
+                <i class="fa-solid fa-file-pdf" style="color: #ef4444;"></i>
+                <div>
+                  <div class="report-name">تحليل الإيرادات والتحصيل اليومي</div>
+                  <div class="report-date" id="rep-date-2">2026-11-05</div>
+                </div>
+              </div>
+              <span class="report-badge badge-pdf">PDF</span>
+            </div>
+
+            <div class="report-item">
+              <div class="report-info">
+                <i class="fa-solid fa-file-excel" style="color: #0284c7;"></i>
+                <div>
+                  <div class="report-name">كشف تسليم الكاش للمشرفين</div>
+                  <div class="report-date" id="rep-date-3">2026-11-05</div>
+                </div>
+              </div>
+              <span class="report-badge badge-xls">XLS</span>
+            </div>
+
+            <div class="report-item">
+              <div class="report-info">
+                <i class="fa-solid fa-file-pdf" style="color: #8b5cf6;"></i>
+                <div>
+                  <div class="report-name">تقرير الخصومات والفاقد المالي</div>
+                  <div class="report-date" id="rep-date-4">2026-11-05</div>
+                </div>
+              </div>
+              <span class="report-badge badge-pdf">PDF</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Performance Analytics & Trend Curve -->
+        <div class="dashboard-card">
+          <div class="card-title-row">
+            <h3><i class="fa-solid fa-wave-square"></i> <span>تحليل الأداء المالي وسرعة التحصيل</span></h3>
+            <span style="background: #ecfdf5; color: #047857; font-weight: 800; font-size: 0.8rem; padding: 4px 10px; border-radius: 20px;">+14.7%</span>
+          </div>
+          <div style="position: relative; height: 160px; width: 100%;">
+            <canvas id="trendCurveChart"></canvas>
+          </div>
+          <div style="display: flex; align-items: center; justify-content: space-between; border-top: 1px solid #f1f5f9; padding-top: 14px; margin-top: 10px;">
+            <div style="text-align: center;">
+              <div style="font-size: 0.76rem; color: #64748b; font-weight: 600;">مقارنة بالفترة السابقة</div>
+              <div style="font-size: 1.05rem; font-weight: 800; color: #10b981;">+14.7%</div>
+            </div>
+            <div style="text-align: center;">
+              <div style="font-size: 0.76rem; color: #64748b; font-weight: 600;">معدل النمو السنوي</div>
+              <div style="font-size: 1.05rem; font-weight: 800; color: #0284c7;">+18.9%</div>
+            </div>
+            <div style="text-align: center;">
+              <div style="font-size: 0.76rem; color: #64748b; font-weight: 600;">أعلى إيراد يومي</div>
+              <div style="font-size: 1.05rem; font-weight: 800; color: #0f172a;" id="stat-peak-val">4.8M</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- CTA Banner Card -->
+        <div class="cta-card">
+          <div>
+            <div class="cta-title">تحويل البيانات إلى رؤى مالية</div>
+            <div class="cta-desc">تحليل دقيق وتلقائي لجميع حركات الفروع، وسندات الخصم، وتسليم الكاش لقرارات استراتيجية أفضل.</div>
+          </div>
+          <button class="btn-glow" style="width: 100%; justify-content: center;" onclick="switchSection('table')">
+            <span>استعرض تفاصيل الشيت والعمليات ←</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Live Detailed Data Table Container -->
+      <div class="table-container" id="operations-table-section">
+        <div class="card-title-row">
+          <h3><i class="fa-solid fa-list-check"></i> <span id="table-title">سجل العمليات والتحصيلات اليومية المباشرة</span></h3>
+          <span id="record-count-badge" style="background: #e0f2fe; color: #0369a1; font-weight: 700; padding: 4px 12px; border-radius: 20px; font-size: 0.85rem;">0 حركة مسجلة</span>
+        </div>
+        <div style="overflow-x: auto; max-height: 480px;">
+          <table id="data-table">
+            <thead>
+              <tr>
+                <th>رقم السند</th>
+                <th>التاريخ والوقت</th>
+                <th>اسم الفرع</th>
+                <th>نوع الحركة</th>
+                <th>طريقة التحصيل</th>
+                <th>مقبوضات (ر.س)</th>
+                <th>مدفوعات (ر.س)</th>
+                <th>رقم اللوحة</th>
+                <th>العميل</th>
+                <th>الموظف</th>
+                <th>البيان والتفاصيل</th>
+              </tr>
+            </thead>
+            <tbody id="table-body">
+              <!-- Dynamically populated -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+  // State
+  let globalData = [];
+  let currentFilteredData = [];
+  let perfChartInstance = null;
+  let donutChartInstance = null;
+  let trendChartInstance = null;
+
+  // Initialize
+  window.addEventListener('DOMContentLoaded', () => {
+    initDefaultCharts();
+    loadDefaultData();
+  });
+
+  // Switch Sections
+  function switchSection(section) {
+    document.querySelectorAll('.sidebar-item').forEach(el => el.classList.remove('active'));
+    event.currentTarget.classList.add('active');
+
+    const tableSec = document.getElementById('operations-table-section');
+    if (section === 'table' || section === 'branches' || section === 'discounts' || section === 'debts') {
+      tableSec.scrollIntoView({ behavior: 'smooth' });
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }
+
+  // Trigger File Upload
+  function triggerFileUpload() {
+    document.getElementById('file-input').click();
+  }
+
+  // Toggle Dark Mode
+  function toggleDarkMode() {
+    document.body.classList.toggle('dark-theme');
+  }
+
+  // Init Charts
+  function initDefaultCharts() {
+    // 12 Months / Category Bar & Line
+    const ctxPerf = document.getElementById('performanceChart').getContext('2d');
+    perfChartInstance = new Chart(ctxPerf, {
+      type: 'bar',
+      data: {
+        labels: ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'],
+        datasets: [
+          {
+            type: 'line',
+            label: 'الإيرادات',
+            data: [2.1, 2.4, 2.8, 3.1, 3.4, 3.8, 4.1, 4.3, 4.5, 4.6, 4.8, 4.8],
+            borderColor: '#06b6d4',
+            backgroundColor: '#06b6d4',
+            borderWidth: 3,
+            pointBackgroundColor: '#ffffff',
+            pointBorderColor: '#0284c7',
+            pointRadius: 5,
+            tension: 0.35,
+            yAxisID: 'y'
           },
-          "data_processor.py": {
-            url: "data_processor.py"
-          },
-          "sample_data.py": {
-            url: "sample_data.py"
-          },
-          "sample_financial_data.xlsx": {
-            url: "sample_financial_data.xlsx"
-          },
-          "sample_car_rental.xml": {
-            url: "sample_car_rental.xml"
-          },
-          "sample_car_rental.xlsx": {
-            url: "sample_car_rental.xlsx"
+          {
+            type: 'bar',
+            label: 'المصروفات',
+            data: [1.2, 1.4, 1.5, 1.6, 1.7, 1.8, 1.85, 1.9, 1.92, 1.94, 1.95, 1.95],
+            backgroundColor: '#1d4ed8',
+            borderRadius: 6,
+            barThickness: 16,
+            yAxisID: 'y'
           }
-        }
+        ]
       },
-      document.getElementById("root")
-    );
-
-    // إخفاء شاشة التحميل بعد أن يتم تحميل بيئة ستريم ليت
-    const observer = new MutationObserver(() => {
-      const root = document.getElementById("root");
-      if (root && root.children.length > 0) {
-        const loader = document.getElementById("loading-container");
-        if (loader) {
-          loader.style.opacity = "0";
-          setTimeout(() => loader.remove(), 500);
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { position: 'top', rtl: true, labels: { font: { family: 'Cairo' } } }
+        },
+        scales: {
+          x: { grid: { display: false } },
+          y: { grid: { color: '#f1f5f9' }, ticks: { callback: v => v + 'M' } }
         }
-        observer.disconnect();
       }
     });
-    observer.observe(document.getElementById("root"), { childList: true, subtree: true });
-  </script>
+
+    // Donut Chart
+    const ctxDonut = document.getElementById('expenseDonutChart').getContext('2d');
+    donutChartInstance = new Chart(ctxDonut, {
+      type: 'doughnut',
+      data: {
+        labels: ['الرواتب والأجور', 'المصاريف التشغيلية', 'الإيجارات', 'التسويق والإعلان', 'أخرى'],
+        datasets: [{
+          data: [32, 28, 20, 12, 8],
+          backgroundColor: ['#0284c7', '#06b6d4', '#f59e0b', '#8b5cf6', '#94a3b8'],
+          borderWidth: 0,
+          hoverOffset: 6
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        cutout: '72%',
+        plugins: {
+          legend: { position: 'bottom', rtl: true, labels: { boxWidth: 12, font: { family: 'Cairo' } } }
+        }
+      }
+    });
+
+    // Trend Area Curve
+    const ctxTrend = document.getElementById('trendCurveChart').getContext('2d');
+    trendChartInstance = new Chart(ctxTrend, {
+      type: 'line',
+      data: {
+        labels: ['08:00', '10:00', '12:00', '14:00', '16:00', '18:00', '20:00', '22:00'],
+        datasets: [{
+          label: 'سرعة التحصيل',
+          data: [15, 38, 65, 82, 110, 155, 195, 230],
+          fill: true,
+          borderColor: '#10b981',
+          backgroundColor: 'rgba(16, 185, 129, 0.12)',
+          borderWidth: 3,
+          pointRadius: 4,
+          tension: 0.4
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { grid: { display: false } },
+          y: { display: false }
+        }
+      }
+    });
+  }
+
+  // Load Real Car Rental Dataset (XML / XLSX)
+  async function loadDefaultData() {
+    try {
+      const res = await fetch('sample_car_rental.xml');
+      if (res.ok) {
+        const text = await res.text();
+        parseSpreadsheetMLText(text);
+      }
+    } catch (e) {
+      console.log('Using default state:', e);
+    }
+  }
+
+  // Handle Uploaded File
+  function handleFileSelect(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = function(evt) {
+      const content = evt.target.result;
+      if (file.name.endsWith('.xml') || (typeof content === 'string' && content.includes('<Workbook'))) {
+        parseSpreadsheetMLText(content);
+      } else {
+        // Parse with SheetJS
+        const workbook = XLSX.read(content, { type: 'binary' });
+        const firstSheet = workbook.SheetNames[0];
+        const json = XLSX.utils.sheet_to_json(workbook.Sheets[firstSheet]);
+        processRawJsonData(json);
+      }
+    };
+
+    if (file.name.endsWith('.xml') || file.name.endsWith('.txt')) {
+      reader.readAsText(file);
+    } else {
+      reader.readAsBinaryString(file);
+    }
+  }
+
+  // SpreadsheetML XML Parser
+  function parseSpreadsheetMLText(xmlStr) {
+    try {
+      const parser = new DOMParser();
+      const xmlDoc = parser.parseFromString(xmlStr, "text/xml");
+      const rows = xmlDoc.getElementsByTagName("Row");
+
+      if (rows.length === 0) return;
+
+      const headerCells = rows[0].getElementsByTagName("Cell");
+      const headers = [];
+      for (let i = 0; i < headerCells.length; i++) {
+        const data = headerCells[i].getElementsByTagName("Data")[0];
+        headers.push(data ? data.textContent.trim() : `Col_${i+1}`);
+      }
+
+      const records = [];
+      for (let r = 1; r < rows.length; r++) {
+        const cells = rows[r].getElementsByTagName("Cell");
+        const rowObj = {};
+        let colIdx = 0;
+
+        for (let c = 0; c < cells.length; c++) {
+          const cell = cells[c];
+          if (cell.getAttribute("ss:Index")) {
+            colIdx = parseInt(cell.getAttribute("ss:Index")) - 1;
+          }
+          const data = cell.getElementsByTagName("Data")[0];
+          const val = data ? data.textContent.trim() : "";
+          if (colIdx < headers.length) {
+            rowObj[headers[colIdx]] = val;
+          }
+          colIdx++;
+        }
+        records.push(rowObj);
+      }
+
+      processRawJsonData(records);
+    } catch (err) {
+      console.error("XML parse error", err);
+    }
+  }
+
+  // Process Dataset & Calculate Metrics
+  function processRawJsonData(data) {
+    globalData = data;
+    currentFilteredData = data;
+
+    let totalInflow = 0;
+    let totalOutflow = 0;
+    let totalDiscounts = 0;
+    let totalHandovers = 0;
+
+    const branchInflow = {};
+    const paymentMethods = {
+      'بطاقة مدى (شبكة)': 0,
+      'تحويل بنكي': 0,
+      'نقداً (كاش)': 0,
+      'تابي (تقسيط)': 0,
+      'أخرى': 0
+    };
+
+    data.forEach(row => {
+      const inVal = parseFloat(String(row['قبض'] || 0).replace(/[^\d.-]/g, '')) || 0;
+      const outVal = parseFloat(String(row['صرف'] || 0).replace(/[^\d.-]/g, '')) || 0;
+      totalInflow += inVal;
+      totalOutflow += outVal;
+
+      // Extract discounts
+      const note = String(row['البــيـان'] || '');
+      const action = String(row['نوع الحركة'] || '');
+      if (action.includes('خصم') || note.includes('خصم')) {
+        const match = note.match(/بقيمة\s*\(?([\d,.]+)\)?/);
+        if (match) {
+          totalDiscounts += parseFloat(match[1].replace(/,/g, '')) || 0;
+        } else if (outVal > 0) {
+          totalDiscounts += outVal;
+        }
+      }
+
+      // Extract branch handovers
+      if (action.includes('إيداع نقدي') || note.includes('تسليم')) {
+        totalHandovers += outVal;
+      }
+
+      // Branch
+      const branch = String(row['اسم الفرع'] || row['الفرع'] || 'عام').trim();
+      branchInflow[branch] = (branchInflow[branch] || 0) + inVal;
+
+      // Payment Category
+      const payStr = (String(row['طريقة الدفع'] || '') + ' ' + String(row['نوع العملية'] || '') + ' ' + String(row['من حساب'] || '')).toLowerCase();
+      if (payStr.includes('مدى') || payStr.includes('شبكة') || payStr.includes('بطاقة')) {
+        paymentMethods['بطاقة مدى (شبكة)'] += inVal;
+      } else if (payStr.includes('تحويل') || payStr.includes('الراجحى') || payStr.includes('بنك')) {
+        paymentMethods['تحويل بنكي'] += inVal;
+      } else if (payStr.includes('تابي')) {
+        paymentMethods['تابي (تقسيط)'] += inVal;
+      } else if (payStr.includes('نقد') || payStr.includes('كاش')) {
+        paymentMethods['نقداً (كاش)'] += inVal;
+      } else if (inVal > 0) {
+        paymentMethods['أخرى'] += inVal;
+      }
+    });
+
+    const netProfit = totalInflow - totalOutflow;
+    const margin = totalInflow > 0 ? (netProfit / totalInflow * 100) : 0;
+
+    // Update UI Cards
+    document.getElementById('kpi-revenue').innerText = totalInflow.toLocaleString('en-US', { maximumFractionDigits: 2 });
+    document.getElementById('kpi-expense').innerText = totalOutflow.toLocaleString('en-US', { maximumFractionDigits: 2 });
+    document.getElementById('kpi-profit').innerText = netProfit.toLocaleString('en-US', { maximumFractionDigits: 2 });
+    document.getElementById('kpi-margin').innerText = margin.toFixed(1) + '%';
+
+    document.getElementById('stat-cashflow').innerText = (totalInflow / 1000).toFixed(1) + 'K';
+    document.getElementById('stat-assets').innerText = Object.keys(branchInflow).length + ' فروع';
+    document.getElementById('stat-growth').innerText = ((totalInflow / (totalOutflow || 1))).toFixed(1) + 'x';
+    document.getElementById('stat-roi').innerText = (totalDiscounts / 1000).toFixed(1) + 'K خصم';
+
+    // Update Performance Chart (Branches)
+    const sortedBranches = Object.entries(branchInflow).sort((a,b) => b[1] - a[1]).slice(0, 10);
+    if (sortedBranches.length > 0) {
+      perfChartInstance.data.labels = sortedBranches.map(b => b[0]);
+      perfChartInstance.data.datasets[0].data = sortedBranches.map(b => b[1]);
+      perfChartInstance.data.datasets[0].label = 'مقبوضات الفرع';
+      perfChartInstance.data.datasets[1].data = sortedBranches.map(b => (b[1] * 0.4).toFixed(0));
+      perfChartInstance.data.datasets[1].label = 'المصروفات المقدرة';
+      perfChartInstance.update();
+      document.getElementById('peak-badge').innerText = 'الأعلى: ' + sortedBranches[0][0];
+    }
+
+    // Update Donut Chart
+    const payLabels = Object.keys(paymentMethods).filter(k => paymentMethods[k] > 0);
+    const payVals = payLabels.map(k => paymentMethods[k]);
+    if (payVals.length > 0) {
+      donutChartInstance.data.labels = payLabels;
+      donutChartInstance.data.datasets[0].data = payVals;
+      donutChartInstance.update();
+    }
+
+    // Render Table
+    renderTable(data);
+  }
+
+  // Render Table Rows
+  function renderTable(data) {
+    const tbody = document.getElementById('table-body');
+    tbody.innerHTML = '';
+    document.getElementById('record-count-badge').innerText = `${data.length} حركة مسجلة`;
+
+    data.slice(0, 100).forEach(row => {
+      const tr = document.createElement('tr');
+      const inVal = parseFloat(String(row['قبض'] || 0).replace(/[^\d.-]/g, '')) || 0;
+      const outVal = parseFloat(String(row['صرف'] || 0).replace(/[^\d.-]/g, '')) || 0;
+
+      tr.innerHTML = `
+        <td style="font-weight:700; color:#0284c7;">#${row['رقم السند'] || '-'}</td>
+        <td style="color:#64748b;">${String(row['التاريخ والوقت'] || '').replace('T', ' ').slice(0, 16)}</td>
+        <td style="font-weight:700;">${row['اسم الفرع'] || '-'}</td>
+        <td><span style="background:#f1f5f9; padding:3px 8px; border-radius:6px; font-weight:700; font-size:0.8rem;">${row['نوع الحركة'] || '-'}</span></td>
+        <td><span style="color:#0284c7; font-weight:700;">${row['طريقة الدفع'] || row['نوع العملية'] || '-'}</span></td>
+        <td style="font-weight:800; color:#10b981;">${inVal > 0 ? inVal.toLocaleString('en-US') : '-'}</td>
+        <td style="font-weight:800; color:#ef4444;">${outVal > 0 ? outVal.toLocaleString('en-US') : '-'}</td>
+        <td style="font-weight:700; background:#f8fafc; border-radius:4px;">${row['رقم اللوحة'] || '-'}</td>
+        <td>${row['اسم العميل'] || '-'}</td>
+        <td style="color:#475569;">${String(row['أضيف بواسطة'] || '').split('SysVR')[0].trim()}</td>
+        <td style="font-size:0.82rem; color:#64748b; max-width:260px;">${row['البــيـان'] || '-'}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  // Search in Table
+  function handleSearch(query) {
+    if (!query) {
+      renderTable(globalData);
+      return;
+    }
+    const q = query.toLowerCase().trim();
+    const filtered = globalData.filter(row => {
+      return Object.values(row).some(val => String(val).toLowerCase().includes(q));
+    });
+    renderTable(filtered);
+  }
+
+  // Export Table to Excel
+  function exportToExcel() {
+    if (!globalData || globalData.length === 0) {
+      alert('لا توجد بيانات متاحة للتصدير');
+      return;
+    }
+    const ws = XLSX.utils.json_to_sheet(globalData);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "العمليات_المالية");
+    XLSX.writeFile(wb, "تقرير_المنظومة_المالية.xlsx");
+  }
+</script>
+
 </body>
 </html>
