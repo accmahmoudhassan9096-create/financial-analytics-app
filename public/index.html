@@ -878,7 +878,7 @@
       display: none;
     }
 
-    /* ============ COMPACT · MODERN · RESPONSIVE · DARK (v3.0.0) ============ */
+    /* ============ COMPACT · MODERN · RESPONSIVE · DARK (v3.1.0) ============ */
     html { scroll-behavior: smooth; }
     body { font-size: 13.5px; line-height: 1.45; }
     .sidebar { width: 210px; }
@@ -1029,7 +1029,7 @@
       .hero-text p { font-size: 0.72rem; }
       th, td { font-size: 0.7rem; padding: 6px 6px; }
     }
-    /* Toast (v3.0.0) */
+    /* Toast (v3.1.0) */
     #toast-wrap { position: fixed; bottom: 16px; left: 16px; z-index: 1200; display: flex; flex-direction: column; gap: 8px; max-width: min(92vw, 340px); }
     .toast { display: flex; gap: 8px; align-items: flex-start; background: #0f172a; color: #e2e8f0; border: 1px solid #263554; border-radius: 10px; padding: 9px 11px; font-size: 0.78rem; line-height: 1.45; box-shadow: 0 8px 24px rgba(0,0,0,0.28); transform: translateY(8px); opacity: 0; transition: all 0.22s ease; }
     .toast.show { transform: none; opacity: 1; }
@@ -1037,12 +1037,12 @@
     .toast.error { border-color: #7f1d1d; background: #2a0e0e; }
     .toast.info { border-color: #1e3a5f; background: #0b1e3a; }
     .toast i:first-child { margin-top: 1px; font-size: 0.85rem; }
-    /* Drag & Drop overlay (v3.0.0) */
+    /* Drag & Drop overlay (v3.1.0) */
     #drop-overlay { display: none; position: fixed; inset: 0; background: rgba(9,25,49,0.72); backdrop-filter: blur(3px); z-index: 1100; align-items: center; justify-content: center; }
     #drop-overlay.show { display: flex; }
     #drop-overlay .drop-box { border: 2px dashed #38bdf8; border-radius: 16px; padding: 28px 34px; color: #e0f2fe; text-align: center; background: rgba(2,132,199,0.12); }
   
-    /* Executive Dashboard Power Styles (v3.0.0) */
+    /* Executive Dashboard Power Styles (v3.1.0) */
     .pulse-ticker-bar {
       display: flex;
       align-items: center;
@@ -1119,6 +1119,114 @@
       transition: width 0.6s ease;
     }
 
+
+    /* Universal Global Filter Bar (v3.1.0) */
+    .global-filter-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      padding: 10px 16px;
+      border-radius: 14px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.02);
+    }
+    .dark-theme .global-filter-bar {
+      background: #111e38;
+      border-color: #1e3a5f;
+    }
+    .filter-controls-group {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .filter-select {
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      font-family: Cairo, sans-serif;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #1e293b;
+      background: #f8fafc;
+      cursor: pointer;
+      outline: none;
+      transition: all 0.2s ease;
+    }
+    .dark-theme .filter-select {
+      background: #0b1528;
+      border-color: #263554;
+      color: #e2e8f0;
+    }
+    .filter-select:focus, .filter-select.active {
+      border-color: #0284c7;
+      background: #f0f9ff;
+      color: #0284c7;
+    }
+    .filter-search-input {
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      font-family: Cairo, sans-serif;
+      font-size: 0.8rem;
+      width: 180px;
+      outline: none;
+      background: #f8fafc;
+    }
+    .dark-theme .filter-search-input {
+      background: #0b1528;
+      border-color: #263554;
+      color: #e2e8f0;
+    }
+    .filter-search-input:focus {
+      border-color: #0284c7;
+      background: #fff;
+    }
+    .filter-btn-reset {
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+      background: #fff;
+      color: #64748b;
+      font-family: Cairo, sans-serif;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+    .dark-theme .filter-btn-reset {
+      background: #1e293b;
+      border-color: #334155;
+      color: #94a3b8;
+    }
+    .filter-btn-reset:hover {
+      background: #fef2f2;
+      border-color: #fca5a5;
+      color: #ef4444;
+    }
+    .filter-count-badge {
+      background: #e0f2fe;
+      color: #0369a1;
+      font-weight: 800;
+      font-size: 0.78rem;
+      padding: 4px 12px;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .filter-count-badge.filtered {
+      background: #fef3c7;
+      color: #b45309;
+    }
+
 </style>
 
 </head>
@@ -1160,7 +1268,7 @@
     <div class="sidebar-footer">
       <a class="sidebar-item" onclick="triggerFileUpload()"><i class="fa-solid fa-cloud-arrow-up"></i><span>رفع شيت جديد</span></a>
       <a class="sidebar-item" style="color: #f87171;"><i class="fa-solid fa-arrow-right-from-bracket"></i><span>تسجيل الخروج</span></a>
-      <div class="version-row"><span>الإصدار</span><b id="app-version-sidebar">v3.0.0</b><span>Nov 2026</span></div>
+      <div class="version-row"><span>الإصدار</span><b id="app-version-sidebar">v3.1.0</b><span>Nov 2026</span></div>
     </div>
   </aside>
 
@@ -1218,7 +1326,7 @@
     <!-- Hero Panoramic Banner -->
     <section class="hero-banner">
       <div class="hero-text">
-        <h1><span id="hero-title">لوحة المؤشرات والقرارات المالية</span><span class="version-badge" id="app-version-hero">v3.0.0</span></h1>
+        <h1><span id="hero-title">لوحة المؤشرات والقرارات المالية</span><span class="version-badge" id="app-version-hero">v3.1.0</span></h1>
         <p id="hero-subtitle">تحليل فوري لكافة حركات الصناديق، تحصيلات الفروع، والتدفقات النقدية اليومية</p>
       </div>
       <div class="hero-controls">
@@ -1248,6 +1356,50 @@
 
     <!-- Main Dynamic Content -->
     <div class="content-body">
+      <!-- ================= UNIVERSAL GLOBAL FILTER BAR (يعمل في كافة التبويبات) ================= -->
+      <div class="global-filter-bar" id="universal-filter-bar">
+        <div class="filter-controls-group">
+          <span style="font-size: 0.82rem; font-weight: 800; color: #0284c7; display: flex; align-items: center; gap: 6px;">
+            <i class="fa-solid fa-filter"></i> <span>فلاتر المنظومة:</span>
+          </span>
+
+          <!-- Branch Filter -->
+          <select id="gf-branch" class="filter-select" onchange="applyGlobalFilters()" title="تصفية حسب الفرع">
+            <option value="">🏢 كل الفروع</option>
+          </select>
+
+          <!-- Action Type Filter -->
+          <select id="gf-action" class="filter-select" onchange="applyGlobalFilters()" title="تصفية حسب نوع الحركة">
+            <option value="">📋 كل الحركات</option>
+          </select>
+
+          <!-- Payment Method Filter -->
+          <select id="gf-payment" class="filter-select" onchange="applyGlobalFilters()" title="تصفية حسب طريقة السداد">
+            <option value="">💳 كل وسائل الدفع</option>
+          </select>
+
+          <!-- Employee Filter -->
+          <select id="gf-employee" class="filter-select" onchange="applyGlobalFilters()" title="تصفية حسب الموظف">
+            <option value="">👤 كل الموظفين</option>
+          </select>
+
+          <!-- Text Search -->
+          <input type="text" id="gf-search" class="filter-search-input" placeholder="🔍 عميل، لوحة، عقد، سند..." oninput="applyGlobalFilters()" />
+
+          <!-- Reset Button -->
+          <button class="filter-btn-reset" onclick="resetGlobalFilters()" title="إعادة ضبط الفلاتر">
+            <i class="fa-solid fa-rotate-left"></i>
+            <span>إلغاء الفلاتر</span>
+          </button>
+        </div>
+
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <span id="gf-status-badge" class="filter-count-badge">
+            <i class="fa-solid fa-database"></i> <span id="gf-count-text">كافة البيانات: 0 حركة</span>
+          </span>
+        </div>
+      </div>
+
       <!-- DASHBOARD SECTION -->
       <div id="section-dashboard">
         <!-- Live Executive Pulse Ticker Bar -->
@@ -2677,7 +2829,7 @@
             <button class="btn-outline-white" style="color:#0f172a;border-color:#cbd5e1;background:#fff;" onclick="triggerFileUpload()"><i class="fa-solid fa-cloud-arrow-up"></i><span>رفع شيت</span></button>
             <button class="btn-glow" onclick="exportToExcel()"><i class="fa-solid fa-download"></i><span>تصدير Excel</span></button>
           </div>
-          <div class="settings-help-empty" style="margin-top:14px;">الإصدار الحالي: <b id="app-version-settings">v3.0.0</b> • تحديثات التوقعات والمقارنات 2026 • لا توجد إعدادات مخزنة بعد</div>
+          <div class="settings-help-empty" style="margin-top:14px;">الإصدار الحالي: <b id="app-version-settings">v3.1.0</b> • تحديثات التوقعات والمقارنات 2026 • لا توجد إعدادات مخزنة بعد</div>
         </div>
       </div>
 
@@ -2732,7 +2884,7 @@
 </div>
 
 <script>
-  const APP_VERSION = 'v3.0.0';
+  const APP_VERSION = 'v3.1.0';
   // State
   let globalData = [];
   let currentFilteredData = [];
@@ -4636,7 +4788,7 @@
   }
 
   // Handle Uploaded File
-  // Drag & Drop + file handling (v3.0.0)
+  // Drag & Drop + file handling (v3.1.0)
   let _dragCount = 0;
   window.addEventListener('dragenter', (e) => { e.preventDefault(); _dragCount++; document.getElementById('drop-overlay').classList.add('show'); });
   window.addEventListener('dragover', (e) => e.preventDefault());
@@ -5149,8 +5301,169 @@
   }
 
 
-  // Process Dataset & Calculate Metrics
-  function processRawJsonData(data) {
+
+  // ===================== UNIVERSAL GLOBAL FILTERS ENGINE (يعمل عبر كل التبويبات) =====================
+  let isGlobalFilteringActive = false;
+
+  function populateGlobalFilterOptions() {
+    if (!globalData || globalData.length === 0) return;
+
+    const branches = new Set();
+    const actions = new Set();
+    const payments = new Set();
+    const employees = new Set();
+
+    globalData.forEach(r => {
+      const b = String(r['اسم الفرع'] || r['الفرع'] || '').trim();
+      if (b && b !== '-') branches.add(b);
+
+      const act = String(r['نوع الحركة'] || '').trim();
+      if (act && act !== '-') actions.add(act);
+
+      const pay = String(r['طريقة الدفع'] || r['نوع العملية'] || r['من حساب'] || '').trim();
+      if (pay && pay !== '-') {
+        if (pay.includes('مدى') || pay.includes('شبكة')) payments.add('بطاقة مدى (شبكة)');
+        else if (pay.includes('تحويل') || pay.includes('الراجحى') || pay.includes('بنك')) payments.add('تحويل بنكي');
+        else if (pay.includes('تابي')) payments.add('تابي (تقسيط)');
+        else if (pay.includes('نقد') || pay.includes('كاش')) payments.add('نقداً (كاش)');
+        else payments.add(pay);
+      }
+
+      const emp = String(r['أضيف بواسطة'] || '').split('SysVR')[0].trim();
+      if (emp && emp !== '-' && emp !== 'عام') employees.add(emp);
+    });
+
+    // Populate Selects while preserving selection
+    const selBranch = document.getElementById('gf-branch');
+    const selAction = document.getElementById('gf-action');
+    const selPay = document.getElementById('gf-payment');
+    const selEmp = document.getElementById('gf-employee');
+
+    const currB = selBranch.value;
+    const currA = selAction.value;
+    const currP = selPay.value;
+    const currE = selEmp.value;
+
+    selBranch.innerHTML = '<option value="">🏢 كل الفروع</option>';
+    Array.from(branches).sort().forEach(b => {
+      const opt = document.createElement('option');
+      opt.value = b;
+      opt.innerText = b;
+      selBranch.appendChild(opt);
+    });
+    selBranch.value = currB;
+
+    selAction.innerHTML = '<option value="">📋 كل الحركات</option>';
+    Array.from(actions).sort().forEach(a => {
+      const opt = document.createElement('option');
+      opt.value = a;
+      opt.innerText = a;
+      selAction.appendChild(opt);
+    });
+    selAction.value = currA;
+
+    selPay.innerHTML = '<option value="">💳 كل وسائل الدفع</option>';
+    Array.from(payments).sort().forEach(p => {
+      const opt = document.createElement('option');
+      opt.value = p;
+      opt.innerText = p;
+      selPay.appendChild(opt);
+    });
+    selPay.value = currP;
+
+    selEmp.innerHTML = '<option value="">👤 كل الموظفين</option>';
+    Array.from(employees).sort().forEach(e => {
+      const opt = document.createElement('option');
+      opt.value = e;
+      opt.innerText = e;
+      selEmp.appendChild(opt);
+    });
+    selEmp.value = currE;
+  }
+
+  function applyGlobalFilters() {
+    if (!globalData || globalData.length === 0) return;
+
+    const bVal = document.getElementById('gf-branch').value.trim();
+    const aVal = document.getElementById('gf-action').value.trim();
+    const pVal = document.getElementById('gf-payment').value.trim();
+    const eVal = document.getElementById('gf-employee').value.trim();
+    const qVal = document.getElementById('gf-search').value.trim().toLowerCase();
+
+    isGlobalFilteringActive = Boolean(bVal || aVal || pVal || eVal || qVal);
+
+    // Style active dropdowns
+    document.getElementById('gf-branch').classList.toggle('active', Boolean(bVal));
+    document.getElementById('gf-action').classList.toggle('active', Boolean(aVal));
+    document.getElementById('gf-payment').classList.toggle('active', Boolean(pVal));
+    document.getElementById('gf-employee').classList.toggle('active', Boolean(eVal));
+
+    const filtered = globalData.filter(r => {
+      if (bVal && String(r['اسم الفرع'] || r['الفرع'] || '').trim() !== bVal) return false;
+      if (aVal && String(r['نوع الحركة'] || '').trim() !== aVal) return false;
+
+      if (pVal) {
+        const payStr = (String(r['طريقة الدفع'] || '') + ' ' + String(r['نوع العملية'] || '') + ' ' + String(r['من حساب'] || '')).toLowerCase();
+        if (pVal === 'بطاقة مدى (شبكة)' && !payStr.includes('مدى') && !payStr.includes('شبكة')) return false;
+        else if (pVal === 'تحويل بنكي' && !payStr.includes('تحويل') && !payStr.includes('الراجحى') && !payStr.includes('بنك')) return false;
+        else if (pVal === 'تابي (تقسيط)' && !payStr.includes('تابي')) return false;
+        else if (pVal === 'نقداً (كاش)' && !payStr.includes('نقد') && !payStr.includes('كاش')) return false;
+      }
+
+      if (eVal) {
+        const emp = String(r['أضيف بواسطة'] || '').split('SysVR')[0].trim();
+        if (emp !== eVal) return false;
+      }
+
+      if (qVal) {
+        const match = Object.values(r).some(v => String(v || '').toLowerCase().includes(qVal));
+        if (!match) return false;
+      }
+
+      return true;
+    });
+
+    currentFilteredData = filtered;
+
+    // Update Filter Counter Badge
+    const badge = document.getElementById('gf-status-badge');
+    const txt = document.getElementById('gf-count-text');
+    if (isGlobalFilteringActive) {
+      badge.classList.add('filtered');
+      txt.innerText = `مصفى: ${filtered.length} من ${globalData.length} حركة`;
+    } else {
+      badge.classList.remove('filtered');
+      txt.innerText = `كافة البيانات: ${globalData.length} حركة`;
+    }
+
+    // Process & calculate metrics on the filtered dataset without overwriting globalData
+    processRawJsonData(filtered, false);
+  }
+
+  function resetGlobalFilters() {
+    document.getElementById('gf-branch').value = '';
+    document.getElementById('gf-action').value = '';
+    document.getElementById('gf-payment').value = '';
+    document.getElementById('gf-employee').value = '';
+    document.getElementById('gf-search').value = '';
+    applyGlobalFilters();
+    showToast('تمت إعادة ضبط الفلاتر وعرض كافة السجلات', 'info');
+  }
+
+
+  // Process Dataset & Calculate Metrics (مع دعم التصفية الشاملة لكافة التبويبات)
+  function processRawJsonData(data, isInitialLoad = true) {
+    if (isInitialLoad) {
+      globalData = data;
+      populateGlobalFilterOptions();
+      const badge = document.getElementById('gf-status-badge');
+      const txt = document.getElementById('gf-count-text');
+      if (badge && txt) {
+        badge.classList.remove('filtered');
+        txt.innerText = `كافة البيانات: ${data.length} حركة`;
+      }
+    }
+    currentFilteredData = data;
     globalData = data;
     currentFilteredData = data;
 
