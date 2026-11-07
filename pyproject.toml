@@ -1,0 +1,13 @@
+[project]
+name = "financial-analytics-app"
+version = "1.0.0"
+description = "لوحة تحكم تفاعلية لتحليل البيانات المالية (P&L، التدفقات النقدية، المصروفات والإيرادات)"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "streamlit>=1.38.0",
+    "pandas>=2.2.0",
+    "plotly>=5.24.0",
+    "openpyxl>=3.1.5",
+    "xlsxwriter>=3.2.0"
+]
