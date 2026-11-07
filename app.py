@@ -92,9 +92,13 @@ st.markdown("""
 with st.sidebar:
     st.header("📂 مصدر البيانات")
     
-    sample_file_path = os.path.join(os.path.dirname(__file__), "sample_financial_data.xlsx")
+    base_dir = os.path.dirname(__file__) or "."
+    sample_file_path = os.path.join(base_dir, "sample_financial_data.xlsx")
     if not os.path.exists(sample_file_path):
-        generate_sample_financial_data(sample_file_path)
+        try:
+            generate_sample_financial_data(sample_file_path)
+        except Exception:
+            pass
 
     uploaded_file = st.file_uploader(
         "ارفع ملف البيانات المالية (Excel أو CSV):",

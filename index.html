@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+  <title>منظومة التحليل المالي للشركة</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220%22><text y=%2226%22 font-size=%2226%22>💼</text></svg>">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@stlite/mountable@0.73.1/build/stlite.css" />
+  <style>
+    /* تحسين تجربة التحميل الأولي */
+    #loading-container {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background-color: #0f172a;
+      color: #ffffff;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      z-index: 9999;
+      transition: opacity 0.5s ease;
+    }
+    .spinner {
+      width: 50px;
+      height: 50px;
+      border: 4px solid rgba(255, 255, 255, 0.15);
+      border-top-color: #38bdf8;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin-bottom: 20px;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    .loading-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .loading-subtitle {
+      font-size: 0.9rem;
+      color: #94a3b8;
+    }
+  </style>
+</head>
+<body>
+  <div id="loading-container">
+    <div class="spinner"></div>
+    <div class="loading-title">جاري تشغيل منظومة التحليل المالي...</div>
+    <div class="loading-subtitle">يتم تحميل بيئة بايثون السحابية (WebAssembly)</div>
+  </div>
+
+  <div id="root"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@stlite/mountable@0.73.1/build/stlite.js"></script>
+  <script>
+    stlite.mount(
+      {
+        requirements: ["pandas", "plotly", "openpyxl", "xlsxwriter"],
+        entrypoint: "app.py",
+        files: {
+          "app.py": {
+            url: "app.py"
+          },
+          "data_processor.py": {
+            url: "data_processor.py"
+          },
+          "sample_data.py": {
+            url: "sample_data.py"
+          },
+          "sample_financial_data.xlsx": {
+            url: "sample_financial_data.xlsx"
+          }
+        }
+      },
+      document.getElementById("root")
+    );
+
+    // إخفاء شاشة التحميل بعد أن يتم تحميل بيئة ستريم ليت
+    const observer = new MutationObserver(() => {
+      const root = document.getElementById("root");
+      if (root && root.children.length > 0) {
+        const loader = document.getElementById("loading-container");
+        if (loader) {
+          loader.style.opacity = "0";
+          setTimeout(() => loader.remove(), 500);
+        }
+        observer.disconnect();
+      }
+    });
+    observer.observe(document.getElementById("root"), { childList: true, subtree: true });
+  </script>
+</body>
+</html>

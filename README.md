@@ -51,11 +51,19 @@ financial-analytics-app/
 
 ## 🚀 طريقة التشغيل السريعة
 
-### الخيار الأول: تشغيل فوري بنقرة واحدة (الأسهل)
+### الخيار الأول: النشر المباشر عبر Cloudflare Pages (Serverless / مجاني)
+- يدعم المشروع النشر مباشرة على **Cloudflare Pages** من مستودع GitHub بدون الحاجة لأي خادم وسيط بفضل تقنية **Stlite (WebAssembly)**.
+- في Cloudflare:
+  1. انتقل إلى **Workers & Pages** > **Create application** > **Pages** > **Connect to Git**.
+  2. اختر المستودع `financial-analytics-app`.
+  3. اترك **Build command** فارغاً واجعل **Build output directory** فارغاً أو `/`.
+  4. اضغط **Save and Deploy**.
+
+### الخيار الثاني: تشغيل فوري بنقرة واحدة (محلياً على جهازك)
 - انقر نقراً مزدوجاً على الملف: **`run.bat`**
 - سيقوم السكريبت بتشغيل التطبيق وفتح المتصفح تلقائياً على الرابط: `http://localhost:8501`.
 
-### الخيار الثاني: عبر سطر الأوامر (PowerShell / Terminal)
+### الخيار الثالث: عبر سطر الأوامر (PowerShell / Terminal)
 ```powershell
 cd C:\Users\abujoury\.gemini\antigravity\scratch\financial-analytics-app
 $env:Path = "$env:USERPROFILE\.local\bin;$env:Path"
