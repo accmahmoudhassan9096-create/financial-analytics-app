@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta http-equiv="X-UA-Compatible" content="IE=edge" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>منصة التحليل المالي - رؤية أعمق .. لقرارات أفضل</title>
+  <title>Financial Analytics - رؤية أعمق .. لقرارات أفضل</title>
   
   <!-- Font Awesome Icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
@@ -21,15 +21,15 @@
 
   <style>
     :root {
-      --bg-main: #f0f5fa;
+      --bg-main: #f0fdf4;
       --card-bg: #ffffff;
       --text-main: #0f172a;
       --text-muted: #64748b;
-      --primary-blue: #0284c7;
-      --primary-cyan: #06b6d4;
-      --sidebar-bg: #091931;
-      --sidebar-card: rgba(14, 38, 74, 0.95);
-      --sidebar-active: linear-gradient(90deg, rgba(6, 182, 212, 0.25) 0%, rgba(2, 132, 199, 0.15) 100%);
+      --primary-blue: #059669;
+      --primary-cyan: #10b981;
+      --sidebar-bg: #022c22;
+      --sidebar-card: rgba(6, 78, 59, 0.95);
+      --sidebar-active: linear-gradient(90deg, rgba(16, 185, 129, 0.25) 0%, rgba(5, 150, 105, 0.15) 100%);
       --accent-green: #10b981;
       --accent-red: #ef4444;
       --accent-orange: #f59e0b;
@@ -64,7 +64,7 @@
     /* Right Sidebar */
     .sidebar {
       width: 250px;
-      background: linear-gradient(180deg, #091830 0%, #0d2347 100%);
+      background: linear-gradient(180deg, #022c22 0%, #064e3b 100%);
       color: #ffffff;
       display: flex;
       flex-direction: column;
@@ -112,8 +112,8 @@
     .sidebar-item.active {
       color: #ffffff;
       background: var(--sidebar-active);
-      border: 1px solid rgba(6, 182, 212, 0.4);
-      box-shadow: 0 0 16px rgba(6, 182, 212, 0.25);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      box-shadow: 0 0 16px rgba(16, 185, 129, 0.25);
     }
 
     .sidebar-item.active i {
@@ -136,7 +136,7 @@
 
     /* Top Navbar */
     .top-navbar {
-      background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(240, 247, 255, 0.95) 100%);
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(236, 253, 245, 0.95) 100%);
       backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border-color);
       padding: 14px 28px;
@@ -157,14 +157,14 @@
     .brand-logo-icon {
       width: 44px;
       height: 44px;
-      background: linear-gradient(135deg, #0284c7 0%, #06b6d4 100%);
+      background: linear-gradient(135deg, #059669 0%, #10b981 100%);
       border-radius: 12px;
       display: flex;
       align-items: center;
       justify-content: center;
       color: white;
       font-size: 1.4rem;
-      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.3);
+      box-shadow: 0 4px 12px rgba(5, 150, 105, 0.3);
     }
 
     .brand-text h2 {
@@ -201,7 +201,7 @@
 
     .search-box input:focus {
       border-color: var(--primary-blue);
-      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+      box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.15);
     }
 
     .search-box i {
@@ -376,7 +376,7 @@
       width: 34px;
       height: 34px;
       border-radius: 50%;
-      background: linear-gradient(135deg, #0284c7 0%, #38bdf8 100%);
+      background: linear-gradient(135deg, #059669 0%, #34d399 100%);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -404,7 +404,7 @@
 
     /* Hero Banner Area */
     .hero-banner {
-      background: linear-gradient(135deg, #091a36 0%, #0f3460 50%, #0284c7 100%);
+      background: linear-gradient(135deg, #022c22 0%, #065f46 50%, #059669 100%);
       position: relative;
       padding: 24px 32px;
       color: #ffffff;
@@ -419,7 +419,7 @@
       content: '';
       position: absolute;
       top: 0; left: 0; right: 0; bottom: 0;
-      background: radial-gradient(circle at 80% 20%, rgba(6, 182, 212, 0.25) 0%, transparent 60%);
+      background: radial-gradient(circle at 80% 20%, rgba(16, 185, 129, 0.25) 0%, transparent 60%);
       pointer-events: none;
     }
 
@@ -431,7 +431,7 @@
 
     .hero-text p {
       font-size: 0.95rem;
-      color: #bae6fd;
+      color: #a7f3d0;
     }
 
     .hero-controls {
@@ -442,7 +442,7 @@
     }
 
     .btn-glow {
-      background: linear-gradient(135deg, #06b6d4 0%, #0284c7 100%);
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
       color: #ffffff;
       border: none;
       padding: 10px 20px;
@@ -454,13 +454,13 @@
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      box-shadow: 0 4px 14px rgba(6, 182, 212, 0.35);
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
       transition: all 0.25s ease;
     }
 
     .btn-glow:hover {
       transform: translateY(-2px);
-      box-shadow: 0 6px 20px rgba(6, 182, 212, 0.5);
+      box-shadow: 0 6px 20px rgba(16, 185, 129, 0.5);
     }
 
     .btn-outline-white {
@@ -542,8 +542,8 @@
     }
 
     .badge-revenue {
-      background: #e0f2fe;
-      color: #0284c7;
+      background: #d1fae5;
+      color: #059669;
     }
 
     .badge-expense {
@@ -588,7 +588,7 @@
       left: 0;
       right: 0;
       height: 6px;
-      background: linear-gradient(90deg, #0284c7 0%, #06b6d4 100%);
+      background: linear-gradient(90deg, #059669 0%, #10b981 100%);
       opacity: 0.85;
     }
 
@@ -739,7 +739,7 @@
 
     /* CTA Banner Card */
     .cta-card {
-      background: linear-gradient(135deg, #091a36 0%, #0d284f 100%);
+      background: linear-gradient(135deg, #022c22 0%, #064e3b 100%);
       border-radius: 16px;
       padding: 24px;
       color: white;
@@ -758,7 +758,7 @@
       bottom: -20px;
       width: 140px;
       height: 140px;
-      background: radial-gradient(circle, rgba(6, 182, 212, 0.3) 0%, transparent 70%);
+      background: radial-gradient(circle, rgba(16, 185, 129, 0.3) 0%, transparent 70%);
       pointer-events: none;
     }
 
@@ -770,7 +770,7 @@
 
     .cta-desc {
       font-size: 0.88rem;
-      color: #bae6fd;
+      color: #a7f3d0;
       line-height: 1.5;
       margin-bottom: 18px;
     }
@@ -823,8 +823,8 @@
       color: #1e293b;
     }
     .slider-val-badge {
-      background: #e0f2fe;
-      color: #0284c7;
+      background: #d1fae5;
+      color: #059669;
       padding: 2px 8px;
       border-radius: 12px;
       font-weight: 800;
@@ -835,7 +835,7 @@
       border-radius: 5px;
       background: #e2e8f0;
       outline: none;
-      accent-color: #0284c7;
+      accent-color: #059669;
       cursor: pointer;
     }
     .period-pill {
@@ -853,10 +853,10 @@
       background: #e2e8f0;
     }
     .period-pill.active {
-      background: #0284c7;
+      background: #059669;
       color: #ffffff;
-      border-color: #0284c7;
-      box-shadow: 0 2px 8px rgba(2, 132, 199, 0.3);
+      border-color: #059669;
+      box-shadow: 0 2px 8px rgba(5, 150, 105, 0.3);
     }
     .compare-card-grid {
       display: grid;
@@ -884,12 +884,12 @@
   <!-- Right Navigation Sidebar -->
   <aside class="sidebar">
     <div style="padding: 24px 18px 12px; display: flex; align-items: center; gap: 10px;">
-      <div style="width: 36px; height: 36px; background: linear-gradient(135deg, #0284c7 0%, #06b6d4 100%); border-radius: 10px; display: flex; align-items: center; justify-content: center; color: white;">
+      <div style="width: 36px; height: 36px; background: linear-gradient(135deg, #059669 0%, #10b981 100%); border-radius: 10px; display: flex; align-items: center; justify-content: center; color: white;">
         <i class="fa-solid fa-chart-pie"></i>
       </div>
       <div>
-        <h3 style="font-size: 1.05rem; font-weight: 800; color: #fff;">التحليل المالي</h3>
-        <span style="font-size: 0.72rem; color: #38bdf8;">نسخة المؤسسات</span>
+        <h3 style="font-size: 1.05rem; font-weight: 800; color: #fff;">Financial Analytics</h3>
+        <span style="font-size: 0.72rem; color: #34d399;">نسخة المؤسسات</span>
       </div>
     </div>
 
@@ -953,7 +953,7 @@
       <!-- Left Brand & Logo -->
       <div class="brand-section">
         <div class="brand-text">
-          <h2>منصة التحليل المالي</h2>
+          <h2>Financial Analytics</h2>
           <span>رؤية أعمق .. لقرارات أفضل</span>
         </div>
         <div class="brand-logo-icon">
@@ -1075,7 +1075,7 @@
               <div class="stat-tile-lbl">معدل النمو</div>
             </div>
             <div class="stat-tile">
-              <i class="fa-solid fa-cubes" style="color: #0284c7;"></i>
+              <i class="fa-solid fa-cubes" style="color: #059669;"></i>
               <div class="stat-tile-val" id="stat-assets">3.2M</div>
               <div class="stat-tile-lbl">إجمالي الأصول</div>
             </div>
@@ -1126,7 +1126,7 @@
 
             <div class="report-item">
               <div class="report-info">
-                <i class="fa-solid fa-file-excel" style="color: #0284c7;"></i>
+                <i class="fa-solid fa-file-excel" style="color: #059669;"></i>
                 <div>
                   <div class="report-name">كشف تسليم الكاش للمشرفين</div>
                   <div class="report-date" id="rep-date-3">2026-11-05</div>
@@ -1164,7 +1164,7 @@
             </div>
             <div style="text-align: center;">
               <div style="font-size: 0.76rem; color: #64748b; font-weight: 600;">معدل النمو السنوي</div>
-              <div style="font-size: 1.05rem; font-weight: 800; color: #0284c7;">+18.9%</div>
+              <div style="font-size: 1.05rem; font-weight: 800; color: #059669;">+18.9%</div>
             </div>
             <div style="text-align: center;">
               <div style="font-size: 0.76rem; color: #64748b; font-weight: 600;">أعلى إيراد يومي</div>
@@ -1192,7 +1192,7 @@
         <div style="background: #fff; padding: 18px 24px; border-radius: 16px; border: 1px solid var(--border-color); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px;">
           <div>
             <h2 style="font-size: 1.3rem; font-weight: 800; color: #0f172a; display: flex; align-items: center; gap: 10px;">
-              <i class="fa-solid fa-scale-balanced" style="color: #0284c7;"></i>
+              <i class="fa-solid fa-scale-balanced" style="color: #059669;"></i>
               <span>المقارنات الزمنية وأداء الفترات</span>
             </h2>
             <p style="font-size: 0.88rem; color: #64748b; margin-top: 4px;">قياس التغير في الإيرادات، وتطور قنوات السداد، وتحديد الفروع الأكثر نمواً</p>
@@ -1273,15 +1273,15 @@
       <!-- ================= FORECASTING SECTION ================= -->
       <div id="section-forecast" style="display: none; flex-direction: column; gap: 20px;">
         <!-- Header -->
-        <div style="background: linear-gradient(135deg, #091a36 0%, #0d284f 100%); padding: 22px 28px; border-radius: 16px; color: #fff; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; border: 1px solid rgba(255,255,255,0.1);">
+        <div style="background: linear-gradient(135deg, #022c22 0%, #064e3b 100%); padding: 22px 28px; border-radius: 16px; color: #fff; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; border: 1px solid rgba(255,255,255,0.1);">
           <div>
             <h2 style="font-size: 1.35rem; font-weight: 800; color: #fff; display: flex; align-items: center; gap: 10px;">
-              <i class="fa-solid fa-wand-magic-sparkles" style="color: #38bdf8;"></i>
+              <i class="fa-solid fa-wand-magic-sparkles" style="color: #34d399;"></i>
               <span>التوقعات المالية والذكاء التنبؤي (Predictive AI)</span>
             </h2>
-            <p style="font-size: 0.9rem; color: #bae6fd; margin-top: 4px;">نمذجة توقعات الإيرادات والسيولة للأيام الـ 30 القادمة بناءً على سلوك التمديد وأيام الذروة</p>
+            <p style="font-size: 0.9rem; color: #a7f3d0; margin-top: 4px;">نمذجة توقعات الإيرادات والسيولة للأيام الـ 30 القادمة بناءً على سلوك التمديد وأيام الذروة</p>
           </div>
-          <span style="background: rgba(56, 189, 248, 0.2); border: 1px solid rgba(56, 189, 248, 0.4); color: #38bdf8; padding: 6px 14px; border-radius: 20px; font-weight: 700; font-size: 0.85rem;">
+          <span style="background: rgba(52, 211, 153, 0.2); border: 1px solid rgba(52, 211, 153, 0.4); color: #34d399; padding: 6px 14px; border-radius: 20px; font-weight: 700; font-size: 0.85rem;">
             <i class="fa-solid fa-shield-halved"></i> دقة التنبؤ: 94.2%
           </span>
         </div>
@@ -1333,7 +1333,7 @@
         <div class="dashboard-card">
           <div class="card-title-row">
             <h3><i class="fa-solid fa-chart-line"></i> <span>مسار التنبؤ المالي المستقبلي لـ 30 يوماً</span></h3>
-            <span style="background: #e0f2fe; color: #0284c7; padding: 4px 12px; border-radius: 20px; font-weight: 700; font-size: 0.8rem;">نطاق ثقة 95%</span>
+            <span style="background: #d1fae5; color: #059669; padding: 4px 12px; border-radius: 20px; font-weight: 700; font-size: 0.8rem;">نطاق ثقة 95%</span>
           </div>
           <div style="position: relative; height: 280px;">
             <canvas id="predictiveTrajectoryChart"></canvas>
@@ -1343,10 +1343,10 @@
         <!-- Interactive What-If Simulator & Strategy Tiles -->
         <div style="display: grid; grid-template-columns: 1.5fr 1fr; gap: 20px;">
           <!-- Simulator Sliders -->
-          <div class="dashboard-card" style="border: 1px solid #cbd5e1; box-shadow: 0 4px 16px rgba(2, 132, 199, 0.08);">
+          <div class="dashboard-card" style="border: 1px solid #cbd5e1; box-shadow: 0 4px 16px rgba(5, 150, 105, 0.08);">
             <div class="card-title-row">
-              <h3><i class="fa-solid fa-sliders" style="color: #0284c7;"></i> <span>محاكي السيناريوهات التفاعلي (What-If Simulator)</span></h3>
-              <span style="font-size: 0.82rem; color: #0284c7; font-weight: 700;">حرّك المؤشرات لتوقع الأثر اللحظي</span>
+              <h3><i class="fa-solid fa-sliders" style="color: #059669;"></i> <span>محاكي السيناريوهات التفاعلي (What-If Simulator)</span></h3>
+              <span style="font-size: 0.82rem; color: #059669; font-weight: 700;">حرّك المؤشرات لتوقع الأثر اللحظي</span>
             </div>
 
             <div class="slider-group">
@@ -1380,7 +1380,7 @@
               <div style="font-size: 0.85rem; font-weight: 800; color: #1e3a8a; text-transform: uppercase; margin-bottom: 8px;">
                 <i class="fa-solid fa-chart-pie"></i> الأثر المالي المتوقع للسيناريو
               </div>
-              <div style="font-size: 2rem; font-weight: 900; color: #0284c7;" id="sim-outcome-monthly">+68,450 ر.س</div>
+              <div style="font-size: 2rem; font-weight: 900; color: #059669;" id="sim-outcome-monthly">+68,450 ر.س</div>
               <div style="font-size: 0.85rem; color: #64748b; font-weight: 600;">صافي إيراد إضافي متوقع شهرياً</div>
             </div>
 
@@ -1391,7 +1391,7 @@
               </div>
               <div style="display: flex; justify-content: space-between; font-size: 0.88rem; font-weight: 700;">
                 <span style="color: #475569;">تحسن هامش الربحية:</span>
-                <span style="color: #0284c7;" id="sim-outcome-margin">+3.8%</span>
+                <span style="color: #059669;" id="sim-outcome-margin">+3.8%</span>
               </div>
             </div>
 
@@ -1407,7 +1407,7 @@
       <div class="table-container" id="operations-table-section">
         <div class="card-title-row">
           <h3><i class="fa-solid fa-list-check"></i> <span id="table-title">سجل العمليات والتحصيلات اليومية المباشرة</span></h3>
-          <span id="record-count-badge" style="background: #e0f2fe; color: #0369a1; font-weight: 700; padding: 4px 12px; border-radius: 20px; font-size: 0.85rem;">0 حركة مسجلة</span>
+          <span id="record-count-badge" style="background: #d1fae5; color: #065f46; font-weight: 700; padding: 4px 12px; border-radius: 20px; font-size: 0.85rem;">0 حركة مسجلة</span>
         </div>
         <div style="overflow-x: auto; max-height: 480px;">
           <table id="data-table">
@@ -1564,7 +1564,7 @@
           {
             label: 'الفترة الحالية',
             data: currentVals,
-            backgroundColor: '#0284c7',
+            backgroundColor: '#059669',
             borderRadius: 6
           },
           {
@@ -1598,7 +1598,7 @@
         labels: ['مدى (شبكة)', 'تحويل بنكي', 'نقداً (كاش)', 'تابي'],
         datasets: [{
           data: [58, 24, 12, 6],
-          backgroundColor: ['#0284c7', '#10b981', '#f59e0b', '#8b5cf6'],
+          backgroundColor: ['#059669', '#10b981', '#34d399', '#0d9488'],
           borderWidth: 0
         }]
       },
@@ -1656,8 +1656,8 @@
           {
             label: 'الإيراد الفعلي المحقق',
             data: historical,
-            borderColor: '#0284c7',
-            backgroundColor: '#0284c7',
+            borderColor: '#059669',
+            backgroundColor: '#059669',
             borderWidth: 3,
             pointRadius: 4,
             tension: 0.3
@@ -1665,19 +1665,19 @@
           {
             label: 'المسار التوقعي المستقبلي',
             data: forecastLine,
-            borderColor: '#06b6d4',
+            borderColor: '#10b981',
             borderDash: [6, 4],
             borderWidth: 3,
             pointRadius: 4,
             pointBackgroundColor: '#ffffff',
-            pointBorderColor: '#06b6d4',
+            pointBorderColor: '#10b981',
             tension: 0.35
           },
           {
             label: 'الحد الأعلى للثقة (+8%)',
             data: upperConfidence,
-            borderColor: 'rgba(6, 182, 212, 0.2)',
-            backgroundColor: 'rgba(6, 182, 212, 0.08)',
+            borderColor: 'rgba(16, 185, 129, 0.2)',
+            backgroundColor: 'rgba(16, 185, 129, 0.08)',
             fill: '+1',
             borderWidth: 1,
             pointRadius: 0
@@ -1685,7 +1685,7 @@
           {
             label: 'الحد الأدنى للثقة (-8%)',
             data: lowerConfidence,
-            borderColor: 'rgba(6, 182, 212, 0.2)',
+            borderColor: 'rgba(16, 185, 129, 0.2)',
             borderWidth: 1,
             pointRadius: 0
           }
@@ -1756,11 +1756,11 @@
             type: 'line',
             label: 'الإيرادات',
             data: [2.1, 2.4, 2.8, 3.1, 3.4, 3.8, 4.1, 4.3, 4.5, 4.6, 4.8, 4.8],
-            borderColor: '#06b6d4',
-            backgroundColor: '#06b6d4',
+            borderColor: '#10b981',
+            backgroundColor: '#10b981',
             borderWidth: 3,
             pointBackgroundColor: '#ffffff',
-            pointBorderColor: '#0284c7',
+            pointBorderColor: '#059669',
             pointRadius: 5,
             tension: 0.35,
             yAxisID: 'y'
@@ -1769,7 +1769,7 @@
             type: 'bar',
             label: 'المصروفات',
             data: [1.2, 1.4, 1.5, 1.6, 1.7, 1.8, 1.85, 1.9, 1.92, 1.94, 1.95, 1.95],
-            backgroundColor: '#1d4ed8',
+            backgroundColor: '#065f46',
             borderRadius: 6,
             barThickness: 16,
             yAxisID: 'y'
@@ -1797,7 +1797,7 @@
         labels: ['الرواتب والأجور', 'المصاريف التشغيلية', 'الإيجارات', 'التسويق والإعلان', 'أخرى'],
         datasets: [{
           data: [32, 28, 20, 12, 8],
-          backgroundColor: ['#0284c7', '#06b6d4', '#f59e0b', '#8b5cf6', '#94a3b8'],
+          backgroundColor: ['#059669', '#10b981', '#34d399', '#0d9488', '#94a3b8'],
           borderWidth: 0,
           hoverOffset: 6
         }]
@@ -2035,11 +2035,11 @@
       const outVal = parseFloat(String(row['صرف'] || 0).replace(/[^\d.-]/g, '')) || 0;
 
       tr.innerHTML = `
-        <td style="font-weight:700; color:#0284c7;">#${row['رقم السند'] || '-'}</td>
+        <td style="font-weight:700; color:#059669;">#${row['رقم السند'] || '-'}</td>
         <td style="color:#64748b;">${String(row['التاريخ والوقت'] || '').replace('T', ' ').slice(0, 16)}</td>
         <td style="font-weight:700;">${row['اسم الفرع'] || '-'}</td>
         <td><span style="background:#f1f5f9; padding:3px 8px; border-radius:6px; font-weight:700; font-size:0.8rem;">${row['نوع الحركة'] || '-'}</span></td>
-        <td><span style="color:#0284c7; font-weight:700;">${row['طريقة الدفع'] || row['نوع العملية'] || '-'}</span></td>
+        <td><span style="color:#059669; font-weight:700;">${row['طريقة الدفع'] || row['نوع العملية'] || '-'}</span></td>
         <td style="font-weight:800; color:#10b981;">${inVal > 0 ? inVal.toLocaleString('en-US') : '-'}</td>
         <td style="font-weight:800; color:#ef4444;">${outVal > 0 ? outVal.toLocaleString('en-US') : '-'}</td>
         <td style="font-weight:700; background:#f8fafc; border-radius:4px;">${row['رقم اللوحة'] || '-'}</td>
@@ -2141,7 +2141,7 @@
 
     try {
       statusEl.style.display = 'block';
-      statusEl.style.color = '#0284c7';
+      statusEl.style.color = '#059669';
       statusEl.innerText = '⏳ جاري اختبار الاتصال بقاعدة بيانات Supabase...';
 
       const client = window.supabase.createClient(url, key);
