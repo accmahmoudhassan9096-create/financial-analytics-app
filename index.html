@@ -1577,9 +1577,13 @@
   }
 
   async function saveAndTestSupabaseConfig() {
-    const url = document.getElementById('sb-url').value.trim();
+    let url = document.getElementById('sb-url').value.trim();
     const key = document.getElementById('sb-key').value.trim();
     const statusEl = document.getElementById('sb-test-status');
+
+    // إزالة /rest/v1 أو أي فواصل مائلة زائدة في نهاية الرابط تلقائياً
+    url = url.replace(/\/rest\/v1\/?$/i, '').replace(/\/+$/, '');
+    document.getElementById('sb-url').value = url;
 
     if (!url || !key) {
       statusEl.style.display = 'block';
