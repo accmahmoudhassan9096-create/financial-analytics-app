@@ -16,6 +16,8 @@
   <!-- Chart.js & SheetJS for full client-side parsing and rendering -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <!-- Supabase JS Client v2 -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <style>
     :root {
@@ -235,6 +237,111 @@
     .icon-btn:hover {
       background: #f1f5f9;
       color: var(--primary-blue);
+    }
+
+    .supabase-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 20px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      color: #0f172a;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .supabase-btn:hover {
+      border-color: #10b981;
+      color: #10b981;
+      box-shadow: 0 2px 8px rgba(16, 185, 129, 0.15);
+    }
+
+    .supabase-btn.connected {
+      background: #ecfdf5;
+      border-color: #10b981;
+      color: #047857;
+    }
+
+    /* Supabase Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+
+    .modal-box {
+      background: #ffffff;
+      border-radius: 20px;
+      width: 90%;
+      max-width: 520px;
+      padding: 28px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+      border: 1px solid #e2e8f0;
+      animation: modalFadeIn 0.25s ease;
+    }
+
+    @keyframes modalFadeIn {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    .modal-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .modal-title i {
+      color: #10b981;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 6px;
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      font-family: inherit;
+      font-size: 0.9rem;
+      outline: none;
+      direction: ltr;
+      text-align: left;
+    }
+
+    .form-group input:focus {
+      border-color: #10b981;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
     }
 
     .icon-badge {
@@ -764,6 +871,10 @@
 
       <!-- Action Buttons -->
       <div class="nav-actions">
+        <button class="supabase-btn" id="supabase-pill" onclick="openSupabaseModal()" title="إعدادات ربط Supabase">
+          <i class="fa-solid fa-database"></i>
+          <span id="supabase-status-text">ربط Supabase</span>
+        </button>
         <div class="icon-btn" title="الإشعارات">
           <i class="fa-regular fa-bell"></i>
           <span class="icon-badge">3</span>
@@ -802,6 +913,14 @@
       </div>
       <div class="hero-controls">
         <input type="file" id="file-input" accept=".xlsx,.xls,.xml,.csv" onchange="handleFileSelect(event)" />
+        <button class="btn-glow" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);" onclick="saveToSupabase()" id="btn-save-supabase" title="حفظ الشيت الحالي في قاعدة بيانات Supabase">
+          <i class="fa-solid fa-cloud-arrow-up"></i>
+          <span>حفظ في Supabase</span>
+        </button>
+        <button class="btn-outline-white" onclick="syncFromSupabase()" id="btn-sync-supabase" title="مزامنة وجلب البيانات التاريخية من Supabase">
+          <i class="fa-solid fa-arrows-rotate"></i>
+          <span>جلب من Supabase</span>
+        </button>
         <button class="btn-glow" onclick="triggerFileUpload()">
           <i class="fa-solid fa-file-excel"></i>
           <span>رفع الشيت اليومي</span>
@@ -1409,7 +1528,275 @@
     XLSX.utils.book_append_sheet(wb, ws, "العمليات_المالية");
     XLSX.writeFile(wb, "تقرير_المنظومة_المالية.xlsx");
   }
+
+  // ===================== SUPABASE INTEGRATION =====================
+  let supabaseClient = null;
+
+  function initSupabase() {
+    const savedUrl = localStorage.getItem('sb_project_url');
+    const savedKey = localStorage.getItem('sb_anon_key');
+    if (savedUrl && savedKey && window.supabase) {
+      try {
+        supabaseClient = window.supabase.createClient(savedUrl, savedKey);
+        updateSupabasePill(true);
+      } catch (err) {
+        console.error('Supabase init error:', err);
+        updateSupabasePill(false);
+      }
+    } else {
+      updateSupabasePill(false);
+    }
+  }
+
+  function updateSupabasePill(connected) {
+    const pill = document.getElementById('supabase-pill');
+    const txt = document.getElementById('supabase-status-text');
+    if (connected) {
+      pill.classList.add('connected');
+      txt.innerText = '🟢 متصل بـ Supabase';
+    } else {
+      pill.classList.remove('connected');
+      txt.innerText = '⚡ ربط Supabase';
+    }
+  }
+
+  function openSupabaseModal() {
+    document.getElementById('sb-url').value = localStorage.getItem('sb_project_url') || '';
+    document.getElementById('sb-key').value = localStorage.getItem('sb_anon_key') || '';
+    document.getElementById('supabase-modal').style.display = 'flex';
+  }
+
+  function closeSupabaseModal() {
+    document.getElementById('supabase-modal').style.display = 'none';
+  }
+
+  function closeSupabaseModalOnOverlay(e) {
+    if (e.target.id === 'supabase-modal') {
+      closeSupabaseModal();
+    }
+  }
+
+  async function saveAndTestSupabaseConfig() {
+    const url = document.getElementById('sb-url').value.trim();
+    const key = document.getElementById('sb-key').value.trim();
+    const statusEl = document.getElementById('sb-test-status');
+
+    if (!url || !key) {
+      statusEl.style.display = 'block';
+      statusEl.style.color = '#ef4444';
+      statusEl.innerText = '⚠️ الرجاء إدخال رابط المشروع والمفتاح بشكل صحيح.';
+      return;
+    }
+
+    try {
+      statusEl.style.display = 'block';
+      statusEl.style.color = '#0284c7';
+      statusEl.innerText = '⏳ جاري اختبار الاتصال بقاعدة بيانات Supabase...';
+
+      const client = window.supabase.createClient(url, key);
+      const { data, error } = await client.from('financial_transactions').select('id').limit(1);
+
+      if (error && error.code !== 'PGRST116') {
+        throw error;
+      }
+
+      localStorage.setItem('sb_project_url', url);
+      localStorage.setItem('sb_anon_key', key);
+      supabaseClient = client;
+      updateSupabasePill(true);
+
+      statusEl.style.color = '#10b981';
+      statusEl.innerText = '✅ تم الاتصال بنجاح! تم حفظ الإعدادات وتفعيل المزامنة السحابية.';
+      setTimeout(() => {
+        closeSupabaseModal();
+      }, 1200);
+    } catch (err) {
+      console.error(err);
+      statusEl.style.color = '#ef4444';
+      statusEl.innerText = `❌ خطأ في الاتصال: ${err.message || 'تأكد من إنشاء جدول financial_transactions وصلاحيات المفتاح'}`;
+    }
+  }
+
+  // Save current sheet records to Supabase
+  async function saveToSupabase() {
+    if (!supabaseClient) {
+      openSupabaseModal();
+      alert('الرجاء ربط المنظومة مع Supabase أولاً عبر إدخال رابط المشروع والمفتاح.');
+      return;
+    }
+
+    if (!globalData || globalData.length === 0) {
+      alert('لا توجد بيانات حالية لحفظها. ارفع شيت العمليات أولاً.');
+      return;
+    }
+
+    const btn = document.getElementById('btn-save-supabase');
+    const origHTML = btn.innerHTML;
+    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>جاري الحفظ...</span>';
+    btn.disabled = true;
+
+    try {
+      // Map records to database table format
+      const mappedRows = globalData.map(r => {
+        const inVal = parseFloat(String(r['قبض'] || 0).replace(/[^\d.-]/g, '')) || 0;
+        const outVal = parseFloat(String(r['صرف'] || 0).replace(/[^\d.-]/g, '')) || 0;
+        const note = String(r['البــيـان'] || '');
+        const action = String(r['نوع الحركة'] || '');
+        
+        let discount = 0;
+        if (action.includes('خصم') || note.includes('خصم')) {
+          const m = note.match(/بقيمة\s*\(?([\d,.]+)\)?/);
+          discount = m ? (parseFloat(m[1].replace(/,/g, '')) || 0) : outVal;
+        }
+
+        let handover = 0;
+        if (action.includes('إيداع نقدي') || note.includes('تسليم')) {
+          handover = outVal;
+        }
+
+        return {
+          voucher_no: String(r['رقم السند'] || ''),
+          branch_name: String(r['اسم الفرع'] || r['الفرع'] || 'عام').trim(),
+          branch_seq: String(r['تسلسل الفرع'] || ''),
+          txn_date: r['التاريخ والوقت'] ? new Date(r['التاريخ والوقت']).toISOString() : new Date().toISOString(),
+          customer_id: String(r['هوية العميل'] || ''),
+          customer_name: String(r['اسم العميل'] || ''),
+          plate_number: String(r['رقم اللوحة'] || ''),
+          action_type: action,
+          operation_type: String(r['نوع العملية'] || ''),
+          financial_type: inVal > 0 ? 'إيرادات' : (outVal > 0 ? 'مصروفات' : 'قيد إداري'),
+          inflow: inVal,
+          outflow: outVal,
+          discount_amount: discount,
+          handover_amount: handover,
+          contract_no: String(r['رقم العقد'] || ''),
+          payment_method: String(r['طريقة الدفع'] || ''),
+          from_account: String(r['من حساب'] || ''),
+          created_by: String(r['أضيف بواسطة'] || '').split('SysVR')[0].trim(),
+          notes: note
+        };
+      });
+
+      // Insert in chunks of 50
+      const chunkSize = 50;
+      let insertedCount = 0;
+      for (let i = 0; i < mappedRows.length; i += chunkSize) {
+        const chunk = mappedRows.slice(i, i + chunkSize);
+        const { error } = await supabaseClient.from('financial_transactions').insert(chunk);
+        if (error) throw error;
+        insertedCount += chunk.length;
+      }
+
+      alert(`🎉 تم حفظ بنجاح! تم إدراج ${insertedCount} حركة مالية في قاعدة بيانات Supabase.`);
+    } catch (err) {
+      console.error(err);
+      alert('حدث خطأ أثناء الحفظ في Supabase: ' + (err.message || 'تحقق من أسماء الأعمدة في الجدول'));
+    } finally {
+      btn.innerHTML = origHTML;
+      btn.disabled = false;
+    }
+  }
+
+  // Fetch and Sync records from Supabase
+  async function syncFromSupabase() {
+    if (!supabaseClient) {
+      openSupabaseModal();
+      return;
+    }
+
+    const btn = document.getElementById('btn-sync-supabase');
+    const origHTML = btn.innerHTML;
+    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>جاري الجلب...</span>';
+    btn.disabled = true;
+
+    try {
+      const { data, error } = await supabaseClient
+        .from('financial_transactions')
+        .select('*')
+        .order('txn_date', { ascending: false })
+        .limit(300);
+
+      if (error) throw error;
+
+      if (!data || data.length === 0) {
+        alert('قاعدة البيانات فارغة حالياً. قم برفع شيت واضغط على "حفظ في Supabase" لحفظ البيانات.');
+        return;
+      }
+
+      // Map back to dashboard structure
+      const formatted = data.map(d => ({
+        'رقم السند': d.voucher_no,
+        'اسم الفرع': d.branch_name,
+        'التاريخ والوقت': d.txn_date,
+        'هوية العميل': d.customer_id,
+        'اسم العميل': d.customer_name,
+        'رقم اللوحة': d.plate_number,
+        'نوع الحركة': d.action_type,
+        'نوع العملية': d.operation_type,
+        'قبض': d.inflow,
+        'صرف': d.outflow,
+        'رقم العقد': d.contract_no,
+        'البــيـان': d.notes,
+        'طريقة الدفع': d.payment_method,
+        'من حساب': d.from_account,
+        'أضيف بواسطة': d.created_by
+      }));
+
+      processRawJsonData(formatted);
+      alert(`✅ تمت المزامنة بنجاح! تم جلب ${data.length} حركة مسجلة من Supabase.`);
+    } catch (err) {
+      console.error(err);
+      alert('خطأ أثناء جلب البيانات: ' + (err.message || ''));
+    } finally {
+      btn.innerHTML = origHTML;
+      btn.disabled = false;
+    }
+  }
+
+  // Init on ready
+  window.addEventListener('DOMContentLoaded', () => {
+    initSupabase();
+  });
 </script>
+
+<!-- Supabase Configuration Modal -->
+<div class="modal-overlay" id="supabase-modal" onclick="closeSupabaseModalOnOverlay(event)">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-title">
+        <i class="fa-solid fa-database"></i>
+        <span>إعدادات الربط مع Supabase</span>
+      </div>
+      <button style="background: none; border: none; font-size: 1.25rem; color: #94a3b8; cursor: pointer;" onclick="closeSupabaseModal()">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+
+    <div style="font-size: 0.85rem; color: #64748b; line-height: 1.6; margin-bottom: 18px;">
+      اربط المنظومة بمشروعك على Supabase لحفظ حركات التأجير والعمليات اليومية تلقائياً في قاعدة بيانات PostgreSQL مع إمكانية المزامنة والتصفية التاريخية.
+    </div>
+
+    <div class="form-group">
+      <label>رابط المشروع (Project URL):</label>
+      <input type="text" id="sb-url" placeholder="https://your-project.supabase.co" />
+    </div>
+
+    <div class="form-group">
+      <label>مفتاح الوصول العام (Anon Public Key):</label>
+      <input type="password" id="sb-key" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." />
+    </div>
+
+    <div id="sb-test-status" style="margin-bottom: 16px; font-size: 0.85rem; font-weight: 700; display: none;"></div>
+
+    <div style="display: flex; align-items: center; justify-content: flex-end; gap: 10px;">
+      <button class="btn-outline-white" style="color: #475569; border-color: #cbd5e1;" onclick="closeSupabaseModal()">إلغاء</button>
+      <button class="btn-glow" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%);" onclick="saveAndTestSupabaseConfig()">
+        <i class="fa-solid fa-plug"></i>
+        <span>حفظ وتفعيل الاتصال</span>
+      </button>
+    </div>
+  </div>
+</div>
 
 </body>
 </html>
