@@ -878,7 +878,7 @@
       display: none;
     }
 
-    /* ============ COMPACT · MODERN · RESPONSIVE · DARK (v2.4.0) ============ */
+    /* ============ COMPACT · MODERN · RESPONSIVE · DARK (v2.5.0) ============ */
     html { scroll-behavior: smooth; }
     body { font-size: 13.5px; line-height: 1.45; }
     .sidebar { width: 210px; }
@@ -1029,9 +1029,24 @@
       .hero-text p { font-size: 0.72rem; }
       th, td { font-size: 0.7rem; padding: 6px 6px; }
     }
+    /* Toast (v2.5.0) */
+    #toast-wrap { position: fixed; bottom: 16px; left: 16px; z-index: 1200; display: flex; flex-direction: column; gap: 8px; max-width: min(92vw, 340px); }
+    .toast { display: flex; gap: 8px; align-items: flex-start; background: #0f172a; color: #e2e8f0; border: 1px solid #263554; border-radius: 10px; padding: 9px 11px; font-size: 0.78rem; line-height: 1.45; box-shadow: 0 8px 24px rgba(0,0,0,0.28); transform: translateY(8px); opacity: 0; transition: all 0.22s ease; }
+    .toast.show { transform: none; opacity: 1; }
+    .toast.success { border-color: #065f46; background: #052e22; }
+    .toast.error { border-color: #7f1d1d; background: #2a0e0e; }
+    .toast.info { border-color: #1e3a5f; background: #0b1e3a; }
+    .toast i:first-child { margin-top: 1px; font-size: 0.85rem; }
+    /* Drag & Drop overlay (v2.5.0) */
+    #drop-overlay { display: none; position: fixed; inset: 0; background: rgba(9,25,49,0.72); backdrop-filter: blur(3px); z-index: 1100; align-items: center; justify-content: center; }
+    #drop-overlay.show { display: flex; }
+    #drop-overlay .drop-box { border: 2px dashed #38bdf8; border-radius: 16px; padding: 28px 34px; color: #e0f2fe; text-align: center; background: rgba(2,132,199,0.12); }
   </style>
+
 </head>
 <body>
+<div id="toast-wrap" aria-live="polite"></div>
+<div id="drop-overlay"><div class="drop-box"><i class="fa-solid fa-cloud-arrow-up" style="font-size:2rem;margin-bottom:10px;"></i><div style="font-weight:800;">اسحب الشيت هنا</div><div style="font-size:0.8rem;opacity:0.85;">Excel أو XML أو CSV</div></div></div>
 
 <div class="app-layout">
   <!-- Right Navigation Sidebar -->
@@ -1065,7 +1080,7 @@
     <div class="sidebar-footer">
       <a class="sidebar-item" onclick="triggerFileUpload()"><i class="fa-solid fa-cloud-arrow-up"></i><span>رفع شيت جديد</span></a>
       <a class="sidebar-item" style="color: #f87171;"><i class="fa-solid fa-arrow-right-from-bracket"></i><span>تسجيل الخروج</span></a>
-      <div class="version-row"><span>الإصدار</span><b id="app-version-sidebar">v2.4.0</b><span>Nov 2026</span></div>
+      <div class="version-row"><span>الإصدار</span><b id="app-version-sidebar">v2.5.0</b><span>Nov 2026</span></div>
     </div>
   </aside>
 
@@ -1123,7 +1138,7 @@
     <!-- Hero Panoramic Banner -->
     <section class="hero-banner">
       <div class="hero-text">
-        <h1><span id="hero-title">لوحة المؤشرات والقرارات المالية</span><span class="version-badge" id="app-version-hero">v2.4.0</span></h1>
+        <h1><span id="hero-title">لوحة المؤشرات والقرارات المالية</span><span class="version-badge" id="app-version-hero">v2.5.0</span></h1>
         <p id="hero-subtitle">تحليل فوري لكافة حركات الصناديق، تحصيلات الفروع، والتدفقات النقدية اليومية</p>
       </div>
       <div class="hero-controls">
@@ -1557,7 +1572,7 @@
               </div>
             </div>
 
-            <button class="btn-glow" style="width: 100%; justify-content: center; margin-top: 14px;" onclick="alert('تم حفظ السيناريو ومطابقته مع خطة المستهدفات!')">
+            <button class="btn-glow" style="width: 100%; justify-content: center; margin-top: 14px;" onclick="showToast('تم حفظ السيناريو ومطابقته مع خطة المستهدفات!','success')">
               <i class="fa-solid fa-check-double"></i>
               <span>اعتماد السيناريو في الخطة التقديرية</span>
             </button>
@@ -1657,7 +1672,7 @@
             <button class="btn-outline-white" style="color:#0f172a;border-color:#cbd5e1;background:#fff;" onclick="triggerFileUpload()"><i class="fa-solid fa-cloud-arrow-up"></i><span>رفع شيت</span></button>
             <button class="btn-glow" onclick="exportToExcel()"><i class="fa-solid fa-download"></i><span>تصدير Excel</span></button>
           </div>
-          <div class="settings-help-empty" style="margin-top:14px;">الإصدار الحالي: <b id="app-version-settings">v2.4.0</b> • تحديثات التوقعات والمقارنات 2026 • لا توجد إعدادات مخزنة بعد</div>
+          <div class="settings-help-empty" style="margin-top:14px;">الإصدار الحالي: <b id="app-version-settings">v2.5.0</b> • تحديثات التوقعات والمقارنات 2026 • لا توجد إعدادات مخزنة بعد</div>
         </div>
       </div>
 
@@ -1707,7 +1722,7 @@
 </div>
 
 <script>
-  const APP_VERSION = 'v2.4.0';
+  const APP_VERSION = 'v2.5.0';
   // State
   let globalData = [];
   let currentFilteredData = [];
@@ -1731,6 +1746,17 @@
     }
     initDefaultCharts();
     loadDefaultData();
+    try {
+      const h = location.hash.replace('#/', '').replace('#', '');
+      if (h && h !== 'dashboard') { const el = document.querySelector(`.sidebar-item[onclick*="'${h}'"]`) || document.querySelector(`.sidebar-item[onclick*='"${h}"']`); switchSection(h, el); }
+      else if (h) { const el = document.querySelector(`.sidebar-item[onclick*="'dashboard'"]`); if (el) switchSection('dashboard', el); }
+    } catch (e) {}
+  });
+  window.addEventListener('hashchange', () => {
+    const h = location.hash.replace('#/', '').replace('#', '');
+    if (!h) { const el = document.querySelector(`.sidebar-item[onclick*="'dashboard'"]`); switchSection('dashboard', el); return; }
+    const el = document.querySelector(`.sidebar-item[onclick*="'${h}'"]`) || document.querySelector(`.sidebar-item[onclick*='"${h}"']`);
+    switchSection(h, el);
   });
 
   function toggleSidebar() {
@@ -1744,6 +1770,7 @@
       element.classList.add('active');
     }
     document.body.classList.remove('sidebar-open');
+    try { history.replaceState(null, '', '#/' + section); } catch (e) { try { location.hash = '/' + section; } catch (err) {} }
 
     const ids = ['section-dashboard','section-comparisons','section-forecast','section-discounts','section-settings','section-help'];
     ids.forEach(id => { const el = document.getElementById(id); if (el) el.style.display = 'none'; });
@@ -2166,7 +2193,7 @@
   // ===================== OFFICIAL DAILY CLOSING PDF REPORT =====================
   function generateDailyClosingPDF() {
     if (!globalData || globalData.length === 0) {
-      alert('لا توجد بيانات متاحة للإقفال المالي. يرجى رفع الشيت اليومي أولاً.');
+      showToast('لا توجد بيانات متاحة للإقفال المالي. يرجى رفع الشيت اليومي أولاً.','error');
       return;
     }
 
@@ -2483,29 +2510,51 @@
   }
 
   // Handle Uploaded File
+  // Drag & Drop + file handling (v2.5.0)
+  let _dragCount = 0;
+  window.addEventListener('dragenter', (e) => { e.preventDefault(); _dragCount++; document.getElementById('drop-overlay').classList.add('show'); });
+  window.addEventListener('dragover', (e) => e.preventDefault());
+  window.addEventListener('dragleave', (e) => { e.preventDefault(); _dragCount = Math.max(0, _dragCount - 1); if (!_dragCount) document.getElementById('drop-overlay').classList.remove('show'); });
+  window.addEventListener('drop', (e) => {
+    e.preventDefault(); _dragCount = 0;
+    document.getElementById('drop-overlay').classList.remove('show');
+    const f = e.dataTransfer?.files?.[0];
+    if (f) processFile(f);
+  });
+
+  function showToast(msg, type) {
+    const wrap = document.getElementById('toast-wrap');
+    const icons = { success: 'fa-circle-check', error: 'fa-circle-exclamation', info: 'fa-circle-info' };
+    const toast = document.createElement('div');
+    toast.className = 'toast ' + (type || 'success');
+    toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.success}"></i><div style="flex:1;">${msg}</div>`;
+    wrap.appendChild(toast);
+    requestAnimationFrame(() => toast.classList.add('show'));
+    const close = () => { toast.classList.remove('show'); setTimeout(() => toast.remove(), 220); };
+    setTimeout(close, 3600);
+    toast.onclick = close;
+  }
+
   function handleFileSelect(e) {
     const file = e.target.files[0];
-    if (!file) return;
+    if (file) processFile(file);
+  }
 
+  function processFile(file) {
+    if (!/\.(xlsx|xls|xml|csv|txt)$/i.test(file.name)) { showToast('نوع الملف غير مدعوم. اختر Excel أو XML أو CSV.', 'error'); return; }
     const reader = new FileReader();
     reader.onload = function(evt) {
-      const content = evt.target.result;
-      if (file.name.endsWith('.xml') || (typeof content === 'string' && content.includes('<Workbook'))) {
-        parseSpreadsheetMLText(content);
+      if (file.name.endsWith('.xml') || (typeof evt.target.result === 'string' && evt.target.result.includes('<Workbook'))) {
+        parseSpreadsheetMLText(evt.target.result);
       } else {
-        // Parse with SheetJS
-        const workbook = XLSX.read(content, { type: 'binary' });
-        const firstSheet = workbook.SheetNames[0];
-        const json = XLSX.utils.sheet_to_json(workbook.Sheets[firstSheet]);
+        const workbook = XLSX.read(evt.target.result, { type: 'binary' });
+        const json = XLSX.utils.sheet_to_json(workbook.Sheets[workbook.SheetNames[0]]);
         processRawJsonData(json);
       }
+      showToast(`تم رفع ${file.name} وتحليل الحركات.`, 'success');
     };
-
-    if (file.name.endsWith('.xml') || file.name.endsWith('.txt')) {
-      reader.readAsText(file);
-    } else {
-      reader.readAsBinaryString(file);
-    }
+    if (file.name.endsWith('.xml') || file.name.endsWith('.txt')) reader.readAsText(file);
+    else reader.readAsBinaryString(file);
   }
 
   // SpreadsheetML XML Parser
@@ -2695,7 +2744,7 @@
   // Export Table to Excel
   function exportToExcel() {
     if (!globalData || globalData.length === 0) {
-      alert('لا توجد بيانات متاحة للتصدير');
+      showToast('لا توجد بيانات متاحة للتصدير','error');
       return;
     }
     const ws = XLSX.utils.json_to_sheet(globalData);
@@ -2800,12 +2849,12 @@
   async function saveToSupabase() {
     if (!supabaseClient) {
       openSupabaseModal();
-      alert('الرجاء ربط المنظومة مع Supabase أولاً عبر إدخال رابط المشروع والمفتاح.');
+      showToast('الرجاء ربط المنظومة مع Supabase أولاً عبر إدخال رابط المشروع والمفتاح.','error');
       return;
     }
 
     if (!globalData || globalData.length === 0) {
-      alert('لا توجد بيانات حالية لحفظها. ارفع شيت العمليات أولاً.');
+      showToast('لا توجد بيانات حالية لحفظها. ارفع شيت العمليات أولاً.','error');
       return;
     }
 
@@ -2866,10 +2915,10 @@
         insertedCount += chunk.length;
       }
 
-      alert(`🎉 تم حفظ بنجاح! تم إدراج ${insertedCount} حركة مالية في قاعدة بيانات Supabase.`);
+      showToast(`تم الحفظ بنجاح! تم إدراج ${insertedCount} حركة مالية في قاعدة بيانات Supabase.`,'success');
     } catch (err) {
       console.error(err);
-      alert('حدث خطأ أثناء الحفظ في Supabase: ' + (err.message || 'تحقق من أسماء الأعمدة في الجدول'));
+      showToast('حدث خطأ أثناء الحفظ في Supabase: ' + (err.message || 'تحقق من أسماء الأعمدة في الجدول'),'error');
     } finally {
       btn.innerHTML = origHTML;
       btn.disabled = false;
@@ -2898,7 +2947,7 @@
       if (error) throw error;
 
       if (!data || data.length === 0) {
-        alert('قاعدة البيانات فارغة حالياً. قم برفع شيت واضغط على "حفظ في Supabase" لحفظ البيانات.');
+        showToast('قاعدة البيانات فارغة حالياً. قم برفع شيت واضغط على حفظ في Supabase لحفظ البيانات.','error');
         return;
       }
 
@@ -2922,10 +2971,10 @@
       }));
 
       processRawJsonData(formatted);
-      alert(`✅ تمت المزامنة بنجاح! تم جلب ${data.length} حركة مسجلة من Supabase.`);
+      showToast(`تمت المزامنة بنجاح! تم جلب ${data.length} حركة مسجلة من Supabase.`,'success');
     } catch (err) {
       console.error(err);
-      alert('خطأ أثناء جلب البيانات: ' + (err.message || ''));
+      showToast('خطأ أثناء جلب البيانات: ' + (err.message || ''),'error');
     } finally {
       btn.innerHTML = origHTML;
       btn.disabled = false;
