@@ -1,0 +1,7 @@
+name = "financial-analytics-app"
+compatibility_date = "2024-09-23"
+
+# تحديد المجلد الجذري لعرض الملفات الثابتة (index.html و app.py عبر Stlite)
+[assets]
+directory = "."
+binding = "ASSETS"
