@@ -878,7 +878,7 @@
       display: none;
     }
 
-    /* ============ COMPACT · MODERN · RESPONSIVE · DARK (v2.9.0) ============ */
+    /* ============ COMPACT · MODERN · RESPONSIVE · DARK (v3.0.0) ============ */
     html { scroll-behavior: smooth; }
     body { font-size: 13.5px; line-height: 1.45; }
     .sidebar { width: 210px; }
@@ -1029,7 +1029,7 @@
       .hero-text p { font-size: 0.72rem; }
       th, td { font-size: 0.7rem; padding: 6px 6px; }
     }
-    /* Toast (v2.9.0) */
+    /* Toast (v3.0.0) */
     #toast-wrap { position: fixed; bottom: 16px; left: 16px; z-index: 1200; display: flex; flex-direction: column; gap: 8px; max-width: min(92vw, 340px); }
     .toast { display: flex; gap: 8px; align-items: flex-start; background: #0f172a; color: #e2e8f0; border: 1px solid #263554; border-radius: 10px; padding: 9px 11px; font-size: 0.78rem; line-height: 1.45; box-shadow: 0 8px 24px rgba(0,0,0,0.28); transform: translateY(8px); opacity: 0; transition: all 0.22s ease; }
     .toast.show { transform: none; opacity: 1; }
@@ -1037,12 +1037,12 @@
     .toast.error { border-color: #7f1d1d; background: #2a0e0e; }
     .toast.info { border-color: #1e3a5f; background: #0b1e3a; }
     .toast i:first-child { margin-top: 1px; font-size: 0.85rem; }
-    /* Drag & Drop overlay (v2.9.0) */
+    /* Drag & Drop overlay (v3.0.0) */
     #drop-overlay { display: none; position: fixed; inset: 0; background: rgba(9,25,49,0.72); backdrop-filter: blur(3px); z-index: 1100; align-items: center; justify-content: center; }
     #drop-overlay.show { display: flex; }
     #drop-overlay .drop-box { border: 2px dashed #38bdf8; border-radius: 16px; padding: 28px 34px; color: #e0f2fe; text-align: center; background: rgba(2,132,199,0.12); }
   
-    /* Executive Dashboard Power Styles (v2.9.0) */
+    /* Executive Dashboard Power Styles (v3.0.0) */
     .pulse-ticker-bar {
       display: flex;
       align-items: center;
@@ -1143,6 +1143,7 @@
       <li><a class="sidebar-item active" onclick="switchSection('dashboard', this)"><i class="fa-solid fa-house"></i><span>الرئيسية</span></a></li>
       <li><a class="sidebar-item" onclick="switchSection('comparisons', this)"><i class="fa-solid fa-scale-balanced"></i><span>المقارنات الزمنية</span></a></li>
       <li><a class="sidebar-item" onclick="switchSection('forecast', this)"><i class="fa-solid fa-wand-magic-sparkles"></i><span>التوقعات المالية</span></a></li>
+      <li><a class="sidebar-item" onclick="switchSection('opportunity', this)"><i class="fa-solid fa-lightbulb"></i><span>تكلفة الفرصة البديلة</span></a></li>
       <li><a class="sidebar-item" onclick="switchSection('branches', this)"><i class="fa-solid fa-building"></i><span>مقارنة الفروع</span></a></li>
       <li><a class="sidebar-item" onclick="switchSection('contracts', this)"><i class="fa-solid fa-file-contract"></i><span>تحليل العقود والتشغيل</span></a></li>
       <li><a class="sidebar-item" onclick="switchSection('reports', this)"><i class="fa-solid fa-chart-column"></i><span>التقارير المالية</span></a></li>
@@ -1159,7 +1160,7 @@
     <div class="sidebar-footer">
       <a class="sidebar-item" onclick="triggerFileUpload()"><i class="fa-solid fa-cloud-arrow-up"></i><span>رفع شيت جديد</span></a>
       <a class="sidebar-item" style="color: #f87171;"><i class="fa-solid fa-arrow-right-from-bracket"></i><span>تسجيل الخروج</span></a>
-      <div class="version-row"><span>الإصدار</span><b id="app-version-sidebar">v2.9.0</b><span>Nov 2026</span></div>
+      <div class="version-row"><span>الإصدار</span><b id="app-version-sidebar">v3.0.0</b><span>Nov 2026</span></div>
     </div>
   </aside>
 
@@ -1217,7 +1218,7 @@
     <!-- Hero Panoramic Banner -->
     <section class="hero-banner">
       <div class="hero-text">
-        <h1><span id="hero-title">لوحة المؤشرات والقرارات المالية</span><span class="version-badge" id="app-version-hero">v2.9.0</span></h1>
+        <h1><span id="hero-title">لوحة المؤشرات والقرارات المالية</span><span class="version-badge" id="app-version-hero">v3.0.0</span></h1>
         <p id="hero-subtitle">تحليل فوري لكافة حركات الصناديق، تحصيلات الفروع، والتدفقات النقدية اليومية</p>
       </div>
       <div class="hero-controls">
@@ -2050,6 +2051,198 @@
         </div>
       </div> <!-- End #section-reports -->
 
+      <!-- ================= OPPORTUNITY COST & IDLE FLEET SECTION ================= -->
+      <div id="section-opportunity" style="display: none; flex-direction: column; gap: 14px;">
+        <!-- Header -->
+        <div style="background: linear-gradient(135deg, #091a36 0%, #1e1b4b 100%); padding: 18px 24px; border-radius: 16px; border: 1px solid rgba(255,255,255,0.12); color: #fff; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px;">
+          <div>
+            <h2 style="font-size: 1.25rem; font-weight: 800; color: #fff; display: flex; align-items: center; gap: 10px; margin: 0;">
+              <i class="fa-solid fa-lightbulb" style="color: #fbbf24;"></i>
+              <span>تقرير تكلفة الفرصة البديلة والإيراد المهدور (Opportunity Cost Analysis)</span>
+            </h2>
+            <p style="font-size: 0.85rem; color: #cbd5e1; margin: 4px 0 0;">كم كان الإيراد ليكون لو تم تأجير السيارات المتوقفة اليوم ورفع نسبة تشغيل أسطول الشركة؟</p>
+          </div>
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <span style="background: rgba(251, 191, 36, 0.2); border: 1px solid rgba(251, 191, 36, 0.4); color: #fbbf24; padding: 6px 14px; border-radius: 20px; font-weight: 800; font-size: 0.82rem;">
+              <i class="fa-solid fa-car-side"></i> نسبة تشغيل الأسطول: <span id="opp-utilization-badge">0%</span>
+            </span>
+            <button class="btn-glow" onclick="exportOpportunityReport()"><i class="fa-solid fa-download"></i> تصدير التقرير</button>
+          </div>
+        </div>
+
+        <!-- 4 Top KPI Cards -->
+        <div class="compare-card-grid">
+          <!-- Daily Opportunity Loss -->
+          <div class="kpi-card" style="border-top: 3px solid #ef4444;">
+            <div class="kpi-header">
+              <span class="kpi-title">الإيراد المهدور اليوم (الفرصة البديلة)</span>
+              <div class="kpi-icon-badge badge-expense"><i class="fa-solid fa-money-bill-wave"></i></div>
+            </div>
+            <div class="kpi-value" id="opp-daily-loss" style="color: #ef4444;">0.00 ر.س</div>
+            <div class="kpi-delta negative"><i class="fa-solid fa-arrow-down"></i> فاقد يومي نتيجة توقف السيارات</div>
+            <div style="font-size: 0.72rem; color: #94a3b8; margin-top: 4px;">محسوب على أساس متوسط سعر اليوم للسيارة</div>
+          </div>
+
+          <!-- Monthly Opportunity Loss -->
+          <div class="kpi-card" style="border-top: 3px solid #f59e0b;">
+            <div class="kpi-header">
+              <span class="kpi-title">الأثر المهدور شهرياً (إذا استمر التوقف)</span>
+              <div class="kpi-icon-badge badge-margin"><i class="fa-solid fa-calendar-xmark"></i></div>
+            </div>
+            <div class="kpi-value" id="opp-monthly-loss" style="color: #d97706;">0.00 ر.س</div>
+            <div class="kpi-delta" style="color: #d97706;"><i class="fa-solid fa-triangle-exclamation"></i> خسارة شهرية محتملة</div>
+            <div style="font-size: 0.72rem; color: #94a3b8; margin-top: 4px;">30 يوماً بنفس معدل عدم التأجير</div>
+          </div>
+
+          <!-- Idle vs Rented Cars -->
+          <div class="kpi-card" style="border-top: 3px solid #0284c7;">
+            <div class="kpi-header">
+              <span class="kpi-title">السيارات المتوقفة اليوم (Idle Fleet)</span>
+              <div class="kpi-icon-badge badge-revenue"><i class="fa-solid fa-car-on"></i></div>
+            </div>
+            <div class="kpi-value" id="opp-idle-count" style="color: #0284c7;">0 سيارة</div>
+            <div class="kpi-delta" id="opp-rented-count">0 سيارة مؤجرة نشطة</div>
+            <div style="font-size: 0.72rem; color: #94a3b8; margin-top: 4px;">من إجمالي الأسطول التقديري</div>
+          </div>
+
+          <!-- Maximum Full Potential Revenue -->
+          <div class="kpi-card" style="border-top: 3px solid #10b981;">
+            <div class="kpi-header">
+              <span class="kpi-title">الإيراد الأقصى الممكن (100% تشغيل)</span>
+              <div class="kpi-icon-badge badge-profit"><i class="fa-solid fa-trophy"></i></div>
+            </div>
+            <div class="kpi-value" id="opp-max-potential" style="color: #10b981;">0.00 ر.س</div>
+            <div class="kpi-delta" style="color: #10b981;"><i class="fa-solid fa-arrow-trend-up"></i> إيراد تشغيل كامل الطاقة</div>
+            <div style="font-size: 0.72rem; color: #94a3b8; margin-top: 4px;">الإيراد الفعلي + الفرصة البديلة</div>
+          </div>
+        </div>
+
+        <!-- Interactive Opportunity Simulator & Sensitivity Controls -->
+        <div class="dashboard-card" style="border: 1px solid #cbd5e1; box-shadow: 0 4px 16px rgba(2, 132, 199, 0.08);">
+          <div class="card-title-row">
+            <div>
+              <h3><i class="fa-solid fa-sliders" style="color: #0284c7;"></i> <span>محاكي الفرصة البديلة ورفع نسبة الإشغال (Sensitivity Simulator)</span></h3>
+              <p style="font-size: 0.78rem; color: #64748b; margin: 2px 0 0;">عدل المتغيرات لمعرفة العائد المالي الفوري عند تأجير سيارات إضافية</p>
+            </div>
+            <span style="font-size: 0.8rem; font-weight: 700; color: #0284c7; background: #e0f2fe; padding: 4px 12px; border-radius: 20px;">
+              تحديث فوري للحسابات
+            </span>
+          </div>
+
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; margin-top: 12px;">
+            <!-- Slider 1: Total Fleet Size -->
+            <div class="slider-group">
+              <div class="slider-header">
+                <span>حجم الأسطول الكلي (سيارة):</span>
+                <span class="slider-val-badge" id="lbl-opp-fleet">450 سيارة</span>
+              </div>
+              <input type="range" min="100" max="1500" step="10" value="450" class="styled-slider" id="slider-opp-fleet" oninput="runOpportunityCalculation()" />
+              <div style="font-size: 0.7rem; color: #94a3b8; margin-top: 4px;">إجمالي سيارات الشركة بجميع الفروع</div>
+            </div>
+
+            <!-- Slider 2: Average Daily Rental Rate (ADR) -->
+            <div class="slider-group">
+              <div class="slider-header">
+                <span>متوسط سعر الإيجار اليومي للسيارة (ر.س):</span>
+                <span class="slider-val-badge" id="lbl-opp-adr">165 ر.س</span>
+              </div>
+              <input type="range" min="80" max="400" step="5" value="165" class="styled-slider" id="slider-opp-adr" oninput="runOpportunityCalculation()" />
+              <div style="font-size: 0.7rem; color: #94a3b8; margin-top: 4px;">متوسط قيمة يوم الإيجار للأسطول</div>
+            </div>
+
+            <!-- Slider 3: Target Utilization Uplift % -->
+            <div class="slider-group">
+              <div class="slider-header">
+                <span>نسبة التشغيل المستهدفة للأسطول (%):</span>
+                <span class="slider-val-badge" id="lbl-opp-target-util">85%</span>
+              </div>
+              <input type="range" min="50" max="100" step="1" value="85" class="styled-slider" id="slider-opp-target-util" oninput="runOpportunityCalculation()" />
+              <div style="font-size: 0.7rem; color: #94a3b8; margin-top: 4px;">المستهدف التشغيلي لإدارة العمليات</div>
+            </div>
+          </div>
+
+          <!-- Simulation Result Banner -->
+          <div style="background: linear-gradient(135deg, #f0fdf4 0%, #ecfeff 100%); border: 1px solid #86efac; border-radius: 12px; padding: 14px 18px; margin-top: 12px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <div style="width: 38px; height: 38px; border-radius: 10px; background: #10b981; color: white; display: flex; align-items: center; justify-content: center; font-size: 1.1rem;">
+                <i class="fa-solid fa-arrow-trend-up"></i>
+              </div>
+              <div>
+                <div style="font-weight: 800; font-size: 0.88rem; color: #065f46;">المكسب المالي الإضافي عند الوصول لنسبة التشغيل المستهدفة:</div>
+                <div style="font-size: 0.78rem; color: #047857;">بتأجير <b id="sim-additional-cars">0</b> سيارة إضافية يومياً</div>
+              </div>
+            </div>
+            <div style="display: flex; gap: 20px; align-items: center;">
+              <div>
+                <div style="font-size: 0.72rem; color: #64748b;">إيراد إضافي يومي:</div>
+                <div style="font-size: 1.25rem; font-weight: 900; color: #10b981;" id="sim-daily-extra">0.00 ر.س</div>
+              </div>
+              <div style="height: 30px; width: 1px; background: #cbd5e1;"></div>
+              <div>
+                <div style="font-size: 0.72rem; color: #64748b;">إيراد إضافي شهري:</div>
+                <div style="font-size: 1.25rem; font-weight: 900; color: #0284c7;" id="sim-monthly-extra">0.00 ر.س</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2 Visual Charts for Opportunity Cost -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px;">
+          <!-- Chart 1: Opportunity Gap -->
+          <div class="dashboard-card">
+            <div class="card-title-row">
+              <h3><i class="fa-solid fa-chart-column"></i> <span>فجوة الإيراد (الفعلي مقابل المهدور مقابل الطاقة الكاملة)</span></h3>
+            </div>
+            <div style="position: relative; height: 250px; width: 100%;">
+              <canvas id="oppGapChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Chart 2: Fleet Utilization & Opportunity Loss by Branch -->
+          <div class="dashboard-card">
+            <div class="card-title-row">
+              <h3><i class="fa-solid fa-building-circle-exclamation"></i> <span>الإيراد المهدور لتوقف السيارات حسب الفروع</span></h3>
+            </div>
+            <div style="position: relative; height: 250px; width: 100%;">
+              <canvas id="oppBranchLossChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Opportunity Cost by Branch Detailed Table -->
+        <div class="dashboard-card">
+          <div class="card-title-row">
+            <div>
+              <h3><i class="fa-solid fa-table-list"></i> <span>تحليل تكلفة الفرصة البديلة والسيارات المتوقفة لكل فرع</span></h3>
+              <p style="font-size: 0.76rem; color: #64748b; margin: 2px 0 0;">تفصيل الفاقد المالي في حال عدم تأجير سيارات الفرع وتوصيات التحسين</p>
+            </div>
+            <span style="font-size: 0.78rem; color: #64748b;">مرتبة حسب أعلى فاقد مالي</span>
+          </div>
+
+          <div style="overflow-x: auto; max-height: 440px; margin-top: 10px;">
+            <table style="font-size: 0.82rem;">
+              <thead>
+                <tr>
+                  <th>الفرع</th>
+                  <th>السيارات المؤجرة اليوم</th>
+                  <th>السيارات المتوقفة التقديرية</th>
+                  <th>الإيراد الفعلي (ر.س)</th>
+                  <th>الإيراد المهدور اليومي (ر.س)</th>
+                  <th>الإيراد المهدور الشهري (ر.س)</th>
+                  <th>الإيراد الأقصى الممكن (ر.س)</th>
+                  <th>نسبة الفاقد</th>
+                  <th>الإجراء الموصى به</th>
+                </tr>
+              </thead>
+              <tbody id="opp-branch-tbody">
+                <!-- Dynamically populated -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div> <!-- End #section-opportunity -->
+
+
       <!-- ================= BRANCHES PERFORMANCE SECTION ================= -->
       <div id="section-branches" style="display: none; flex-direction: column; gap: 14px;">
         <div style="background: #fff; padding: 12px 18px; border-radius: 12px; border: 1px solid var(--border-color); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
@@ -2484,7 +2677,7 @@
             <button class="btn-outline-white" style="color:#0f172a;border-color:#cbd5e1;background:#fff;" onclick="triggerFileUpload()"><i class="fa-solid fa-cloud-arrow-up"></i><span>رفع شيت</span></button>
             <button class="btn-glow" onclick="exportToExcel()"><i class="fa-solid fa-download"></i><span>تصدير Excel</span></button>
           </div>
-          <div class="settings-help-empty" style="margin-top:14px;">الإصدار الحالي: <b id="app-version-settings">v2.9.0</b> • تحديثات التوقعات والمقارنات 2026 • لا توجد إعدادات مخزنة بعد</div>
+          <div class="settings-help-empty" style="margin-top:14px;">الإصدار الحالي: <b id="app-version-settings">v3.0.0</b> • تحديثات التوقعات والمقارنات 2026 • لا توجد إعدادات مخزنة بعد</div>
         </div>
       </div>
 
@@ -2539,7 +2732,7 @@
 </div>
 
 <script>
-  const APP_VERSION = 'v2.9.0';
+  const APP_VERSION = 'v3.0.0';
   // State
   let globalData = [];
   let currentFilteredData = [];
@@ -2596,6 +2789,7 @@
       'section-dashboard',
       'section-comparisons',
       'section-forecast',
+      'section-opportunity',
       'section-branches',
       'section-contracts',
       'section-reports',
@@ -2633,6 +2827,11 @@
       document.getElementById('section-forecast').style.display = 'flex';
       setHero('التوقعات المالية والذكاء التنبؤي', 'توقع إيرادات الشهر، واستمرار تمديدات العقود، ومحاكي السيناريوهات الذكي');
       renderForecastView();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else if (section === 'opportunity') {
+      document.getElementById('section-opportunity').style.display = 'flex';
+      setHero('تقرير تكلفة الفرصة البديلة والإيراد المهدور', 'محاكاة الإيرادات الممكن تحقيقها في حال تأجير السيارات المتوقفة ورفع نسبة إشغال الأسطول');
+      renderOpportunityView();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } else if (section === 'branches') {
       document.getElementById('section-branches').style.display = 'flex';
@@ -4437,7 +4636,7 @@
   }
 
   // Handle Uploaded File
-  // Drag & Drop + file handling (v2.9.0)
+  // Drag & Drop + file handling (v3.0.0)
   let _dragCount = 0;
   window.addEventListener('dragenter', (e) => { e.preventDefault(); _dragCount++; document.getElementById('drop-overlay').classList.add('show'); });
   window.addEventListener('dragover', (e) => e.preventDefault());
@@ -4729,6 +4928,224 @@
       elSafe.innerText = safetyPct.toFixed(1) + '% أمان مالي';
       barSafe.style.width = Math.min(100, safetyPct) + '%';
     }
+  }
+
+
+
+  // ===================== FLEET OPPORTUNITY COST & IDLE ENGINE =====================
+  let oppGapChartInstance = null;
+  let oppBranchLossChartInstance = null;
+  let cachedOpportunityBranchData = [];
+
+  function renderOpportunityView() {
+    if (!globalData || globalData.length === 0) return;
+    runOpportunityCalculation();
+  }
+
+  function runOpportunityCalculation() {
+    if (!globalData || globalData.length === 0) return;
+
+    const fleetSize = parseInt(document.getElementById('slider-opp-fleet').value) || 450;
+    const adr = parseFloat(document.getElementById('slider-opp-adr').value) || 165;
+    const targetUtil = parseFloat(document.getElementById('slider-opp-target-util').value) || 85;
+
+    document.getElementById('lbl-opp-fleet').innerText = `${fleetSize} سيارة`;
+    document.getElementById('lbl-opp-adr').innerText = `${adr} ر.س`;
+    document.getElementById('lbl-opp-target-util').innerText = `${targetUtil}%`;
+
+    // Calculate actual active rented plates
+    const activePlates = new Set();
+    const branchPlates = {};
+    const branchInflows = {};
+    let totalInflow = 0;
+
+    globalData.forEach(r => {
+      const inVal = parseFloat(String(r['قبض'] || 0).replace(/[^\d.-]/g, '')) || 0;
+      totalInflow += inVal;
+      const b = String(r['اسم الفرع'] || r['الفرع'] || 'عام').trim();
+      branchInflows[b] = (branchInflows[b] || 0) + inVal;
+
+      const plate = String(r['رقم اللوحة'] || '').trim();
+      if (plate && plate !== '-' && plate.length > 2) {
+        activePlates.add(plate);
+        if (!branchPlates[b]) branchPlates[b] = new Set();
+        branchPlates[b].add(plate);
+      }
+    });
+
+    // Actual rented cars count
+    const rentedCars = Math.max(activePlates.size, Math.min(fleetSize, Math.round(totalInflow / (adr * 1.2))));
+    const idleCars = Math.max(0, fleetSize - rentedCars);
+    const currentUtil = fleetSize > 0 ? (rentedCars / fleetSize * 100) : 0;
+
+    const dailyLoss = idleCars * adr;
+    const monthlyLoss = dailyLoss * 30;
+    const maxPotential = totalInflow + dailyLoss;
+
+    document.getElementById('opp-utilization-badge').innerText = currentUtil.toFixed(1) + '%';
+    document.getElementById('opp-daily-loss').innerText = dailyLoss.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ر.س';
+    document.getElementById('opp-monthly-loss').innerText = monthlyLoss.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ر.س';
+    document.getElementById('opp-idle-count').innerText = `${idleCars} سيارة متوقفة`;
+    document.getElementById('opp-rented-count').innerText = `${rentedCars} سيارة مؤجرة نشطة`;
+    document.getElementById('opp-max-potential').innerText = maxPotential.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ر.س';
+
+    // Simulation of Target Utilization
+    const targetCars = Math.round(fleetSize * (targetUtil / 100));
+    const additionalCars = Math.max(0, targetCars - rentedCars);
+    const dailyExtra = additionalCars * adr;
+    const monthlyExtra = dailyExtra * 30;
+
+    document.getElementById('sim-additional-cars').innerText = additionalCars;
+    document.getElementById('sim-daily-extra').innerText = `+${dailyExtra.toLocaleString('en-US', { maximumFractionDigits: 0 })} ر.س`;
+    document.getElementById('sim-monthly-extra').innerText = `+${monthlyExtra.toLocaleString('en-US', { maximumFractionDigits: 0 })} ر.س`;
+
+    // 1. Chart: Opportunity Gap (Actual vs Loss vs Max Potential)
+    const ctxGap = document.getElementById('oppGapChart').getContext('2d');
+    if (oppGapChartInstance) oppGapChartInstance.destroy();
+    oppGapChartInstance = new Chart(ctxGap, {
+      type: 'bar',
+      data: {
+        labels: ['الإيراد الفعلي المحقق', 'الإيراد المهدور (الفرصة البديلة)', 'الإيراد الأقصى الممكن (100%)'],
+        datasets: [{
+          label: 'المبلغ (ر.س)',
+          data: [totalInflow, dailyLoss, maxPotential],
+          backgroundColor: ['#0284c7', '#ef4444', '#10b981'],
+          borderRadius: 8,
+          barThickness: 36
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: ctx => ` القيمة: ${ctx.raw.toLocaleString()} ر.س`
+            }
+          }
+        },
+        scales: {
+          x: { grid: { display: false } },
+          y: { grid: { color: '#f1f5f9' }, ticks: { callback: v => (v/1000) + 'K ر.س' } }
+        }
+      }
+    });
+
+    // 2. Branch Opportunity Loss Calculation
+    const sortedBranches = Object.entries(branchInflows).sort((a,b) => b[1] - a[1]);
+    const branchCount = sortedBranches.length || 1;
+    cachedOpportunityBranchData = [];
+
+    sortedBranches.forEach(([bName, bInflow]) => {
+      const bPlates = (branchPlates[bName] ? branchPlates[bName].size : 0) || Math.max(1, Math.round(rentedCars * (bInflow / (totalInflow || 1))));
+      // Estimated idle cars proportionally
+      const bFleetEst = Math.max(bPlates + 1, Math.round(fleetSize * (bInflow / (totalInflow || 1))));
+      const bIdleEst = Math.max(1, bFleetEst - bPlates);
+      const bDailyLoss = bIdleEst * adr;
+      const bMonthlyLoss = bDailyLoss * 30;
+      const bPotential = bInflow + bDailyLoss;
+      const lossRatio = bPotential > 0 ? (bDailyLoss / bPotential * 100) : 0;
+
+      let recommendation = '✅ نسبة تشغيل متوازنة';
+      if (lossRatio > 55) {
+        recommendation = '⚠️ تخفيض السعر اليومي وتوجيه تسويق مكثف للفرع';
+      } else if (lossRatio > 35) {
+        recommendation = '🔄 نقل جزء من الأسطول المتوقف للفروع الأعلى طلباً';
+      }
+
+      cachedOpportunityBranchData.push({
+        branch: bName,
+        rented: bPlates,
+        idle: bIdleEst,
+        inflow: bInflow,
+        dailyLoss: bDailyLoss,
+        monthlyLoss: bMonthlyLoss,
+        potential: bPotential,
+        lossRatio: lossRatio,
+        rec: recommendation
+      });
+    });
+
+    // Sort by highest loss
+    cachedOpportunityBranchData.sort((a,b) => b.dailyLoss - a.dailyLoss);
+
+    // Chart: Branch Opportunity Loss
+    const ctxBr = document.getElementById('oppBranchLossChart').getContext('2d');
+    if (oppBranchLossChartInstance) oppBranchLossChartInstance.destroy();
+    const topBranchesForChart = cachedOpportunityBranchData.slice(0, 8);
+
+    oppBranchLossChartInstance = new Chart(ctxBr, {
+      type: 'bar',
+      data: {
+        labels: topBranchesForChart.map(b => b.branch),
+        datasets: [
+          {
+            label: 'الإيراد المحقق فعلياً',
+            data: topBranchesForChart.map(b => b.inflow),
+            backgroundColor: '#0284c7',
+            borderRadius: 6
+          },
+          {
+            label: 'الإيراد المهدور (الفرصة البديلة)',
+            data: topBranchesForChart.map(b => b.dailyLoss),
+            backgroundColor: '#ef4444',
+            borderRadius: 6
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { position: 'top', rtl: true, labels: { font: { family: 'Cairo' } } }
+        },
+        scales: {
+          x: { grid: { display: false } },
+          y: { grid: { color: '#f1f5f9' }, ticks: { callback: v => (v/1000) + 'K' } }
+        }
+      }
+    });
+
+    // Populate Opportunity Branch Table
+    const tbody = document.getElementById('opp-branch-tbody');
+    tbody.innerHTML = '';
+    cachedOpportunityBranchData.forEach(row => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td style="font-weight: 700; color: #0f172a;"><i class="fa-solid fa-building" style="margin-left: 6px; color: #94a3b8;"></i>${row.branch}</td>
+        <td><span style="background: #ecfdf5; color: #047857; font-weight: 700; padding: 2px 8px; border-radius: 6px;">${row.rented} سيارة</span></td>
+        <td><span style="background: #fef2f2; color: #b91c1c; font-weight: 700; padding: 2px 8px; border-radius: 6px;">${row.idle} سيارة</span></td>
+        <td style="font-weight: 800; color: #0284c7;">${row.inflow.toLocaleString('en-US')} ر.س</td>
+        <td style="font-weight: 800; color: #ef4444;">${row.dailyLoss.toLocaleString('en-US')} ر.س</td>
+        <td style="font-weight: 700; color: #d97706;">${row.monthlyLoss.toLocaleString('en-US')} ر.س</td>
+        <td style="font-weight: 800; color: #10b981;">${row.potential.toLocaleString('en-US')} ر.س</td>
+        <td>
+          <span style="font-weight: 700; color: ${row.lossRatio > 50 ? '#ef4444' : '#64748b'};">${row.lossRatio.toFixed(1)}%</span>
+        </td>
+        <td style="font-size: 0.76rem; color: #475569;">${row.rec}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function exportOpportunityReport() {
+    if (!cachedOpportunityBranchData || cachedOpportunityBranchData.length === 0) return;
+    const ws = XLSX.utils.json_to_sheet(cachedOpportunityBranchData.map(b => ({
+      'الفرع': b.branch,
+      'السيارات المؤجرة': b.rented,
+      'السيارات المتوقفة': b.idle,
+      'الإيراد الفعلي (ر.س)': b.inflow,
+      'الفرصة البديلة اليومية (ر.س)': b.dailyLoss,
+      'الفرصة البديلة الشهرية (ر.س)': b.monthlyLoss,
+      'الإيراد الأقصى (ر.س)': b.potential,
+      'نسبة الفاقد %': b.lossRatio.toFixed(1) + '%',
+      'التوصية': b.rec
+    })));
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "تكلفة_الفرصة_البديلة");
+    XLSX.writeFile(wb, "تقرير_تكلفة_الفرصة_البديلة_للأسطول.xlsx");
+    showToast('تم تصدير تقرير تكلفة الفرصة البديلة بنجاح!', 'success');
   }
 
 
