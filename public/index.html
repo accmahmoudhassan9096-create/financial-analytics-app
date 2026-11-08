@@ -1254,6 +1254,7 @@
       <li><a class="sidebar-item" onclick="switchSection('opportunity', this)"><i class="fa-solid fa-lightbulb"></i><span>تكلفة الفرصة البديلة</span></a></li>
       <li><a class="sidebar-item" onclick="switchSection('branches', this)"><i class="fa-solid fa-building"></i><span>مقارنة الفروع</span></a></li>
       <li><a class="sidebar-item" onclick="switchSection('contracts', this)"><i class="fa-solid fa-file-contract"></i><span>تحليل العقود والتشغيل</span></a></li>
+      <li><a class="sidebar-item" onclick="switchSection('fleet', this)"><i class="fa-solid fa-car-side" style="color: #38bdf8;"></i><span>أسطول الشركة والأسعار</span><span id="badge-fleet-count" style="display:none; margin-right:auto; background:#10b981; color:#fff; font-size:0.68rem; padding:1px 6px; border-radius:10px; font-weight:700;">0</span></a></li>
       <li><a class="sidebar-item" onclick="switchSection('reports', this)"><i class="fa-solid fa-chart-column"></i><span>التقارير المالية</span></a></li>
       <li><a class="sidebar-item" onclick="switchSection('revenue', this)"><i class="fa-solid fa-chart-line"></i><span>تحليل الإيرادات</span></a></li>
       <li><a class="sidebar-item" onclick="switchSection('expense', this)"><i class="fa-solid fa-wallet"></i><span>تحليل المصروفات</span></a></li>
@@ -1347,6 +1348,11 @@
           <i class="fa-solid fa-file-excel"></i>
           <span>رفع الشيت اليومي</span>
         </button>
+        <input type="file" id="fleet-file-input" accept=".xlsx,.xls,.csv" style="display:none;" onchange="handleFleetFileSelect(event)" />
+        <button class="btn-glow" style="background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); box-shadow: 0 4px 14px rgba(2, 132, 199, 0.35);" onclick="triggerFleetUpload()" id="btn-upload-fleet" title="رفع ملف أسطول سيارات الشركة والأسعار اليومية">
+          <i class="fa-solid fa-car"></i>
+          <span id="btn-fleet-label">رفع أسطول السيارات والأسعار</span>
+        </button>
         <button class="btn-outline-white" onclick="exportToExcel()">
           <i class="fa-solid fa-download"></i>
           <span>تصدير التقرير</span>
@@ -1362,6 +1368,16 @@
           <span style="font-size: 0.82rem; font-weight: 800; color: #0284c7; display: flex; align-items: center; gap: 6px;">
             <i class="fa-solid fa-filter"></i> <span>فلاتر المنظومة:</span>
           </span>
+
+          <!-- Month Filter -->
+          <select id="gf-month" class="filter-select" onchange="handleMonthFilterChange()" title="تصفية حسب الشهر">
+            <option value="">📅 كل الشهور</option>
+          </select>
+
+          <!-- Day Filter -->
+          <select id="gf-day" class="filter-select" onchange="applyGlobalFilters()" title="تصفية حسب اليوم">
+            <option value="">🗓️ كل الأيام</option>
+          </select>
 
           <!-- Branch Filter -->
           <select id="gf-branch" class="filter-select" onchange="applyGlobalFilters()" title="تصفية حسب الفرع">
@@ -1755,19 +1771,75 @@
 
       <!-- ================= COMPARISONS SECTION ================= -->
       <div id="section-comparisons" style="display: none; flex-direction: column; gap: 20px;">
-        <!-- Header Controls -->
+        <!-- Header Controls & Comparison Type Tabs -->
         <div style="background: #fff; padding: 18px 24px; border-radius: 16px; border: 1px solid var(--border-color); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px;">
           <div>
             <h2 style="font-size: 1.3rem; font-weight: 800; color: #0f172a; display: flex; align-items: center; gap: 10px;">
               <i class="fa-solid fa-scale-balanced" style="color: #0284c7;"></i>
-              <span>المقارنات الزمنية وأداء الفترات</span>
+              <span>مركز المقارنات المتقدمة (الفترات الزمنية والفروع)</span>
             </h2>
-            <p style="font-size: 0.88rem; color: #64748b; margin-top: 4px;">قياس التغير في الإيرادات، وتطور قنوات السداد، وتحديد الفروع الأكثر نمواً</p>
+            <p style="font-size: 0.88rem; color: #64748b; margin-top: 4px;">مقارنة تفاعلية حية بين يوم وآخر، شهر وآخر، أو مقارنة فرعين رأساً برأس</p>
           </div>
-          <div style="display: flex; gap: 8px;">
-            <button class="period-pill active" id="btn-comp-dod" onclick="setCompareMode('dod')">اليوم مقابل الأمس (DoD)</button>
-            <button class="period-pill" id="btn-comp-wow" onclick="setCompareMode('wow')">مقارنة أسبوعية (خميس بخميس)</button>
-            <button class="period-pill" id="btn-comp-mom" onclick="setCompareMode('mom')">مقارنة شهرية (MoM)</button>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button class="period-pill active" id="btn-comp-tab-periods" onclick="switchComparisonSubTab('periods')">
+              <i class="fa-solid fa-calendar-days"></i> <span>مقارنة الفترات والشهور</span>
+            </button>
+            <button class="period-pill" id="btn-comp-tab-branches" onclick="switchComparisonSubTab('branches')">
+              <i class="fa-solid fa-code-compare"></i> <span>مقارنة فرعين رأساً برأس</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Period Comparison Selectors Bar -->
+        <div id="comp-period-controls" class="dashboard-card" style="padding: 14px 20px;">
+          <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
+            <div style="display: flex; align-items: center; gap: 14px; flex-wrap: wrap;">
+              <span style="font-weight: 800; font-size: 0.85rem; color: #0284c7;">
+                <i class="fa-solid fa-calendar-check"></i> تحديد فترتي المقارنة:
+              </span>
+              <div style="display: flex; align-items: center; gap: 6px;">
+                <span style="font-size: 0.78rem; color: #64748b;">الفترة الأساسية (أ):</span>
+                <select id="comp-p1-select" class="filter-select" onchange="runPeriodComparison()" style="min-width: 170px;">
+                  <option value="">جارِ التحميل...</option>
+                </select>
+              </div>
+              <span style="color: #0284c7; font-weight: 900; font-size: 1.1rem;">VS</span>
+              <div style="display: flex; align-items: center; gap: 6px;">
+                <span style="font-size: 0.78rem; color: #64748b;">فترة المقارنة (ب):</span>
+                <select id="comp-p2-select" class="filter-select" onchange="runPeriodComparison()" style="min-width: 170px;">
+                  <option value="">جارِ التحميل...</option>
+                </select>
+              </div>
+            </div>
+            <div style="display: flex; gap: 6px;">
+              <button class="period-pill active" id="btn-comp-dod" onclick="setCompareQuickPreset('dod')">اليوم vs الأمس</button>
+              <button class="period-pill" id="btn-comp-mom" onclick="setCompareQuickPreset('mom')">هذا الشهر vs السابق</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Branch Head-to-Head Selectors Bar (Hidden by default) -->
+        <div id="comp-branch-controls" class="dashboard-card" style="padding: 14px 20px; display: none;">
+          <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
+            <div style="display: flex; align-items: center; gap: 14px; flex-wrap: wrap;">
+              <span style="font-weight: 800; font-size: 0.85rem; color: #0284c7;">
+                <i class="fa-solid fa-code-compare"></i> اختر الفرعين للمقارنة:
+              </span>
+              <div style="display: flex; align-items: center; gap: 6px;">
+                <span style="font-size: 0.78rem; color: #64748b;">الفرع الأول:</span>
+                <select id="comp-b1-select" class="filter-select" onchange="runBranchHeadToHeadComparison()" style="min-width: 180px;">
+                  <option value="">اختر الفرع...</option>
+                </select>
+              </div>
+              <span style="color: #10b981; font-weight: 900; font-size: 1.1rem;">VS</span>
+              <div style="display: flex; align-items: center; gap: 6px;">
+                <span style="font-size: 0.78rem; color: #64748b;">الفرع الثاني:</span>
+                <select id="comp-b2-select" class="filter-select" onchange="runBranchHeadToHeadComparison()" style="min-width: 180px;">
+                  <option value="">اختر الفرع...</option>
+                </select>
+              </div>
+            </div>
+            <button class="btn-glow" onclick="runBranchHeadToHeadComparison()"><i class="fa-solid fa-arrows-rotate"></i> تحديث المقارنة</button>
           </div>
         </div>
 
@@ -2515,16 +2587,16 @@
         <div class="compare-card-grid">
           <!-- New Contracts -->
           <div class="kpi-card" style="border-top: 3px solid #10b981;">
-            <div class="kpi-header"><span class="kpi-title">العقود المفتوحة جديداً اليوم</span><div class="kpi-icon-badge badge-profit"><i class="fa-solid fa-key"></i></div></div>
-            <div class="kpi-value" id="cnt-new-count">0 عقد جديد</div>
+            <div class="kpi-header"><span class="kpi-title">العقود المفتوحة جديداً</span><div class="kpi-icon-badge badge-profit"><i class="fa-solid fa-key"></i></div></div>
+            <div class="kpi-value" id="cnt-new-count" style="color: #10b981;">0 عقد جديد</div>
             <div class="kpi-delta" id="cnt-new-val">0.00 ر.س مقبوضات</div>
-            <div style="font-size: 0.72rem; color: #94a3b8; margin-top: 4px;">عقود جديدة بدأت اليوم بمقدمات التأجير</div>
+            <div style="font-size: 0.72rem; color: #94a3b8; margin-top: 4px;">عقود جديدة بدأت بمقدمات التأجير</div>
           </div>
 
           <!-- Extended Contracts -->
           <div class="kpi-card" style="border-top: 3px solid #0284c7;">
             <div class="kpi-header"><span class="kpi-title">تمديدات العقود الجارية</span><div class="kpi-icon-badge badge-revenue"><i class="fa-solid fa-arrows-rotate"></i></div></div>
-            <div class="kpi-value" id="cnt-ext-count">0 تمديد</div>
+            <div class="kpi-value" id="cnt-ext-count" style="color: #0284c7;">0 تمديد</div>
             <div class="kpi-delta" id="cnt-ext-val">0.00 ر.س إيراد</div>
             <div style="font-size: 0.72rem; color: #94a3b8; margin-top: 4px;">استمرار العملاء في تأجير الأسطول</div>
           </div>
@@ -2532,17 +2604,17 @@
           <!-- Closed Contracts -->
           <div class="kpi-card" style="border-top: 3px solid #f59e0b;">
             <div class="kpi-header"><span class="kpi-title">العقود المغلقة والمصفاة</span><div class="kpi-icon-badge badge-margin"><i class="fa-solid fa-flag-checkered"></i></div></div>
-            <div class="kpi-value" id="cnt-closed-count">0 عقد مصفى</div>
+            <div class="kpi-value" id="cnt-closed-count" style="color: #d97706;">0 عقد مصفى</div>
             <div class="kpi-delta" id="cnt-closed-val">0.00 ر.س تسويات</div>
             <div style="font-size: 0.72rem; color: #94a3b8; margin-top: 4px;">سيارات مرجعة ومستحقات مصفاة</div>
           </div>
 
-          <!-- Average Contract Value -->
+          <!-- Top Branch in New Contracts -->
           <div class="kpi-card" style="border-top: 3px solid #8b5cf6;">
-            <div class="kpi-header"><span class="kpi-title">متوسط قيمة العملية للعقد</span><div class="kpi-icon-badge badge-profit"><i class="fa-solid fa-calculator"></i></div></div>
-            <div class="kpi-value" id="cnt-avg-val">0.00 ر.س</div>
-            <div class="kpi-delta">متوسط السندات المحصلة</div>
-            <div style="font-size: 0.72rem; color: #94a3b8; margin-top: 4px;">معدل السداد لكل حركة عقد</div>
+            <div class="kpi-header"><span class="kpi-title">أعلى فرع في العقود الجديدة 🏆</span><div class="kpi-icon-badge badge-profit" style="background:#f3e8ff;color:#7c3aed;"><i class="fa-solid fa-trophy"></i></div></div>
+            <div class="kpi-value" id="cnt-top-branch-val" style="font-size: 1.25rem; color: #7c3aed;">-</div>
+            <div class="kpi-delta" id="cnt-top-branch-sub">الفرع الأكثر استقطاباً للعملاء</div>
+            <div style="font-size: 0.72rem; color: #94a3b8; margin-top: 4px;" id="cnt-top-branch-detail">إجمالي العقود والمبالغ</div>
           </div>
         </div>
 
@@ -2567,15 +2639,55 @@
           </div>
         </div>
 
+        <!-- Top Branches Leaderboard in New Contracts & Extensions -->
+        <div class="dashboard-card" style="border: 1px solid #c7d2fe; box-shadow: 0 4px 14px rgba(99, 102, 241, 0.08);">
+          <div class="card-title-row" style="flex-wrap: wrap; gap: 10px;">
+            <div>
+              <h3 style="color: #3730a3;"><i class="fa-solid fa-trophy" style="color: #f59e0b;"></i> <span>لوحة ترتيب الفروع في العقود الجديدة ومعدلات الاستبقاء</span></h3>
+              <p style="font-size: 0.78rem; color: #64748b; margin: 2px 0 0;">كشف فوري بأعلى الفروع تحقيقاً للعقود الجديدة ومقارنتها بنسب التمديد والإغلاق</p>
+            </div>
+            <div style="display: flex; gap: 8px; align-items: center;">
+              <span style="font-size: 0.8rem; background: #e0e7ff; color: #3730a3; padding: 4px 12px; border-radius: 20px; font-weight: 700;">
+                <i class="fa-solid fa-ranking-star"></i> تصنيف تنازلي بالفروع
+              </span>
+              <button class="btn-glow" style="padding: 5px 12px; font-size: 0.78rem;" onclick="exportBranchContractsLeaderboard()"><i class="fa-solid fa-file-excel"></i> تصدير الترتيب Excel</button>
+            </div>
+          </div>
+
+          <div style="overflow-x: auto; max-height: 380px; margin-top: 10px;">
+            <table style="font-size: 0.82rem; width: 100%; border-collapse: collapse;">
+              <thead>
+                <tr style="background: #f8fafc; border-bottom: 2px solid #e2e8f0; text-align: right;">
+                  <th style="padding: 9px;">الترتيب</th>
+                  <th style="padding: 9px;">اسم الفرع</th>
+                  <th style="padding: 9px;">🟢 العقود الجديدة المفتوحة</th>
+                  <th style="padding: 9px;">مقبوضات العقود الجديدة (ر.س)</th>
+                  <th style="padding: 9px;">🔵 تمديدات العقود</th>
+                  <th style="padding: 9px;">إيرادات التمديد (ر.س)</th>
+                  <th style="padding: 9px;">🟠 العقود المغلقة</th>
+                  <th style="padding: 9px;">معدل الاستمرار (الاستبقاء)</th>
+                  <th style="padding: 9px;">التقييم التشغيلي</th>
+                </tr>
+              </thead>
+              <tbody id="branch-contracts-leaderboard-tbody">
+                <!-- Dynamically populated -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
         <!-- Filterable Tables for Contract Categories -->
         <div class="dashboard-card">
           <div class="card-title-row" style="flex-wrap: wrap; gap: 10px;">
-            <div style="display: flex; gap: 8px;">
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
               <button class="period-pill active" id="btn-cnt-tab-new" onclick="setContractTableTab('new')">🟢 العقود الجديدة المفتوحة (<span id="badge-cnt-new">0</span>)</button>
               <button class="period-pill" id="btn-cnt-tab-ext" onclick="setContractTableTab('ext')">🔵 تمديدات العقود (<span id="badge-cnt-ext">0</span>)</button>
               <button class="period-pill" id="btn-cnt-tab-closed" onclick="setContractTableTab('closed')">🟠 العقود المغلقة والمصفاة (<span id="badge-cnt-closed">0</span>)</button>
             </div>
-            <span id="contracts-table-subhead" style="font-size: 0.8rem; color: #64748b; font-weight: 700;">عرض تفاصيل العقود</span>
+            <div style="display: flex; gap: 8px; align-items: center;">
+              <input type="text" id="cnt-filter-search" placeholder="🔍 بحث في العقود (رقم، عميل، لوحة)..." class="filter-search-input" style="min-width: 200px;" oninput="applyContractTableSearch()" />
+              <button class="btn-outline-white" style="color:#0284c7; border-color:#cbd5e1; background:#fff;" onclick="exportCurrentContractTable()"><i class="fa-solid fa-download"></i> تصدير Excel</button>
+            </div>
           </div>
 
           <div style="overflow-x: auto; max-height: 420px; margin-top: 10px;">
@@ -2601,6 +2713,130 @@
         </div>
       </div> <!-- End #section-contracts -->
 
+
+      <!-- ================= FLEET & DAILY RATES SECTION ================= -->
+      <div id="section-fleet" style="display: none; flex-direction: column; gap: 14px;">
+        <div style="background: #fff; padding: 14px 20px; border-radius: 14px; border: 1px solid var(--border-color); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.03);">
+          <div>
+            <h2 style="font-size: 1.2rem; font-weight: 800; color: #0f172a; display: flex; align-items: center; gap: 10px; margin: 0;">
+              <i class="fa-solid fa-car-side" style="color: #0284c7;"></i>
+              <span>منظومة إدارة وتحليل أسطول سيارات الشركة والأسعار اليومية</span>
+            </h2>
+            <p style="font-size: 0.82rem; color: #64748b; margin: 4px 0 0;">متابعة كفاءة التشغيل، الفارق بين الإيجار المستهدف والمحصل الفعلي، والسيارات المتوقفة (Idle Fleet)</p>
+          </div>
+          <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+            <span id="fleet-active-badge" style="background: #ecfdf5; border: 1px solid #a7f3d0; color: #047857; padding: 5px 12px; border-radius: 20px; font-weight: 700; font-size: 0.8rem;">
+              <i class="fa-solid fa-circle-check"></i> <span id="fleet-badge-text">جاري فحص الأسطول...</span>
+            </span>
+            <button class="btn-glow" onclick="triggerFleetUpload()"><i class="fa-solid fa-cloud-arrow-up"></i> رفع ملف أسطول جديد</button>
+            <button class="btn-outline-white" style="color:#0284c7; border-color:#cbd5e1; background:#fff;" onclick="downloadFleetTemplate()"><i class="fa-solid fa-file-excel"></i> تحميل نموذج إكسل</button>
+            <button class="btn-outline-white" style="color:#0f172a; border-color:#cbd5e1; background:#fff;" onclick="exportFleetPerformanceToExcel()"><i class="fa-solid fa-download"></i> تصدير التقرير Excel</button>
+            <button class="btn-outline-white" style="color:#ef4444; border-color:#fecaca; background:#fff;" onclick="clearFleetData()"><i class="fa-solid fa-trash"></i> تفريغ</button>
+          </div>
+        </div>
+
+        <!-- 4 KPI Cards -->
+        <div class="compare-card-grid">
+          <!-- Total Fleet -->
+          <div class="kpi-card" style="border-top: 3px solid #0284c7;">
+            <div class="kpi-header"><span class="kpi-title">إجمالي أسطول الشركة</span><div class="kpi-icon-badge badge-revenue"><i class="fa-solid fa-car"></i></div></div>
+            <div class="kpi-value" id="flt-total-count">0 سيارة</div>
+            <div class="kpi-delta" id="flt-target-daily">0.00 ر.س إيجار يومي مستهدف</div>
+            <div style="font-size: 0.72rem; color: #94a3b8; margin-top: 4px;">إجمالي القيمة التأجيرية اليومية لجميع السيارات</div>
+          </div>
+
+          <!-- Rented Active Fleet -->
+          <div class="kpi-card" style="border-top: 3px solid #10b981;">
+            <div class="kpi-header"><span class="kpi-title">السيارات المؤجرة اليوم (نشطة)</span><div class="kpi-icon-badge badge-profit"><i class="fa-solid fa-key"></i></div></div>
+            <div class="kpi-value" id="flt-rented-count" style="color: #10b981;">0 سيارة</div>
+            <div class="kpi-delta" id="flt-utilization-pct" style="color: #10b981;"><i class="fa-solid fa-arrow-trend-up"></i> 0% نسبة تشغيل الأسطول</div>
+            <div style="font-size: 0.72rem; color: #94a3b8; margin-top: 4px;">سجلت حركة تحصيل أو عقود تشغيلية اليوم</div>
+          </div>
+
+          <!-- Idle Unrented Fleet -->
+          <div class="kpi-card" style="border-top: 3px solid #ef4444;">
+            <div class="kpi-header"><span class="kpi-title">السيارات المتوقفة (Idle Fleet)</span><div class="kpi-icon-badge badge-expense"><i class="fa-solid fa-car-burst"></i></div></div>
+            <div class="kpi-value" id="flt-idle-count" style="color: #ef4444;">0 سيارة</div>
+            <div class="kpi-delta negative" id="flt-daily-loss"><i class="fa-solid fa-arrow-down"></i> 0.00 ر.س فاقد يومي</div>
+            <div style="font-size: 0.72rem; color: #94a3b8; margin-top: 4px;" id="flt-monthly-loss">تكلفة الفرصة البديلة شهرياً: 0.00 ر.س</div>
+          </div>
+
+          <!-- Daily Target Realization % -->
+          <div class="kpi-card" style="border-top: 3px solid #f59e0b;">
+            <div class="kpi-header"><span class="kpi-title">نسبة تحقيق الإيجار اليومي</span><div class="kpi-icon-badge badge-margin"><i class="fa-solid fa-bullseye"></i></div></div>
+            <div class="kpi-value" id="flt-realization-pct" style="color: #d97706;">0%</div>
+            <div class="kpi-delta" id="flt-collected-vs-target">الفعلي: 0 ر.س</div>
+            <div style="font-size: 0.72rem; color: #94a3b8; margin-top: 4px;">مقارنة المحصل الفعلي بالإيجار التعاقدي اليومي</div>
+          </div>
+        </div>
+
+        <!-- 2 Visual Charts -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px;">
+          <!-- Branch Fleet Distribution & Utilization -->
+          <div class="dashboard-card">
+            <div class="card-title-row">
+              <h3><i class="fa-solid fa-building-circle-check"></i> <span>توزيع أسطول السيارات والتشغيل حسب الفروع</span></h3>
+            </div>
+            <div style="position: relative; height: 260px; width: 100%;">
+              <canvas id="fleetBranchChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Actual vs Daily Target for Top Cars -->
+          <div class="dashboard-card">
+            <div class="card-title-row">
+              <h3><i class="fa-solid fa-chart-column"></i> <span>مقارنة الإيجار اليومي المستهدف بالمحصل الفعلي (أعلى السيارات)</span></h3>
+            </div>
+            <div style="position: relative; height: 260px; width: 100%;">
+              <canvas id="fleetTopCarsChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive Fleet Table with Filters -->
+        <div class="dashboard-card">
+          <div class="card-title-row" style="flex-wrap: wrap; gap: 10px;">
+            <div>
+              <h3><i class="fa-solid fa-table-list"></i> <span>كشف أداء أسطول الشركة وتفاصيل الإيجار اليومي لكل سيارة</span></h3>
+              <p style="font-size: 0.76rem; color: #64748b; margin: 2px 0 0;">فحص ومطابقة كل لوحة مع الحركات المسجلة وملاحظات الفاقد التشغيلي</p>
+            </div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <input type="text" id="flt-table-search" placeholder="بحث برقم اللوحة، الموديل، أو الفرع..." class="filter-search-input" style="min-width: 220px;" oninput="applyFleetTableFilters()" />
+              <select id="flt-status-filter" class="filter-select" onchange="applyFleetTableFilters()">
+                <option value="all">كل الحالات</option>
+                <option value="rented">المؤجرة فقط (نشطة)</option>
+                <option value="idle">المتوقفة فقط (شاغرة)</option>
+              </select>
+              <select id="flt-branch-filter" class="filter-select" onchange="applyFleetTableFilters()">
+                <option value="all">كل الفروع</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="overflow-x: auto; max-height: 480px; margin-top: 10px;">
+            <table style="font-size: 0.82rem; width: 100%; border-collapse: collapse;" class="custom-table" id="fleet-master-table">
+              <thead>
+                <tr style="background: #f8fafc; border-bottom: 2px solid #e2e8f0; text-align: right;">
+                  <th style="padding: 10px;">#</th>
+                  <th style="padding: 10px;">رقم اللوحة</th>
+                  <th style="padding: 10px;">نوع وموديل السيارة</th>
+                  <th style="padding: 10px;">الفئة</th>
+                  <th style="padding: 10px;">الفرع</th>
+                  <th style="padding: 10px;">الإيجار اليومي المستهدف (ر.س)</th>
+                  <th style="padding: 10px;">الحالة التشغيلية اليوم</th>
+                  <th style="padding: 10px;">المحصل الفعلي اليوم (ر.س)</th>
+                  <th style="padding: 10px;">نسبة الإنجاز %</th>
+                  <th style="padding: 10px;">الفارق عن المستهدف (ر.س)</th>
+                  <th style="padding: 10px;">التقييم التشغيلي</th>
+                </tr>
+              </thead>
+              <tbody id="fleet-table-tbody">
+                <!-- Populated dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div> <!-- End #section-fleet -->
 
       <!-- ================= REVENUE ANALYSIS SECTION ================= -->
       <div id="section-revenue" style="display: none; flex-direction: column; gap: 14px;">
@@ -2908,6 +3144,7 @@
     }
     initDefaultCharts();
     loadDefaultData();
+    initCompanyFleet();
     try {
       const h = location.hash.replace('#/', '').replace('#', '');
       if (h && h !== 'dashboard') { const el = document.querySelector(`.sidebar-item[onclick*="'${h}'"]`) || document.querySelector(`.sidebar-item[onclick*='"${h}"']`); switchSection(h, el); }
@@ -2944,6 +3181,7 @@
       'section-opportunity',
       'section-branches',
       'section-contracts',
+      'section-fleet',
       'section-reports',
       'section-revenue',
       'section-expense',
@@ -2966,7 +3204,13 @@
       document.getElementById('hero-subtitle').innerText = s;
     };
 
-    if (section === 'dashboard') {
+    if (section === 'fleet') {
+      const fltEl = document.getElementById('section-fleet');
+      if (fltEl) fltEl.style.display = 'flex';
+      setHero('منظومة أسطول سيارات الشركة والأسعار اليومية', 'متابعة كفاءة التشغيل، الفارق بين الإيجار المستهدف والمحصل الفعلي، والسيارات المتوقفة (Idle Fleet)');
+      renderFleetView();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else if (section === 'dashboard') {
       document.getElementById('section-dashboard').style.display = 'block';
       setHero('ملخص الأداء المالي والقرارات التنفيذية', 'نظرة شاملة وموجزة لكافة المؤشرات والرسوم البيانية التشغيلية');
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -3859,6 +4103,9 @@
         }
       }
     });
+
+    // Update Top Branches Leaderboard in New Contracts
+    updateBranchContractsLeaderboard(globalData);
 
     // Render active contracts tab table
     setContractTableTab(currentContractTableTab);
@@ -5097,8 +5344,19 @@
   function runOpportunityCalculation() {
     if (!globalData || globalData.length === 0) return;
 
-    const fleetSize = parseInt(document.getElementById('slider-opp-fleet').value) || 450;
-    const adr = parseFloat(document.getElementById('slider-opp-adr').value) || 165;
+    let fleetSize = parseInt(document.getElementById('slider-opp-fleet').value) || 450;
+    let adr = parseFloat(document.getElementById('slider-opp-adr').value) || 165;
+
+    // Use uploaded company fleet if available
+    if (window.companyFleet && window.companyFleet.length > 0) {
+      fleetSize = window.companyFleet.length;
+      const totalDailyFleet = window.companyFleet.reduce((sum, c) => sum + (parseFloat(c.dailyRate) || 150), 0);
+      adr = Math.round(totalDailyFleet / (fleetSize || 1));
+      const slFleet = document.getElementById('slider-opp-fleet');
+      if (slFleet) { slFleet.max = Math.max(fleetSize + 50, parseInt(slFleet.max) || 500); slFleet.value = fleetSize; }
+      const slAdr = document.getElementById('slider-opp-adr');
+      if (slAdr) { slAdr.value = adr; }
+    }
     const targetUtil = parseFloat(document.getElementById('slider-opp-target-util').value) || 85;
 
     document.getElementById('lbl-opp-fleet').innerText = `${fleetSize} سيارة`;
@@ -5313,7 +5571,23 @@
     const payments = new Set();
     const employees = new Set();
 
-    globalData.forEach(r => {
+    const months = new Map();
+    const days = new Map();
+
+    const targetList = masterOriginalData || globalData;
+    targetList.forEach(r => {
+      const dObj = extractRowDate(r);
+      if (dObj) {
+        if (!months.has(dObj.yearMonth)) {
+          const mNames = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+          const mIdx = parseInt(dObj.month, 10) - 1;
+          months.set(dObj.yearMonth, `${dObj.yearMonth} (${mNames[mIdx] || ''} ${dObj.year})`);
+        }
+        if (!days.has(dObj.fullDate)) {
+          days.set(dObj.fullDate, dObj.fullDate);
+        }
+      }
+
       const b = String(r['اسم الفرع'] || r['الفرع'] || '').trim();
       if (b && b !== '-') branches.add(b);
 
@@ -5332,6 +5606,34 @@
       const emp = String(r['أضيف بواسطة'] || '').split('SysVR')[0].trim();
       if (emp && emp !== '-' && emp !== 'عام') employees.add(emp);
     });
+
+    // Populate Month & Day selects
+    const selMonth = document.getElementById('gf-month');
+    const selDay = document.getElementById('gf-day');
+    if (selMonth) {
+      const currM = selMonth.value;
+      selMonth.innerHTML = '<option value="">📅 كل الشهور</option>';
+      Array.from(months.entries()).sort((a,b) => b[0].localeCompare(a[0])).forEach(([mKey, mTxt]) => {
+        const opt = document.createElement('option');
+        opt.value = mKey;
+        opt.innerText = mTxt;
+        selMonth.appendChild(opt);
+      });
+      selMonth.value = currM;
+    }
+    if (selDay) {
+      const currD = selDay.value;
+      selDay.innerHTML = '<option value="">🗓️ كل الأيام</option>';
+      Array.from(days.entries()).sort((a,b) => b[0].localeCompare(a[0])).forEach(([dKey, dTxt]) => {
+        const opt = document.createElement('option');
+        opt.value = dKey;
+        opt.innerText = dTxt;
+        selDay.appendChild(opt);
+      });
+      selDay.value = currD;
+    }
+
+    populateComparisonDropdowns();
 
     // Populate Selects while preserving selection
     const selBranch = document.getElementById('gf-branch');
@@ -5382,23 +5684,32 @@
   }
 
   function applyGlobalFilters() {
-    if (!globalData || globalData.length === 0) return;
+    const baseSource = masterOriginalData || globalData;
+    if (!baseSource || baseSource.length === 0) return;
 
+    const mVal = document.getElementById('gf-month') ? document.getElementById('gf-month').value.trim() : '';
+    const dVal = document.getElementById('gf-day') ? document.getElementById('gf-day').value.trim() : '';
     const bVal = document.getElementById('gf-branch').value.trim();
     const aVal = document.getElementById('gf-action').value.trim();
     const pVal = document.getElementById('gf-payment').value.trim();
     const eVal = document.getElementById('gf-employee').value.trim();
     const qVal = document.getElementById('gf-search').value.trim().toLowerCase();
 
-    isGlobalFilteringActive = Boolean(bVal || aVal || pVal || eVal || qVal);
+    isGlobalFilteringActive = Boolean(mVal || dVal || bVal || aVal || pVal || eVal || qVal);
 
-    // Style active dropdowns
+    if (document.getElementById('gf-month')) document.getElementById('gf-month').classList.toggle('active', Boolean(mVal));
+    if (document.getElementById('gf-day')) document.getElementById('gf-day').classList.toggle('active', Boolean(dVal));
     document.getElementById('gf-branch').classList.toggle('active', Boolean(bVal));
     document.getElementById('gf-action').classList.toggle('active', Boolean(aVal));
     document.getElementById('gf-payment').classList.toggle('active', Boolean(pVal));
     document.getElementById('gf-employee').classList.toggle('active', Boolean(eVal));
 
-    const filtered = globalData.filter(r => {
+    const filtered = baseSource.filter(r => {
+      if (mVal || dVal) {
+        const dObj = extractRowDate(r);
+        if (mVal && (!dObj || dObj.yearMonth !== mVal)) return false;
+        if (dVal && (!dObj || dObj.fullDate !== dVal)) return false;
+      }
       if (bVal && String(r['اسم الفرع'] || r['الفرع'] || '').trim() !== bVal) return false;
       if (aVal && String(r['نوع الحركة'] || '').trim() !== aVal) return false;
 
@@ -5441,19 +5752,22 @@
   }
 
   function resetGlobalFilters() {
+    if (document.getElementById('gf-month')) document.getElementById('gf-month').value = '';
+    if (document.getElementById('gf-day')) document.getElementById('gf-day').value = '';
     document.getElementById('gf-branch').value = '';
     document.getElementById('gf-action').value = '';
     document.getElementById('gf-payment').value = '';
     document.getElementById('gf-employee').value = '';
     document.getElementById('gf-search').value = '';
     applyGlobalFilters();
-    showToast('تمت إعادة ضبط الفلاتر وعرض كافة السجلات', 'info');
+    showToast('تمت إعادة ضبط الفلاتر وعرض كافة السجلات لجميع الشهور والأيام', 'info');
   }
 
 
   // Process Dataset & Calculate Metrics (مع دعم التصفية الشاملة لكافة التبويبات)
   function processRawJsonData(data, isInitialLoad = true) {
     if (isInitialLoad) {
+      masterOriginalData = data;
       globalData = data;
       populateGlobalFilterOptions();
       const badge = document.getElementById('gf-status-badge');
@@ -5850,6 +6164,971 @@
   window.addEventListener('DOMContentLoaded', () => {
     initSupabase();
   });
+
+  // ===================== COMPANY FLEET & DAILY RATES ENGINE =====================
+  window.companyFleet = [];
+  let fleetBranchChartInstance = null;
+  let fleetTopCarsChartInstance = null;
+  let cachedFleetMergedData = [];
+
+  function triggerFleetUpload() {
+    const inp = document.getElementById('fleet-file-input');
+    if (inp) inp.click();
+  }
+
+  function handleFleetFileSelect(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    if (!/\.(xlsx|xls|csv)$/i.test(file.name)) {
+      showToast('يرجى اختيار ملف أكسل (.xlsx/.xls) أو CSV.', 'error');
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = function(evt) {
+      try {
+        const data = evt.target.result;
+        const workbook = XLSX.read(data, { type: 'binary' });
+        const sheetName = workbook.SheetNames[0];
+        const rawJson = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName]);
+        processFleetData(rawJson, file.name);
+      } catch (err) {
+        console.error('Error reading fleet file:', err);
+        showToast('خطأ أثناء قراءة ملف الأسطول: ' + err.message, 'error');
+      }
+    };
+    reader.readAsBinaryString(file);
+    e.target.value = '';
+  }
+
+  function processFleetData(rawJson, sourceName) {
+    if (!rawJson || rawJson.length === 0) {
+      showToast('الملف المرفوع فارغ أو لا يحتوي على بيانات صالحة.', 'error');
+      return;
+    }
+
+    const parsed = [];
+    rawJson.forEach(row => {
+      // Find Plate column
+      let plate = '';
+      let dailyRate = 150;
+      let model = 'سيارة';
+      let year = '';
+      let category = 'اقتصادي';
+      let branch = 'الفرع الرئيسي';
+
+      for (let k of Object.keys(row)) {
+        const key = k.trim().toLowerCase();
+        const val = row[k];
+        if (val === undefined || val === null) continue;
+
+        if (/لوحة|اللوحة|plate|رقم السيارة/.test(key)) {
+          plate = String(val).trim();
+        } else if (/إيجار|ايجار|اليومي|سعر|rate|price|daily/.test(key)) {
+          const num = parseFloat(String(val).replace(/[^\d.-]/g, ''));
+          if (!isNaN(num) && num > 0) dailyRate = num;
+        } else if (/موديل|الموديل|النوع|model|car|vehicle/.test(key)) {
+          model = String(val).trim();
+        } else if (/سنة|صنع|year/.test(key)) {
+          year = String(val).trim();
+        } else if (/فئة|الفئة|category|class|segment/.test(key)) {
+          category = String(val).trim();
+        } else if (/فرع|الفرع|branch/.test(key)) {
+          branch = String(val).trim();
+        }
+      }
+
+      if (plate && plate.length > 1 && plate !== '-') {
+        parsed.push({
+          plate: plate,
+          model: model,
+          year: year,
+          category: category,
+          dailyRate: dailyRate,
+          branch: branch
+        });
+      }
+    });
+
+    if (parsed.length === 0) {
+      showToast('لم يتم العثور على أعمدة لوحات صالحة في الملف.', 'error');
+      return;
+    }
+
+    // Deduplicate by plate
+    const seen = new Set();
+    const uniqueFleet = [];
+    parsed.forEach(item => {
+      if (!seen.has(item.plate)) {
+        seen.add(item.plate);
+        uniqueFleet.push(item);
+      }
+    });
+
+    window.companyFleet = uniqueFleet;
+    try {
+      localStorage.setItem('fa_company_fleet', JSON.stringify(uniqueFleet));
+    } catch (e) {
+      console.warn('LocalStorage save fleet error:', e);
+    }
+
+    updateFleetBadges();
+    showToast(`تم بنجاح رفع أسطول الشركة (${uniqueFleet.length} سيارة مسجلة بالأسعار اليومية)!`, 'success');
+
+    // Re-render views
+    renderFleetView();
+    if (typeof runOpportunityCalculation === 'function') {
+      runOpportunityCalculation();
+    }
+  }
+
+  function initCompanyFleet() {
+    try {
+      const saved = localStorage.getItem('fa_company_fleet');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          window.companyFleet = parsed;
+          updateFleetBadges();
+          return;
+        }
+      }
+    } catch (e) {}
+
+    // Fallback: try fetching sample_company_fleet.xlsx
+    fetch('sample_company_fleet.xlsx')
+      .then(res => {
+        if (res.ok) return res.arrayBuffer();
+        throw new Error('No sample fleet file');
+      })
+      .then(buffer => {
+        const workbook = XLSX.read(buffer, { type: 'array' });
+        const sheetName = workbook.SheetNames[0];
+        const json = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName]);
+        processFleetData(json, 'sample_company_fleet.xlsx');
+      })
+      .catch(err => {
+        console.log('Sample fleet file not loaded via fetch, will load on demand.');
+      });
+  }
+
+  function updateFleetBadges() {
+    const count = (window.companyFleet && window.companyFleet.length) || 0;
+    const badgeSidebar = document.getElementById('badge-fleet-count');
+    if (badgeSidebar) {
+      if (count > 0) {
+        badgeSidebar.textContent = count;
+        badgeSidebar.style.display = 'inline-block';
+      } else {
+        badgeSidebar.style.display = 'none';
+      }
+    }
+
+    const badgeActive = document.getElementById('fleet-badge-text');
+    if (badgeActive) {
+      badgeActive.textContent = count > 0 ? `الأسطول مفعل (${count} سيارة)` : 'لم يُرفع بعد';
+    }
+
+    const btnLabel = document.getElementById('btn-fleet-label');
+    if (btnLabel && count > 0) {
+      btnLabel.textContent = `أسطول الشركة (${count} سيارة)`;
+    }
+  }
+
+  function clearFleetData() {
+    if (!window.companyFleet || window.companyFleet.length === 0) {
+      showToast('لا توجد بيانات أسطول لحذفها.', 'info');
+      return;
+    }
+    if (confirm('هل أنت متأكد من رغبتك في تفريغ بيانات أسطول الشركة وإعادة التعيين؟')) {
+      window.companyFleet = [];
+      try { localStorage.removeItem('fa_company_fleet'); } catch (e) {}
+      updateFleetBadges();
+      renderFleetView();
+      if (typeof runOpportunityCalculation === 'function') runOpportunityCalculation();
+      showToast('تم تفريغ أسطول الشركة بنجاح.', 'info');
+    }
+  }
+
+  function downloadFleetTemplate() {
+    const templateData = [
+      { 'رقم اللوحة': 'ر ن ط 5199', 'الموديل': 'تويوتا يارس', 'سنة الصنع': 2024, 'فئة السيارة': 'اقتصادي', 'الإيجار اليومي': 120, 'الفرع التابع له': 'فرع المطار' },
+      { 'رقم اللوحة': 'ر د ن 4056', 'الموديل': 'هيونداي إلنترا', 'سنة الصنع': 2024, 'فئة السيارة': 'سيدان وسط', 'الإيجار اليومي': 140, 'الفرع التابع له': 'فرع العليا' },
+      { 'رقم اللوحة': 'س ب ن 6910', 'الموديل': 'تويوتا كامري', 'سنة الصنع': 2025, 'فئة السيارة': 'سيدان فاخر', 'الإيجار اليومي': 190, 'الفرع التابع له': 'فرع الروضة' },
+      { 'رقم اللوحة': 'ر ط ر 5039', 'الموديل': 'نيسان صني', 'سنة الصنع': 2023, 'فئة السيارة': 'اقتصادي', 'الإيجار اليومي': 110, 'الفرع التابع له': 'فرع السليمانية' },
+      { 'رقم اللوحة': 'أ ب ج 1111', 'الموديل': 'شفروليه تاهو', 'سنة الصنع': 2024, 'فئة السيارة': 'عائلي فاخر', 'الإيجار اليومي': 550, 'الفرع التابع له': 'فرع الصحافة' }
+    ];
+
+    const ws = XLSX.utils.json_to_sheet(templateData);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Fleet_Template');
+    XLSX.writeFile(wb, 'نموذج_أسطول_سيارات_الشركة_والإيجار_اليومي.xlsx');
+    showToast('تم تحميل نموذج أكسل لأسطول الشركة بنجاح!', 'success');
+  }
+
+  function renderFleetView() {
+    if (!window.companyFleet || window.companyFleet.length === 0) {
+      initCompanyFleet();
+    }
+
+    const fleet = window.companyFleet || [];
+    const ops = window.globalData || [];
+
+    // Calculate collected amount and action presence for each plate today
+    const plateStats = {};
+    ops.forEach(r => {
+      const p = String(r['رقم اللوحة'] || '').trim();
+      if (!p || p === '-' || p.length < 2) return;
+      if (!plateStats[p]) {
+        plateStats[p] = { collected: 0, actions: 0, branch: String(r['اسم الفرع'] || r['الفرع'] || '').trim() };
+      }
+      const inVal = parseFloat(String(r['قبض'] || 0).replace(/[^\d.-]/g, '')) || 0;
+      plateStats[p].collected += inVal;
+      plateStats[p].actions += 1;
+    });
+
+    let totalFleetCount = fleet.length;
+    let targetDailyRev = 0;
+    let actualCollected = 0;
+    let rentedCount = 0;
+    let idleCount = 0;
+    let lostDaily = 0;
+
+    const merged = [];
+
+    fleet.forEach((car, idx) => {
+      const p = car.plate;
+      const rate = parseFloat(car.dailyRate) || 150;
+      targetDailyRev += rate;
+
+      const stats = plateStats[p] || { collected: 0, actions: 0, branch: car.branch };
+      const collected = stats.collected;
+      actualCollected += collected;
+
+      const isRented = collected > 0 || stats.actions > 0;
+      if (isRented) {
+        rentedCount++;
+      } else {
+        idleCount++;
+        lostDaily += rate;
+      }
+
+      const achievementPct = rate > 0 ? (collected / rate * 100) : 0;
+      const variance = collected - rate;
+
+      let assessment = '';
+      if (!isRented) {
+        assessment = '<span class="status-badge" style="background:#fef2f2;color:#dc2626;border:1px solid #fecaca;"><i class="fa-solid fa-triangle-exclamation"></i> متوقفة (فاقد ' + rate + ' ر.س)</span>';
+      } else if (achievementPct >= 100) {
+        assessment = '<span class="status-badge" style="background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;"><i class="fa-solid fa-check-double"></i> حققت المستهدف وزيادة</span>';
+      } else {
+        assessment = '<span class="status-badge" style="background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;"><i class="fa-solid fa-clock"></i> نشطة جزئياً (' + achievementPct.toFixed(0) + '%)</span>';
+      }
+
+      merged.push({
+        idx: idx + 1,
+        plate: p,
+        model: car.model || 'سيارة',
+        year: car.year || '',
+        category: car.category || 'اقتصادي',
+        branch: car.branch || stats.branch || 'الفرع الرئيسي',
+        dailyRate: rate,
+        isRented: isRented,
+        collected: collected,
+        achievementPct: achievementPct,
+        variance: variance,
+        assessment: assessment
+      });
+    });
+
+    cachedFleetMergedData = merged;
+
+    const utilRate = totalFleetCount > 0 ? (rentedCount / totalFleetCount * 100) : 0;
+    const realizationPct = targetDailyRev > 0 ? (actualCollected / targetDailyRev * 100) : 0;
+    const lostMonthly = lostDaily * 30;
+
+    // Update KPI UI
+    document.getElementById('flt-total-count').textContent = `${totalFleetCount} سيارة`;
+    document.getElementById('flt-target-daily').textContent = `${targetDailyRev.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ر.س إيجار يومي مستهدف`;
+
+    document.getElementById('flt-rented-count').textContent = `${rentedCount} سيارة`;
+    document.getElementById('flt-utilization-pct').innerHTML = `<i class="fa-solid fa-arrow-trend-up"></i> ${utilRate.toFixed(1)}% نسبة تشغيل الأسطول`;
+
+    document.getElementById('flt-idle-count').textContent = `${idleCount} سيارة`;
+    document.getElementById('flt-daily-loss').innerHTML = `<i class="fa-solid fa-arrow-down"></i> ${lostDaily.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ر.س فاقد يومي`;
+    document.getElementById('flt-monthly-loss').textContent = `تكلفة الفرصة البديلة شهرياً: ${lostMonthly.toLocaleString('en-US', { maximumFractionDigits: 0 })} ر.س`;
+
+    document.getElementById('flt-realization-pct').textContent = `${realizationPct.toFixed(1)}%`;
+    document.getElementById('flt-collected-vs-target').textContent = `الفعلي: ${actualCollected.toLocaleString('en-US', { maximumFractionDigits: 0 })} ر.س`;
+
+    // Populate branch filter options
+    const branchSet = new Set();
+    merged.forEach(c => branchSet.add(c.branch));
+    const branchFilter = document.getElementById('flt-branch-filter');
+    if (branchFilter) {
+      const currentVal = branchFilter.value;
+      branchFilter.innerHTML = '<option value="all">كل الفروع</option>';
+      Array.from(branchSet).sort().forEach(b => {
+        const opt = document.createElement('option');
+        opt.value = b;
+        opt.textContent = b;
+        branchFilter.appendChild(opt);
+      });
+      branchFilter.value = currentVal || 'all';
+    }
+
+    renderFleetCharts(merged);
+    applyFleetTableFilters();
+  }
+
+  function renderFleetCharts(merged) {
+    // 1. Branch Chart: Rented vs Idle per branch
+    const branchAgg = {};
+    merged.forEach(c => {
+      const b = c.branch || 'عام';
+      if (!branchAgg[b]) branchAgg[b] = { rented: 0, idle: 0 };
+      if (c.isRented) branchAgg[b].rented++;
+      else branchAgg[b].idle++;
+    });
+
+    const branches = Object.keys(branchAgg);
+    const rentedData = branches.map(b => branchAgg[b].rented);
+    const idleData = branches.map(b => branchAgg[b].idle);
+
+    const ctxB = document.getElementById('fleetBranchChart').getContext('2d');
+    if (fleetBranchChartInstance) fleetBranchChartInstance.destroy();
+    fleetBranchChartInstance = new Chart(ctxB, {
+      type: 'bar',
+      data: {
+        labels: branches,
+        datasets: [
+          { label: 'مؤجرة نشطة', data: rentedData, backgroundColor: '#10b981', borderRadius: 6 },
+          { label: 'متوقفة شاغرة', data: idleData, backgroundColor: '#ef4444', borderRadius: 6 }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          x: { stacked: true, grid: { display: false } },
+          y: { stacked: true, grid: { color: '#f1f5f9' }, ticks: { stepSize: 1 } }
+        },
+        plugins: {
+          legend: { position: 'top', rtl: true }
+        }
+      }
+    });
+
+    // 2. Top Cars Comparison Chart
+    const topCars = [...merged].sort((a,b) => b.collected - a.collected).slice(0, 10);
+    const labels = topCars.map(c => c.plate);
+    const actuals = topCars.map(c => c.collected);
+    const targets = topCars.map(c => c.dailyRate);
+
+    const ctxT = document.getElementById('fleetTopCarsChart').getContext('2d');
+    if (fleetTopCarsChartInstance) fleetTopCarsChartInstance.destroy();
+    fleetTopCarsChartInstance = new Chart(ctxT, {
+      type: 'bar',
+      data: {
+        labels: labels,
+        datasets: [
+          { label: 'المحصل الفعلي (ر.س)', data: actuals, backgroundColor: '#0284c7', borderRadius: 6 },
+          { label: 'الإيجار المستهدف (ر.س)', data: targets, backgroundColor: '#cbd5e1', borderRadius: 6 }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          x: { grid: { display: false } },
+          y: { grid: { color: '#f1f5f9' } }
+        },
+        plugins: {
+          legend: { position: 'top', rtl: true }
+        }
+      }
+    });
+  }
+
+  function applyFleetTableFilters() {
+    const search = (document.getElementById('flt-table-search').value || '').toLowerCase().trim();
+    const statusF = document.getElementById('flt-status-filter').value;
+    const branchF = document.getElementById('flt-branch-filter').value;
+
+    const tbody = document.getElementById('fleet-table-tbody');
+    if (!tbody) return;
+    tbody.innerHTML = '';
+
+    const filtered = cachedFleetMergedData.filter(c => {
+      if (statusF === 'rented' && !c.isRented) return false;
+      if (statusF === 'idle' && c.isRented) return false;
+      if (branchF !== 'all' && c.branch !== branchF) return false;
+      if (search) {
+        const text = `${c.plate} ${c.model} ${c.branch} ${c.category}`.toLowerCase();
+        if (!text.includes(search)) return false;
+      }
+      return true;
+    });
+
+    if (filtered.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="11" style="text-align:center; padding: 24px; color:#94a3b8;"><i class="fa-solid fa-car-side" style="font-size:2rem; margin-bottom:8px; display:block;"></i>لا توجد سيارات مطابقة لشروط البحث</td></tr>';
+      return;
+    }
+
+    filtered.forEach(c => {
+      const tr = document.createElement('tr');
+      tr.style.borderBottom = '1px solid #f1f5f9';
+      tr.style.background = c.isRented ? 'transparent' : '#fff7ed';
+
+      const statusHtml = c.isRented 
+        ? '<span style="background:#ecfdf5;color:#047857;padding:3px 8px;border-radius:12px;font-weight:700;font-size:0.75rem;"><i class="fa-solid fa-check"></i> مؤجرة</span>'
+        : '<span style="background:#fef2f2;color:#dc2626;padding:3px 8px;border-radius:12px;font-weight:700;font-size:0.75rem;"><i class="fa-solid fa-xmark"></i> متوقفة</span>';
+
+      const varColor = c.variance >= 0 ? '#10b981' : '#ef4444';
+      const varSign = c.variance >= 0 ? '+' : '';
+
+      tr.innerHTML = `
+        <td style="padding: 10px; font-weight: 700; color: #64748b;">${c.idx}</td>
+        <td style="padding: 10px; font-weight: 800; color: #0284c7;">${c.plate}</td>
+        <td style="padding: 10px; font-weight: 600;">${c.model} ${c.year}</td>
+        <td style="padding: 10px;"><span style="background:#f1f5f9;padding:2px 8px;border-radius:6px;font-size:0.75rem;">${c.category}</span></td>
+        <td style="padding: 10px; color: #475569;">${c.branch}</td>
+        <td style="padding: 10px; font-weight: 700; color: #0f172a;">${c.dailyRate.toLocaleString('en-US', { minimumFractionDigits: 2 })} ر.س</td>
+        <td style="padding: 10px;">${statusHtml}</td>
+        <td style="padding: 10px; font-weight: 700; color: #047857;">${c.collected.toLocaleString('en-US', { minimumFractionDigits: 2 })} ر.س</td>
+        <td style="padding: 10px; font-weight: 700;">${c.achievementPct.toFixed(1)}%</td>
+        <td style="padding: 10px; font-weight: 700; color: ${varColor}; direction: ltr; text-align: right;">${varSign}${c.variance.toLocaleString('en-US', { minimumFractionDigits: 2 })} ر.س</td>
+        <td style="padding: 10px;">${c.assessment}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function exportFleetPerformanceToExcel() {
+    if (!cachedFleetMergedData || cachedFleetMergedData.length === 0) {
+      showToast('لا توجد بيانات أسطول لتصديرها.', 'error');
+      return;
+    }
+
+    const exportRows = cachedFleetMergedData.map(c => ({
+      'رقم اللوحة': c.plate,
+      'الموديل': c.model,
+      'سنة الصنع': c.year,
+      'الفئة': c.category,
+      'الفرع التابع له': c.branch,
+      'الإيجار اليومي المستهدف (ر.س)': c.dailyRate,
+      'الحالة اليوم': c.isRented ? 'مؤجرة نشطة' : 'متوقفة شاغرة',
+      'المحصل الفعلي اليوم (ر.س)': c.collected,
+      'نسبة الإنجاز %': c.achievementPct.toFixed(1) + '%',
+      'الفارق عن المستهدف (ر.س)': c.variance
+    }));
+
+    const ws = XLSX.utils.json_to_sheet(exportRows);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Fleet_Performance');
+    XLSX.writeFile(wb, 'تقرير_أداء_أسطول_الشركة_والإيجار_اليومي.xlsx');
+    showToast('تم تصدير تقرير أداء أسطول الشركة بنجاح!', 'success');
+  }
+
+
+
+  // ===================== ADVANCED DATE FILTERING & COMPARISONS & CONTRACTS HUB =====================
+  let masterOriginalData = null;
+  let cachedLeaderboardData = [];
+  let currentCompSubTab = 'periods';
+  let branchCompareChartInstance = null;
+  let paymentMixCompareChartInstance = null;
+
+  // Smart Date Parser handles ISO strings, dates with timestamps, slashes, etc.
+  function extractRowDate(r) {
+    if (!r) return null;
+    const dVal = r['التاريخ والوقت'] || r['التاريخ'] || r['تاريخ'] || r['تاريخ الإضافة'] || r['Date'] || r['date'];
+    if (!dVal) return null;
+    const s = String(dVal).trim();
+    const match = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+    if (match) {
+      const y = match[1];
+      const m = match[2].padStart(2, '0');
+      const d = match[3].padStart(2, '0');
+      return {
+        fullDate: `${y}-${m}-${d}`,
+        yearMonth: `${y}-${m}`,
+        year: y,
+        month: m,
+        day: d
+      };
+    }
+    const parsed = new Date(s);
+    if (!isNaN(parsed.getTime())) {
+      const y = parsed.getFullYear();
+      const m = String(parsed.getMonth() + 1).padStart(2, '0');
+      const d = String(parsed.getDate()).padStart(2, '0');
+      return {
+        fullDate: `${y}-${m}-${d}`,
+        yearMonth: `${y}-${m}`,
+        year: String(y),
+        month: m,
+        day: d
+      };
+    }
+    return null;
+  }
+
+  function handleMonthFilterChange() {
+    // When month changes, update available days in day dropdown to match selected month
+    const mVal = document.getElementById('gf-month').value.trim();
+    const selDay = document.getElementById('gf-day');
+    if (selDay && masterOriginalData) {
+      const currD = selDay.value;
+      selDay.innerHTML = '<option value="">🗓️ كل الأيام</option>';
+      const days = new Set();
+      masterOriginalData.forEach(r => {
+        const dObj = extractRowDate(r);
+        if (dObj) {
+          if (!mVal || dObj.yearMonth === mVal) {
+            days.add(dObj.fullDate);
+          }
+        }
+      });
+      Array.from(days).sort().reverse().forEach(dKey => {
+        const opt = document.createElement('option');
+        opt.value = dKey;
+        opt.innerText = dKey;
+        selDay.appendChild(opt);
+      });
+      if (days.has(currD)) selDay.value = currD;
+      else selDay.value = '';
+    }
+    applyGlobalFilters();
+  }
+
+  function switchComparisonSubTab(tab) {
+    currentCompSubTab = tab;
+    document.getElementById('btn-comp-tab-periods').classList.toggle('active', tab === 'periods');
+    document.getElementById('btn-comp-tab-branches').classList.toggle('active', tab === 'branches');
+
+    document.getElementById('comp-period-controls').style.display = tab === 'periods' ? 'block' : 'none';
+    document.getElementById('comp-branch-controls').style.display = tab === 'branches' ? 'block' : 'none';
+
+    if (tab === 'periods') {
+      runPeriodComparison();
+    } else {
+      runBranchHeadToHeadComparison();
+    }
+  }
+
+  function populateComparisonDropdowns() {
+    const data = masterOriginalData || globalData;
+    if (!data || data.length === 0) return;
+
+    // 1. Periods (Distinct Days and Months)
+    const days = new Set();
+    const months = new Set();
+    const branches = new Set();
+
+    data.forEach(r => {
+      const dObj = extractRowDate(r);
+      if (dObj) {
+        days.add(dObj.fullDate);
+        months.add(dObj.yearMonth);
+      }
+      const b = String(r['اسم الفرع'] || r['الفرع'] || '').trim();
+      if (b && b !== '-') branches.add(b);
+    });
+
+    const sortedDays = Array.from(days).sort().reverse();
+    const sortedBranches = Array.from(branches).sort();
+
+    const p1 = document.getElementById('comp-p1-select');
+    const p2 = document.getElementById('comp-p2-select');
+    if (p1 && p2) {
+      const fillPeriods = (sel, defIdx) => {
+        sel.innerHTML = '';
+        sortedDays.forEach((d, idx) => {
+          const opt = document.createElement('option');
+          opt.value = 'day:' + d;
+          opt.innerText = 'يوم ' + d;
+          if (idx === defIdx) opt.selected = true;
+          sel.appendChild(opt);
+        });
+        Array.from(months).sort().reverse().forEach(m => {
+          const opt = document.createElement('option');
+          opt.value = 'month:' + m;
+          opt.innerText = 'شهر ' + m;
+          sel.appendChild(opt);
+        });
+      };
+      fillPeriods(p1, 0);
+      fillPeriods(p2, Math.min(1, sortedDays.length - 1));
+    }
+
+    const b1 = document.getElementById('comp-b1-select');
+    const b2 = document.getElementById('comp-b2-select');
+    if (b1 && b2) {
+      const fillBranches = (sel, defIdx) => {
+        sel.innerHTML = '';
+        sortedBranches.forEach((b, idx) => {
+          const opt = document.createElement('option');
+          opt.value = b;
+          opt.innerText = b;
+          if (idx === defIdx) opt.selected = true;
+          sel.appendChild(opt);
+        });
+      };
+      fillBranches(b1, 0);
+      fillBranches(b2, Math.min(1, sortedBranches.length - 1));
+    }
+  }
+
+  function setCompareQuickPreset(preset) {
+    document.querySelectorAll('#comp-period-controls .period-pill').forEach(b => b.classList.remove('active'));
+    if (preset === 'dod') {
+      const btn = document.getElementById('btn-comp-dod');
+      if (btn) btn.classList.add('active');
+    } else if (preset === 'mom') {
+      const btn = document.getElementById('btn-comp-mom');
+      if (btn) btn.classList.add('active');
+    }
+    runPeriodComparison();
+  }
+
+  function runPeriodComparison() {
+    const data = masterOriginalData || globalData;
+    if (!data || data.length === 0) return;
+
+    const p1Val = document.getElementById('comp-p1-select') ? document.getElementById('comp-p1-select').value : '';
+    const p2Val = document.getElementById('comp-p2-select') ? document.getElementById('comp-p2-select').value : '';
+
+    const filterPeriod = (val) => {
+      if (!val) return data;
+      const [type, key] = val.split(':');
+      return data.filter(r => {
+        const dObj = extractRowDate(r);
+        if (!dObj) return false;
+        if (type === 'day') return dObj.fullDate === key;
+        if (type === 'month') return dObj.yearMonth === key;
+        return true;
+      });
+    };
+
+    const d1 = filterPeriod(p1Val);
+    const d2 = filterPeriod(p2Val);
+
+    // Calculate Inflows, Count, Digital %, Discounts
+    const calcStats = (arr) => {
+      let inflow = 0, outflow = 0, discounts = 0, digital = 0, digitalCount = 0;
+      arr.forEach(r => {
+        const inV = parseFloat(String(r['قبض'] || 0).replace(/[^\d.-]/g, '')) || 0;
+        const outV = parseFloat(String(r['صرف'] || 0).replace(/[^\d.-]/g, '')) || 0;
+        inflow += inV;
+        outflow += outV;
+        const note = String(r['البــيـان'] || '') + ' ' + String(r['نوع الحركة'] || '');
+        if (note.includes('خصم')) {
+          const m = note.match(/بقيمة\s*\(?([\d,.]+)\)?/);
+          if (m) discounts += parseFloat(m[1].replace(/,/g, '')) || 0;
+          else if (outV > 0) discounts += outV;
+        }
+        const pay = (String(r['طريقة الدفع'] || '') + ' ' + String(r['نوع العملية'] || '')).toLowerCase();
+        if (pay.includes('مدى') || pay.includes('شبكة') || pay.includes('تحويل') || pay.includes('بنك') || pay.includes('تابي')) {
+          digital += inV;
+        }
+      });
+      const digitalPct = inflow > 0 ? (digital / inflow * 100) : 0;
+      return { inflow, outflow, net: inflow - outflow, count: arr.length, discounts, digitalPct };
+    };
+
+    const s1 = calcStats(d1);
+    const s2 = calcStats(d2);
+
+    const diffRev = s1.inflow - s2.inflow;
+    const pctRev = s2.inflow > 0 ? (diffRev / s2.inflow * 100) : 0;
+    const diffTx = s1.count - s2.count;
+    const pctTx = s2.count > 0 ? (diffTx / s2.count * 100) : 0;
+
+    // Update UI Cards
+    document.getElementById('comp-rev-val').textContent = `${s1.inflow.toLocaleString('en-US', { minimumFractionDigits: 2 })} ر.س`;
+    const revDeltaEl = document.getElementById('comp-rev-delta');
+    const revSign = pctRev >= 0 ? '+' : '';
+    revDeltaEl.className = 'kpi-delta ' + (pctRev >= 0 ? '' : 'negative');
+    revDeltaEl.innerHTML = `<i class="fa-solid fa-arrow-trend-${pctRev >= 0 ? 'up' : 'down'}"></i> ${revSign}${pctRev.toFixed(1)}% (${revSign}${diffRev.toLocaleString('en-US')} ر.س)`;
+    document.getElementById('comp-rev-sub').textContent = `مقارنة بالفترة (ب): ${s2.inflow.toLocaleString('en-US')} ر.س`;
+
+    document.getElementById('comp-tx-val').textContent = `${s1.count} حركة`;
+    const txDeltaEl = document.getElementById('comp-tx-delta');
+    const txSign = pctTx >= 0 ? '+' : '';
+    txDeltaEl.className = 'kpi-delta ' + (pctTx >= 0 ? '' : 'negative');
+    txDeltaEl.innerHTML = `<i class="fa-solid fa-arrow-trend-${pctTx >= 0 ? 'up' : 'down'}"></i> ${txSign}${pctTx.toFixed(1)}% (${txSign}${diffTx} حركة)`;
+    document.getElementById('comp-tx-sub').textContent = `مقارنة بـ ${s2.count} حركة بالفترة (ب)`;
+
+    document.getElementById('comp-digital-val').textContent = `${s1.digitalPct.toFixed(1)}%`;
+    document.getElementById('comp-digital-delta').innerHTML = `الفترة (ب): ${s2.digitalPct.toFixed(1)}%`;
+
+    document.getElementById('comp-disc-val').textContent = `${s1.discounts.toLocaleString('en-US')} ر.س`;
+    document.getElementById('comp-disc-delta').innerHTML = `الفترة (ب): ${s2.discounts.toLocaleString('en-US')} ر.س`;
+
+    // Update Comparison Charts
+    renderComparisonCharts(d1, d2, 'الفترة أ', 'الفترة ب');
+  }
+
+  function runBranchHeadToHeadComparison() {
+    const data = masterOriginalData || globalData;
+    if (!data || data.length === 0) return;
+
+    const b1 = document.getElementById('comp-b1-select') ? document.getElementById('comp-b1-select').value : '';
+    const b2 = document.getElementById('comp-b2-select') ? document.getElementById('comp-b2-select').value : '';
+
+    if (!b1 || !b2) return;
+
+    const d1 = data.filter(r => String(r['اسم الفرع'] || r['الفرع'] || '').trim() === b1);
+    const d2 = data.filter(r => String(r['اسم الفرع'] || r['الفرع'] || '').trim() === b2);
+
+    const calcBranch = (arr) => {
+      let inflow = 0, newContracts = 0, extContracts = 0, closedContracts = 0;
+      arr.forEach(r => {
+        const inV = parseFloat(String(r['قبض'] || 0).replace(/[^\d.-]/g, '')) || 0;
+        inflow += inV;
+        const act = String(r['نوع الحركة'] || '') + ' ' + String(r['البــيـان'] || '');
+        if (act.includes('مقدم') || act.includes('عقد جديد')) newContracts++;
+        else if (act.includes('تمديد')) extContracts++;
+        else if (act.includes('تصفية') || act.includes('إغلاق')) closedContracts++;
+      });
+      return { inflow, newContracts, extContracts, closedContracts, count: arr.length };
+    };
+
+    const s1 = calcBranch(d1);
+    const s2 = calcBranch(d2);
+
+    const diff = s1.inflow - s2.inflow;
+    const pct = s2.inflow > 0 ? (diff / s2.inflow * 100) : 0;
+
+    document.getElementById('comp-rev-val').textContent = `${s1.inflow.toLocaleString('en-US')} ر.س`;
+    document.getElementById('comp-rev-delta').innerHTML = `${b1} vs ${b2}`;
+    document.getElementById('comp-rev-sub').textContent = `${b2}: ${s2.inflow.toLocaleString('en-US')} ر.س (الفارق: ${diff >= 0 ? '+' : ''}${diff.toLocaleString('en-US')} ر.س)`;
+
+    document.getElementById('comp-tx-val').textContent = `${s1.newContracts} عقد جديد`;
+    document.getElementById('comp-tx-delta').innerHTML = `${b1} فتح ${s1.newContracts} مقابل ${s2.newContracts} لـ ${b2}`;
+    document.getElementById('comp-tx-sub').textContent = `تمديدات: ${s1.extContracts} مقابل ${s2.extContracts}`;
+
+    renderComparisonCharts(d1, d2, b1, b2);
+  }
+
+  function renderComparisonCharts(data1, data2, label1, label2) {
+    const branches = new Set();
+    const bInflow1 = {};
+    const bInflow2 = {};
+
+    data1.forEach(r => {
+      const b = String(r['اسم الفرع'] || r['الفرع'] || 'عام').trim();
+      branches.add(b);
+      bInflow1[b] = (bInflow1[b] || 0) + (parseFloat(String(r['قبض'] || 0).replace(/[^\d.-]/g, '')) || 0);
+    });
+
+    data2.forEach(r => {
+      const b = String(r['اسم الفرع'] || r['الفرع'] || 'عام').trim();
+      branches.add(b);
+      bInflow2[b] = (bInflow2[b] || 0) + (parseFloat(String(r['قبض'] || 0).replace(/[^\d.-]/g, '')) || 0);
+    });
+
+    const bList = Array.from(branches).slice(0, 8);
+    const arr1 = bList.map(b => bInflow1[b] || 0);
+    const arr2 = bList.map(b => bInflow2[b] || 0);
+
+    const ctxB = document.getElementById('branchCompareChart').getContext('2d');
+    if (branchCompareChartInstance) branchCompareChartInstance.destroy();
+    branchCompareChartInstance = new Chart(ctxB, {
+      type: 'bar',
+      data: {
+        labels: bList,
+        datasets: [
+          { label: label1, data: arr1, backgroundColor: '#0284c7', borderRadius: 6 },
+          { label: label2, data: arr2, backgroundColor: '#38bdf8', borderRadius: 6 }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { position: 'top', rtl: true } },
+        scales: { x: { grid: { display: false } }, y: { grid: { color: '#f1f5f9' } } }
+      }
+    });
+  }
+
+  // Contract Leaderboard & Search Logic
+  function updateBranchContractsLeaderboard(dataset) {
+    const branchStats = {};
+
+    dataset.forEach(r => {
+      const b = String(r['اسم الفرع'] || r['الفرع'] || 'الفرع الرئيسي').trim();
+      if (!branchStats[b]) {
+        branchStats[b] = {
+          branch: b,
+          newCount: 0,
+          newInflow: 0,
+          extCount: 0,
+          extInflow: 0,
+          closedCount: 0,
+          closedInflow: 0
+        };
+      }
+
+      const inVal = parseFloat(String(r['قبض'] || 0).replace(/[^\d.-]/g, '')) || 0;
+      const action = String(r['نوع الحركة'] || '');
+      const note = String(r['البــيـان'] || '');
+
+      if (action.includes('مقدم') || note.includes('مقدم') || action.includes('جديد') || note.includes('جديد')) {
+        branchStats[b].newCount++;
+        branchStats[b].newInflow += inVal;
+      } else if (action.includes('تمديد') || note.includes('تمديد')) {
+        branchStats[b].extCount++;
+        branchStats[b].extInflow += inVal;
+      } else if (action.includes('تصفية') || note.includes('تصفية') || action.includes('إغلاق') || note.includes('إغلاق')) {
+        branchStats[b].closedCount++;
+        branchStats[b].closedInflow += inVal;
+      }
+    });
+
+    const sorted = Object.values(branchStats).sort((a,b) => {
+      if (b.newCount !== a.newCount) return b.newCount - a.newCount;
+      return b.newInflow - a.newInflow;
+    });
+
+    cachedLeaderboardData = sorted;
+
+    // Update Top Branch Card in KPI
+    if (sorted.length > 0 && sorted[0].newCount > 0) {
+      document.getElementById('cnt-top-branch-val').textContent = sorted[0].branch;
+      document.getElementById('cnt-top-branch-sub').textContent = `${sorted[0].newCount} عقود جديدة مفتوحة`;
+      document.getElementById('cnt-top-branch-detail').textContent = `تحصيل مقدمات: ${sorted[0].newInflow.toLocaleString('en-US')} ر.س`;
+    } else {
+      document.getElementById('cnt-top-branch-val').textContent = sorted.length > 0 ? sorted[0].branch : 'لا توجد بيانات';
+      document.getElementById('cnt-top-branch-sub').textContent = 'لا توجد عقود جديدة مسجلة بالفترة';
+    }
+
+    const tbody = document.getElementById('branch-contracts-leaderboard-tbody');
+    if (!tbody) return;
+    tbody.innerHTML = '';
+
+    if (sorted.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; padding:18px; color:#94a3b8;">لا توجد بيانات فروع مسجلة</td></tr>';
+      return;
+    }
+
+    const medals = ['🥇 الأول', '🥈 الثاني', '🥉 الثالث'];
+
+    sorted.forEach((item, idx) => {
+      const tr = document.createElement('tr');
+      tr.style.borderBottom = '1px solid #f1f5f9';
+      if (idx === 0 && item.newCount > 0) tr.style.background = '#f0fdf4';
+
+      const totalLifecycle = item.extCount + item.closedCount;
+      const retention = totalLifecycle > 0 ? (item.extCount / totalLifecycle * 100) : (item.newCount > 0 ? 100 : 0);
+
+      let badgeRating = '<span style="background:#ecfdf5;color:#047857;padding:3px 8px;border-radius:12px;font-weight:700;font-size:0.75rem;">ممتاز 🔥</span>';
+      if (item.newCount === 0 && item.extCount === 0) {
+        badgeRating = '<span style="background:#fef2f2;color:#dc2626;padding:3px 8px;border-radius:12px;font-weight:700;font-size:0.75rem;">راكد</span>';
+      } else if (item.newCount === 0) {
+        badgeRating = '<span style="background:#eff6ff;color:#1e40af;padding:3px 8px;border-radius:12px;font-weight:700;font-size:0.75rem;">تمديدات فقط</span>';
+      }
+
+      tr.innerHTML = `
+        <td style="padding: 10px; font-weight: 800; color: ${idx < 3 ? '#d97706' : '#64748b'};">${medals[idx] || (idx + 1)}</td>
+        <td style="padding: 10px; font-weight: 800; color: #0284c7;">${item.branch}</td>
+        <td style="padding: 10px; font-weight: 800; color: #10b981; font-size: 0.95rem;">${item.newCount} عقد جديد</td>
+        <td style="padding: 10px; font-weight: 700;">${item.newInflow.toLocaleString('en-US', { minimumFractionDigits: 2 })} ر.س</td>
+        <td style="padding: 10px; font-weight: 700; color: #0284c7;">${item.extCount} تمديد</td>
+        <td style="padding: 10px; font-weight: 700;">${item.extInflow.toLocaleString('en-US', { minimumFractionDigits: 2 })} ر.س</td>
+        <td style="padding: 10px; font-weight: 700; color: #f59e0b;">${item.closedCount} إغلاق</td>
+        <td style="padding: 10px; font-weight: 800; color: #059669;">${retention.toFixed(1)}%</td>
+        <td style="padding: 10px;">${badgeRating}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function applyContractTableSearch() {
+    const q = (document.getElementById('cnt-filter-search').value || '').trim().toLowerCase();
+    const list = cachedContractGroups[currentContractTableTab] || [];
+    const tbody = document.getElementById('contracts-table-tbody');
+    if (!tbody) return;
+    tbody.innerHTML = '';
+
+    const filtered = list.filter(item => {
+      if (!q) return true;
+      const t = `${item.contract} ${item.voucher} ${item.client} ${item.plate} ${item.branch} ${item.user} ${item.note}`.toLowerCase();
+      return t.includes(q);
+    });
+
+    if (filtered.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; color:#94a3b8; padding:18px;">لا توجد عقود مطابقة لشروط البحث</td></tr>';
+      return;
+    }
+
+    filtered.forEach(item => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td style="font-weight:700; color:#0284c7;">#${item.contract}</td>
+        <td style="font-weight:600; color:#64748b;">#${item.voucher}</td>
+        <td style="font-weight:700;">${item.client}</td>
+        <td style="font-weight:800; color:#0f172a;">${item.plate}</td>
+        <td><span style="background:#f1f5f9; padding:2px 8px; border-radius:6px; font-size:0.75rem;">${item.branch}</span></td>
+        <td style="font-weight:700; color:#10b981;">${item.amount.toLocaleString('en-US', { minimumFractionDigits: 2 })} ر.س</td>
+        <td style="color:#64748b;">${item.user}</td>
+        <td style="color:#94a3b8; font-size:0.75rem;">${item.date}</td>
+        <td style="max-width:260px; font-size:0.75rem; color:#475569;" title="${item.note}">${item.note}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function exportBranchContractsLeaderboard() {
+    if (!cachedLeaderboardData || cachedLeaderboardData.length === 0) {
+      showToast('لا توجد بيانات فروع لتصديرها.', 'error');
+      return;
+    }
+    const exportData = cachedLeaderboardData.map((b, idx) => ({
+      'الترتيب': idx + 1,
+      'اسم الفرع': b.branch,
+      'العقود المفتوحة جديداً': b.newCount,
+      'مقبوضات العقود الجديدة (ر.س)': b.newInflow,
+      'تمديدات العقود': b.extCount,
+      'إيرادات التمديد (ر.س)': b.extInflow,
+      'العقود المغلقة': b.closedCount,
+      'إجمالي الحركات': b.newCount + b.extCount + b.closedCount
+    }));
+
+    const ws = XLSX.utils.json_to_sheet(exportData);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Top_Branches_Contracts');
+    XLSX.writeFile(wb, 'ترتيب_الفروع_في_العقود_الجديدة.xlsx');
+    showToast('تم تصدير تقرير ترتيب الفروع في العقود بنجاح!', 'success');
+  }
+
+  function exportCurrentContractTable() {
+    const list = cachedContractGroups[currentContractTableTab] || [];
+    if (list.length === 0) {
+      showToast('لا توجد عقود مسجلة للتصدير.', 'info');
+      return;
+    }
+    const exportData = list.map(item => ({
+      'رقم العقد': item.contract,
+      'رقم السند': item.voucher,
+      'اسم العميل': item.client,
+      'رقم اللوحة': item.plate,
+      'الفرع': item.branch,
+      'المبلغ (ر.س)': item.amount,
+      'الموظف': item.user,
+      'التاريخ': item.date,
+      'البيان': item.note
+    }));
+    const tabNames = { new: 'عقود_جديدة', ext: 'تمديدات_عقود', closed: 'عقود_مغلقة' };
+    const ws = XLSX.utils.json_to_sheet(exportData);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, tabNames[currentContractTableTab] || 'العقود');
+    XLSX.writeFile(wb, `تقرير_${tabNames[currentContractTableTab] || 'العقود'}.xlsx`);
+    showToast('تم تصدير كشف تفاصيل العقود بنجاح!', 'success');
+  }
+
+
 </script>
 
 <!-- Supabase Configuration Modal -->

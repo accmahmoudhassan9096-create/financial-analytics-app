@@ -276,3 +276,210 @@ def calculate_rental_kpis(df: pd.DataFrame) -> Dict[str, Any]:
         "tx_count": len(df),
         "cars_count": unique_cars
     }
+
+def load_company_fleet(file_obj_or_path) -> pd.DataFrame:
+    """
+    قراءة ملف أسطول سيارات الشركة والأسعار اليومية (.xlsx, .xls, .csv).
+    يتعرف تلقائياً على أعمدة: رقم اللوحة، الإيجار اليومي، الموديل، الفرع، الفئة، سنة الصنع.
+    """
+    raw_df = load_any_sheet(file_obj_or_path)
+    if raw_df.empty:
+        return pd.DataFrame()
+
+    fleet_df = raw_df.copy()
+    fleet_df.columns = [str(c).strip() for c in fleet_df.columns]
+
+    # مطابقة عمود رقم اللوحة
+    plate_col = next((c for c in fleet_df.columns if any(k in c for k in ["لوحة", "اللوحة", "Plate", "رقم السيارة"])), None)
+    if not plate_col:
+        # البحث عن أول عمود يحتوي على نصوص قصيرة
+        plate_col = fleet_df.columns[0]
+    fleet_df["Plate"] = fleet_df[plate_col].astype(str).str.strip()
+
+    # مطابقة عمود الإيجار اليومي
+    rate_col = next((c for c in fleet_df.columns if any(k in c for k in ["إيجار", "ايجار", "اليومي", "السعر", "Rate", "Price", "Daily"])), None)
+    if rate_col:
+        fleet_df["Daily_Rate"] = pd.to_numeric(
+            fleet_df[rate_col].astype(str).str.replace(r"[^\d.-]", "", regex=True),
+            errors="coerce"
+        ).fillna(150.0)
+    else:
+        fleet_df["Daily_Rate"] = 150.0
+
+    # مطابقة الموديل / نوع السيارة
+    model_col = next((c for c in fleet_df.columns if any(k in c for k in ["موديل", "الموديل", "السيارة", "النوع", "Model", "Car", "Vehicle"])), None)
+    fleet_df["Model"] = fleet_df[model_col].fillna("سيارة").astype(str).str.strip() if model_col else "سيارة"
+
+    # مطابقة سنة الصنع
+    year_col = next((c for c in fleet_df.columns if any(k in c for k in ["سنة", "صنع", "Year"])), None)
+    fleet_df["Year"] = fleet_df[year_col].fillna("").astype(str).str.strip() if year_col else ""
+
+    # مطابقة الفئة
+    cat_col = next((c for c in fleet_df.columns if any(k in c for k in ["فئة", "الفئة", "Category", "Class", "Segment"])), None)
+    fleet_df["Category"] = fleet_df[cat_col].fillna("اقتصادي").astype(str).str.strip() if cat_col else "اقتصادي"
+
+    # مطابقة الفرع التابع له
+    branch_col = next((c for c in fleet_df.columns if any(k in c for k in ["فرع", "الفرع", "Branch"])), None)
+    fleet_df["Branch"] = fleet_df[branch_col].fillna("عام").astype(str).str.strip() if branch_col else "الفرع الرئيسي"
+
+    # تصفية السجلات الفارغة
+    fleet_df = fleet_df[fleet_df["Plate"].str.len() > 1].copy()
+    fleet_df = fleet_df.drop_duplicates(subset=["Plate"])
+
+    return fleet_df[["Plate", "Model", "Year", "Category", "Daily_Rate", "Branch"]]
+
+def analyze_fleet_performance(fleet_df: pd.DataFrame, ops_df: pd.DataFrame) -> Tuple[Dict[str, Any], pd.DataFrame]:
+    """
+    تحليل أداء أسطول الشركة ومطابقة الحركات اليومية مع الإيجار اليومي المستهدف.
+    يحسب:
+    - الأسطول الكلي، المؤجر، المتوقف (Idle).
+    - نسبة التشغيل (Utilization Rate %).
+    - الإيجار اليومي المستهدف للأسطول vs المحصل الفعلي.
+    - الفاقد المالي اليومي والشهري بسبب السيارات المتوقفة (Opportunity Loss).
+    - تقرير تفصيلي لكل سيارة بالأسطول.
+    """
+    if fleet_df.empty:
+        return {}, pd.DataFrame()
+
+    # استخراج التحصيل الفعلي لكل سيارة من شيت العمليات
+    if not ops_df.empty and "Plate" in ops_df.columns and "قبض" in ops_df.columns:
+        car_rev = ops_df[(ops_df["Plate"] != "-") & (ops_df["قبض"] > 0)].groupby("Plate")["قبض"].sum().reset_index()
+        car_rev.rename(columns={"قبض": "Collected_Today"}, inplace=True)
+    else:
+        car_rev = pd.DataFrame(columns=["Plate", "Collected_Today"])
+
+    # دمج الأسطول مع التحصيل الفعلي
+    merged = pd.merge(fleet_df, car_rev, on="Plate", how="left")
+    merged["Collected_Today"] = merged["Collected_Today"].fillna(0.0)
+
+    # تحديد حالة السيارة اليوم
+    merged["Is_Rented"] = merged["Collected_Today"] > 0
+    merged["Status"] = np.where(merged["Is_Rented"], "مؤجرة (نشطة)", "متوقفة (شاغرة)")
+
+    # نسبة إنجاز الإيجار اليومي المستهدف
+    merged["Achievement_Pct"] = np.where(
+        merged["Daily_Rate"] > 0,
+        (merged["Collected_Today"] / merged["Daily_Rate"] * 100).round(1),
+        0.0
+    )
+
+    # الفارق المالي عن المستهدف اليومي
+    merged["Variance"] = merged["Collected_Today"] - merged["Daily_Rate"]
+
+    # حساب المؤشرات الكلية
+    total_fleet = len(merged)
+    rented_count = int(merged["Is_Rented"].sum())
+    idle_count = total_fleet - rented_count
+    utilization_rate = (rented_count / total_fleet * 100) if total_fleet > 0 else 0.0
+
+    target_daily_revenue = float(merged["Daily_Rate"].sum())
+    actual_daily_revenue = float(merged["Collected_Today"].sum())
+
+    # الفاقد اليومي هو مجموع الإيجار اليومي للسيارات المتوقفة
+    lost_daily_revenue = float(merged[~merged["Is_Rented"]]["Daily_Rate"].sum())
+    lost_monthly_revenue = lost_daily_revenue * 30.0
+
+    target_achievement_pct = (actual_daily_revenue / target_daily_revenue * 100) if target_daily_revenue > 0 else 0.0
+
+    kpis = {
+        "total_fleet": total_fleet,
+        "rented_count": rented_count,
+        "idle_count": idle_count,
+        "utilization_rate": utilization_rate,
+        "target_daily_revenue": target_daily_revenue,
+        "actual_daily_revenue": actual_daily_revenue,
+        "lost_daily_revenue": lost_daily_revenue,
+        "lost_monthly_revenue": lost_monthly_revenue,
+        "target_achievement_pct": target_achievement_pct
+    }
+
+    return kpis, merged
+
+def extract_contracts_analysis(df: pd.DataFrame) -> Tuple[Dict[str, Any], pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+    """
+    تحليل عقود التأجير:
+    - العقود المفتوحة جديداً
+    - تمديدات العقود
+    - العقود المغلقة والمصفاة
+    - ترتيب الفروع في استقطاب العقود الجديدة
+    """
+    if df.empty:
+        return {}, pd.DataFrame(), pd.DataFrame(), pd.DataFrame(), pd.DataFrame()
+
+    def get_contract_category(row):
+        act = str(row.get("Action_Type", ""))
+        note = str(row.get("البــيـان", ""))
+        txt = (act + " " + note).lower()
+        if "مقدم" in txt or "عقد جديد" in txt or "جديد" in act:
+            return "عقد جديد"
+        elif "تمديد" in txt:
+            return "تمديد عقد"
+        elif "تصفية" in txt or "إغلاق" in txt or "اغلاق" in txt:
+            return "تصفية عقد"
+        return "أخرى"
+
+    work_df = df.copy()
+    work_df["Contract_Category"] = work_df.apply(get_contract_category, axis=1)
+
+    new_contracts_df = work_df[work_df["Contract_Category"] == "عقد جديد"]
+    ext_contracts_df = work_df[work_df["Contract_Category"] == "تمديد عقد"]
+    closed_contracts_df = work_df[work_df["Contract_Category"] == "تصفية عقد"]
+
+    new_count = len(new_contracts_df)
+    new_inflow = float(new_contracts_df["قبض"].sum())
+
+    ext_count = len(ext_contracts_df)
+    ext_inflow = float(ext_contracts_df["قبض"].sum())
+
+    closed_count = len(closed_contracts_df)
+    closed_inflow = float(closed_contracts_df["قبض"].sum())
+
+    total_ops = new_count + ext_count + closed_count
+    retention_rate = (ext_count / (ext_count + closed_count) * 100) if (ext_count + closed_count) > 0 else 0.0
+
+    # تجميع الفروع وترتيبها في العقود الجديدة
+    branches = df["Branch"].unique()
+    leaderboard_rows = []
+    for b in branches:
+        b_new = new_contracts_df[new_contracts_df["Branch"] == b]
+        b_ext = ext_contracts_df[ext_contracts_df["Branch"] == b]
+        b_closed = closed_contracts_df[closed_contracts_df["Branch"] == b]
+
+        b_new_c = len(b_new)
+        b_new_v = float(b_new["قبض"].sum())
+        b_ext_c = len(b_ext)
+        b_ext_v = float(b_ext["قبض"].sum())
+        b_closed_c = len(b_closed)
+        b_ret = (b_ext_c / (b_ext_c + b_closed_c) * 100) if (b_ext_c + b_closed_c) > 0 else (100.0 if b_new_c > 0 else 0.0)
+
+        leaderboard_rows.append({
+            "Branch": b,
+            "New_Count": b_new_c,
+            "New_Inflow": b_new_v,
+            "Ext_Count": b_ext_c,
+            "Ext_Inflow": b_ext_v,
+            "Closed_Count": b_closed_c,
+            "Retention_Rate": b_ret
+        })
+
+    leaderboard_df = pd.DataFrame(leaderboard_rows)
+    if not leaderboard_df.empty:
+        leaderboard_df = leaderboard_df.sort_values(by=["New_Count", "New_Inflow"], ascending=[False, False]).reset_index(drop=True)
+        top_branch = leaderboard_df.iloc[0]["Branch"] if leaderboard_df.iloc[0]["New_Count"] > 0 else "لا توجد عقود جديدة"
+    else:
+        top_branch = "-"
+
+    kpis = {
+        "new_count": new_count,
+        "new_inflow": new_inflow,
+        "ext_count": ext_count,
+        "ext_inflow": ext_inflow,
+        "closed_count": closed_count,
+        "closed_inflow": closed_inflow,
+        "retention_rate": retention_rate,
+        "top_branch": top_branch
+    }
+
+    return kpis, leaderboard_df, new_contracts_df, ext_contracts_df, closed_contracts_df
+
+
