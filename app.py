@@ -11,7 +11,8 @@ from data_processor import (
     process_rental_sheet,
     calculate_rental_kpis,
     load_company_fleet,
-    analyze_fleet_performance
+    analyze_fleet_performance,
+    extract_contracts_analysis
 )
 
 # إعداد الصفحة
@@ -171,6 +172,17 @@ with st.sidebar:
     st.markdown("---")
     st.header("🔍 فلاتر القرار المالي")
     
+    # فلاتر الشهور والأيام
+    df["Month_Str"] = df["Date"].dt.strftime("%Y-%m")
+    df["Day_Str"] = df["Date"].dt.strftime("%Y-%m-%d")
+    
+    all_months = ["كل الشهور"] + sorted(df["Month_Str"].unique().tolist(), reverse=True)
+    selected_month = st.selectbox("📅 تصفية حسب الشهر:", all_months)
+    
+    avail_days_df = df if selected_month == "كل الشهور" else df[df["Month_Str"] == selected_month]
+    all_days = ["كل الأيام"] + sorted(avail_days_df["Day_Str"].unique().tolist(), reverse=True)
+    selected_day = st.selectbox("🗓️ تصفية حسب اليوم:", all_days)
+
     # فلتر الفروع
     all_branches = sorted(df["Branch"].unique().tolist())
     selected_branches = st.multiselect("الفروع:", all_branches, default=all_branches)
@@ -188,12 +200,18 @@ with st.sidebar:
     selected_employees = st.multiselect("الموظف:", all_employees, default=all_employees)
 
 # تطبيق الفلاتر
-filtered_df = df[
+mask = (
     (df["Branch"].isin(selected_branches)) &
     (df["Payment_Category"].isin(selected_payments)) &
     (df["Action_Type"].isin(selected_actions)) &
     (df["Employee"].isin(selected_employees))
-].copy()
+)
+if selected_month != "كل الشهور":
+    mask = mask & (df["Month_Str"] == selected_month)
+if selected_day != "كل الأيام":
+    mask = mask & (df["Day_Str"] == selected_day)
+
+filtered_df = df[mask].copy()
 
 # حساب المؤشرات
 kpis = calculate_rental_kpis(filtered_df)
@@ -365,6 +383,32 @@ with tab2:
         hide_index=True
     )
 
+    # أداة مقارنة فرعين رأساً برأس
+    st.markdown("---")
+    st.markdown("#### ⚖️ مقارنة فرعين رأساً برأس (Branch Head-to-Head)")
+    col_sel_b1, col_sel_b2 = st.columns(2)
+    with col_sel_b1:
+        comp_b1 = st.selectbox("الفرع الأول:", all_branches, index=0)
+    with col_sel_b2:
+        comp_b2 = st.selectbox("الفرع الثاني:", all_branches, index=min(1, len(all_branches)-1))
+
+    if comp_b1 and comp_b2:
+        df_b1 = filtered_df[filtered_df["Branch"] == comp_b1]
+        df_b2 = filtered_df[filtered_df["Branch"] == comp_b2]
+
+        in_b1, in_b2 = float(df_b1["قبض"].sum()), float(df_b2["قبض"].sum())
+        tx_b1, tx_b2 = len(df_b1), len(df_b2)
+        disc_b1, disc_b2 = float(df_b1["Discount_Amount"].sum()), float(df_b2["Discount_Amount"].sum())
+
+        cb1, cb2, cb3 = st.columns(3)
+        with cb1:
+            diff_in = in_b1 - in_b2
+            st.metric(f"مقبوضات {comp_b1}", f"{in_b1:,.2f} ر.س", delta=f"{diff_in:,.2f} ر.س مقارنة بـ {comp_b2}")
+        with cb2:
+            st.metric(f"مقبوضات {comp_b2}", f"{in_b2:,.2f} ر.س")
+        with cb3:
+            st.metric("عدد الحركات", f"{comp_b1}: {tx_b1} حركة", delta=f"مقابل {tx_b2} حركة لـ {comp_b2}")
+
 # ----------------- التبويب 3: مصادر الإيرادات والأنشطة -----------------
 with tab3:
     st.subheader("🔄 تحليل أنشطة التأجير وتوزيع مصادر الدخل")
@@ -411,6 +455,67 @@ with tab3:
                 "رقم العقد": "العقد",
                 "البــيـان": "سبب الإلغاء والبيان",
                 "Employee": "الموظف"
+            }),
+            use_container_width=True,
+            hide_index=True
+        )
+
+    # تقرير دورة حياة العقود وأعلى الفروع في العقود الجديدة
+    st.markdown("---")
+    st.markdown("### 📑 تقرير دورة حياة العقود وأعلى الفروع في العقود الجديدة")
+
+    cnt_kpis, cnt_leaderboard, new_cnt_df, ext_cnt_df, closed_cnt_df = extract_contracts_analysis(filtered_df)
+
+    ck1, ck2, ck3, ck4 = st.columns(4)
+    with ck1:
+        st.metric("العقود المفتوحة جديداً", f"{cnt_kpis['new_count']} عقد جديد", delta=f"{cnt_kpis['new_inflow']:,.2f} ر.س مقبوضات")
+    with ck2:
+        st.metric("تمديدات العقود", f"{cnt_kpis['ext_count']} تمديد", delta=f"{cnt_kpis['ext_inflow']:,.2f} ر.س إيراد")
+    with ck3:
+        st.metric("العقود المغلقة والمصفاة", f"{cnt_kpis['closed_count']} عقد مصفى", delta=f"{cnt_kpis['closed_inflow']:,.2f} ر.س تسويات")
+    with ck4:
+        st.metric("أعلى فرع في العقود الجديدة 🏆", cnt_kpis['top_branch'], delta=f"{cnt_kpis['retention_rate']:.1f}% معدل الاستبقاء")
+
+    st.markdown("#### 🏆 ترتيب الفروع في استقطاب العقود الجديدة ومعدلات الاستبقاء")
+    col_l1, col_l2 = st.columns([3, 2])
+    with col_l1:
+        if not cnt_leaderboard.empty:
+            fig_l = px.bar(
+                cnt_leaderboard.head(10),
+                x="New_Count",
+                y="Branch",
+                orientation="h",
+                color="New_Count",
+                color_continuous_scale="Greens",
+                labels={"New_Count": "عدد العقود الجديدة", "Branch": "الفرع"},
+                title="أعلى الفروع في عدد العقود الجديدة"
+            )
+            fig_l.update_layout(yaxis=dict(autorange="reversed"), margin=dict(l=10, r=10, t=30, b=10))
+            st.plotly_chart(fig_l, use_container_width=True)
+    with col_l2:
+        if not cnt_leaderboard.empty:
+            fig_pie_cnt = px.pie(
+                values=[cnt_kpis['new_count'], cnt_kpis['ext_count'], cnt_kpis['closed_count']],
+                names=["عقود جديدة", "تمديدات", "إغلاقات وتصفية"],
+                color_discrete_sequence=["#10b981", "#0284c7", "#f59e0b"],
+                title="مزيج حركات العقود"
+            )
+            st.plotly_chart(fig_pie_cnt, use_container_width=True)
+
+    if not cnt_leaderboard.empty:
+        st.dataframe(
+            cnt_leaderboard.rename(columns={
+                "Branch": "الفرع",
+                "New_Count": "العقود الجديدة المفتوحة",
+                "New_Inflow": "مقبوضات العقود الجديدة (ر.س)",
+                "Ext_Count": "تمديدات العقود",
+                "Ext_Inflow": "إيرادات التمديد (ر.س)",
+                "Closed_Count": "العقود المغلقة",
+                "Retention_Rate": "معدل الاستبقاء %"
+            }).style.format({
+                "مقبوضات العقود الجديدة (ر.س)": "{:,.2f}",
+                "إيرادات التمديد (ر.س)": "{:,.2f}",
+                "معدل الاستبقاء %": "{:.1f}%"
             }),
             use_container_width=True,
             hide_index=True

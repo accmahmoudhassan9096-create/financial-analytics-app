@@ -395,3 +395,91 @@ def analyze_fleet_performance(fleet_df: pd.DataFrame, ops_df: pd.DataFrame) -> T
 
     return kpis, merged
 
+def extract_contracts_analysis(df: pd.DataFrame) -> Tuple[Dict[str, Any], pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+    """
+    تحليل عقود التأجير:
+    - العقود المفتوحة جديداً
+    - تمديدات العقود
+    - العقود المغلقة والمصفاة
+    - ترتيب الفروع في استقطاب العقود الجديدة
+    """
+    if df.empty:
+        return {}, pd.DataFrame(), pd.DataFrame(), pd.DataFrame(), pd.DataFrame()
+
+    def get_contract_category(row):
+        act = str(row.get("Action_Type", ""))
+        note = str(row.get("البــيـان", ""))
+        txt = (act + " " + note).lower()
+        if "مقدم" in txt or "عقد جديد" in txt or "جديد" in act:
+            return "عقد جديد"
+        elif "تمديد" in txt:
+            return "تمديد عقد"
+        elif "تصفية" in txt or "إغلاق" in txt or "اغلاق" in txt:
+            return "تصفية عقد"
+        return "أخرى"
+
+    work_df = df.copy()
+    work_df["Contract_Category"] = work_df.apply(get_contract_category, axis=1)
+
+    new_contracts_df = work_df[work_df["Contract_Category"] == "عقد جديد"]
+    ext_contracts_df = work_df[work_df["Contract_Category"] == "تمديد عقد"]
+    closed_contracts_df = work_df[work_df["Contract_Category"] == "تصفية عقد"]
+
+    new_count = len(new_contracts_df)
+    new_inflow = float(new_contracts_df["قبض"].sum())
+
+    ext_count = len(ext_contracts_df)
+    ext_inflow = float(ext_contracts_df["قبض"].sum())
+
+    closed_count = len(closed_contracts_df)
+    closed_inflow = float(closed_contracts_df["قبض"].sum())
+
+    total_ops = new_count + ext_count + closed_count
+    retention_rate = (ext_count / (ext_count + closed_count) * 100) if (ext_count + closed_count) > 0 else 0.0
+
+    # تجميع الفروع وترتيبها في العقود الجديدة
+    branches = df["Branch"].unique()
+    leaderboard_rows = []
+    for b in branches:
+        b_new = new_contracts_df[new_contracts_df["Branch"] == b]
+        b_ext = ext_contracts_df[ext_contracts_df["Branch"] == b]
+        b_closed = closed_contracts_df[closed_contracts_df["Branch"] == b]
+
+        b_new_c = len(b_new)
+        b_new_v = float(b_new["قبض"].sum())
+        b_ext_c = len(b_ext)
+        b_ext_v = float(b_ext["قبض"].sum())
+        b_closed_c = len(b_closed)
+        b_ret = (b_ext_c / (b_ext_c + b_closed_c) * 100) if (b_ext_c + b_closed_c) > 0 else (100.0 if b_new_c > 0 else 0.0)
+
+        leaderboard_rows.append({
+            "Branch": b,
+            "New_Count": b_new_c,
+            "New_Inflow": b_new_v,
+            "Ext_Count": b_ext_c,
+            "Ext_Inflow": b_ext_v,
+            "Closed_Count": b_closed_c,
+            "Retention_Rate": b_ret
+        })
+
+    leaderboard_df = pd.DataFrame(leaderboard_rows)
+    if not leaderboard_df.empty:
+        leaderboard_df = leaderboard_df.sort_values(by=["New_Count", "New_Inflow"], ascending=[False, False]).reset_index(drop=True)
+        top_branch = leaderboard_df.iloc[0]["Branch"] if leaderboard_df.iloc[0]["New_Count"] > 0 else "لا توجد عقود جديدة"
+    else:
+        top_branch = "-"
+
+    kpis = {
+        "new_count": new_count,
+        "new_inflow": new_inflow,
+        "ext_count": ext_count,
+        "ext_inflow": ext_inflow,
+        "closed_count": closed_count,
+        "closed_inflow": closed_inflow,
+        "retention_rate": retention_rate,
+        "top_branch": top_branch
+    }
+
+    return kpis, leaderboard_df, new_contracts_df, ext_contracts_df, closed_contracts_df
+
+
