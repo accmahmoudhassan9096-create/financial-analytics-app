@@ -1504,6 +1504,73 @@
           </div>
         </div>
 
+        <!-- AI Smart Executive Daily Briefing Card -->
+        <div id="ai-executive-briefing-card" class="dashboard-card" style="margin-bottom: 14px; background: linear-gradient(135deg, #091e3a 0%, #0f2d59 50%, #083344 100%); color: #fff; border: 1.5px solid #1e4976; border-radius: 16px; padding: 18px 22px; box-shadow: 0 12px 30px rgba(9, 30, 58, 0.25); position: relative; overflow: hidden;">
+          <div style="position: absolute; top: -60px; left: -60px; width: 180px; height: 180px; background: radial-gradient(circle, rgba(56, 189, 248, 0.18) 0%, transparent 70%); pointer-events: none;"></div>
+          
+          <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; border-bottom: 1px solid rgba(255,255,255,0.12); padding-bottom: 12px;">
+            <div style="display: flex; align-items: center; gap: 12px;">
+              <div style="width: 42px; height: 42px; border-radius: 12px; background: linear-gradient(135deg, #0284c7, #06b6d4); display: flex; align-items: center; justify-content: center; font-size: 1.25rem; box-shadow: 0 4px 12px rgba(2, 132, 199, 0.4);">
+                <i class="fa-solid fa-wand-magic-sparkles" style="color: #fff;"></i>
+              </div>
+              <div>
+                <div style="font-size: 1.08rem; font-weight: 800; display: flex; align-items: center; gap: 8px;">
+                  <span>الموجز التنفيذي الذكي</span>
+                  <span style="font-size: 0.72rem; background: rgba(56, 189, 248, 0.2); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.4); padding: 2px 8px; border-radius: 12px; font-weight: 700;">تحليل آلي فوري ⚡</span>
+                </div>
+                <p style="font-size: 0.76rem; color: #94a3b8; margin: 2px 0 0;" id="ai-briefing-date">قراءة تنفيذية ذكية وموجزة للأداء المالي، تشغيل الأسطول، وتوصيات اتخاذ القرار</p>
+              </div>
+            </div>
+            
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <button type="button" class="btn-outline-white" onclick="copyExecutiveBriefing()" style="padding: 5px 12px; font-size: 0.78rem; border-radius: 8px; border: 1px solid rgba(255,255,255,0.25); background: rgba(255,255,255,0.08); color: #fff; cursor: pointer; display: flex; align-items: center; gap: 6px;" title="نسخ الموجز للمشاركة على واتساب أو إيميل">
+                <i class="fa-regular fa-copy"></i> <span>نسخ الموجز التنفيذي</span>
+              </button>
+              <button type="button" class="btn-outline-white" onclick="toggleExecutiveBriefing()" id="btn-toggle-briefing" style="padding: 5px 10px; font-size: 0.78rem; border-radius: 8px; border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.05); color: #94a3b8; cursor: pointer;" title="طي / فتح">
+                <i class="fa-solid fa-chevron-up" id="icon-toggle-briefing"></i>
+              </button>
+            </div>
+          </div>
+
+          <div id="ai-briefing-content" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px;">
+            <div style="background: rgba(15, 23, 42, 0.45); border: 1px solid rgba(255,255,255,0.09); border-radius: 12px; padding: 12px 14px;">
+              <div style="font-size: 0.8rem; font-weight: 700; color: #38bdf8; display: flex; align-items: center; gap: 6px; margin-bottom: 6px;">
+                <i class="fa-solid fa-coins"></i> <span>السيولة والتحصيل المالي</span>
+              </div>
+              <div id="ai-briefing-financial" style="font-size: 0.82rem; line-height: 1.55; color: #e2e8f0;">
+                جاري استخراج مؤشرات التدفق المالي...
+              </div>
+            </div>
+
+            <div style="background: rgba(15, 23, 42, 0.45); border: 1px solid rgba(255,255,255,0.09); border-radius: 12px; padding: 12px 14px;">
+              <div style="font-size: 0.8rem; font-weight: 700; color: #34d399; display: flex; align-items: center; gap: 6px; margin-bottom: 6px;">
+                <i class="fa-solid fa-car-side"></i> <span>كفاءة الأسطول والتشغيل</span>
+              </div>
+              <div id="ai-briefing-fleet" style="font-size: 0.82rem; line-height: 1.55; color: #e2e8f0;">
+                جاري فحص مؤشرات الأسطول وتكلفة الفرصة البديلة...
+              </div>
+            </div>
+
+            <div style="background: rgba(15, 23, 42, 0.45); border: 1px solid rgba(255,255,255,0.09); border-radius: 12px; padding: 12px 14px;">
+              <div style="font-size: 0.8rem; font-weight: 700; color: #fbbf24; display: flex; align-items: center; gap: 6px; margin-bottom: 6px;">
+                <i class="fa-solid fa-ranking-star"></i> <span>بوصلة الفروع والتحصيل</span>
+              </div>
+              <div id="ai-briefing-branches" style="font-size: 0.82rem; line-height: 1.55; color: #e2e8f0;">
+                جاري حصر أداء الفروع وحصتها من الإيراد...
+              </div>
+            </div>
+
+            <div style="background: rgba(15, 23, 42, 0.45); border: 1px solid rgba(255,255,255,0.09); border-radius: 12px; padding: 12px 14px;">
+              <div style="font-size: 0.8rem; font-weight: 700; color: #c084fc; display: flex; align-items: center; gap: 6px; margin-bottom: 6px;">
+                <i class="fa-solid fa-lightbulb"></i> <span>توصية القرار التنفيذي</span>
+              </div>
+              <div id="ai-briefing-recommendation" style="font-size: 0.82rem; line-height: 1.55; color: #e2e8f0;">
+                جاري صياغة التوصية التشغيلية الذكية...
+              </div>
+            </div>
+          </div>
+        </div>
+
         <!-- 4 Top KPI Cards Row -->
         <div class="kpi-row">
         <!-- نسبة الربحية -->
@@ -5562,6 +5629,142 @@
   let dashBranchGrowthChartInstance = null;
   let dashIntradayCurveChartInstance = null;
 
+  
+  // ===================== AI EXECUTIVE DAILY BRIEFING ENGINE =====================
+  function updateAIExecutiveBriefing(data, branchInflow, totalInflow, totalOutflow, totalDiscounts, totalHandovers) {
+    const elCard = document.getElementById('ai-executive-briefing-card');
+    if (!elCard) return;
+
+    data = data || [];
+    branchInflow = branchInflow || {};
+    totalInflow = totalInflow || 0;
+    totalOutflow = totalOutflow || 0;
+    totalHandovers = totalHandovers || 0;
+
+    const fleet = window.companyFleet || [];
+    const fmt = n => (Math.round(n) || 0).toLocaleString('en-US');
+
+    // Date header
+    const selDay = (document.getElementById('filter-day') || {}).value || '';
+    const selMonth = (document.getElementById('filter-month') || {}).value || '';
+    const elDate = document.getElementById('ai-briefing-date');
+    if (elDate) {
+      if (selDay) elDate.innerText = 'تحليل تنفيذي شامل لأداء يوم (' + selDay + ') مقارنة بكفاءة الأسطول';
+      else if (selMonth) elDate.innerText = 'تحليل تنفيذي تراكمي لأداء شهر (' + selMonth + ')';
+      else elDate.innerText = 'تحليل تنفيذي شامل لكافة البيانات والعمليات المحفوظة بالمنصة';
+    }
+
+    // 1. Financial Narrative
+    const netCash = totalInflow - totalOutflow - totalHandovers;
+    const txCount = data.length;
+    let electronicInflow = 0;
+    data.forEach(r => {
+      const inVal = parseFloat(String(r['قبض'] || 0).replace(/[^\d.-]/g, '')) || 0;
+      if (inVal <= 0) return;
+      const type = String(r['نوع الحركة'] || r['طريقة الدفع'] || '').trim();
+      if (/شبك|مدى|فيزا|ماستر|نقاط|بطاق|سداد|mada|visa/i.test(type)) {
+        electronicInflow += inVal;
+      }
+    });
+    const digitalPct = totalInflow > 0 ? Math.min(100, Math.round((electronicInflow / totalInflow) * 100)) : 0;
+    const elFin = document.getElementById('ai-briefing-financial');
+    if (elFin) {
+      elFin.innerHTML = 'بلغ إجمالي التحصيل <b>' + fmt(totalInflow) + ' ر.س</b> عبر <b>' + txCount.toLocaleString('en-US') + ' حركة</b>، بصافي تدفق نقدي <b>' + fmt(netCash) + ' ر.س</b> (بعد مصروفات ' + fmt(totalOutflow) + ' وتوريدات ' + fmt(totalHandovers) + '). نسبة التحصيل الرقمي (مدى/شبكة) سجلت <b>' + digitalPct + '%</b> مما يضمن تدفقاً بنكياً منضبطاً.';
+    }
+
+    // 2. Fleet & Utilization Narrative (Strictly based on مؤجرة)
+    const elFlt = document.getElementById('ai-briefing-fleet');
+    let utilRate = 0;
+    let rentedCars = 0;
+    let idleCars = 0;
+    let lostDaily = 0;
+    if (elFlt) {
+      if (fleet && fleet.length > 0) {
+        const fleetSize = fleet.length;
+        fleet.forEach(c => {
+          const st = c.fleetStatus || '';
+          let r = parseFloat(c.dailyRate) || 80;
+          if (r > 500) r = Math.round(r / 30);
+          if (st === 'مؤجرة') {
+            rentedCars++;
+          } else {
+            idleCars++;
+            lostDaily += r;
+          }
+        });
+        utilRate = fleetSize > 0 ? ((rentedCars / fleetSize) * 100).toFixed(1) : 0;
+        elFlt.innerHTML = 'أسطول الشركة يضم <b>' + fleetSize.toLocaleString('en-US') + ' سيارة</b>، يعمل منها <b>' + rentedCars.toLocaleString('en-US') + ' سيارة مؤجرة</b> بنسبة تشغيل <b>' + utilRate + '%</b>. بينما توجد <b>' + idleCars.toLocaleString('en-US') + ' سيارة متوقفة</b> تمثل فاقد إيراد مهدور قدره <b>' + fmt(lostDaily) + ' ر.س/يومياً</b>.';
+      } else {
+        elFlt.innerHTML = 'لم يتم تفعيل شيت الأسطول بعد. عند رفع ملف الأسطول سيتم حساب نسبة التشغيل المعتمدة على سيارات «مؤجرة» فقط وفاقد الفرصة البديلة آلياً.';
+      }
+    }
+
+    // 3. Branches Narrative
+    const branchEntries = Object.entries(branchInflow).filter(e => e[1] > 0).sort((a,b) => b[1] - a[1]);
+    const elBr = document.getElementById('ai-briefing-branches');
+    if (elBr) {
+      if (branchEntries.length > 0) {
+        const topB = branchEntries[0];
+        const topPct = totalInflow > 0 ? Math.round((topB[1] / totalInflow) * 100) : 0;
+        const lowB = branchEntries[branchEntries.length - 1];
+        elBr.innerHTML = 'نشط اليوم <b>' + branchEntries.length + ' فروع</b>. تصدر المركز الأول <b>فرع (' + topB[0] + ')</b> بإيراد <b>' + fmt(topB[1]) + ' ر.س</b> مساهماً بنسبة <b>' + topPct + '%</b> من دخل الشركة، بينما سجل <b>فرع (' + lowB[0] + ')</b> أقل تحصيل بقيمة <b>' + fmt(lowB[1]) + ' ر.س</b>.';
+      } else {
+        elBr.innerHTML = 'لا توجد حركات فروع مسجلة للتاريخ المحدد.';
+      }
+    }
+
+    // 4. Actionable AI Recommendation Narrative
+    const elRec = document.getElementById('ai-briefing-recommendation');
+    if (elRec) {
+      if (fleet && fleet.length > 0 && parseFloat(utilRate) < 70) {
+        elRec.innerHTML = '⚠️ <b>تنبيه تشغيلي:</b> نسبة تشغيل الأسطول (' + utilRate + '%) أقل من المستهدف (85%). يُنصح بتكثيف عروض التأجير على السيارات الراكدة للحد من الفاقد اليومي البالغ <b>' + fmt(lostDaily) + ' ر.س</b>.';
+      } else if (branchEntries.length >= 2 && (branchEntries[0][1] / (totalInflow || 1)) > 0.40) {
+        elRec.innerHTML = '💡 <b>توصية إعادة توازن:</b> فرع (' + branchEntries[0][0] + ') يستحوذ على الحصة الأكبر من الطلب؛ يُقترح دعمه بسيارات إضافية من الفروع الأقل إشغالاً لتعظيم العائد اليومي.';
+      } else if (totalOutflow > 0 && (totalOutflow / (totalInflow || 1)) > 0.20) {
+        elRec.innerHTML = '⚠️ <b>رقابة الصرف:</b> بلغت نسبة المصروفات (' + Math.round(totalOutflow/(totalInflow||1)*100) + '%) من الإيراد؛ يُوصى بتدقيق أوجه الصرف في الفروع لتعظيم صافي النقد.';
+      } else {
+        elRec.innerHTML = '✅ <b>أداء متزن:</b> مؤشرات التحصيل ومسار التدفق النقدي يسيران بصورة جيدة. استمر في متابعة إرجاع وتجديد العقود لضمان استقرار الإيراد.';
+      }
+    }
+  }
+
+  function copyExecutiveBriefing() {
+    const dateStr = (document.getElementById('ai-briefing-date') || {}).innerText || 'اليوم';
+    const fin = (document.getElementById('ai-briefing-financial') || {}).innerText || '';
+    const flt = (document.getElementById('ai-briefing-fleet') || {}).innerText || '';
+    const br = (document.getElementById('ai-briefing-branches') || {}).innerText || '';
+    const rec = (document.getElementById('ai-briefing-recommendation') || {}).innerText || '';
+
+    const text = '📊 *الموجز التنفيذي الذكي - تقرير الأداء اليومي*\n' +
+      '📅 ' + dateStr + '\n\n' +
+      '💵 *السيولة والتحصيل المالي:*\n' + fin + '\n\n' +
+      '🚗 *كفاءة الأسطول والتشغيل:*\n' + flt + '\n\n' +
+      '📍 *بوصلة الفروع والتحصيل:*\n' + br + '\n\n' +
+      '💡 *توصية القرار التنفيذي:*\n' + rec + '\n\n' +
+      '---\nتم إنشاؤه آلياً عبر منصة التحليلات المالية لشركة تأجير السيارات';
+
+    if (navigator && navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => {
+        showToast('تم نسخ الموجز التنفيذي بنجاح لمشاركته مع الإدارة العليا ✓', 'success');
+      }).catch(() => {
+        showToast('تم نسخ التقرير.', 'info');
+      });
+    } else {
+      showToast('المتصفح لا يدعم النسخ التلقائي المباشر.', 'info');
+    }
+  }
+
+  function toggleExecutiveBriefing() {
+    const content = document.getElementById('ai-briefing-content');
+    const icon = document.getElementById('icon-toggle-briefing');
+    if (!content) return;
+    const isHidden = content.style.display === 'none';
+    content.style.display = isHidden ? 'grid' : 'none';
+    if (icon) {
+      icon.className = isHidden ? 'fa-solid fa-chevron-up' : 'fa-solid fa-chevron-down';
+    }
+  }
+  
   function renderHomeDashboardPowerAnalytics(data, branchInflow, totalInflow, totalOutflow, totalDiscounts, totalHandovers) {
     if (!data || data.length === 0) return;
 
@@ -7394,6 +7597,12 @@
       if (s.includes('هلاك') || s.includes('تالف') || s.includes('شطب') || s.includes('تشليح') || s.includes('سكراب') || s.includes('scrap') || s.includes('loss')) {
         return { allowed: false, isPurgeTarget: true, reason: 'هلاك كلي' };
       }
+      if (s.includes('مسروق') || s.includes('سرق') || s.includes('stolen')) {
+        return { allowed: false, isPurgeTarget: true, reason: 'مسروقة' };
+      }
+      if (s.includes('مفقود') || s.includes('lost')) {
+        return { allowed: false, isPurgeTarget: true, reason: 'مفقودة' };
+      }
 
       // Approved whitelist statuses — متاحة للإيجار قبل مؤجرة (لأن "متاحة للإيجار" تحتوي كلمة "ايجار")
       if (s.includes('متاح') || s.includes('متوفر') || s.includes('جاهز') || s.includes('شاغر') || s.includes('avail')) {
@@ -7414,14 +7623,8 @@
       if (s.includes('خدم') || s.includes('service')) {
         return { allowed: true, canonical: 'خدمة' };
       }
-      if (s.includes('مسروق') || s.includes('سرق') || s.includes('stolen')) {
-        return { allowed: true, canonical: 'مسروقة' };
-      }
       if (s.includes('نشط') || s.includes('active')) {
         return { allowed: true, canonical: 'نشطة (غير محددة)' };
-      }
-      if (s.includes('مفقود') || s.includes('lost') || s.includes('2017')) {
-        return { allowed: true, canonical: 'مفقودة من عام 2017' };
       }
 
       // أي حالة أخرى غير معروفة: تُحفظ كما هي ولا تُحتسب متاحة/مؤجرة
@@ -7502,7 +7705,9 @@
     const colBrand = _hdrs.find(h => String(h).trim() === 'الطراز') || null;
     const colType = _hdrs.find(h => String(h).trim() === 'النوع') || null;
     const colYearModel = _hdrs.find(h => String(h).trim() === 'الموديل') || null;
-    window.__fleetExpiryHas = { fahs: !!colFahs, rukha: !!colRukha, taamin: !!colTaamin, tashghil: !!colTash };
+    const colIdleDays = _hdrs.find(h => String(h).trim() === 'عدد الإيام' || String(h).trim() === 'عدد الايام') || _findHdr(/عدد.*ايام|ايام.*ركود/, []);
+    const colLastMove = _hdrs.find(h => normalizeFleetArabic(h).includes('اخر حركه') || normalizeFleetArabic(h).includes('آخر حركة')) || null;
+    window.__fleetExpiryHas = { fahs: !!colFahs, rukha: !!colRukha, taamin: !!colTaamin, tashghil: !!colTash, idle: !!(colIdleDays || colLastMove) };
 
     dataRows.forEach(row => {
       let plate = '';
@@ -7589,8 +7794,16 @@
 
       // Record accepted vehicles
       if (plate && plate.length > 1 && plate !== '-') {
-        const cStatus = statusCheck.canonical || 'متاحة للإيجار';
+        const cStatus = statusCheck.canonical || 'أخرى';
         acceptedBreakdown[cStatus] = (acceptedBreakdown[cStatus] || 0) + 1;
+        let idleDaysFile = null;
+        if (colIdleDays && row[colIdleDays] !== undefined && row[colIdleDays] !== null && String(row[colIdleDays]).trim() !== '') {
+          const _n = parseFloat(String(row[colIdleDays]).replace(/[^\d.-]/g, ''));
+          if (!isNaN(_n)) idleDaysFile = Math.round(_n);
+        } else if (colLastMove && row[colLastMove]) {
+          const _d = parseExpiryDateJS(row[colLastMove]);
+          if (_d) { const _t = new Date(); _t.setHours(0,0,0,0); idleDaysFile = Math.round((_t - _d) / 86400000); }
+        }
 
         parsed.push({
           plate: plate,
@@ -7600,7 +7813,9 @@
           dailyRate: dailyRate,
           branch: branch,
           fleetStatus: cStatus,
-          expiry: expiry
+          expiry: expiry,
+          idleDaysFile: idleDaysFile,
+          lastMovement: colLastMove ? String(row[colLastMove]||'') : ''
         });
       }
     });
@@ -7970,7 +8185,9 @@
         assessment: assessment,
         expiry: _e,
         fahsStatus: fahsSt, rukhaStatus: rukhaSt, taaminStatus: taaminSt, tashStatus: tashSt,
-        fahsNeeds: fahsSt.needs, rukhaNeeds: rukhaSt.needs, taaminNeeds: taaminSt.needs, tashNeeds: tashSt.needs
+        fahsNeeds: fahsSt.needs, rukhaNeeds: rukhaSt.needs, taaminNeeds: taaminSt.needs, tashNeeds: tashSt.needs,
+        idleDaysFile: (car.idleDaysFile !== undefined && car.idleDaysFile !== null) ? car.idleDaysFile : null,
+        lastMovement: car.lastMovement || ''
       });
     });
 
@@ -8053,16 +8270,23 @@
     else setTimeout(saveIdleHistoryAsync, 300);
     let idle7 = 0, idleLoss = 0, mostIdleBranch = '—', mostIdleCount = 0, leastIdleBranch = '—', leastIdleCount = 0;
     const idleBranchMap = {};
+    const __hasIdleFile = merged.some(c => c.idleDaysFile !== null && c.idleDaysFile !== undefined);
     merged.forEach(c => {
-      const hist = idleHist[c.plate] || [];
       let cnt = 0;
-      for (let i = hist.length - 1; i >= 0; i--) { if (hist[i].status === 'متاحة للإيجار') cnt++; else break; }
+      if (__hasIdleFile && c.idleDaysFile !== null && c.idleDaysFile !== undefined) {
+        cnt = Math.round(c.idleDaysFile);
+      } else {
+        const hist = idleHist[c.plate] || [];
+        for (let i = hist.length - 1; i >= 0; i--) { if (hist[i].status === 'متاحة للإيجار') cnt++; else break; }
+      }
       c.idleDays = cnt;
-      if (cnt >= 7) { idle7++; idleLoss += parseFloat(c.dailyRate) || 150; }
+      const isIdle = c.isAvailable && cnt >= 7;
+      if (isIdle) { idle7++; idleLoss += parseFloat(c.dailyRate) || 150; }
       const b = c.branch || 'عام';
       if (!idleBranchMap[b]) idleBranchMap[b] = 0;
-      if (cnt >= 7) idleBranchMap[b] ++;
+      if (isIdle) idleBranchMap[b] ++;
     });
+    window.__idleSource = __hasIdleFile ? 'عدد الإيام/تاريخ آخر حركة (من الملف — تفعيل فوري)' : 'سجل تاريخي (يحتاج رفع يومي 7 أيام متتالية)';
     const idleEntries = Object.entries(idleBranchMap).map(([name,count]) => ({name,count}));
     if (idleEntries.length) {
       const srt = [...idleEntries].sort((a,b)=>b.count-a.count);

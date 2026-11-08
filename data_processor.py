@@ -616,6 +616,22 @@ def load_company_fleet(file_obj_or_path) -> pd.DataFrame:
     fleet_df["Has_Expiry_Taamin"] = bool(taamin_col is not None)
     fleet_df["Has_Expiry_Tashghil"] = bool(tashghil_col is not None)
 
+    # الركود من الملف نفسه: «عدد الإيام» أو «تاريخ اخر حركة» (تفعيل فوري بدون انتظار 7 أيام رفع)
+    _idle_days_col = next((c for c in fleet_df.columns if str(c).strip() in ("عدد الإيام", "عدد الايام", "أيام الركود", "ايام الركود", "عدد أيام الركود")), None)
+    if _idle_days_col is None:
+        _idle_days_col = next((c for c in fleet_df.columns if "عدد" in str(c) and "يوم" in str(c) or "عدد" in str(c) and "ايام" in str(c)), None)
+    _last_move_col = next((c for c in fleet_df.columns if "اخر حركه" in normalize_arabic_text(str(c)) or "آخر حركة" in str(c) or "تاريخ اخر" in str(c)), None)
+    if _idle_days_col:
+        fleet_df["Idle_Days_File"] = pd.to_numeric(fleet_df[_idle_days_col].astype(str).str.replace(r"[^\d.-]", "", regex=True), errors="coerce")
+    elif _last_move_col:
+        _lm = pd.to_datetime(fleet_df[_last_move_col], errors="coerce", dayfirst=True)
+        # (اليوم - آخر حركة) موجب = أيام بدون حركة
+        fleet_df["Idle_Days_File"] = (pd.Timestamp.now().normalize() - _lm.dt.normalize()).dt.days
+    else:
+        fleet_df["Idle_Days_File"] = None
+    fleet_df["Has_Idle_File"] = bool(_idle_days_col is not None or _last_move_col is not None)
+    fleet_df["Last_Movement"] = fleet_df[_last_move_col] if _last_move_col else ""
+
     # فحص شامل لكل صف: أي سيارة مباعة أو معروضة للبيع أو هلاك كلي في أي عمود تستبعد فوراً
     def is_sold_or_loss_row(row):
         row_str = " ".join([str(val).lower() for val in row.values if pd.notna(val)])
@@ -681,7 +697,7 @@ def load_company_fleet(file_obj_or_path) -> pd.DataFrame:
     fleet_df = fleet_df[fleet_df["Plate_Key"].str.len() > 1].copy()
     fleet_df = fleet_df.drop_duplicates(subset=["Plate_Key"]).drop(columns=["Plate_Key"])
 
-    return fleet_df[["Plate", "Model", "Year", "Category", "Daily_Rate", "Branch", "Car_Status", "Expiry_Fahs", "Expiry_Rukha", "Expiry_Taamin", "Expiry_Tashghil", "Has_Expiry_Fahs", "Has_Expiry_Rukha", "Has_Expiry_Taamin", "Has_Expiry_Tashghil"]]
+    return fleet_df[["Plate", "Model", "Year", "Category", "Daily_Rate", "Branch", "Car_Status", "Expiry_Fahs", "Expiry_Rukha", "Expiry_Taamin", "Expiry_Tashghil", "Has_Expiry_Fahs", "Has_Expiry_Rukha", "Has_Expiry_Taamin", "Has_Expiry_Tashghil", "Idle_Days_File", "Has_Idle_File", "Last_Movement"]]
 
 STATUS_HISTORY_FILE = "fleet_status_history.json"
 
@@ -931,6 +947,9 @@ def analyze_fleet_performance(fleet_df: pd.DataFrame, ops_df: pd.DataFrame) -> T
             "Has_Expiry_Rukha": False,
             "Has_Expiry_Taamin": False,
             "Has_Expiry_Tashghil": False,
+            "Idle_Days_File": None,
+            "Has_Idle_File": False,
+            "Last_Movement": "",
             "Plate_Key": pk,
             "Fleet_Status_Canon": canon,
             "Daily_Status_Canon": canon,
@@ -1047,21 +1066,27 @@ def analyze_fleet_performance(fleet_df: pd.DataFrame, ops_df: pd.DataFrame) -> T
     readiness_taamin = _readiness["Taamin"]
     readiness_tashghil = _readiness["Tashghil"]
 
-    if "أيام_الركود" in merged.columns:
-        idle7_df = merged[merged["أيام_الركود"] >= 7]
-        idle7_count = int(len(idle7_df))
-        idle7_loss = float(idle7_df["Daily_Rate"].sum()) if not idle7_df.empty else 0.0
-        if not idle7_df.empty:
-            _agg = idle7_df.groupby("Effective_Branch").size()
-            most_idle_branch = str(_agg.idxmax()); most_idle_count = int(_agg.max())
-            least_idle_branch = str(_agg.idxmin()); least_idle_count = int(_agg.min())
-        else:
-            most_idle_branch, most_idle_count = "-", 0
-            least_idle_branch, least_idle_count = "-", 0
+    # الركود: أولاً من عمود الملف «عدد الإيام»/«تاريخ اخر حركة» (تفعيل فوري)،
+    # وإلا من سجل الحالات التاريخي (يحتاج رفع يومي 7 أيام متتالية).
+    # التعريف: سيارة «متاحة للإيجار» ولم تتحرك منذ ≥7 أيام.
+    _has_idle_file = bool(merged["Has_Idle_File"].any()) if "Has_Idle_File" in merged.columns else False
+    if _has_idle_file:
+        merged["أيام_الركود"] = pd.to_numeric(merged["Idle_Days_File"], errors="coerce").fillna(0).astype(int)
+        merged["مصدر_الركود"] = "عدد الإيام/تاريخ آخر حركة (من الملف)"
+    elif "أيام_الركود" not in merged.columns:
+        merged["أيام_الركود"] = 0
+        merged["مصدر_الركود"] = "سجل تاريخي (ارفع يومياً 7 أيام)"
+    _idle_avail = merged[(merged["Is_Available"]) & (merged["أيام_الركود"] >= 7)]
+    idle7_count = int(len(_idle_avail))
+    idle7_loss = float(_idle_avail["Daily_Rate"].sum()) if not _idle_avail.empty else 0.0
+    if not _idle_avail.empty:
+        _agg = _idle_avail.groupby("Effective_Branch").size()
+        most_idle_branch = str(_agg.idxmax()); most_idle_count = int(_agg.max())
+        least_idle_branch = str(_agg.idxmin()); least_idle_count = int(_agg.min())
     else:
-        idle7_count, idle7_loss = 0, 0.0
         most_idle_branch, most_idle_count = "-", 0
         least_idle_branch, least_idle_count = "-", 0
+    idle_source = str(merged["مصدر_الركود"].iloc[0]) if "مصدر_الركود" in merged.columns and len(merged) else ""
 
     kpis = {
         "total_fleet": total_fleet,
@@ -1108,6 +1133,8 @@ def analyze_fleet_performance(fleet_df: pd.DataFrame, ops_df: pd.DataFrame) -> T
         "readiness_tashghil_hasdata": _readiness["Tashghil_HasData"],
         "idle7_count": idle7_count,
         "idle7_loss": idle7_loss,
+        "idle_has_file": bool(_has_idle_file),
+        "idle_source": idle_source,
         "most_idle_branch": most_idle_branch,
         "most_idle_count": most_idle_count,
         "least_idle_branch": least_idle_branch,
