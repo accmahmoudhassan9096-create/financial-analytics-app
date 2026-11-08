@@ -322,11 +322,49 @@ def load_company_fleet(file_obj_or_path) -> pd.DataFrame:
     branch_col = next((c for c in fleet_df.columns if any(k in c for k in ["فرع", "الفرع", "Branch"])), None)
     fleet_df["Branch"] = fleet_df[branch_col].fillna("عام").astype(str).str.strip() if branch_col else "الفرع الرئيسي"
 
+    # مطابقة عمود حالة السيارة والفلترة الصارمة
+    status_col = next((c for c in fleet_df.columns if any(k in c for k in ["حالة", "وضع", "Status", "State", "Operational"])), None)
+    if status_col:
+        def check_status(val):
+            if pd.isna(val) or not str(val).strip():
+                return "متاحة للإيجار"
+            s = str(val).strip().lower()
+            s = re.sub(r'[ً-ٟ]', '', s) # إزالة التشكيل
+            s = s.replace('أ', 'ا').replace('إ', 'ا').replace('آ', 'ا').replace('ة', 'ه').replace('ى', 'ي')
+            
+            # 1. استبعاد وحذف السيارات المباعة والمعروضة للبيع وهلاك كلي
+            if any(b in s for b in ['مباع', 'sold']) or ('بيع' in s and 'ايجار' not in s and 'تاجير' not in s):
+                return None
+            if any(b in s for b in ['معروض', 'للبيع', 'for sale']):
+                return None
+            if any(b in s for b in ['هلاك', 'تالف', 'شطب', 'سكراب', 'scrap', 'loss', 'write off']):
+                return None
+                
+            # 2. الحالات الـ 5 التشغيلية المعتمدة فقط
+            if any(w in s for w in ['صيان', 'ورشه', 'maint', 'repair']):
+                return 'تحت الصيانة'
+            if any(w in s for w in ['حجز', 'محجوز', 'reserv', 'book']):
+                return 'حجز'
+            if any(w in s for w in ['متاح', 'جاهز', 'شاغر', 'avail']):
+                return 'متاحة للإيجار'
+            if any(w in s for w in ['محول', 'غير مستلم', 'نقل', 'تحويل', 'transit', 'transfer']):
+                return 'محولة غير مستلمة'
+            if any(w in s for w in ['موجر', 'ماجور', 'ايجار', 'rent']):
+                return 'مؤجرة'
+                
+            # استبعاد أي حالة أخرى غير الحالات الخمس
+            return None
+
+        fleet_df["Car_Status"] = fleet_df[status_col].apply(check_status)
+        fleet_df = fleet_df[fleet_df["Car_Status"].notna()].copy()
+    else:
+        fleet_df["Car_Status"] = "متاحة للإيجار"
+
     # تصفية السجلات الفارغة
     fleet_df = fleet_df[fleet_df["Plate"].str.len() > 1].copy()
     fleet_df = fleet_df.drop_duplicates(subset=["Plate"])
 
-    return fleet_df[["Plate", "Model", "Year", "Category", "Daily_Rate", "Branch"]]
+    return fleet_df[["Plate", "Model", "Year", "Category", "Daily_Rate", "Branch", "Car_Status"]]
 
 def analyze_fleet_performance(fleet_df: pd.DataFrame, ops_df: pd.DataFrame) -> Tuple[Dict[str, Any], pd.DataFrame]:
     """
