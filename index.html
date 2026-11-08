@@ -1254,6 +1254,7 @@
       <li><a class="sidebar-item" onclick="switchSection('opportunity', this)"><i class="fa-solid fa-lightbulb"></i><span>تكلفة الفرصة البديلة</span></a></li>
       <li><a class="sidebar-item" onclick="switchSection('branches', this)"><i class="fa-solid fa-building"></i><span>مقارنة الفروع</span></a></li>
       <li><a class="sidebar-item" onclick="switchSection('contracts', this)"><i class="fa-solid fa-file-contract"></i><span>تحليل العقود والتشغيل</span></a></li>
+      <li><a class="sidebar-item" onclick="switchSection('fleet', this)"><i class="fa-solid fa-car-side" style="color: #38bdf8;"></i><span>أسطول الشركة والأسعار</span><span id="badge-fleet-count" style="display:none; margin-right:auto; background:#10b981; color:#fff; font-size:0.68rem; padding:1px 6px; border-radius:10px; font-weight:700;">0</span></a></li>
       <li><a class="sidebar-item" onclick="switchSection('reports', this)"><i class="fa-solid fa-chart-column"></i><span>التقارير المالية</span></a></li>
       <li><a class="sidebar-item" onclick="switchSection('revenue', this)"><i class="fa-solid fa-chart-line"></i><span>تحليل الإيرادات</span></a></li>
       <li><a class="sidebar-item" onclick="switchSection('expense', this)"><i class="fa-solid fa-wallet"></i><span>تحليل المصروفات</span></a></li>
@@ -1346,6 +1347,11 @@
         <button class="btn-glow" onclick="triggerFileUpload()">
           <i class="fa-solid fa-file-excel"></i>
           <span>رفع الشيت اليومي</span>
+        </button>
+        <input type="file" id="fleet-file-input" accept=".xlsx,.xls,.csv" style="display:none;" onchange="handleFleetFileSelect(event)" />
+        <button class="btn-glow" style="background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); box-shadow: 0 4px 14px rgba(2, 132, 199, 0.35);" onclick="triggerFleetUpload()" id="btn-upload-fleet" title="رفع ملف أسطول سيارات الشركة والأسعار اليومية">
+          <i class="fa-solid fa-car"></i>
+          <span id="btn-fleet-label">رفع أسطول السيارات والأسعار</span>
         </button>
         <button class="btn-outline-white" onclick="exportToExcel()">
           <i class="fa-solid fa-download"></i>
@@ -2602,6 +2608,130 @@
       </div> <!-- End #section-contracts -->
 
 
+      <!-- ================= FLEET & DAILY RATES SECTION ================= -->
+      <div id="section-fleet" style="display: none; flex-direction: column; gap: 14px;">
+        <div style="background: #fff; padding: 14px 20px; border-radius: 14px; border: 1px solid var(--border-color); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.03);">
+          <div>
+            <h2 style="font-size: 1.2rem; font-weight: 800; color: #0f172a; display: flex; align-items: center; gap: 10px; margin: 0;">
+              <i class="fa-solid fa-car-side" style="color: #0284c7;"></i>
+              <span>منظومة إدارة وتحليل أسطول سيارات الشركة والأسعار اليومية</span>
+            </h2>
+            <p style="font-size: 0.82rem; color: #64748b; margin: 4px 0 0;">متابعة كفاءة التشغيل، الفارق بين الإيجار المستهدف والمحصل الفعلي، والسيارات المتوقفة (Idle Fleet)</p>
+          </div>
+          <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+            <span id="fleet-active-badge" style="background: #ecfdf5; border: 1px solid #a7f3d0; color: #047857; padding: 5px 12px; border-radius: 20px; font-weight: 700; font-size: 0.8rem;">
+              <i class="fa-solid fa-circle-check"></i> <span id="fleet-badge-text">جاري فحص الأسطول...</span>
+            </span>
+            <button class="btn-glow" onclick="triggerFleetUpload()"><i class="fa-solid fa-cloud-arrow-up"></i> رفع ملف أسطول جديد</button>
+            <button class="btn-outline-white" style="color:#0284c7; border-color:#cbd5e1; background:#fff;" onclick="downloadFleetTemplate()"><i class="fa-solid fa-file-excel"></i> تحميل نموذج إكسل</button>
+            <button class="btn-outline-white" style="color:#0f172a; border-color:#cbd5e1; background:#fff;" onclick="exportFleetPerformanceToExcel()"><i class="fa-solid fa-download"></i> تصدير التقرير Excel</button>
+            <button class="btn-outline-white" style="color:#ef4444; border-color:#fecaca; background:#fff;" onclick="clearFleetData()"><i class="fa-solid fa-trash"></i> تفريغ</button>
+          </div>
+        </div>
+
+        <!-- 4 KPI Cards -->
+        <div class="compare-card-grid">
+          <!-- Total Fleet -->
+          <div class="kpi-card" style="border-top: 3px solid #0284c7;">
+            <div class="kpi-header"><span class="kpi-title">إجمالي أسطول الشركة</span><div class="kpi-icon-badge badge-revenue"><i class="fa-solid fa-car"></i></div></div>
+            <div class="kpi-value" id="flt-total-count">0 سيارة</div>
+            <div class="kpi-delta" id="flt-target-daily">0.00 ر.س إيجار يومي مستهدف</div>
+            <div style="font-size: 0.72rem; color: #94a3b8; margin-top: 4px;">إجمالي القيمة التأجيرية اليومية لجميع السيارات</div>
+          </div>
+
+          <!-- Rented Active Fleet -->
+          <div class="kpi-card" style="border-top: 3px solid #10b981;">
+            <div class="kpi-header"><span class="kpi-title">السيارات المؤجرة اليوم (نشطة)</span><div class="kpi-icon-badge badge-profit"><i class="fa-solid fa-key"></i></div></div>
+            <div class="kpi-value" id="flt-rented-count" style="color: #10b981;">0 سيارة</div>
+            <div class="kpi-delta" id="flt-utilization-pct" style="color: #10b981;"><i class="fa-solid fa-arrow-trend-up"></i> 0% نسبة تشغيل الأسطول</div>
+            <div style="font-size: 0.72rem; color: #94a3b8; margin-top: 4px;">سجلت حركة تحصيل أو عقود تشغيلية اليوم</div>
+          </div>
+
+          <!-- Idle Unrented Fleet -->
+          <div class="kpi-card" style="border-top: 3px solid #ef4444;">
+            <div class="kpi-header"><span class="kpi-title">السيارات المتوقفة (Idle Fleet)</span><div class="kpi-icon-badge badge-expense"><i class="fa-solid fa-car-burst"></i></div></div>
+            <div class="kpi-value" id="flt-idle-count" style="color: #ef4444;">0 سيارة</div>
+            <div class="kpi-delta negative" id="flt-daily-loss"><i class="fa-solid fa-arrow-down"></i> 0.00 ر.س فاقد يومي</div>
+            <div style="font-size: 0.72rem; color: #94a3b8; margin-top: 4px;" id="flt-monthly-loss">تكلفة الفرصة البديلة شهرياً: 0.00 ر.س</div>
+          </div>
+
+          <!-- Daily Target Realization % -->
+          <div class="kpi-card" style="border-top: 3px solid #f59e0b;">
+            <div class="kpi-header"><span class="kpi-title">نسبة تحقيق الإيجار اليومي</span><div class="kpi-icon-badge badge-margin"><i class="fa-solid fa-bullseye"></i></div></div>
+            <div class="kpi-value" id="flt-realization-pct" style="color: #d97706;">0%</div>
+            <div class="kpi-delta" id="flt-collected-vs-target">الفعلي: 0 ر.س</div>
+            <div style="font-size: 0.72rem; color: #94a3b8; margin-top: 4px;">مقارنة المحصل الفعلي بالإيجار التعاقدي اليومي</div>
+          </div>
+        </div>
+
+        <!-- 2 Visual Charts -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px;">
+          <!-- Branch Fleet Distribution & Utilization -->
+          <div class="dashboard-card">
+            <div class="card-title-row">
+              <h3><i class="fa-solid fa-building-circle-check"></i> <span>توزيع أسطول السيارات والتشغيل حسب الفروع</span></h3>
+            </div>
+            <div style="position: relative; height: 260px; width: 100%;">
+              <canvas id="fleetBranchChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Actual vs Daily Target for Top Cars -->
+          <div class="dashboard-card">
+            <div class="card-title-row">
+              <h3><i class="fa-solid fa-chart-column"></i> <span>مقارنة الإيجار اليومي المستهدف بالمحصل الفعلي (أعلى السيارات)</span></h3>
+            </div>
+            <div style="position: relative; height: 260px; width: 100%;">
+              <canvas id="fleetTopCarsChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive Fleet Table with Filters -->
+        <div class="dashboard-card">
+          <div class="card-title-row" style="flex-wrap: wrap; gap: 10px;">
+            <div>
+              <h3><i class="fa-solid fa-table-list"></i> <span>كشف أداء أسطول الشركة وتفاصيل الإيجار اليومي لكل سيارة</span></h3>
+              <p style="font-size: 0.76rem; color: #64748b; margin: 2px 0 0;">فحص ومطابقة كل لوحة مع الحركات المسجلة وملاحظات الفاقد التشغيلي</p>
+            </div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <input type="text" id="flt-table-search" placeholder="بحث برقم اللوحة، الموديل، أو الفرع..." class="filter-search-input" style="min-width: 220px;" oninput="applyFleetTableFilters()" />
+              <select id="flt-status-filter" class="filter-select" onchange="applyFleetTableFilters()">
+                <option value="all">كل الحالات</option>
+                <option value="rented">المؤجرة فقط (نشطة)</option>
+                <option value="idle">المتوقفة فقط (شاغرة)</option>
+              </select>
+              <select id="flt-branch-filter" class="filter-select" onchange="applyFleetTableFilters()">
+                <option value="all">كل الفروع</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="overflow-x: auto; max-height: 480px; margin-top: 10px;">
+            <table style="font-size: 0.82rem; width: 100%; border-collapse: collapse;" class="custom-table" id="fleet-master-table">
+              <thead>
+                <tr style="background: #f8fafc; border-bottom: 2px solid #e2e8f0; text-align: right;">
+                  <th style="padding: 10px;">#</th>
+                  <th style="padding: 10px;">رقم اللوحة</th>
+                  <th style="padding: 10px;">نوع وموديل السيارة</th>
+                  <th style="padding: 10px;">الفئة</th>
+                  <th style="padding: 10px;">الفرع</th>
+                  <th style="padding: 10px;">الإيجار اليومي المستهدف (ر.س)</th>
+                  <th style="padding: 10px;">الحالة التشغيلية اليوم</th>
+                  <th style="padding: 10px;">المحصل الفعلي اليوم (ر.س)</th>
+                  <th style="padding: 10px;">نسبة الإنجاز %</th>
+                  <th style="padding: 10px;">الفارق عن المستهدف (ر.س)</th>
+                  <th style="padding: 10px;">التقييم التشغيلي</th>
+                </tr>
+              </thead>
+              <tbody id="fleet-table-tbody">
+                <!-- Populated dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div> <!-- End #section-fleet -->
+
       <!-- ================= REVENUE ANALYSIS SECTION ================= -->
       <div id="section-revenue" style="display: none; flex-direction: column; gap: 14px;">
         <div style="background: #fff; padding: 12px 18px; border-radius: 12px; border: 1px solid var(--border-color); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
@@ -2908,6 +3038,7 @@
     }
     initDefaultCharts();
     loadDefaultData();
+    initCompanyFleet();
     try {
       const h = location.hash.replace('#/', '').replace('#', '');
       if (h && h !== 'dashboard') { const el = document.querySelector(`.sidebar-item[onclick*="'${h}'"]`) || document.querySelector(`.sidebar-item[onclick*='"${h}"']`); switchSection(h, el); }
@@ -2944,6 +3075,7 @@
       'section-opportunity',
       'section-branches',
       'section-contracts',
+      'section-fleet',
       'section-reports',
       'section-revenue',
       'section-expense',
@@ -2966,7 +3098,13 @@
       document.getElementById('hero-subtitle').innerText = s;
     };
 
-    if (section === 'dashboard') {
+    if (section === 'fleet') {
+      const fltEl = document.getElementById('section-fleet');
+      if (fltEl) fltEl.style.display = 'flex';
+      setHero('منظومة أسطول سيارات الشركة والأسعار اليومية', 'متابعة كفاءة التشغيل، الفارق بين الإيجار المستهدف والمحصل الفعلي، والسيارات المتوقفة (Idle Fleet)');
+      renderFleetView();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else if (section === 'dashboard') {
       document.getElementById('section-dashboard').style.display = 'block';
       setHero('ملخص الأداء المالي والقرارات التنفيذية', 'نظرة شاملة وموجزة لكافة المؤشرات والرسوم البيانية التشغيلية');
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -5097,8 +5235,19 @@
   function runOpportunityCalculation() {
     if (!globalData || globalData.length === 0) return;
 
-    const fleetSize = parseInt(document.getElementById('slider-opp-fleet').value) || 450;
-    const adr = parseFloat(document.getElementById('slider-opp-adr').value) || 165;
+    let fleetSize = parseInt(document.getElementById('slider-opp-fleet').value) || 450;
+    let adr = parseFloat(document.getElementById('slider-opp-adr').value) || 165;
+
+    // Use uploaded company fleet if available
+    if (window.companyFleet && window.companyFleet.length > 0) {
+      fleetSize = window.companyFleet.length;
+      const totalDailyFleet = window.companyFleet.reduce((sum, c) => sum + (parseFloat(c.dailyRate) || 150), 0);
+      adr = Math.round(totalDailyFleet / (fleetSize || 1));
+      const slFleet = document.getElementById('slider-opp-fleet');
+      if (slFleet) { slFleet.max = Math.max(fleetSize + 50, parseInt(slFleet.max) || 500); slFleet.value = fleetSize; }
+      const slAdr = document.getElementById('slider-opp-adr');
+      if (slAdr) { slAdr.value = adr; }
+    }
     const targetUtil = parseFloat(document.getElementById('slider-opp-target-util').value) || 85;
 
     document.getElementById('lbl-opp-fleet').innerText = `${fleetSize} سيارة`;
@@ -5850,6 +5999,473 @@
   window.addEventListener('DOMContentLoaded', () => {
     initSupabase();
   });
+
+  // ===================== COMPANY FLEET & DAILY RATES ENGINE =====================
+  window.companyFleet = [];
+  let fleetBranchChartInstance = null;
+  let fleetTopCarsChartInstance = null;
+  let cachedFleetMergedData = [];
+
+  function triggerFleetUpload() {
+    const inp = document.getElementById('fleet-file-input');
+    if (inp) inp.click();
+  }
+
+  function handleFleetFileSelect(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    if (!/\.(xlsx|xls|csv)$/i.test(file.name)) {
+      showToast('يرجى اختيار ملف أكسل (.xlsx/.xls) أو CSV.', 'error');
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = function(evt) {
+      try {
+        const data = evt.target.result;
+        const workbook = XLSX.read(data, { type: 'binary' });
+        const sheetName = workbook.SheetNames[0];
+        const rawJson = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName]);
+        processFleetData(rawJson, file.name);
+      } catch (err) {
+        console.error('Error reading fleet file:', err);
+        showToast('خطأ أثناء قراءة ملف الأسطول: ' + err.message, 'error');
+      }
+    };
+    reader.readAsBinaryString(file);
+    e.target.value = '';
+  }
+
+  function processFleetData(rawJson, sourceName) {
+    if (!rawJson || rawJson.length === 0) {
+      showToast('الملف المرفوع فارغ أو لا يحتوي على بيانات صالحة.', 'error');
+      return;
+    }
+
+    const parsed = [];
+    rawJson.forEach(row => {
+      // Find Plate column
+      let plate = '';
+      let dailyRate = 150;
+      let model = 'سيارة';
+      let year = '';
+      let category = 'اقتصادي';
+      let branch = 'الفرع الرئيسي';
+
+      for (let k of Object.keys(row)) {
+        const key = k.trim().toLowerCase();
+        const val = row[k];
+        if (val === undefined || val === null) continue;
+
+        if (/لوحة|اللوحة|plate|رقم السيارة/.test(key)) {
+          plate = String(val).trim();
+        } else if (/إيجار|ايجار|اليومي|سعر|rate|price|daily/.test(key)) {
+          const num = parseFloat(String(val).replace(/[^\d.-]/g, ''));
+          if (!isNaN(num) && num > 0) dailyRate = num;
+        } else if (/موديل|الموديل|النوع|model|car|vehicle/.test(key)) {
+          model = String(val).trim();
+        } else if (/سنة|صنع|year/.test(key)) {
+          year = String(val).trim();
+        } else if (/فئة|الفئة|category|class|segment/.test(key)) {
+          category = String(val).trim();
+        } else if (/فرع|الفرع|branch/.test(key)) {
+          branch = String(val).trim();
+        }
+      }
+
+      if (plate && plate.length > 1 && plate !== '-') {
+        parsed.push({
+          plate: plate,
+          model: model,
+          year: year,
+          category: category,
+          dailyRate: dailyRate,
+          branch: branch
+        });
+      }
+    });
+
+    if (parsed.length === 0) {
+      showToast('لم يتم العثور على أعمدة لوحات صالحة في الملف.', 'error');
+      return;
+    }
+
+    // Deduplicate by plate
+    const seen = new Set();
+    const uniqueFleet = [];
+    parsed.forEach(item => {
+      if (!seen.has(item.plate)) {
+        seen.add(item.plate);
+        uniqueFleet.push(item);
+      }
+    });
+
+    window.companyFleet = uniqueFleet;
+    try {
+      localStorage.setItem('fa_company_fleet', JSON.stringify(uniqueFleet));
+    } catch (e) {
+      console.warn('LocalStorage save fleet error:', e);
+    }
+
+    updateFleetBadges();
+    showToast(`تم بنجاح رفع أسطول الشركة (${uniqueFleet.length} سيارة مسجلة بالأسعار اليومية)!`, 'success');
+
+    // Re-render views
+    renderFleetView();
+    if (typeof runOpportunityCalculation === 'function') {
+      runOpportunityCalculation();
+    }
+  }
+
+  function initCompanyFleet() {
+    try {
+      const saved = localStorage.getItem('fa_company_fleet');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          window.companyFleet = parsed;
+          updateFleetBadges();
+          return;
+        }
+      }
+    } catch (e) {}
+
+    // Fallback: try fetching sample_company_fleet.xlsx
+    fetch('sample_company_fleet.xlsx')
+      .then(res => {
+        if (res.ok) return res.arrayBuffer();
+        throw new Error('No sample fleet file');
+      })
+      .then(buffer => {
+        const workbook = XLSX.read(buffer, { type: 'array' });
+        const sheetName = workbook.SheetNames[0];
+        const json = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName]);
+        processFleetData(json, 'sample_company_fleet.xlsx');
+      })
+      .catch(err => {
+        console.log('Sample fleet file not loaded via fetch, will load on demand.');
+      });
+  }
+
+  function updateFleetBadges() {
+    const count = (window.companyFleet && window.companyFleet.length) || 0;
+    const badgeSidebar = document.getElementById('badge-fleet-count');
+    if (badgeSidebar) {
+      if (count > 0) {
+        badgeSidebar.textContent = count;
+        badgeSidebar.style.display = 'inline-block';
+      } else {
+        badgeSidebar.style.display = 'none';
+      }
+    }
+
+    const badgeActive = document.getElementById('fleet-badge-text');
+    if (badgeActive) {
+      badgeActive.textContent = count > 0 ? `الأسطول مفعل (${count} سيارة)` : 'لم يُرفع بعد';
+    }
+
+    const btnLabel = document.getElementById('btn-fleet-label');
+    if (btnLabel && count > 0) {
+      btnLabel.textContent = `أسطول الشركة (${count} سيارة)`;
+    }
+  }
+
+  function clearFleetData() {
+    if (!window.companyFleet || window.companyFleet.length === 0) {
+      showToast('لا توجد بيانات أسطول لحذفها.', 'info');
+      return;
+    }
+    if (confirm('هل أنت متأكد من رغبتك في تفريغ بيانات أسطول الشركة وإعادة التعيين؟')) {
+      window.companyFleet = [];
+      try { localStorage.removeItem('fa_company_fleet'); } catch (e) {}
+      updateFleetBadges();
+      renderFleetView();
+      if (typeof runOpportunityCalculation === 'function') runOpportunityCalculation();
+      showToast('تم تفريغ أسطول الشركة بنجاح.', 'info');
+    }
+  }
+
+  function downloadFleetTemplate() {
+    const templateData = [
+      { 'رقم اللوحة': 'ر ن ط 5199', 'الموديل': 'تويوتا يارس', 'سنة الصنع': 2024, 'فئة السيارة': 'اقتصادي', 'الإيجار اليومي': 120, 'الفرع التابع له': 'فرع المطار' },
+      { 'رقم اللوحة': 'ر د ن 4056', 'الموديل': 'هيونداي إلنترا', 'سنة الصنع': 2024, 'فئة السيارة': 'سيدان وسط', 'الإيجار اليومي': 140, 'الفرع التابع له': 'فرع العليا' },
+      { 'رقم اللوحة': 'س ب ن 6910', 'الموديل': 'تويوتا كامري', 'سنة الصنع': 2025, 'فئة السيارة': 'سيدان فاخر', 'الإيجار اليومي': 190, 'الفرع التابع له': 'فرع الروضة' },
+      { 'رقم اللوحة': 'ر ط ر 5039', 'الموديل': 'نيسان صني', 'سنة الصنع': 2023, 'فئة السيارة': 'اقتصادي', 'الإيجار اليومي': 110, 'الفرع التابع له': 'فرع السليمانية' },
+      { 'رقم اللوحة': 'أ ب ج 1111', 'الموديل': 'شفروليه تاهو', 'سنة الصنع': 2024, 'فئة السيارة': 'عائلي فاخر', 'الإيجار اليومي': 550, 'الفرع التابع له': 'فرع الصحافة' }
+    ];
+
+    const ws = XLSX.utils.json_to_sheet(templateData);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Fleet_Template');
+    XLSX.writeFile(wb, 'نموذج_أسطول_سيارات_الشركة_والإيجار_اليومي.xlsx');
+    showToast('تم تحميل نموذج أكسل لأسطول الشركة بنجاح!', 'success');
+  }
+
+  function renderFleetView() {
+    if (!window.companyFleet || window.companyFleet.length === 0) {
+      initCompanyFleet();
+    }
+
+    const fleet = window.companyFleet || [];
+    const ops = window.globalData || [];
+
+    // Calculate collected amount and action presence for each plate today
+    const plateStats = {};
+    ops.forEach(r => {
+      const p = String(r['رقم اللوحة'] || '').trim();
+      if (!p || p === '-' || p.length < 2) return;
+      if (!plateStats[p]) {
+        plateStats[p] = { collected: 0, actions: 0, branch: String(r['اسم الفرع'] || r['الفرع'] || '').trim() };
+      }
+      const inVal = parseFloat(String(r['قبض'] || 0).replace(/[^\d.-]/g, '')) || 0;
+      plateStats[p].collected += inVal;
+      plateStats[p].actions += 1;
+    });
+
+    let totalFleetCount = fleet.length;
+    let targetDailyRev = 0;
+    let actualCollected = 0;
+    let rentedCount = 0;
+    let idleCount = 0;
+    let lostDaily = 0;
+
+    const merged = [];
+
+    fleet.forEach((car, idx) => {
+      const p = car.plate;
+      const rate = parseFloat(car.dailyRate) || 150;
+      targetDailyRev += rate;
+
+      const stats = plateStats[p] || { collected: 0, actions: 0, branch: car.branch };
+      const collected = stats.collected;
+      actualCollected += collected;
+
+      const isRented = collected > 0 || stats.actions > 0;
+      if (isRented) {
+        rentedCount++;
+      } else {
+        idleCount++;
+        lostDaily += rate;
+      }
+
+      const achievementPct = rate > 0 ? (collected / rate * 100) : 0;
+      const variance = collected - rate;
+
+      let assessment = '';
+      if (!isRented) {
+        assessment = '<span class="status-badge" style="background:#fef2f2;color:#dc2626;border:1px solid #fecaca;"><i class="fa-solid fa-triangle-exclamation"></i> متوقفة (فاقد ' + rate + ' ر.س)</span>';
+      } else if (achievementPct >= 100) {
+        assessment = '<span class="status-badge" style="background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;"><i class="fa-solid fa-check-double"></i> حققت المستهدف وزيادة</span>';
+      } else {
+        assessment = '<span class="status-badge" style="background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;"><i class="fa-solid fa-clock"></i> نشطة جزئياً (' + achievementPct.toFixed(0) + '%)</span>';
+      }
+
+      merged.push({
+        idx: idx + 1,
+        plate: p,
+        model: car.model || 'سيارة',
+        year: car.year || '',
+        category: car.category || 'اقتصادي',
+        branch: car.branch || stats.branch || 'الفرع الرئيسي',
+        dailyRate: rate,
+        isRented: isRented,
+        collected: collected,
+        achievementPct: achievementPct,
+        variance: variance,
+        assessment: assessment
+      });
+    });
+
+    cachedFleetMergedData = merged;
+
+    const utilRate = totalFleetCount > 0 ? (rentedCount / totalFleetCount * 100) : 0;
+    const realizationPct = targetDailyRev > 0 ? (actualCollected / targetDailyRev * 100) : 0;
+    const lostMonthly = lostDaily * 30;
+
+    // Update KPI UI
+    document.getElementById('flt-total-count').textContent = `${totalFleetCount} سيارة`;
+    document.getElementById('flt-target-daily').textContent = `${targetDailyRev.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ر.س إيجار يومي مستهدف`;
+
+    document.getElementById('flt-rented-count').textContent = `${rentedCount} سيارة`;
+    document.getElementById('flt-utilization-pct').innerHTML = `<i class="fa-solid fa-arrow-trend-up"></i> ${utilRate.toFixed(1)}% نسبة تشغيل الأسطول`;
+
+    document.getElementById('flt-idle-count').textContent = `${idleCount} سيارة`;
+    document.getElementById('flt-daily-loss').innerHTML = `<i class="fa-solid fa-arrow-down"></i> ${lostDaily.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ر.س فاقد يومي`;
+    document.getElementById('flt-monthly-loss').textContent = `تكلفة الفرصة البديلة شهرياً: ${lostMonthly.toLocaleString('en-US', { maximumFractionDigits: 0 })} ر.س`;
+
+    document.getElementById('flt-realization-pct').textContent = `${realizationPct.toFixed(1)}%`;
+    document.getElementById('flt-collected-vs-target').textContent = `الفعلي: ${actualCollected.toLocaleString('en-US', { maximumFractionDigits: 0 })} ر.س`;
+
+    // Populate branch filter options
+    const branchSet = new Set();
+    merged.forEach(c => branchSet.add(c.branch));
+    const branchFilter = document.getElementById('flt-branch-filter');
+    if (branchFilter) {
+      const currentVal = branchFilter.value;
+      branchFilter.innerHTML = '<option value="all">كل الفروع</option>';
+      Array.from(branchSet).sort().forEach(b => {
+        const opt = document.createElement('option');
+        opt.value = b;
+        opt.textContent = b;
+        branchFilter.appendChild(opt);
+      });
+      branchFilter.value = currentVal || 'all';
+    }
+
+    renderFleetCharts(merged);
+    applyFleetTableFilters();
+  }
+
+  function renderFleetCharts(merged) {
+    // 1. Branch Chart: Rented vs Idle per branch
+    const branchAgg = {};
+    merged.forEach(c => {
+      const b = c.branch || 'عام';
+      if (!branchAgg[b]) branchAgg[b] = { rented: 0, idle: 0 };
+      if (c.isRented) branchAgg[b].rented++;
+      else branchAgg[b].idle++;
+    });
+
+    const branches = Object.keys(branchAgg);
+    const rentedData = branches.map(b => branchAgg[b].rented);
+    const idleData = branches.map(b => branchAgg[b].idle);
+
+    const ctxB = document.getElementById('fleetBranchChart').getContext('2d');
+    if (fleetBranchChartInstance) fleetBranchChartInstance.destroy();
+    fleetBranchChartInstance = new Chart(ctxB, {
+      type: 'bar',
+      data: {
+        labels: branches,
+        datasets: [
+          { label: 'مؤجرة نشطة', data: rentedData, backgroundColor: '#10b981', borderRadius: 6 },
+          { label: 'متوقفة شاغرة', data: idleData, backgroundColor: '#ef4444', borderRadius: 6 }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          x: { stacked: true, grid: { display: false } },
+          y: { stacked: true, grid: { color: '#f1f5f9' }, ticks: { stepSize: 1 } }
+        },
+        plugins: {
+          legend: { position: 'top', rtl: true }
+        }
+      }
+    });
+
+    // 2. Top Cars Comparison Chart
+    const topCars = [...merged].sort((a,b) => b.collected - a.collected).slice(0, 10);
+    const labels = topCars.map(c => c.plate);
+    const actuals = topCars.map(c => c.collected);
+    const targets = topCars.map(c => c.dailyRate);
+
+    const ctxT = document.getElementById('fleetTopCarsChart').getContext('2d');
+    if (fleetTopCarsChartInstance) fleetTopCarsChartInstance.destroy();
+    fleetTopCarsChartInstance = new Chart(ctxT, {
+      type: 'bar',
+      data: {
+        labels: labels,
+        datasets: [
+          { label: 'المحصل الفعلي (ر.س)', data: actuals, backgroundColor: '#0284c7', borderRadius: 6 },
+          { label: 'الإيجار المستهدف (ر.س)', data: targets, backgroundColor: '#cbd5e1', borderRadius: 6 }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          x: { grid: { display: false } },
+          y: { grid: { color: '#f1f5f9' } }
+        },
+        plugins: {
+          legend: { position: 'top', rtl: true }
+        }
+      }
+    });
+  }
+
+  function applyFleetTableFilters() {
+    const search = (document.getElementById('flt-table-search').value || '').toLowerCase().trim();
+    const statusF = document.getElementById('flt-status-filter').value;
+    const branchF = document.getElementById('flt-branch-filter').value;
+
+    const tbody = document.getElementById('fleet-table-tbody');
+    if (!tbody) return;
+    tbody.innerHTML = '';
+
+    const filtered = cachedFleetMergedData.filter(c => {
+      if (statusF === 'rented' && !c.isRented) return false;
+      if (statusF === 'idle' && c.isRented) return false;
+      if (branchF !== 'all' && c.branch !== branchF) return false;
+      if (search) {
+        const text = `${c.plate} ${c.model} ${c.branch} ${c.category}`.toLowerCase();
+        if (!text.includes(search)) return false;
+      }
+      return true;
+    });
+
+    if (filtered.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="11" style="text-align:center; padding: 24px; color:#94a3b8;"><i class="fa-solid fa-car-side" style="font-size:2rem; margin-bottom:8px; display:block;"></i>لا توجد سيارات مطابقة لشروط البحث</td></tr>';
+      return;
+    }
+
+    filtered.forEach(c => {
+      const tr = document.createElement('tr');
+      tr.style.borderBottom = '1px solid #f1f5f9';
+      tr.style.background = c.isRented ? 'transparent' : '#fff7ed';
+
+      const statusHtml = c.isRented 
+        ? '<span style="background:#ecfdf5;color:#047857;padding:3px 8px;border-radius:12px;font-weight:700;font-size:0.75rem;"><i class="fa-solid fa-check"></i> مؤجرة</span>'
+        : '<span style="background:#fef2f2;color:#dc2626;padding:3px 8px;border-radius:12px;font-weight:700;font-size:0.75rem;"><i class="fa-solid fa-xmark"></i> متوقفة</span>';
+
+      const varColor = c.variance >= 0 ? '#10b981' : '#ef4444';
+      const varSign = c.variance >= 0 ? '+' : '';
+
+      tr.innerHTML = `
+        <td style="padding: 10px; font-weight: 700; color: #64748b;">${c.idx}</td>
+        <td style="padding: 10px; font-weight: 800; color: #0284c7;">${c.plate}</td>
+        <td style="padding: 10px; font-weight: 600;">${c.model} ${c.year}</td>
+        <td style="padding: 10px;"><span style="background:#f1f5f9;padding:2px 8px;border-radius:6px;font-size:0.75rem;">${c.category}</span></td>
+        <td style="padding: 10px; color: #475569;">${c.branch}</td>
+        <td style="padding: 10px; font-weight: 700; color: #0f172a;">${c.dailyRate.toLocaleString('en-US', { minimumFractionDigits: 2 })} ر.س</td>
+        <td style="padding: 10px;">${statusHtml}</td>
+        <td style="padding: 10px; font-weight: 700; color: #047857;">${c.collected.toLocaleString('en-US', { minimumFractionDigits: 2 })} ر.س</td>
+        <td style="padding: 10px; font-weight: 700;">${c.achievementPct.toFixed(1)}%</td>
+        <td style="padding: 10px; font-weight: 700; color: ${varColor}; direction: ltr; text-align: right;">${varSign}${c.variance.toLocaleString('en-US', { minimumFractionDigits: 2 })} ر.س</td>
+        <td style="padding: 10px;">${c.assessment}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function exportFleetPerformanceToExcel() {
+    if (!cachedFleetMergedData || cachedFleetMergedData.length === 0) {
+      showToast('لا توجد بيانات أسطول لتصديرها.', 'error');
+      return;
+    }
+
+    const exportRows = cachedFleetMergedData.map(c => ({
+      'رقم اللوحة': c.plate,
+      'الموديل': c.model,
+      'سنة الصنع': c.year,
+      'الفئة': c.category,
+      'الفرع التابع له': c.branch,
+      'الإيجار اليومي المستهدف (ر.س)': c.dailyRate,
+      'الحالة اليوم': c.isRented ? 'مؤجرة نشطة' : 'متوقفة شاغرة',
+      'المحصل الفعلي اليوم (ر.س)': c.collected,
+      'نسبة الإنجاز %': c.achievementPct.toFixed(1) + '%',
+      'الفارق عن المستهدف (ر.س)': c.variance
+    }));
+
+    const ws = XLSX.utils.json_to_sheet(exportRows);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Fleet_Performance');
+    XLSX.writeFile(wb, 'تقرير_أداء_أسطول_الشركة_والإيجار_اليومي.xlsx');
+    showToast('تم تصدير تقرير أداء أسطول الشركة بنجاح!', 'success');
+  }
+
+
 </script>
 
 <!-- Supabase Configuration Modal -->

@@ -276,3 +276,122 @@ def calculate_rental_kpis(df: pd.DataFrame) -> Dict[str, Any]:
         "tx_count": len(df),
         "cars_count": unique_cars
     }
+
+def load_company_fleet(file_obj_or_path) -> pd.DataFrame:
+    """
+    قراءة ملف أسطول سيارات الشركة والأسعار اليومية (.xlsx, .xls, .csv).
+    يتعرف تلقائياً على أعمدة: رقم اللوحة، الإيجار اليومي، الموديل، الفرع، الفئة، سنة الصنع.
+    """
+    raw_df = load_any_sheet(file_obj_or_path)
+    if raw_df.empty:
+        return pd.DataFrame()
+
+    fleet_df = raw_df.copy()
+    fleet_df.columns = [str(c).strip() for c in fleet_df.columns]
+
+    # مطابقة عمود رقم اللوحة
+    plate_col = next((c for c in fleet_df.columns if any(k in c for k in ["لوحة", "اللوحة", "Plate", "رقم السيارة"])), None)
+    if not plate_col:
+        # البحث عن أول عمود يحتوي على نصوص قصيرة
+        plate_col = fleet_df.columns[0]
+    fleet_df["Plate"] = fleet_df[plate_col].astype(str).str.strip()
+
+    # مطابقة عمود الإيجار اليومي
+    rate_col = next((c for c in fleet_df.columns if any(k in c for k in ["إيجار", "ايجار", "اليومي", "السعر", "Rate", "Price", "Daily"])), None)
+    if rate_col:
+        fleet_df["Daily_Rate"] = pd.to_numeric(
+            fleet_df[rate_col].astype(str).str.replace(r"[^\d.-]", "", regex=True),
+            errors="coerce"
+        ).fillna(150.0)
+    else:
+        fleet_df["Daily_Rate"] = 150.0
+
+    # مطابقة الموديل / نوع السيارة
+    model_col = next((c for c in fleet_df.columns if any(k in c for k in ["موديل", "الموديل", "السيارة", "النوع", "Model", "Car", "Vehicle"])), None)
+    fleet_df["Model"] = fleet_df[model_col].fillna("سيارة").astype(str).str.strip() if model_col else "سيارة"
+
+    # مطابقة سنة الصنع
+    year_col = next((c for c in fleet_df.columns if any(k in c for k in ["سنة", "صنع", "Year"])), None)
+    fleet_df["Year"] = fleet_df[year_col].fillna("").astype(str).str.strip() if year_col else ""
+
+    # مطابقة الفئة
+    cat_col = next((c for c in fleet_df.columns if any(k in c for k in ["فئة", "الفئة", "Category", "Class", "Segment"])), None)
+    fleet_df["Category"] = fleet_df[cat_col].fillna("اقتصادي").astype(str).str.strip() if cat_col else "اقتصادي"
+
+    # مطابقة الفرع التابع له
+    branch_col = next((c for c in fleet_df.columns if any(k in c for k in ["فرع", "الفرع", "Branch"])), None)
+    fleet_df["Branch"] = fleet_df[branch_col].fillna("عام").astype(str).str.strip() if branch_col else "الفرع الرئيسي"
+
+    # تصفية السجلات الفارغة
+    fleet_df = fleet_df[fleet_df["Plate"].str.len() > 1].copy()
+    fleet_df = fleet_df.drop_duplicates(subset=["Plate"])
+
+    return fleet_df[["Plate", "Model", "Year", "Category", "Daily_Rate", "Branch"]]
+
+def analyze_fleet_performance(fleet_df: pd.DataFrame, ops_df: pd.DataFrame) -> Tuple[Dict[str, Any], pd.DataFrame]:
+    """
+    تحليل أداء أسطول الشركة ومطابقة الحركات اليومية مع الإيجار اليومي المستهدف.
+    يحسب:
+    - الأسطول الكلي، المؤجر، المتوقف (Idle).
+    - نسبة التشغيل (Utilization Rate %).
+    - الإيجار اليومي المستهدف للأسطول vs المحصل الفعلي.
+    - الفاقد المالي اليومي والشهري بسبب السيارات المتوقفة (Opportunity Loss).
+    - تقرير تفصيلي لكل سيارة بالأسطول.
+    """
+    if fleet_df.empty:
+        return {}, pd.DataFrame()
+
+    # استخراج التحصيل الفعلي لكل سيارة من شيت العمليات
+    if not ops_df.empty and "Plate" in ops_df.columns and "قبض" in ops_df.columns:
+        car_rev = ops_df[(ops_df["Plate"] != "-") & (ops_df["قبض"] > 0)].groupby("Plate")["قبض"].sum().reset_index()
+        car_rev.rename(columns={"قبض": "Collected_Today"}, inplace=True)
+    else:
+        car_rev = pd.DataFrame(columns=["Plate", "Collected_Today"])
+
+    # دمج الأسطول مع التحصيل الفعلي
+    merged = pd.merge(fleet_df, car_rev, on="Plate", how="left")
+    merged["Collected_Today"] = merged["Collected_Today"].fillna(0.0)
+
+    # تحديد حالة السيارة اليوم
+    merged["Is_Rented"] = merged["Collected_Today"] > 0
+    merged["Status"] = np.where(merged["Is_Rented"], "مؤجرة (نشطة)", "متوقفة (شاغرة)")
+
+    # نسبة إنجاز الإيجار اليومي المستهدف
+    merged["Achievement_Pct"] = np.where(
+        merged["Daily_Rate"] > 0,
+        (merged["Collected_Today"] / merged["Daily_Rate"] * 100).round(1),
+        0.0
+    )
+
+    # الفارق المالي عن المستهدف اليومي
+    merged["Variance"] = merged["Collected_Today"] - merged["Daily_Rate"]
+
+    # حساب المؤشرات الكلية
+    total_fleet = len(merged)
+    rented_count = int(merged["Is_Rented"].sum())
+    idle_count = total_fleet - rented_count
+    utilization_rate = (rented_count / total_fleet * 100) if total_fleet > 0 else 0.0
+
+    target_daily_revenue = float(merged["Daily_Rate"].sum())
+    actual_daily_revenue = float(merged["Collected_Today"].sum())
+
+    # الفاقد اليومي هو مجموع الإيجار اليومي للسيارات المتوقفة
+    lost_daily_revenue = float(merged[~merged["Is_Rented"]]["Daily_Rate"].sum())
+    lost_monthly_revenue = lost_daily_revenue * 30.0
+
+    target_achievement_pct = (actual_daily_revenue / target_daily_revenue * 100) if target_daily_revenue > 0 else 0.0
+
+    kpis = {
+        "total_fleet": total_fleet,
+        "rented_count": rented_count,
+        "idle_count": idle_count,
+        "utilization_rate": utilization_rate,
+        "target_daily_revenue": target_daily_revenue,
+        "actual_daily_revenue": actual_daily_revenue,
+        "lost_daily_revenue": lost_daily_revenue,
+        "lost_monthly_revenue": lost_monthly_revenue,
+        "target_achievement_pct": target_achievement_pct
+    }
+
+    return kpis, merged
+

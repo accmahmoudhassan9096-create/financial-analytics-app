@@ -9,7 +9,9 @@ from data_processor import (
     load_any_sheet,
     is_rental_operations_sheet,
     process_rental_sheet,
-    calculate_rental_kpis
+    calculate_rental_kpis,
+    load_company_fleet,
+    analyze_fleet_performance
 )
 
 # إعداد الصفحة
@@ -115,6 +117,32 @@ with st.sidebar:
     if st.session_state.get("load_real_sample", False) and uploaded_file is None:
         use_sample = True
 
+    # خيار رفع أسطول سيارات الشركة والأسعار اليومية
+    st.markdown("---")
+    st.subheader("🚗 أسطول سيارات الشركة والأسعار")
+    sample_fleet_path = os.path.join(os.path.dirname(__file__) or ".", "sample_company_fleet.xlsx")
+    uploaded_fleet = st.file_uploader(
+        "ارفع أسطول الشركة مع الإيجار اليومي (Excel / CSV):",
+        type=["xlsx", "xls", "csv"],
+        help="ارفع ملف يحتوي على رقم اللوحة، الموديل، والإيجار اليومي للربط مع تقارير التشغيل اليومية."
+    )
+    if uploaded_fleet is None and os.path.exists(sample_fleet_path):
+        if st.button("🚗 تفعيل أسطول الشركة التجريبي (50 سيارة)", use_container_width=True):
+            st.session_state["use_sample_fleet"] = True
+
+    # تحميل أسطول الشركة إن وجد
+    fleet_df = None
+    if uploaded_fleet is not None:
+        st.session_state["use_sample_fleet"] = False
+        try:
+            fleet_df = load_company_fleet(uploaded_fleet)
+            st.success(f"تم تحميل أسطول الشركة ({len(fleet_df)} سيارة مسجلة بالأسعار)")
+        except Exception as err:
+            st.error(f"خطأ في قراءة ملف الأسطول: {err}")
+    elif st.session_state.get("use_sample_fleet", False) and os.path.exists(sample_fleet_path):
+        fleet_df = load_company_fleet(sample_fleet_path)
+        st.info(f"تم تفعيل الأسطول التجريبي ({len(fleet_df)} سيارة)")
+
 # تحميل البيانات
 df_raw = None
 if uploaded_file is not None:
@@ -171,13 +199,14 @@ filtered_df = df[
 kpis = calculate_rental_kpis(filtered_df)
 
 # تبويبات التحليل والقرار المالي
-tab1, tab2, tab3, tab4, tab5, tab6, tab7 = st.tabs([
+tab1, tab2, tab3, tab4, tab5, tab6, tab7, tab8 = st.tabs([
     "📈 لوحة القرار المالي اليومي",
     "🏢 تقرير مقارنة الفروع",
     "🔄 مصادر الإيرادات والأنشطة",
     "⚠️ تدقيق الخصومات والفاقد المالي",
     "💵 حركة الصناديق وتسليم المشرفين",
     "👥 إنتاجية الموظفين والسيارات",
+    "🚗 أسطول الشركة ومعدلات التشغيل اليومي",
     "📑 مستكشف السجلات والتصدير"
 ])
 
@@ -550,8 +579,126 @@ with tab6:
             hide_index=True
         )
 
-# ----------------- التبويب 7: مستكشف السجلات والتصدير -----------------
+# ----------------- التبويب 7: أسطول الشركة ومعدلات التشغيل اليومي -----------------
 with tab7:
+    st.subheader("🚗 إدارة وتحليل أسطول سيارات الشركة والإيجار اليومي")
+
+    if fleet_df is None or fleet_df.empty:
+        st.info("💡 لم يتم رفع أسطول سيارات الشركة بعد. يمكنك رفع ملف أسطولك من الشريط الجانبي أو تجربة النموذج التجريبي.")
+        col_f_demo, _ = st.columns([1, 3])
+        with col_f_demo:
+            if st.button("📥 تفعيل الأسطول التجريبي (50 سيارة) الآن", type="primary"):
+                st.session_state["use_sample_fleet"] = True
+                st.rerun()
+    else:
+        fleet_kpis, fleet_report_df = analyze_fleet_performance(fleet_df, filtered_df)
+
+        # بطاقات المؤشرات للأسطول
+        f1, f2, f3, f4 = st.columns(4)
+        with f1:
+            st.metric(
+                label="إجمالي أسطول الشركة",
+                value=f"{fleet_kpis['total_fleet']} سيارة",
+                delta=f"{fleet_kpis['target_daily_revenue']:,.2f} ر.س إيجار يومي مستهدف"
+            )
+        with f2:
+            st.metric(
+                label="السيارات المؤجرة اليوم",
+                value=f"{fleet_kpis['rented_count']} سيارة",
+                delta=f"{fleet_kpis['utilization_rate']:.1f}% نسبة التشغيل"
+            )
+        with f3:
+            st.metric(
+                label="السيارات المتوقفة (Idle Fleet)",
+                value=f"{fleet_kpis['idle_count']} سيارة",
+                delta=f"{fleet_kpis['lost_daily_revenue']:,.2f} ر.س فاقد يومي",
+                delta_color="inverse"
+            )
+        with f4:
+            st.metric(
+                label="تحقيق الإيجار اليومي المستهدف",
+                value=f"{fleet_kpis['target_achievement_pct']:.1f}%",
+                delta=f"الفعلي: {fleet_kpis['actual_daily_revenue']:,.2f} ر.س"
+            )
+
+        st.markdown("---")
+
+        col_fc1, col_fc2 = st.columns(2)
+        with col_fc1:
+            st.markdown("##### 📊 نسبة التشغيل والتوقف للأسطول")
+            fig_util = px.pie(
+                values=[fleet_kpis['rented_count'], fleet_kpis['idle_count']],
+                names=["مؤجرة نشطة", "متوقفة شاغرة"],
+                color_discrete_sequence=["#10b981", "#ef4444"],
+                hole=0.45
+            )
+            st.plotly_chart(fig_util, use_container_width=True)
+
+        with col_fc2:
+            st.markdown("##### 🏢 توزيع سيارات الأسطول ومعدل التشغيل حسب الفروع")
+            branch_fleet_agg = fleet_report_df.groupby(["Branch", "Status"]).size().reset_index(name="Count")
+            fig_br_fleet = px.bar(
+                branch_fleet_agg,
+                x="Branch",
+                y="Count",
+                color="Status",
+                color_discrete_map={"مؤجرة (نشطة)": "#10b981", "متوقفة (شاغرة)": "#ef4444"},
+                barmode="group",
+                labels={"Count": "عدد السيارات", "Branch": "الفرع", "Status": "الحالة"}
+            )
+            st.plotly_chart(fig_br_fleet, use_container_width=True)
+
+        st.markdown("---")
+        st.markdown("##### 📋 كشف أداء أسطول الشركة ومطابقة الإيجار اليومي")
+
+        # فلاتر داخل التبويب
+        f_sub1, f_sub2, f_sub3 = st.columns([2, 2, 2])
+        with f_sub1:
+            status_filter = st.selectbox("حالة التشغيل:", ["الكل", "مؤجرة (نشطة)", "متوقفة (شاغرة)"])
+        with f_sub2:
+            all_fleet_branches = ["الكل"] + sorted(fleet_report_df["Branch"].unique().tolist())
+            branch_sub_filter = st.selectbox("فرع السيارة:", all_fleet_branches)
+        with f_sub3:
+            search_query = st.text_input("بحث برقم اللوحة أو الموديل:", "")
+
+        view_df = fleet_report_df.copy()
+        if status_filter != "الكل":
+            view_df = view_df[view_df["Status"] == status_filter]
+        if branch_sub_filter != "الكل":
+            view_df = view_df[view_df["Branch"] == branch_sub_filter]
+        if search_query:
+            view_df = view_df[
+                view_df["Plate"].str.contains(search_query, case=False, na=False) |
+                view_df["Model"].str.contains(search_query, case=False, na=False)
+            ]
+
+        st.dataframe(
+            view_df[[
+                "Plate", "Model", "Year", "Category", "Branch",
+                "Daily_Rate", "Status", "Collected_Today", "Achievement_Pct", "Variance"
+            ]].rename(columns={
+                "Plate": "رقم اللوحة",
+                "Model": "الموديل",
+                "Year": "سنة الصنع",
+                "Category": "الفئة",
+                "Branch": "الفرع",
+                "Daily_Rate": "الإيجار اليومي المستهدف (ر.س)",
+                "Status": "الحالة اليوم",
+                "Collected_Today": "التحصيل الفعلي اليوم (ر.س)",
+                "Achievement_Pct": "نسبة الإنجاز %",
+                "Variance": "الفارق (ر.س)"
+            }).style.format({
+                "الإيجار اليومي المستهدف (ر.س)": "{:,.2f}",
+                "التحصيل الفعلي اليوم (ر.س)": "{:,.2f}",
+                "نسبة الإنجاز %": "{:.1f}%",
+                "الفارق (ر.س)": "{:,.2f}"
+            }),
+            use_container_width=True,
+            hide_index=True
+        )
+
+# ----------------- التبويب 8: مستكشف السجلات والتصدير -----------------
+with tab8:
     st.subheader("📑 جدول الحركات المالية وتصدير التقارير التنفيذية")
     
     col_exp_btn, _ = st.columns([1, 4])
