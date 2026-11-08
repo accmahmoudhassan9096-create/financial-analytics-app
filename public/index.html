@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -878,7 +878,7 @@
       display: none;
     }
 
-    /* ============ COMPACT · MODERN · RESPONSIVE · DARK (v3.2.4) ============ */
+    /* ============ COMPACT · MODERN · RESPONSIVE · DARK (v4.0.0) ============ */
     html { scroll-behavior: smooth; }
     body { font-size: 13.5px; line-height: 1.45; }
     .sidebar { width: 210px; }
@@ -1029,7 +1029,7 @@
       .hero-text p { font-size: 0.72rem; }
       th, td { font-size: 0.7rem; padding: 6px 6px; }
     }
-    /* Toast (v3.2.4) */
+    /* Toast (v4.0.0) */
     #toast-wrap { position: fixed; bottom: 16px; left: 16px; z-index: 1200; display: flex; flex-direction: column; gap: 8px; max-width: min(92vw, 340px); }
     .toast { display: flex; gap: 8px; align-items: flex-start; background: #0f172a; color: #e2e8f0; border: 1px solid #263554; border-radius: 10px; padding: 9px 11px; font-size: 0.78rem; line-height: 1.45; box-shadow: 0 8px 24px rgba(0,0,0,0.28); transform: translateY(8px); opacity: 0; transition: all 0.22s ease; }
     .toast.show { transform: none; opacity: 1; }
@@ -1037,12 +1037,12 @@
     .toast.error { border-color: #7f1d1d; background: #2a0e0e; }
     .toast.info { border-color: #1e3a5f; background: #0b1e3a; }
     .toast i:first-child { margin-top: 1px; font-size: 0.85rem; }
-    /* Drag & Drop overlay (v3.2.4) */
+    /* Drag & Drop overlay (v4.0.0) */
     #drop-overlay { display: none; position: fixed; inset: 0; background: rgba(9,25,49,0.72); backdrop-filter: blur(3px); z-index: 1100; align-items: center; justify-content: center; }
     #drop-overlay.show { display: flex; }
     #drop-overlay .drop-box { border: 2px dashed #38bdf8; border-radius: 16px; padding: 28px 34px; color: #e0f2fe; text-align: center; background: rgba(2,132,199,0.12); }
   
-    /* Executive Dashboard Power Styles (v3.2.4) */
+    /* Executive Dashboard Power Styles (v4.0.0) */
     .pulse-ticker-bar {
       display: flex;
       align-items: center;
@@ -1120,7 +1120,7 @@
     }
 
 
-    /* Universal Global Filter Bar (v3.2.4) */
+    /* Universal Global Filter Bar (v4.0.0) */
     .global-filter-bar {
       display: flex;
       align-items: center;
@@ -1227,6 +1227,36 @@
       color: #b45309;
     }
 
+    /* ======= تقارير مودرن v4.0: الجاهزية + حركة التشغيل — ألوان زاهية عصرية ======= */
+    .fmr-wrap { background: linear-gradient(180deg,#ffffff 0%,#f8fbff 100%); border:1px solid #dbe7f5; border-radius:24px; padding:20px 20px 18px; box-shadow:0 16px 40px rgba(2,132,199,.10),0 4px 14px rgba(15,23,42,.06); position:relative; overflow:hidden; }
+    .fmr-wrap::before { content:''; position:absolute; top:0; right:0; left:0; height:6px; background:linear-gradient(90deg,#0284c7,#10b981,#f59e0b,#ec4899,#8b5cf6); }
+    .fmr-head { background:linear-gradient(135deg,#0f2a4d 0%,#0e4a7a 55%,#0f766e 100%); margin:-6px -6px 16px; padding:16px 18px; border-radius:18px 18px 0 0; display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; color:#fff; box-shadow:0 10px 26px rgba(2,132,199,.18); }
+    .fmr-title { display:flex; align-items:center; gap:12px; }
+    .fmr-icon { width:58px; height:58px; border-radius:18px; display:flex; align-items:center; justify-content:center; color:#fff; font-size:1.45rem; box-shadow:0 10px 24px rgba(0,0,0,.28); border:2px solid rgba(255,255,255,.35); backdrop-filter:blur(6px); }
+    .fmr-icon.ready { background: linear-gradient(135deg,#0284c7 0%,#06b6d4 60%,#10b981 100%); }
+    .fmr-icon.move { background: linear-gradient(135deg,#7c3aed 0%,#ec4899 55%,#f59e0b 100%); }
+    .fmr-icon.idle { background: linear-gradient(135deg,#ef4444 0%,#f97316 60%,#facc15 100%); }
+    .fmr-h-title { font-size:1.3rem; font-weight:900; color:#ffffff; line-height:1.25; }
+    .fmr-h-desc { font-size:.82rem; color:#cfeaff; font-weight:600; margin-top:2px; }
+    .fmr-grid-6 { display:grid; grid-template-columns:repeat(6,1fr); gap:14px; }
+    .fmr-grid-4 { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; }
+    @media(max-width:1200px){ .fmr-grid-6{grid-template-columns:repeat(3,1fr);} .fmr-grid-4{grid-template-columns:repeat(2,1fr);} }
+    @media(max-width:640px){ .fmr-grid-6,.fmr-grid-4{grid-template-columns:repeat(2,1fr);} }
+    .fmr-card { position:relative; background:#fff; border:1.5px solid #eef2f7; border-radius:20px; padding:18px 15px 15px; overflow:hidden; box-shadow:0 8px 22px rgba(15,23,42,.07); transition:.28s; }
+    .fmr-card:hover { transform:translateY(-5px) scale(1.01); box-shadow:0 18px 38px rgba(15,23,42,.13); border-color:var(--fmr-c,#06b6d4); }
+    .fmr-card::before { content:''; position:absolute; top:0; right:0; left:0; height:6px; background:linear-gradient(90deg,var(--fmr-c,#06b6d4),var(--fmr-c2,#0284c7)); }
+    .fmr-card::after { content:''; position:absolute; left:-28px; top:-28px; width:88px; height:88px; border-radius:50%; background:var(--fmr-bg,#ecfeff); opacity:.55; pointer-events:none; }
+    .fmr-card-top { display:flex; align-items:flex-start; justify-content:space-between; gap:8px; margin-bottom:10px; position:relative; z-index:1; }
+    .fmr-lab { font-size:.85rem; font-weight:800; color:#334155; line-height:1.4; max-width:70%; }
+    .fmr-ico { width:50px; height:50px; border-radius:16px; display:flex; align-items:center; justify-content:center; font-size:1.25rem; color:#fff; flex-shrink:0; box-shadow:0 10px 22px rgba(0,0,0,.18); background:linear-gradient(135deg,var(--fmr-c,#06b6d4),var(--fmr-c2,#0284c7)); position:relative; z-index:1; }
+    .fmr-val { font-size:1.85rem; font-weight:900; color:#0f172a; line-height:1.1; position:relative; z-index:1; }
+    .fmr-sub { font-size:.82rem; font-weight:800; color:var(--fmr-c,#06b6d4); margin-top:5px; position:relative; z-index:1; }
+    .fmr-bar { height:9px; background:#eef2f7; border-radius:999px; overflow:hidden; margin-top:12px; position:relative; z-index:1; border:1px solid #e2e8f0; }
+    .fmr-fill { height:100%; border-radius:999px; background:linear-gradient(90deg,var(--fmr-c,#06b6d4),var(--fmr-c2,#0284c7)); transition:width .8s cubic-bezier(.22,.61,.36,1); box-shadow:inset 0 2px 3px rgba(255,255,255,.35); }
+    .fmr-link { display:inline-flex; align-items:center; gap:4px; font-size:.78rem; font-weight:800; color:#0284c7; margin-top:10px; cursor:pointer; position:relative; z-index:1; background:#e0f2fe; padding:5px 10px; border-radius:999px; }
+    .fmr-link:hover { background:#0284c7; color:#fff; }
+    .fmr-tag { font-size:.78rem; font-weight:800; padding:8px 14px; border-radius:999px; background:rgba(255,255,255,.16); color:#fff; border:1px solid rgba(255,255,255,.28); backdrop-filter:blur(6px); }
+
 </style>
 
 </head>
@@ -1269,7 +1299,7 @@
     <div class="sidebar-footer">
       <a class="sidebar-item" onclick="triggerFileUpload()"><i class="fa-solid fa-cloud-arrow-up"></i><span>رفع شيت جديد</span></a>
       <a class="sidebar-item" style="color: #f87171;"><i class="fa-solid fa-arrow-right-from-bracket"></i><span>تسجيل الخروج</span></a>
-      <div class="version-row"><span>الإصدار</span><b id="app-version-sidebar">v3.2.4</b><span>Nov 2026</span></div>
+      <div class="version-row"><span>الإصدار</span><b id="app-version-sidebar">v4.0.0</b><span>Nov 2026</span></div>
     </div>
   </aside>
 
@@ -1327,7 +1357,7 @@
     <!-- Hero Panoramic Banner -->
     <section class="hero-banner">
       <div class="hero-text">
-        <h1><span id="hero-title">لوحة المؤشرات والقرارات المالية</span><span class="version-badge" id="app-version-hero">v3.2.4</span></h1>
+        <h1><span id="hero-title">لوحة المؤشرات والقرارات المالية</span><span class="version-badge" id="app-version-hero">v4.0.0</span></h1>
         <p id="hero-subtitle">تحليل فوري لكافة حركات الصناديق، تحصيلات الفروع، والتدفقات النقدية اليومية</p>
       </div>
       <div class="hero-controls">
@@ -2762,6 +2792,126 @@
           <div id="flt-status-summary-chips" style="display: flex; gap: 6px; flex-wrap: wrap;"></div>
         </div>
 
+        <!-- ===== تقرير جاهزية السيارات (مودرن) ===== -->
+        <div class="fmr-wrap">
+          <div class="fmr-head">
+            <div class="fmr-title">
+              <div class="fmr-icon ready"><i class="fa-solid fa-car-side"></i></div>
+              <div>
+                <div class="fmr-h-title">تقرير جاهزية السيارات 🚗</div>
+                <div class="fmr-h-desc">إجمالي الأسطول • جاهزة للتأجير (= متاحة للإيجار في تقرير حركة التشغيل) • التجديدات (فحص / رخصة / تأمين / تشغيل) — شامل فرع 0 والإدارة الرئيسية</div>
+              </div>
+            </div>
+            <span class="fmr-tag" style="--fmr-c:#0284c7; --fmr-bg:#e0f2fe;">على مستوى الشركة كلها</span>
+          </div>
+          <div class="fmr-grid-6">
+            <div class="fmr-card" style="--fmr-c:#0284c7; --fmr-c2:#06b6d4; --fmr-bg:#e0f2fe;">
+              <div class="fmr-card-top"><div class="fmr-lab">إجمالي الأسطول</div><div class="fmr-ico"><i class="fa-solid fa-car"></i></div></div>
+              <div class="fmr-val" id="fmr-total">0</div>
+              <div class="fmr-sub">كل السيارات المسجلة</div>
+              <div class="fmr-link">عرض التفاصيل ←</div>
+            </div>
+            <div class="fmr-card" style="--fmr-c:#10b981; --fmr-c2:#059669; --fmr-bg:#dcfce7;">
+              <div class="fmr-card-top"><div class="fmr-lab">سيارات جاهزة للتأجير</div><div class="fmr-ico"><i class="fa-solid fa-circle-check"></i></div></div>
+              <div class="fmr-val" id="fmr-ready">0</div>
+              <div class="fmr-bar"><div class="fmr-fill" id="fmr-ready-bar" style="width:0%"></div></div>
+              <div class="fmr-sub" id="fmr-ready-pct">0%</div>
+            </div>
+            <div class="fmr-card" style="--fmr-c:#8b5cf6; --fmr-c2:#6d28d9; --fmr-bg:#ede9fe;">
+              <div class="fmr-card-top"><div class="fmr-lab">تجديد فحص</div><div class="fmr-ico"><i class="fa-solid fa-magnifying-glass"></i></div></div>
+              <div class="fmr-val" id="fmr-fahs">0</div>
+              <div class="fmr-bar"><div class="fmr-fill" id="fmr-fahs-bar" style="width:0%"></div></div>
+              <div class="fmr-sub" id="fmr-fahs-pct">0%</div>
+            </div>
+            <div class="fmr-card" style="--fmr-c:#f59e0b; --fmr-c2:#d97706; --fmr-bg:#fef3c7;">
+              <div class="fmr-card-top"><div class="fmr-lab">تجديد رخصة</div><div class="fmr-ico"><i class="fa-solid fa-id-card"></i></div></div>
+              <div class="fmr-val" id="fmr-rukha">0</div>
+              <div class="fmr-bar"><div class="fmr-fill" id="fmr-rukha-bar" style="width:0%"></div></div>
+              <div class="fmr-sub" id="fmr-rukha-pct">0%</div>
+            </div>
+            <div class="fmr-card" style="--fmr-c:#06b6d4; --fmr-c2:#0891b2; --fmr-bg:#cffafe;">
+              <div class="fmr-card-top"><div class="fmr-lab">تجديد تأمين</div><div class="fmr-ico"><i class="fa-solid fa-shield-halved"></i></div></div>
+              <div class="fmr-val" id="fmr-taamin">0</div>
+              <div class="fmr-bar"><div class="fmr-fill" id="fmr-taamin-bar" style="width:0%"></div></div>
+              <div class="fmr-sub" id="fmr-taamin-pct">0%</div>
+            </div>
+            <div class="fmr-card" style="--fmr-c:#ec4899; --fmr-c2:#db2777; --fmr-bg:#fce7f3;">
+              <div class="fmr-card-top"><div class="fmr-lab">تجديد بطاقة تشغيل</div><div class="fmr-ico"><i class="fa-solid fa-address-card"></i></div></div>
+              <div class="fmr-val" id="fmr-tashghil">0</div>
+              <div class="fmr-bar"><div class="fmr-fill" id="fmr-tashghil-bar" style="width:0%"></div></div>
+              <div class="fmr-sub" id="fmr-tashghil-pct">0%</div>
+            </div>
+          </div>
+
+          <!-- سيارات راكدة -->
+          <div style="display:flex; align-items:center; gap:10px; margin-top:18px; margin-bottom:10px;">
+            <div class="fmr-icon idle" style="width:42px; height:42px; font-size:1.1rem;"><i class="fa-solid fa-car-burst"></i></div>
+            <div>
+              <div style="font-weight:900; color:#0f172a;">سيارات راكدة (+7 يوم) — ضمن تقرير جاهزية السيارات</div>
+              <div style="font-size:.78rem; color:#64748b; font-weight:600;">سيارات غير مؤجرة ولم تتحرك منذ 7 أيام أو أكثر</div>
+            </div>
+          </div>
+          <div class="fmr-grid-4">
+            <div class="fmr-card" style="--fmr-c:#ef4444; --fmr-c2:#f97316; --fmr-bg:#fee2e2;">
+              <div class="fmr-card-top"><div class="fmr-lab">سيارات راكدة (+7 يوم)</div><div class="fmr-ico"><i class="fa-solid fa-car-burst"></i></div></div>
+              <div class="fmr-val" id="fmr-idle7">0</div>
+              <div class="fmr-link">عرض التفاصيل ←</div>
+            </div>
+            <div class="fmr-card" style="--fmr-c:#f97316; --fmr-c2:#ea580c; --fmr-bg:#ffedd5;">
+              <div class="fmr-card-top"><div class="fmr-lab">الخسارة من الركود</div><div class="fmr-ico"><i class="fa-solid fa-money-bill-trend-up"></i></div></div>
+              <div class="fmr-val" id="fmr-idle-loss">0</div>
+              <div class="fmr-sub">ر.س فاقد يومي</div>
+            </div>
+            <div class="fmr-card" style="--fmr-c:#64748b; --fmr-c2:#475569; --fmr-bg:#f1f5f9;">
+              <div class="fmr-card-top"><div class="fmr-lab">أكثر فرع ركوداً</div><div class="fmr-ico"><i class="fa-solid fa-building"></i></div></div>
+              <div class="fmr-val" id="fmr-most-idle-branch">—</div>
+              <div class="fmr-sub" id="fmr-most-idle-count">0 سيارة</div>
+            </div>
+            <div class="fmr-card" style="--fmr-c:#10b981; --fmr-c2:#059669; --fmr-bg:#dcfce7;">
+              <div class="fmr-card-top"><div class="fmr-lab">أقل فرع ركوداً</div><div class="fmr-ico"><i class="fa-solid fa-circle-check"></i></div></div>
+              <div class="fmr-val" id="fmr-least-idle-branch">—</div>
+              <div class="fmr-sub" id="fmr-least-idle-count">0 سيارة</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== تقرير حركة التشغيل (يعتمد على الإكسل اليومي — شامل فرع 0 والإدارة الرئيسية) ===== -->
+        <div class="fmr-wrap">
+          <div class="fmr-head">
+            <div class="fmr-title">
+              <div class="fmr-icon move"><i class="fa-solid fa-chart-column"></i></div>
+              <div>
+                <div class="fmr-h-title">تقرير حركة التشغيل 📊</div>
+                <div class="fmr-h-desc">يعتمد على الإكسل اليومي المرفوع — متاحة للإيجار / مؤجرة • شامل فرع 0 والإدارة الرئيسية</div>
+              </div>
+            </div>
+            <span class="fmr-tag" style="--fmr-c:#7c3aed; --fmr-bg:#ede9fe;">من الإكسل اليومي</span>
+          </div>
+          <div class="fmr-grid-4">
+            <div class="fmr-card" style="--fmr-c:#10b981; --fmr-c2:#06b6d4; --fmr-bg:#dcfce7;">
+              <div class="fmr-card-top"><div class="fmr-lab">متاحة للإيجار فوراً</div><div class="fmr-ico"><i class="fa-solid fa-square-parking"></i></div></div>
+              <div class="fmr-val" id="fmr-available">0</div>
+              <div class="fmr-link">عرض السيارات ←</div>
+            </div>
+            <div class="fmr-card" style="--fmr-c:#0284c7; --fmr-c2:#7c3aed; --fmr-bg:#dbeafe;">
+              <div class="fmr-card-top"><div class="fmr-lab">نسبة التشغيل الإجمالية</div><div class="fmr-ico"><i class="fa-solid fa-chart-pie"></i></div></div>
+              <div class="fmr-val" id="fmr-util">0%</div>
+              <div class="fmr-sub" id="fmr-util-sub">0 من 0 سيارة مؤجرة</div>
+              <div class="fmr-bar"><div class="fmr-fill" id="fmr-util-bar" style="width:0%"></div></div>
+            </div>
+            <div class="fmr-card" style="--fmr-c:#f59e0b; --fmr-c2:#f97316; --fmr-bg:#fef3c7;">
+              <div class="fmr-card-top"><div class="fmr-lab">أكثر فرع تشغيلاً</div><div class="fmr-ico"><i class="fa-solid fa-trophy"></i></div></div>
+              <div class="fmr-val" id="fmr-best">—</div>
+              <div class="fmr-sub" id="fmr-best-pct">0% تشغيل</div>
+            </div>
+            <div class="fmr-card" style="--fmr-c:#ef4444; --fmr-c2:#ec4899; --fmr-bg:#fee2e2;">
+              <div class="fmr-card-top"><div class="fmr-lab">أقل فرع تشغيلاً</div><div class="fmr-ico"><i class="fa-solid fa-arrow-trend-down"></i></div></div>
+              <div class="fmr-val" id="fmr-worst">—</div>
+              <div class="fmr-sub" id="fmr-worst-pct">0% تشغيل</div>
+            </div>
+          </div>
+        </div>
+
         <!-- 4 KPI Cards -->
         <div class="compare-card-grid">
           <!-- Total Fleet -->
@@ -3105,7 +3255,7 @@
             <span style="font-weight:800;font-size:0.82rem;">التسجيل التلقائي للشيت اليومي في Supabase عند الرفع</span>
             <span style="font-size:0.72rem;color:#64748b;">(يحفظ فورًا لو Supabase مربوط، بدون ضغط يدوي)</span>
           </label>
-          <div class="settings-help-empty" style="margin-top:14px;">الإصدار الحالي: <b id="app-version-settings">v3.2.4</b> • تحديثات التوقعات والمقارنات 2026 • لا توجد إعدادات مخزنة بعد</div>
+          <div class="settings-help-empty" style="margin-top:14px;">الإصدار الحالي: <b id="app-version-settings">v4.0.0</b> • تحديثات التوقعات والمقارنات 2026 • لا توجد إعدادات مخزنة بعد</div>
         </div>
       </div>
 
@@ -3160,7 +3310,7 @@
 </div>
 
 <script>
-  const APP_VERSION = 'v3.2.4';
+  const APP_VERSION = 'v4.0.0';
   // State
   let globalData = [];
   let currentFilteredData = [];
@@ -5096,7 +5246,7 @@
   }
 
   // Handle Uploaded File
-  // Drag & Drop + file handling (v3.2.4)
+  // Drag & Drop + file handling (v4.0.0)
   let _dragCount = 0;
   window.addEventListener('dragenter', (e) => { e.preventDefault(); _dragCount++; document.getElementById('drop-overlay').classList.add('show'); });
   window.addEventListener('dragover', (e) => e.preventDefault());
@@ -5743,135 +5893,252 @@
   // ===================== UNIVERSAL GLOBAL FILTERS ENGINE (يعمل عبر كل التبويبات) =====================
   let isGlobalFilteringActive = false;
 
-  function populateGlobalFilterOptions(isFreshUpload = false) {
-    const branches = new Set();
-    const actions = new Set();
-    const payments = new Set();
-    const employees = new Set();
+// Smart Date Parser handles ISO strings, dates with timestamps, slashes, etc.
+  function extractRowDate(r) {
+    if (!r || typeof r !== 'object') return null;
 
-    const months = new Map();
-    const days = new Map();
-
-    const targetList = masterOriginalData || globalData;
-    if (!targetList || !Array.isArray(targetList)) return;
-
-    const mNames = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
-
-    targetList.forEach(r => {
-      const dObj = extractRowDate(r);
-      if (dObj) {
-        if (!months.has(dObj.yearMonth)) {
-          const mIdx = parseInt(dObj.month, 10) - 1;
-          months.set(dObj.yearMonth, `شهر ${dObj.month}-${dObj.year} (${mNames[mIdx] || ''} ${dObj.year})`);
-        }
-        if (!days.has(dObj.fullDate)) {
-          const mIdx = parseInt(dObj.month, 10) - 1;
-          days.set(dObj.fullDate, `يوم ${dObj.day}-${dObj.month}-${dObj.year} (${dObj.day} ${mNames[mIdx] || ''})`);
+    // Check known date keys first
+    let dVal = null;
+    for (let k of Object.keys(r)) {
+      if (/تاريخ|وقت|date|time|created/i.test(k)) {
+        const v = r[k];
+        if (v !== undefined && v !== null && String(v).trim() !== '') {
+          dVal = v;
+          break;
         }
       }
+    }
 
-      const b = String(r['اسم الفرع'] || r['الفرع'] || '').trim();
-      if (b && b !== '-') branches.add(b);
+    // Fallback: check row values directly for Date object, Excel serial number, or date string
+    if (dVal === undefined || dVal === null || String(dVal).trim() === '') {
+      for (let k of Object.keys(r)) {
+        const v = r[k];
+        if (v instanceof Date && !isNaN(v.getTime())) {
+          dVal = v;
+          break;
+        }
+        if (typeof v === 'number' && v > 30000 && v < 70000) {
+          dVal = v;
+          break;
+        }
+        const sVal = String(v || '').trim();
+        if (/^\d{1,4}[-/]\d{1,2}[-/]\d{1,4}/.test(sVal) || /^\d{1,2}[-/]\d{1,2}$/.test(sVal) || /^\d{5}(\.\d+)?$/.test(sVal)) {
+          dVal = v;
+          break;
+        }
+      }
+    }
 
-      const act = String(r['نوع الحركة'] || '').trim();
-      if (act && act !== '-') actions.add(act);
+    if (dVal === undefined || dVal === null || String(dVal).trim() === '') return null;
 
-      const pay = String(r['طريقة الدفع'] || r['نوع العملية'] || r['من حساب'] || '').trim();
-      if (pay && pay !== '-') {
-        if (pay.includes('مدى') || pay.includes('شبكة')) payments.add('بطاقة مدى (شبكة)');
-        else if (pay.includes('تحويل') || pay.includes('الراجحى') || pay.includes('بنك')) payments.add('تحويل بنكي');
-        else if (pay.includes('تابي')) payments.add('تابي (تقسيط)');
-        else if (pay.includes('نقد') || pay.includes('كاش')) payments.add('نقداً (كاش)');
-        else payments.add(pay);
+    // Case 1: Javascript Date object
+    if (dVal instanceof Date && !isNaN(dVal.getTime())) {
+      const y = String(dVal.getFullYear());
+      const m = String(dVal.getMonth() + 1).padStart(2, '0');
+      const d = String(dVal.getDate()).padStart(2, '0');
+      return { fullDate: `${y}-${m}-${d}`, yearMonth: `${y}-${m}`, year: y, month: m, day: d };
+    }
+
+    // Case 2: Excel Serial Number (e.g. 46333)
+    if (typeof dVal === 'number' || (/^\d{5}(\.\d+)?$/.test(String(dVal).trim()))) {
+      const num = parseFloat(dVal);
+      if (!isNaN(num) && num > 30000 && num < 70000) {
+        const ms = Math.round((num - 25569) * 86400 * 1000);
+        const dt = new Date(ms);
+        if (!isNaN(dt.getTime())) {
+          const y = String(dt.getUTCFullYear());
+          const m = String(dt.getUTCMonth() + 1).padStart(2, '0');
+          const d = String(dt.getUTCDate()).padStart(2, '0');
+          return { fullDate: `${y}-${m}-${d}`, yearMonth: `${y}-${m}`, year: y, month: m, day: d };
+        }
+      }
+    }
+
+    const s = String(dVal).trim();
+
+    // Case 3: YYYY-MM-DD or YYYY/MM/DD
+    const ymd = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+    if (ymd) {
+      const y = ymd[1];
+      const m = ymd[2].padStart(2, '0');
+      const d = ymd[3].padStart(2, '0');
+      return { fullDate: `${y}-${m}-${d}`, yearMonth: `${y}-${m}`, year: y, month: m, day: d };
+    }
+
+    // Case 4: DD-MM-YYYY or DD/MM/YYYY (Standard Regional Format e.g. 07-11-2026 or 7-11-2026)
+    const dmy = s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})/);
+    if (dmy) {
+      const d = dmy[1].padStart(2, '0');
+      const m = dmy[2].padStart(2, '0');
+      const y = dmy[3];
+      return { fullDate: `${y}-${m}-${d}`, yearMonth: `${y}-${m}`, year: y, month: m, day: d };
+    }
+
+    // Case 5: DD-MM-YY or DD/MM/YY
+    const dmyShort = s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{2})/);
+    if (dmyShort) {
+      const d = dmyShort[1].padStart(2, '0');
+      const m = dmyShort[2].padStart(2, '0');
+      let y = parseInt(dmyShort[3], 10);
+      y = y < 50 ? 2000 + y : 1900 + y;
+      return { fullDate: `${y}-${m}-${d}`, yearMonth: `${y}-${m}`, year: String(y), month: m, day: d };
+    }
+
+    // Case 6: DD-MM without year (e.g. '7-11' or '07/11')
+    const dmOnly = s.match(/^(\d{1,2})[-/](\d{1,2})$/);
+    if (dmOnly) {
+      const d = dmOnly[1].padStart(2, '0');
+      const m = dmOnly[2].padStart(2, '0');
+      const y = '2026';
+      return { fullDate: `${y}-${m}-${d}`, yearMonth: `${y}-${m}`, year: y, month: m, day: d };
+    }
+
+    return null;
+  }
+
+    function populateGlobalFilterOptions(isFreshUpload = false) {
+    try {
+      const branches = new Set();
+      const actions = new Set();
+      const payments = new Set();
+      const employees = new Set();
+
+      const months = new Map();
+      const days = new Map();
+
+      const targetList = masterOriginalData || globalData;
+      if (!targetList || !Array.isArray(targetList)) return;
+
+      const mNames = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+
+      targetList.forEach(r => {
+        const dObj = extractRowDate(r);
+        if (dObj) {
+          if (!months.has(dObj.yearMonth)) {
+            const mIdx = parseInt(dObj.month, 10) - 1;
+            months.set(dObj.yearMonth, `شهر ${dObj.month}-${dObj.year} (${mNames[mIdx] || ''} ${dObj.year})`);
+          }
+          if (!days.has(dObj.fullDate)) {
+            const mIdx = parseInt(dObj.month, 10) - 1;
+            days.set(dObj.fullDate, `يوم ${dObj.day}-${dObj.month}-${dObj.year} (${dObj.day} ${mNames[mIdx] || ''})`);
+          }
+        }
+
+        const b = String(r['اسم الفرع'] || r['الفرع'] || '').trim();
+        if (b && b !== '-') branches.add(b);
+
+        const act = String(r['نوع الحركة'] || '').trim();
+        if (act && act !== '-') actions.add(act);
+
+        const pay = String(r['طريقة الدفع'] || r['نوع العملية'] || r['من حساب'] || '').trim();
+        if (pay && pay !== '-') {
+          if (pay.includes('مدى') || pay.includes('شبكة')) payments.add('بطاقة مدى (شبكة)');
+          else if (pay.includes('تحويل') || pay.includes('الراجحى') || pay.includes('بنك')) payments.add('تحويل بنكي');
+          else if (pay.includes('تابي')) payments.add('تابي (تقسيط)');
+          else if (pay.includes('نقد') || pay.includes('كاش')) payments.add('نقداً (كاش)');
+          else payments.add(pay);
+        }
+
+        const emp = String(r['أضيف بواسطة'] || '').split('SysVR')[0].trim();
+        if (emp && emp !== '-' && emp !== 'عام') employees.add(emp);
+      });
+
+      // Populate Month & Day selects cleanly
+      const selMonth = document.getElementById('gf-month');
+      const selDay = document.getElementById('gf-day');
+
+      const currM = (selMonth && !isFreshUpload) ? selMonth.value : '';
+      const currD = (selDay && !isFreshUpload) ? selDay.value : '';
+
+      if (selMonth) {
+        selMonth.innerHTML = '<option value="">📅 كل الشهور</option>';
+        Array.from(months.entries()).sort((a,b) => b[0].localeCompare(a[0])).forEach(([mKey, mTxt]) => {
+          const opt = document.createElement('option');
+          opt.value = mKey;
+          opt.innerText = mTxt;
+          selMonth.appendChild(opt);
+        });
+        if (currM && months.has(currM)) selMonth.value = currM;
+        else selMonth.value = '';
       }
 
-      const emp = String(r['أضيف بواسطة'] || '').split('SysVR')[0].trim();
-      if (emp && emp !== '-' && emp !== 'عام') employees.add(emp);
-    });
+      if (selDay) {
+        selDay.innerHTML = '<option value="">🗓️ كل الأيام</option>';
+        Array.from(days.entries()).sort((a,b) => b[0].localeCompare(a[0])).forEach(([dKey, dTxt]) => {
+          const opt = document.createElement('option');
+          opt.value = dKey;
+          opt.innerText = dTxt;
+          selDay.appendChild(opt);
+        });
+        if (currD && days.has(currD)) selDay.value = currD;
+        else selDay.value = '';
+      }
 
-    // Populate Month & Day selects
-    const selMonth = document.getElementById('gf-month');
-    const selDay = document.getElementById('gf-day');
+      if (typeof populateComparisonDropdowns === 'function') {
+        populateComparisonDropdowns();
+      }
 
-    if (selMonth) {
-      const currM = isFreshUpload ? '' : selMonth.value;
-      selMonth.innerHTML = '<option value="">📅 كل الشهور</option>';
-      Array.from(months.entries()).sort((a,b) => b[0].localeCompare(a[0])).forEach(([mKey, mTxt]) => {
-        const opt = document.createElement('option');
-        opt.value = mKey;
-        opt.innerText = mTxt;
-        selMonth.appendChild(opt);
-      });
-      selMonth.value = currM;
+      // Populate Selects while preserving selection
+      const selBranch = document.getElementById('gf-branch');
+      const selAction = document.getElementById('gf-action');
+      const selPay = document.getElementById('gf-payment');
+      const selEmp = document.getElementById('gf-employee');
+
+      const currB = (selBranch && !isFreshUpload) ? selBranch.value : '';
+      const currA = (selAction && !isFreshUpload) ? selAction.value : '';
+      const currP = (selPay && !isFreshUpload) ? selPay.value : '';
+      const currE = (selEmp && !isFreshUpload) ? selEmp.value : '';
+
+      if (selBranch) {
+        selBranch.innerHTML = '<option value="">🏢 كل الفروع</option>';
+        Array.from(branches).sort().forEach(b => {
+          const opt = document.createElement('option');
+          opt.value = b;
+          opt.innerText = b;
+          selBranch.appendChild(opt);
+        });
+        if (currB && branches.has(currB)) selBranch.value = currB;
+        else selBranch.value = '';
+      }
+
+      if (selAction) {
+        selAction.innerHTML = '<option value="">📋 كل الحركات</option>';
+        Array.from(actions).sort().forEach(a => {
+          const opt = document.createElement('option');
+          opt.value = a;
+          opt.innerText = a;
+          selAction.appendChild(opt);
+        });
+        if (currA && actions.has(currA)) selAction.value = currA;
+        else selAction.value = '';
+      }
+
+      if (selPay) {
+        selPay.innerHTML = '<option value="">💳 كل وسائل الدفع</option>';
+        Array.from(payments).sort().forEach(p => {
+          const opt = document.createElement('option');
+          opt.value = p;
+          opt.innerText = p;
+          selPay.appendChild(opt);
+        });
+        if (currP && payments.has(currP)) selPay.value = currP;
+        else selPay.value = '';
+      }
+
+      if (selEmp) {
+        selEmp.innerHTML = '<option value="">👤 كل الموظفين</option>';
+        Array.from(employees).sort().forEach(e => {
+          const opt = document.createElement('option');
+          opt.value = e;
+          opt.innerText = e;
+          selEmp.appendChild(opt);
+        });
+        if (currE && employees.has(currE)) selEmp.value = currE;
+        else selEmp.value = '';
+      }
+    } catch (err) {
+      console.error('Error in populateGlobalFilterOptions:', err);
     }
-
-    if (selDay) {
-      const currD = isFreshUpload ? '' : selDay.value;
-      selDay.innerHTML = '<option value="">🗓️ كل الأيام</option>';
-      Array.from(days.entries()).sort((a,b) => b[0].localeCompare(a[0])).forEach(([dKey, dTxt]) => {
-        const opt = document.createElement('option');
-        opt.value = dKey;
-        opt.innerText = dTxt;
-        selDay.appendChild(opt);
-      });
-      selDay.value = currD;
-    }
-
-    // Retain previous day/month selection if still valid, otherwise keep "All Days" and "All Months"
-    if (selDay && currD && days.has(currD)) selDay.value = currD;
-    else if (selDay) selDay.value = '';
-
-    if (selMonth && currM && months.has(currM)) selMonth.value = currM;
-    else if (selMonth) selMonth.value = '';
-
-    populateComparisonDropdowns();
-
-    // Populate Selects while preserving selection
-    const selBranch = document.getElementById('gf-branch');
-    const selAction = document.getElementById('gf-action');
-    const selPay = document.getElementById('gf-payment');
-    const selEmp = document.getElementById('gf-employee');
-
-    const currB = isFreshUpload ? '' : selBranch.value;
-    const currA = isFreshUpload ? '' : selAction.value;
-    const currP = isFreshUpload ? '' : selPay.value;
-    const currE = isFreshUpload ? '' : selEmp.value;
-
-    selBranch.innerHTML = '<option value="">🏢 كل الفروع</option>';
-    Array.from(branches).sort().forEach(b => {
-      const opt = document.createElement('option');
-      opt.value = b;
-      opt.innerText = b;
-      selBranch.appendChild(opt);
-    });
-    selBranch.value = currB;
-
-    selAction.innerHTML = '<option value="">📋 كل الحركات</option>';
-    Array.from(actions).sort().forEach(a => {
-      const opt = document.createElement('option');
-      opt.value = a;
-      opt.innerText = a;
-      selAction.appendChild(opt);
-    });
-    selAction.value = currA;
-
-    selPay.innerHTML = '<option value="">💳 كل وسائل الدفع</option>';
-    Array.from(payments).sort().forEach(p => {
-      const opt = document.createElement('option');
-      opt.value = p;
-      opt.innerText = p;
-      selPay.appendChild(opt);
-    });
-    selPay.value = currP;
-
-    selEmp.innerHTML = '<option value="">👤 كل الموظفين</option>';
-    Array.from(employees).sort().forEach(e => {
-      const opt = document.createElement('option');
-      opt.value = e;
-      opt.innerText = e;
-      selEmp.appendChild(opt);
-    });
-    selEmp.value = currE;
   }
 
   function applyGlobalFilters() {
@@ -5956,7 +6223,7 @@
 
 
   // Process Dataset & Calculate Metrics (مع دعم التصفية الشاملة لكافة التبويبات)
-  // Toggle Auto-save daily sheet (v3.2.4)
+  // Toggle Auto-save daily sheet (v4.0.0)
   function isAutoSaveEnabled() {
     try { return localStorage.getItem('fa_auto_save_daily') !== '0'; } catch (e) { return true; }
   }
@@ -6388,7 +6655,7 @@
       console.warn('Subsystem view refresh error:', e);
     }
 
-    // Auto-save daily sheet to Supabase immediately after upload (v3.2.4)
+    // Auto-save daily sheet to Supabase immediately after upload (v4.0.0)
     if (isInitialLoad && data && data.length > 0) {
       autoSaveDailySheet(data);
     }
@@ -6749,13 +7016,37 @@
       .trim()
       .toLowerCase()
       .replace(/[\u064B-\u065F]/g, '') // Remove tashkeel/diacritics
-      .replace(/[أإآآ]/g, 'ا')
+      .replace(/[أإآ]/g, 'ا')
       .replace(/ة/g, 'ه')
       .replace(/ى/g, 'ي')
+      .replace(/ؤ/g, 'و') // مهم: مؤجرة حتى تطابق «موجر»
+      .replace(/ئ/g, 'ي')
       .replace(/[\s\-_]+/g, ' ');
   }
 
-  // تجاهل الفرع 0 والإدارة الرئيسية على مستوى الشركة كلها
+  // توحيد الحالة إلى قياسية — متاحة قبل مؤجرة، والغير معروف/«نشط» لا يُحتسب متاحاً
+  function canonicalDailyStatus(raw) {
+    if (raw === undefined || raw === null) return null;
+    const sRaw = String(raw).trim();
+    if (!sRaw || sRaw === '-' || sRaw.toLowerCase() === 'غير محدد') return null;
+    const s = normalizeFleetArabic(sRaw);
+    if (s.includes('مباع') || s.includes('sold')) return 'مباعة';
+    if (s.includes('معروض') || s.includes('للبيع') || s.includes('for sale')) return 'معروضة للبيع';
+    if (s.includes('هلاك') || s.includes('تالف') || s.includes('شطب') || s.includes('تشليح') || s.includes('سكراب') || s.includes('scrap') || s.includes('total loss') || s.includes('write off') || s.includes('damaged')) return 'هلاك كلي';
+    if (s.includes('مسروق') || s.includes('سرق') || s.includes('stolen')) return 'مسروقة';
+    if (s.includes('متاح') || s.includes('متوفر') || s.includes('جاهز') || s.includes('شاغر') || s.includes('avail')) return 'متاحة للإيجار';
+    if (s.includes('موجر') || s.includes('ماجور') || (s.includes('ايجار') && !s.includes('متاح') && !s.includes('متوفر')) || s.includes('rent')) return 'مؤجرة';
+    if (s.includes('صيان') || s.includes('ورشه') || s.includes('maint') || s.includes('repair')) return 'تحت الصيانة';
+    if (s.includes('حجز') || s.includes('محجوز') || s.includes('reserv') || s.includes('book')) return 'حجز';
+    if (s.includes('محول') || s.includes('غير مستلم') || s.includes('نقل') || s.includes('تحويل') || s.includes('transit') || s.includes('transfer')) return 'محولة غير مستلمة';
+    if (s.includes('خدم') || s.includes('service')) return 'خدمة';
+    if (s.includes('نشط') || s.includes('active')) return 'نشطة (غير محددة)';
+    if (s.includes('مفقود') || s.includes('lost')) return 'مفقودة';
+    return 'أخرى';
+  }
+
+  // ⚠️ دالة قديمة للتوافق فقط — تقريرا الجاهزية وحركة التشغيل لا يستخدمانها:
+  // كل الفروع داخلة بما فيها فرع 0 والإدارة الرئيسية.
   function isExcludedBranch(branch) {
     const s = String(branch || '').trim();
     if (!s) return false;
@@ -6879,11 +7170,14 @@
       if (s.includes('مسروق') || s.includes('سرق') || s.includes('stolen')) {
         return { allowed: true, canonical: 'مسروقة' };
       }
+      if (s.includes('نشط') || s.includes('active')) {
+        return { allowed: true, canonical: 'نشطة (غير محددة)' };
+      }
       if (s.includes('مفقود') || s.includes('lost') || s.includes('2017')) {
         return { allowed: true, canonical: 'مفقودة من عام 2017' };
       }
 
-      // Any other non-blacklisted status in the sheet is accepted with its title
+      // أي حالة أخرى غير معروفة: تُحفظ كما هي ولا تُحتسب متاحة/مؤجرة
       return { allowed: true, canonical: statusColVal.trim() };
     }
 
@@ -6913,7 +7207,8 @@
       return { allowed: true, canonical: 'مفقودة من عام 2017' };
     }
 
-    return { allowed: true, canonical: 'متاحة للإيجار', isDefault: true };
+    // الغير معروف أو «نشط» لا يُفترض متاحاً — يُعاد «نشطة (غير محددة)» ولا يُحتسب متاح/مؤجر
+    return { allowed: true, canonical: 'نشطة (غير محددة)', isDefault: true };
   }
 
   function processFleetData(rawJson, sourceName) {
@@ -6943,6 +7238,7 @@
       let year = '';
       let category = 'اقتصادي';
       let branch = 'الفرع الرئيسي';
+      let expiry = { fahs: '', rukha: '', taamin: '', tashghil: '' };
 
       for (let k of Object.keys(row)) {
         const key = k.trim().toLowerCase();
@@ -6951,6 +7247,14 @@
 
         if (/لوحة|اللوحة|plate|رقم السيارة|رقم المركبة/.test(key)) {
           plate = String(val).trim();
+        } else if (/فحص|فاحص/.test(key)) {
+          expiry.fahs = String(val).trim();
+        } else if (/رخصة|رخصه|استمارة|استماره/.test(key)) {
+          expiry.rukha = String(val).trim();
+        } else if (/تأمين|تامين|تأمين/.test(key)) {
+          expiry.taamin = String(val).trim();
+        } else if (/بطاقة.*تشغيل|بطاقه.*تشغيل|تشغيل/.test(key)) {
+          expiry.tashghil = String(val).trim();
         } else if (/إيجار|ايجار|اليومي|سعر|rate|price|daily/.test(key)) {
           const num = parseFloat(String(val).replace(/[^\d.-]/g, ''));
           if (!isNaN(num) && num > 0) dailyRate = num;
@@ -7001,7 +7305,8 @@
           category: category,
           dailyRate: dailyRate,
           branch: branch,
-          fleetStatus: cStatus
+          fleetStatus: cStatus,
+          expiry: expiry
         });
       }
     });
@@ -7200,21 +7505,53 @@
     }
 
     // كل الفروع داخلة في الحساب بما فيها الفرع 0 والإدارة الرئيسية
-    const fleet = window.companyFleet || [];
+    const fleetBase = window.companyFleet || [];
     const ops = window.globalData || [];
 
-    // Calculate collected amount and action presence for each plate today
-    const plateStats = {};
+    // ===== تقرير حركة التشغيل: يعتمد على الإكسل اليومي =====
+    // نبني أحدث حالة صريحة لكل لوحة من اليومي (بالمفتاح الموحّد)، ونجمع التحصيل
+    const plateStats = {};       // normPlate -> {collected, actions, branch}
+    const dailyLatest = {};      // normPlate -> {plate, status, branch, ts}
     ops.forEach(r => {
-      const p = String(r['رقم اللوحة'] || '').trim();
-      if (!p || p === '-' || p.length < 2) return;
-      if (!plateStats[p]) {
-        plateStats[p] = { collected: 0, actions: 0, branch: String(r['اسم الفرع'] || r['الفرع'] || '').trim() };
+      const pRaw = String(r['رقم اللوحة'] || '').trim();
+      if (!pRaw || pRaw === '-' || pRaw.length < 2) return;
+      const np = normalizePlate(pRaw);
+      if (!np || np.length <= 1) return;
+      if (!plateStats[np]) {
+        plateStats[np] = { collected: 0, actions: 0, branch: String(r['اسم الفرع'] || r['الفرع'] || '').trim() };
       }
       const inVal = parseFloat(String(r['قبض'] || 0).replace(/[^\d.-]/g, '')) || 0;
-      plateStats[p].collected += inVal;
-      plateStats[p].actions += 1;
+      plateStats[np].collected += inVal;
+      plateStats[np].actions += 1;
+      // أحدث حالة صريحة (آخر تاريخ)
+      const stRaw = (typeof findCarStatusInRow === 'function') ? findCarStatusInRow(r) : null;
+      const canon = stRaw ? canonicalDailyStatus(stRaw) : null;
+      if (canon && canon !== 'أخرى' && canon !== 'نشطة (غير محددة)') {
+        let ts = 0;
+        try { const d = (typeof extractRowDate === 'function') ? extractRowDate(r) : null; ts = d ? new Date(d).getTime() : 0; } catch(e) { ts = 0; }
+        if (!dailyLatest[np] || ts >= (dailyLatest[np].ts || 0)) {
+          dailyLatest[np] = { plate: pRaw, status: canon, branch: String(r['اسم الفرع'] || r['الفرع'] || '').trim(), ts: ts, collected: plateStats[np].collected };
+        }
+      }
     });
+    // تحديث التحصيل في dailyLatest من plateStats
+    Object.keys(dailyLatest).forEach(np => { dailyLatest[np].collected = (plateStats[np] || {}).collected || 0; });
+
+    const dailyAvailable = Object.values(dailyLatest).filter(v => v.status === 'متاحة للإيجار').length;
+    const dailyRented = Object.values(dailyLatest).filter(v => v.status === 'مؤجرة').length;
+    const dailyHasStatus = dailyAvailable + dailyRented > 0 || Object.values(dailyLatest).some(v => ['تحت الصيانة','حجز','محولة غير مستلمة','خدمة'].includes(v.status));
+
+    // سيارات اليومي غير موجودة في الأسطول تُضاف حتى يطابق العدّ اليومي
+    const fleetKeys = new Set(fleetBase.map(c => normalizePlate(c.plate)));
+    const medianRate = (() => { const rs = fleetBase.map(c => parseFloat(c.dailyRate) || 150).filter(x => x > 0).sort((a,b)=>a-b); return rs.length ? rs[Math.floor(rs.length/2)] : 150; })();
+    const dailyOnlyCars = [];
+    Object.values(dailyLatest).forEach(v => {
+      const np = normalizePlate(v.plate);
+      if (fleetKeys.has(np)) return;
+      if (v.status === 'مباعة' || v.status === 'معروضة للبيع' || v.status === 'هلاك كلي') return;
+      dailyOnlyCars.push({ plate: v.plate, model: '— (من اليومي)', year: '', category: '—', dailyRate: medianRate, branch: v.branch || 'عام', fleetStatus: v.status, expiry: { fahs:'', rukha:'', taamin:'', tashghil:'' } });
+    });
+    const fleet = [...fleetBase, ...dailyOnlyCars];
 
     let totalFleetCount = fleet.length;
     let targetDailyRev = 0;
@@ -7228,17 +7565,22 @@
 
     fleet.forEach((car, idx) => {
       const p = car.plate;
+      const np = normalizePlate(p);
       const rate = parseFloat(car.dailyRate) || 150;
       targetDailyRev += rate;
 
-      const stats = plateStats[p] || { collected: 0, actions: 0, branch: car.branch };
-      const collected = stats.collected;
+      const stats = plateStats[np] || { collected: 0, actions: 0, branch: car.branch };
+      const collected = stats.collected || 0;
       actualCollected += collected;
 
-      // تقرير حركة التشغيل يُبنى على حالة الشيت: مؤجرة vs متاحة للإيجار فقط (وليس على القبض)
-      const fleetStatus = car.fleetStatus || 'متاحة للإيجار';
-      const isRented = fleetStatus === 'مؤجرة';
-      const isAvailable = fleetStatus === 'متاحة للإيجار';
+      // الحالة الفعّالة: اليومي الصريح أولاً، وإلا حالة الأسطول. «نشط»/غير معروف لا يُحتسب متاحاً.
+      const dailyEntry = dailyLatest[np];
+      const fleetStatus = (typeof canonicalDailyStatus === 'function' && car.fleetStatus) ? (canonicalDailyStatus(car.fleetStatus) || car.fleetStatus) : (car.fleetStatus || 'أخرى');
+      const effectiveStatus = dailyEntry ? dailyEntry.status : fleetStatus;
+      const effectiveBranch = dailyEntry && dailyEntry.branch ? dailyEntry.branch : (car.branch || stats.branch || 'الفرع الرئيسي');
+      const statusSource = dailyEntry ? 'الإكسل اليومي' : 'ملف الأسطول';
+      const isRented = effectiveStatus === 'مؤجرة';
+      const isAvailable = effectiveStatus === 'متاحة للإيجار';
       if (isRented) {
         rentedCount++;
       } else if (isAvailable) {
@@ -7256,7 +7598,7 @@
       if (isAvailable) {
         assessment = '<span class="status-badge" style="background:#fef2f2;color:#dc2626;border:1px solid #fecaca;"><i class="fa-solid fa-triangle-exclamation"></i> متاحة (فاقد ' + rate + ' ر.س)</span>';
       } else if (!isRented) {
-        assessment = '<span class="status-badge" style="background:#f1f5f9;color:#475569;border:1px solid #e2e8f0;"><i class="fa-solid fa-car"></i> ' + (fleetStatus || 'متوقفة') + '</span>';
+        assessment = '<span class="status-badge" style="background:#f1f5f9;color:#475569;border:1px solid #e2e8f0;"><i class="fa-solid fa-car"></i> ' + (effectiveStatus || 'متوقفة') + '</span>';
       } else if (achievementPct >= 100) {
         assessment = '<span class="status-badge" style="background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;"><i class="fa-solid fa-check-double"></i> حققت المستهدف وزيادة</span>';
       } else {
@@ -7269,8 +7611,12 @@
         model: car.model || 'سيارة',
         year: car.year || '',
         category: car.category || 'اقتصادي',
-        branch: car.branch || stats.branch || 'الفرع الرئيسي',
-        fleetStatus: car.fleetStatus || 'متاحة للإيجار',
+        branch: effectiveBranch,
+        fleetBranch: car.branch || 'الفرع الرئيسي',
+        fleetStatus: effectiveStatus,
+        fleetFileStatus: car.fleetStatus || '',
+        dailyStatus: dailyEntry ? dailyEntry.status : '',
+        statusSource: statusSource,
         dailyRate: rate,
         isRented: isRented,
         isAvailable: isAvailable,
@@ -7306,7 +7652,100 @@
       bestBranch = sorted[0].name; bestUtil = sorted[0].util;
       worstBranch = sorted[sorted.length - 1].name; worstUtil = sorted[sorted.length - 1].util;
     }
-    window.__fleetMovementReport = { availableCount, operationalTotal, totalFleetCount, rentedCount, utilRate, bestBranch, bestUtil, worstBranch, worstUtil };
+    window.__fleetMovementReport = { availableCount, operationalTotal, totalFleetCount, rentedCount, utilRate, bestBranch, bestUtil, worstBranch, worstUtil, dailyAvailable, dailyRented, dailyHasStatus, dailyOnlyCount: dailyOnlyCars.length };
+    // تنبيه مطابقة اليومي (يظهر مرة عند كل تحديث للحالة)
+    if (typeof showToast === 'function' && typeof window.__lastDailyWarn !== 'undefined') {
+      // نعرض فقط عند تغيّر الحالة لتجنب الإزعاج
+    }
+    try {
+      const warnKey = dailyHasStatus ? ('ok:'+dailyAvailable+':'+dailyRented) : 'bad';
+      if (window.__lastDailyWarn !== warnKey) {
+        window.__lastDailyWarn = warnKey;
+        if (dailyHasStatus) {
+          showToast('✅ تقرير حركة التشغيل مطابق للإكسل اليومي: متاحة ' + dailyAvailable.toLocaleString('en-US') + ' • مؤجرة ' + dailyRented.toLocaleString('en-US') + ' (شامل فرع 0 والإدارة الرئيسية)' + (dailyOnlyCars.length ? ' • أُضيف ' + dailyOnlyCars.length + ' سيارة من اليومي' : ''), 'success', 6000);
+        } else if (ops && ops.length > 0) {
+          showToast('⚠️ الإكسل اليومي لا يحتوي عمود حالة صريح (متاحة للإيجار / مؤجرة) — أرقام الحركة من حالة الأسطول فقط. ارفع شيت يتضمن «حالة السيارة» لكل لوحة.', 'info', 7000);
+        }
+      }
+    } catch(e) {}
+
+    // ===== تقرير جاهزية السيارات (مودرن) =====
+    const fmt = n => (n || 0).toLocaleString('en-US');
+    const pct = (n, total) => total > 0 ? ((n / total) * 100).toFixed(1) + '%' : '0%';
+    // التجديدات: عدّ السيارات اللي تاريخ انتهائها قريب/منتهي (<=30 يوم) أو لو مفيش تواريخ 0
+    const today = new Date(); today.setHours(0,0,0,0);
+    const isDueSoon = (v) => {
+      if (!v) return false;
+      const d = new Date(String(v).replace(/\//g,'-'));
+      if (isNaN(d.getTime())) return false;
+      const diff = (d - today) / (1000*60*60*24);
+      return diff <= 30;
+    };
+    let cFahs = 0, cRukha = 0, cTaamin = 0, cTashghil = 0;
+    fleet.forEach(c => {
+      const e = c.expiry || {};
+      if (isDueSoon(e.fahs)) cFahs++;
+      if (isDueSoon(e.rukha)) cRukha++;
+      if (isDueSoon(e.taamin)) cTaamin++;
+      if (isDueSoon(e.tashghil)) cTashghil++;
+    });
+    // الركود +7 يوم: سجل الحالة في localStorage واحسب المتتالية
+    let idleHist = {};
+    try { idleHist = JSON.parse(localStorage.getItem('fa_fleet_status_history') || '{}'); } catch(e) {}
+    const todayStr = today.toISOString().slice(0,10);
+    merged.forEach(c => {
+      const pl = c.plate;
+      if (!idleHist[pl]) idleHist[pl] = [];
+      if (!idleHist[pl].some(x => x.date === todayStr)) idleHist[pl].push({ date: todayStr, status: c.fleetStatus });
+      idleHist[pl] = idleHist[pl].slice(-30);
+    });
+    try { localStorage.setItem('fa_fleet_status_history', JSON.stringify(idleHist)); } catch(e) {}
+    let idle7 = 0, idleLoss = 0, mostIdleBranch = '—', mostIdleCount = 0, leastIdleBranch = '—', leastIdleCount = 0;
+    const idleBranchMap = {};
+    merged.forEach(c => {
+      const hist = idleHist[c.plate] || [];
+      let cnt = 0;
+      for (let i = hist.length - 1; i >= 0; i--) { if (hist[i].status === 'متاحة للإيجار') cnt++; else break; }
+      c.idleDays = cnt;
+      if (cnt >= 7) { idle7++; idleLoss += parseFloat(c.dailyRate) || 150; }
+      const b = c.branch || 'عام';
+      if (!idleBranchMap[b]) idleBranchMap[b] = 0;
+      if (cnt >= 7) idleBranchMap[b] ++;
+    });
+    const idleEntries = Object.entries(idleBranchMap).map(([name,count]) => ({name,count}));
+    if (idleEntries.length) {
+      const srt = [...idleEntries].sort((a,b)=>b.count-a.count);
+      mostIdleBranch = srt[0].name; mostIdleCount = srt[0].count;
+      leastIdleBranch = srt[srt.length-1].name; leastIdleCount = srt[srt.length-1].count;
+    }
+
+    const setText = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
+    const setWidth = (id, w) => { const el = document.getElementById(id); if (el) el.style.width = Math.min(100, Math.max(0, w)) + '%'; };
+    // جاهزية
+    setText('fmr-total', fmt(totalFleetCount));
+    setText('fmr-ready', fmt(availableCount));
+    setText('fmr-ready-pct', pct(availableCount, totalFleetCount));
+    setWidth('fmr-ready-bar', totalFleetCount > 0 ? (availableCount/totalFleetCount*100) : 0);
+    setText('fmr-fahs', fmt(cFahs)); setText('fmr-fahs-pct', pct(cFahs, totalFleetCount)); setWidth('fmr-fahs-bar', totalFleetCount>0?(cFahs/totalFleetCount*100):0);
+    setText('fmr-rukha', fmt(cRukha)); setText('fmr-rukha-pct', pct(cRukha, totalFleetCount)); setWidth('fmr-rukha-bar', totalFleetCount>0?(cRukha/totalFleetCount*100):0);
+    setText('fmr-taamin', fmt(cTaamin)); setText('fmr-taamin-pct', pct(cTaamin, totalFleetCount)); setWidth('fmr-taamin-bar', totalFleetCount>0?(cTaamin/totalFleetCount*100):0);
+    setText('fmr-tashghil', fmt(cTashghil)); setText('fmr-tashghil-pct', pct(cTashghil, totalFleetCount)); setWidth('fmr-tashghil-bar', totalFleetCount>0?(cTashghil/totalFleetCount*100):0);
+    // ركود
+    setText('fmr-idle7', fmt(idle7));
+    setText('fmr-idle-loss', fmt(Math.round(idleLoss)));
+    setText('fmr-most-idle-branch', mostIdleBranch);
+    setText('fmr-most-idle-count', fmt(mostIdleCount) + ' سيارة');
+    setText('fmr-least-idle-branch', leastIdleBranch);
+    setText('fmr-least-idle-count', fmt(leastIdleCount) + ' سيارة');
+    // حركة تشغيل
+    setText('fmr-available', fmt(availableCount));
+    setText('fmr-util', utilRate.toFixed(0) + '%');
+    setText('fmr-util-sub', `${rentedCount} من ${operationalTotal} سيارة مؤجرة`);
+    setWidth('fmr-util-bar', utilRate);
+    setText('fmr-best', bestBranch);
+    setText('fmr-best-pct', bestUtil.toFixed(0) + '% تشغيل');
+    setText('fmr-worst', worstBranch);
+    setText('fmr-worst-pct', worstUtil.toFixed(0) + '% تشغيل');
 
     // Update KPI UI
     document.getElementById('flt-total-count').textContent = `${totalFleetCount} سيارة`;
@@ -7319,7 +7758,7 @@
     document.getElementById('flt-daily-loss').innerHTML = `<i class="fa-solid fa-arrow-down"></i> ${lostDaily.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ر.س فاقد يومي`;
     document.getElementById('flt-monthly-loss').textContent = `تكلفة الفرصة البديلة شهرياً: ${lostMonthly.toLocaleString('en-US', { maximumFractionDigits: 0 })} ر.س`;
 
-    // تقرير حركة تشغيل السيارات (المتاح على مستوى الشركة كلها) — يُحدَّث إن وُجدت عناصر الكارت في الصفحة
+    // تقرير حركة التشغيل (المتاح على مستوى الشركة كلها) — يُحدَّث إن وُجدت عناصر الكارت في الصفحة
     const setTextIfExists = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
     const setHtmlIfExists = (id, html) => { const el = document.getElementById(id); if (el) el.innerHTML = html; };
     setTextIfExists('flt-available-count', `${availableCount}`);
@@ -7346,19 +7785,20 @@
       'متاحة للإيجار': 0,
       'تحت الصيانة': 0,
       'حجز': 0,
-      'محولة غير مستلمة': 0
+      'محولة غير مستلمة': 0,
+      'أخرى': 0
     };
     fleet.forEach(c => {
-      const st = c.fleetStatus || 'متاحة للإيجار';
+      const st = c.fleetStatus || 'أخرى';
       if (statusCounts[st] !== undefined) statusCounts[st]++;
-      else statusCounts['متاحة للإيجار']++;
+      else statusCounts['أخرى'] = (statusCounts['أخرى'] || 0) + 1;
     });
 
     const summaryChips = document.getElementById('flt-status-summary-chips');
     if (summaryChips) {
       const statusCounts = {};
       fleet.forEach(c => {
-        const st = c.fleetStatus || 'متاحة للإيجار';
+        const st = c.fleetStatus || 'أخرى';
         statusCounts[st] = (statusCounts[st] || 0) + 1;
       });
       let chipsHtml = '';
@@ -7554,7 +7994,7 @@
       'سنة الصنع': c.year,
       'الفئة': c.category,
       'الفرع التابع له': c.branch,
-      'حالة الأسطول بالشيت': c.fleetStatus || 'متاحة للإيجار',
+      'حالة الأسطول بالشيت': c.fleetStatus || 'أخرى',
       'الإيجار اليومي المستهدف (ر.س)': c.dailyRate,
       'الحالة التشغيلية اليوم': c.isRented ? 'مؤجرة نشطة' : 'متوقفة شاغرة',
       'المحصل الفعلي اليوم (ر.س)': c.collected,
@@ -7577,108 +8017,7 @@
   // let branchCompareChartInstance = null;
   let paymentMixCompareChartInstance = null;
 
-  // Smart Date Parser handles ISO strings, dates with timestamps, slashes, etc.
-  function extractRowDate(r) {
-    if (!r || typeof r !== 'object') return null;
-
-    // Check known date keys first
-    let dVal = null;
-    for (let k of Object.keys(r)) {
-      if (/تاريخ|وقت|date|time|created/i.test(k)) {
-        const v = r[k];
-        if (v !== undefined && v !== null && String(v).trim() !== '') {
-          dVal = v;
-          break;
-        }
-      }
-    }
-
-    // Fallback: check row values directly for Date object, Excel serial number, or date string
-    if (dVal === undefined || dVal === null || String(dVal).trim() === '') {
-      for (let k of Object.keys(r)) {
-        const v = r[k];
-        if (v instanceof Date && !isNaN(v.getTime())) {
-          dVal = v;
-          break;
-        }
-        if (typeof v === 'number' && v > 30000 && v < 70000) {
-          dVal = v;
-          break;
-        }
-        const sVal = String(v || '').trim();
-        if (/^\d{1,4}[-/]\d{1,2}[-/]\d{1,4}/.test(sVal) || /^\d{1,2}[-/]\d{1,2}$/.test(sVal) || /^\d{5}(\.\d+)?$/.test(sVal)) {
-          dVal = v;
-          break;
-        }
-      }
-    }
-
-    if (dVal === undefined || dVal === null || String(dVal).trim() === '') return null;
-
-    // Case 1: Javascript Date object
-    if (dVal instanceof Date && !isNaN(dVal.getTime())) {
-      const y = String(dVal.getFullYear());
-      const m = String(dVal.getMonth() + 1).padStart(2, '0');
-      const d = String(dVal.getDate()).padStart(2, '0');
-      return { fullDate: `${y}-${m}-${d}`, yearMonth: `${y}-${m}`, year: y, month: m, day: d };
-    }
-
-    // Case 2: Excel Serial Number (e.g. 46333)
-    if (typeof dVal === 'number' || (/^\d{5}(\.\d+)?$/.test(String(dVal).trim()))) {
-      const num = parseFloat(dVal);
-      if (!isNaN(num) && num > 30000 && num < 70000) {
-        const ms = Math.round((num - 25569) * 86400 * 1000);
-        const dt = new Date(ms);
-        if (!isNaN(dt.getTime())) {
-          const y = String(dt.getUTCFullYear());
-          const m = String(dt.getUTCMonth() + 1).padStart(2, '0');
-          const d = String(dt.getUTCDate()).padStart(2, '0');
-          return { fullDate: `${y}-${m}-${d}`, yearMonth: `${y}-${m}`, year: y, month: m, day: d };
-        }
-      }
-    }
-
-    const s = String(dVal).trim();
-
-    // Case 3: YYYY-MM-DD or YYYY/MM/DD
-    const ymd = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
-    if (ymd) {
-      const y = ymd[1];
-      const m = ymd[2].padStart(2, '0');
-      const d = ymd[3].padStart(2, '0');
-      return { fullDate: `${y}-${m}-${d}`, yearMonth: `${y}-${m}`, year: y, month: m, day: d };
-    }
-
-    // Case 4: DD-MM-YYYY or DD/MM/YYYY (Standard Regional Format e.g. 07-11-2026 or 7-11-2026)
-    const dmy = s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})/);
-    if (dmy) {
-      const d = dmy[1].padStart(2, '0');
-      const m = dmy[2].padStart(2, '0');
-      const y = dmy[3];
-      return { fullDate: `${y}-${m}-${d}`, yearMonth: `${y}-${m}`, year: y, month: m, day: d };
-    }
-
-    // Case 5: DD-MM-YY or DD/MM/YY
-    const dmyShort = s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{2})/);
-    if (dmyShort) {
-      const d = dmyShort[1].padStart(2, '0');
-      const m = dmyShort[2].padStart(2, '0');
-      let y = parseInt(dmyShort[3], 10);
-      y = y < 50 ? 2000 + y : 1900 + y;
-      return { fullDate: `${y}-${m}-${d}`, yearMonth: `${y}-${m}`, year: String(y), month: m, day: d };
-    }
-
-    // Case 6: DD-MM without year (e.g. '7-11' or '07/11')
-    const dmOnly = s.match(/^(\d{1,2})[-/](\d{1,2})$/);
-    if (dmOnly) {
-      const d = dmOnly[1].padStart(2, '0');
-      const m = dmOnly[2].padStart(2, '0');
-      const y = '2026';
-      return { fullDate: `${y}-${m}-${d}`, yearMonth: `${y}-${m}`, year: y, month: m, day: d };
-    }
-
-    return null;
-  }
+  
 
   function handleMonthFilterChange() {
     // When month changes, update available days in day dropdown to match selected month
@@ -8299,3 +8638,4 @@
 
 </body>
 </html>
+
