@@ -329,7 +329,10 @@ def load_company_fleet(file_obj_or_path) -> pd.DataFrame:
         row_str = row_str.replace('أ', 'ا').replace('إ', 'ا').replace('آ', 'ا').replace('ة', 'ه').replace('ى', 'ي')
         
         # استبعاد وحذف السيارات المباعة والمعروضة للبيع وهلاك كلي
+        # الحالات المستبعدة الأربعة: مباعة، مسروقة، هلاك كلي، معروضة للبيع
         if any(b in row_str for b in ['مباع', 'sold']) or ('بيع' in row_str and 'ايجار' not in row_str and 'تاجير' not in row_str):
+            return True
+        if any(b in row_str for b in ['مسروق', 'سرق', 'stolen']):
             return True
         if any(b in row_str for b in ['معروض', 'للبيع', 'for sale']):
             return True
