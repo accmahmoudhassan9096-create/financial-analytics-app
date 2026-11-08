@@ -12,7 +12,8 @@ from data_processor import (
     calculate_rental_kpis,
     load_company_fleet,
     analyze_fleet_performance,
-    extract_contracts_analysis
+    extract_contracts_analysis,
+    is_excluded_branch
 )
 
 # إعداد الصفحة
@@ -22,6 +23,9 @@ st.set_page_config(
     layout="wide",
     initial_sidebar_state="expanded"
 )
+
+# تحميل أيقونات Font Awesome لعرض أيقونة ملف إكسل بوضوح
+st.markdown('<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">', unsafe_allow_html=True)
 
 # تخصيص التصميم والاتجاه (RTL) والألوان للواجهة العربية
 st.markdown("""
@@ -118,43 +122,7 @@ with st.sidebar:
     if st.session_state.get("load_real_sample", False) and uploaded_file is None:
         use_sample = True
 
-    # خيار رفع أسطول سيارات الشركة والأسعار اليومية
-    st.markdown("---")
-    st.subheader("🚗 أسطول سيارات الشركة والأسعار")
-    sample_fleet_path = os.path.join(os.path.dirname(__file__) or ".", "sample_company_fleet.xlsx")
-    uploaded_fleet = st.file_uploader(
-        "ارفع أسطول الشركة مع الإيجار اليومي (Excel / CSV):",
-        type=["xlsx", "xls", "csv"],
-        help="ارفع ملف يحتوي على رقم اللوحة، الموديل، والإيجار اليومي للربط مع تقارير التشغيل اليومية."
-    )
-    if uploaded_fleet is None and os.path.exists(sample_fleet_path):
-        if st.button("🚗 تفعيل أسطول الشركة التجريبي (50 سيارة)", use_container_width=True):
-            st.session_state["use_sample_fleet"] = True
 
-    # تحميل أسطول الشركة إن وجد
-    fleet_df = None
-    if uploaded_fleet is not None:
-        st.session_state["use_sample_fleet"] = False
-        try:
-            # عدد الصفوف الخام قبل التنظيف لحساب المحذوف
-            raw_fleet_rows = 0
-            try:
-                _raw = load_any_sheet(uploaded_fleet)
-                if _raw is not None:
-                    raw_fleet_rows = len(_raw)
-            except Exception:
-                pass
-            fleet_df = load_company_fleet(uploaded_fleet)
-            purged_n = max(0, raw_fleet_rows - len(fleet_df))
-            if purged_n > 0:
-                st.success(f"تم تحميل أسطول الشركة ({len(fleet_df)} سيارة تشغيلية) • تم حذف {purged_n} سيارة مباعة / هلاك كلي نهائياً من الأسطول")
-            else:
-                st.success(f"تم تحميل أسطول الشركة ({len(fleet_df)} سيارة تشغيلية)")
-        except Exception as err:
-            st.error(f"خطأ في قراءة ملف الأسطول: {err}")
-    elif st.session_state.get("use_sample_fleet", False) and os.path.exists(sample_fleet_path):
-        fleet_df = load_company_fleet(sample_fleet_path)
-        st.info(f"تم تفعيل الأسطول التجريبي ({len(fleet_df)} سيارة)")
 
 # تحميل البيانات
 df_raw = None
@@ -178,6 +146,8 @@ if df_raw is None or df_raw.empty:
 
 # معالجة الشيت
 df = process_rental_sheet(df_raw)
+
+# كل الفروع داخلة في الحساب بما فيها الفرع 0 والإدارة الرئيسية
 
 # فلاتر الشريط الجانبي
 with st.sidebar:
@@ -700,8 +670,47 @@ with tab6:
 with tab7:
     st.subheader("🚗 إدارة وتحليل أسطول سيارات الشركة والإيجار اليومي")
 
+    # أيقونة رفع ملف إكسل للأسطول صغيرة وفخمة داخل تبويب الأسطول (مثل أيقونات PDF و Excel المجاورة)
+    sample_fleet_path = os.path.join(os.path.dirname(__file__) or ".", "sample_company_fleet.xlsx")
+    st.markdown("""
+    <div style="display:flex; align-items:center; gap:10px; margin: 4px 0 10px 0;">
+      <div style="display:flex; align-items:center; justify-content:center; width:36px; height:36px; border-radius:50%; background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color:#ffffff; box-shadow: 0 3px 10px rgba(245,158,11,0.4); font-size:1.15rem;"><i class="fa-solid fa-file-excel"></i></div>
+      <div style="font-weight:800; color:#0f172a; font-size:0.9rem;">اختر ملف إكسل للأسطول</div>
+    </div>
+    """, unsafe_allow_html=True)
+    uploaded_fleet_tab = st.file_uploader(
+        "ارفع ملف أسطول الشركة مع الإيجار اليومي (Excel / CSV):",
+        type=["xlsx", "xls", "csv"],
+        key="fleet_tab_uploader",
+        help="ارفع ملف يحتوي على رقم اللوحة، الموديل، والإيجار اليومي للربط مع تقارير التشغيل اليومية."
+    )
+
+    # تحميل أسطول الشركة إن وجد (من تبويب الأسطول)
+    fleet_df = None
+    if uploaded_fleet_tab is not None:
+        st.session_state["use_sample_fleet"] = False
+        try:
+            raw_fleet_rows = 0
+            try:
+                _raw = load_any_sheet(uploaded_fleet_tab)
+                if _raw is not None:
+                    raw_fleet_rows = len(_raw)
+            except Exception:
+                pass
+            fleet_df = load_company_fleet(uploaded_fleet_tab)
+            purged_n = max(0, raw_fleet_rows - len(fleet_df))
+            if purged_n > 0:
+                st.success(f"تم تحميل أسطول الشركة ({len(fleet_df)} سيارة تشغيلية) • تم حذف {purged_n} سيارة مباعة / هلاك كلي نهائياً من الأسطول")
+            else:
+                st.success(f"تم تحميل أسطول الشركة ({len(fleet_df)} سيارة تشغيلية)")
+        except Exception as err:
+            st.error(f"خطأ في قراءة ملف الأسطول: {err}")
+    elif st.session_state.get("use_sample_fleet", False) and os.path.exists(sample_fleet_path):
+        fleet_df = load_company_fleet(sample_fleet_path)
+        st.info(f"تم تفعيل الأسطول التجريبي ({len(fleet_df)} سيارة)")
+
     if fleet_df is None or fleet_df.empty:
-        st.info("💡 لم يتم رفع أسطول سيارات الشركة بعد. يمكنك رفع ملف أسطولك من الشريط الجانبي أو تجربة النموذج التجريبي.")
+        st.info("💡 لم يتم رفع أسطول سيارات الشركة بعد. استخدم أيقونة إكسل أعلاه لرفع الملف أو جرب النموذج التجريبي.")
         col_f_demo, _ = st.columns([1, 3])
         with col_f_demo:
             if st.button("📥 تفعيل الأسطول التجريبي (50 سيارة) الآن", type="primary"):
@@ -710,23 +719,102 @@ with tab7:
     else:
         fleet_kpis, fleet_report_df = analyze_fleet_performance(fleet_df, filtered_df)
 
-        # بطاقات المؤشرات للأسطول
-        f1, f2, f3, f4 = st.columns(4)
-        with f1:
+        # ===== تقرير جاهزية السيارات (مودرن) =====
+        _total = fleet_kpis.get('total_fleet', 0)
+        _ready = fleet_kpis.get('available_count', 0)
+        _ready_pct = (_ready / _total * 100) if _total > 0 else 0
+        _fahs = fleet_kpis.get('readiness_fahs', 0); _fahs_pct = (_fahs / _total * 100) if _total > 0 else 0
+        _rukha = fleet_kpis.get('readiness_rukha', 0); _rukha_pct = (_rukha / _total * 100) if _total > 0 else 0
+        _taamin = fleet_kpis.get('readiness_taamin', 0); _taamin_pct = (_taamin / _total * 100) if _total > 0 else 0
+        _tash = fleet_kpis.get('readiness_tashghil', 0); _tash_pct = (_tash / _total * 100) if _total > 0 else 0
+        st.markdown(f"""
+        <div style="background:linear-gradient(180deg,#f8fafc,#fff);border:1px solid #e2e8f0;border-radius:18px;padding:16px 18px;margin-bottom:14px;">
+          <div style="display:flex;align-items:center;gap:12px;padding-bottom:12px;margin-bottom:14px;border-bottom:1px dashed #e2e8f0;">
+            <div style="width:52px;height:52px;border-radius:16px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.35rem;background:linear-gradient(135deg,#0284c7,#06b6d4);box-shadow:0 8px 20px rgba(0,0,0,.18);">🚗</div>
+            <div><div style="font-weight:900;color:#0f172a;font-size:1.1rem;">تقرير جاهزية السيارات</div><div style="font-size:.8rem;color:#64748b;">إجمالي الأسطول • جاهزة للتأجير • التجديدات</div></div>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;">
+            <div style="background:#fff;border:1px solid #eef2f7;border-top:4px solid #0284c7;border-radius:16px;padding:14px;box-shadow:0 4px 14px rgba(15,23,42,.04);"><div style="font-size:.75rem;font-weight:800;color:#64748b;">إجمالي الأسطول</div><div style="font-size:1.5rem;font-weight:900;color:#0f172a;">{_total:,}</div><div style="font-size:.75rem;font-weight:700;color:#0284c7;">عرض التفاصيل ←</div></div>
+            <div style="background:#fff;border:1px solid #eef2f7;border-top:4px solid #10b981;border-radius:16px;padding:14px;box-shadow:0 4px 14px rgba(15,23,42,.04);"><div style="font-size:.75rem;font-weight:800;color:#64748b;">سيارات جاهزة للتأجير</div><div style="font-size:1.5rem;font-weight:900;color:#0f172a;">{_ready:,}</div><div style="height:6px;background:#f1f5f9;border-radius:6px;margin-top:8px;"><div style="height:100%;width:{_ready_pct:.1f}%;border-radius:6px;background:linear-gradient(90deg,#10b981,#059669);"></div></div><div style="font-size:.75rem;font-weight:700;color:#059669;">{_ready_pct:.1f}%</div></div>
+            <div style="background:#fff;border:1px solid #eef2f7;border-top:4px solid #8b5cf6;border-radius:16px;padding:14px;box-shadow:0 4px 14px rgba(15,23,42,.04);"><div style="font-size:.75rem;font-weight:800;color:#64748b;">تجديد فحص</div><div style="font-size:1.5rem;font-weight:900;color:#0f172a;">{_fahs:,}</div><div style="height:6px;background:#f1f5f9;border-radius:6px;margin-top:8px;"><div style="height:100%;width:{_fahs_pct:.1f}%;border-radius:6px;background:linear-gradient(90deg,#8b5cf6,#6d28d9);"></div></div><div style="font-size:.75rem;font-weight:700;color:#6d28d9;">{_fahs_pct:.1f}%</div></div>
+            <div style="background:#fff;border:1px solid #eef2f7;border-top:4px solid #f59e0b;border-radius:16px;padding:14px;box-shadow:0 4px 14px rgba(15,23,42,.04);"><div style="font-size:.75rem;font-weight:800;color:#64748b;">تجديد رخصة</div><div style="font-size:1.5rem;font-weight:900;color:#0f172a;">{_rukha:,}</div><div style="height:6px;background:#f1f5f9;border-radius:6px;margin-top:8px;"><div style="height:100%;width:{_rukha_pct:.1f}%;border-radius:6px;background:linear-gradient(90deg,#f59e0b,#d97706);"></div></div><div style="font-size:.75rem;font-weight:700;color:#d97706;">{_rukha_pct:.1f}%</div></div>
+            <div style="background:#fff;border:1px solid #eef2f7;border-top:4px solid #06b6d4;border-radius:16px;padding:14px;box-shadow:0 4px 14px rgba(15,23,42,.04);"><div style="font-size:.75rem;font-weight:800;color:#64748b;">تجديد تأمين</div><div style="font-size:1.5rem;font-weight:900;color:#0f172a;">{_taamin:,}</div><div style="height:6px;background:#f1f5f9;border-radius:6px;margin-top:8px;"><div style="height:100%;width:{_taamin_pct:.1f}%;border-radius:6px;background:linear-gradient(90deg,#06b6d4,#0891b2);"></div></div><div style="font-size:.75rem;font-weight:700;color:#0891b2;">{_taamin_pct:.1f}%</div></div>
+            <div style="background:#fff;border:1px solid #eef2f7;border-top:4px solid #ec4899;border-radius:16px;padding:14px;box-shadow:0 4px 14px rgba(15,23,42,.04);"><div style="font-size:.75rem;font-weight:800;color:#64748b;">تجديد بطاقة تشغيل</div><div style="font-size:1.5rem;font-weight:900;color:#0f172a;">{_tash:,}</div><div style="height:6px;background:#f1f5f9;border-radius:6px;margin-top:8px;"><div style="height:100%;width:{_tash_pct:.1f}%;border-radius:6px;background:linear-gradient(90deg,#ec4899,#db2777);"></div></div><div style="font-size:.75rem;font-weight:700;color:#db2777;">{_tash_pct:.1f}%</div></div>
+          </div>
+        </div>
+        """, unsafe_allow_html=True)
+
+        # سيارات راكدة
+        _i7 = fleet_kpis.get('idle7_count', 0); _iloss = fleet_kpis.get('idle7_loss', 0)
+        st.markdown(f"""
+        <div style="background:linear-gradient(180deg,#fef2f2,#fff);border:1px solid #fecaca;border-radius:18px;padding:16px 18px;margin-bottom:14px;">
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">
+            <div style="width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.2rem;background:linear-gradient(135deg,#ef4444,#f97316);">🚙</div>
+            <div><div style="font-weight:900;color:#0f172a;">سيارات راكدة (+7 يوم) — ضمن تقرير جاهزية السيارات</div><div style="font-size:.78rem;color:#64748b;">غير مؤجرة ولم تتحرك منذ 7 أيام أو أكثر</div></div>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;">
+            <div style="background:#fff;border:1px solid #fee2e2;border-top:4px solid #ef4444;border-radius:16px;padding:14px;"><div style="font-size:.75rem;font-weight:800;color:#64748b;">سيارات راكدة (+7 يوم)</div><div style="font-size:1.5rem;font-weight:900;color:#0f172a;">{_i7:,}</div><div style="font-size:.75rem;font-weight:700;color:#ef4444;">عرض التفاصيل ←</div></div>
+            <div style="background:#fff;border:1px solid #ffedd5;border-top:4px solid #f97316;border-radius:16px;padding:14px;"><div style="font-size:.75rem;font-weight:800;color:#64748b;">الخسارة من الركود</div><div style="font-size:1.5rem;font-weight:900;color:#0f172a;">{_iloss:,.0f}</div><div style="font-size:.75rem;font-weight:700;color:#ea580c;">ر.س فاقد يومي</div></div>
+            <div style="background:#fff;border:1px solid #e2e8f0;border-top:4px solid #64748b;border-radius:16px;padding:14px;"><div style="font-size:.75rem;font-weight:800;color:#64748b;">أكثر فرع ركوداً</div><div style="font-size:1.5rem;font-weight:900;color:#0f172a;">{fleet_kpis.get('most_idle_branch','-')}</div><div style="font-size:.75rem;font-weight:700;color:#475569;">{fleet_kpis.get('most_idle_count',0)} سيارة</div></div>
+            <div style="background:#fff;border:1px solid #d1fae5;border-top:4px solid #10b981;border-radius:16px;padding:14px;"><div style="font-size:.75rem;font-weight:800;color:#64748b;">أقل فرع ركوداً</div><div style="font-size:1.5rem;font-weight:900;color:#0f172a;">{fleet_kpis.get('least_idle_branch','-')}</div><div style="font-size:.75rem;font-weight:700;color:#059669;">{fleet_kpis.get('least_idle_count',0)} سيارة</div></div>
+          </div>
+        </div>
+        """, unsafe_allow_html=True)
+
+        # ===== تقرير حركة التشغيل (يعتمد على الإكسل اليومي — شامل فرع 0 والإدارة الرئيسية) =====
+        st.markdown("""
+        <div style="display:flex; align-items:center; gap:12px; margin-bottom:10px;">
+          <div style="display:flex; align-items:center; justify-content:center; width:48px; height:48px; border-radius:14px; background: linear-gradient(135deg, #7c3aed 0%, #ec4899 100%); color:#ffffff; box-shadow: 0 8px 20px rgba(124,58,237,.3); font-size:1.2rem;">📊</div>
+          <div>
+            <div style="font-weight:900; color:#0f172a; font-size:1.05rem;">تقرير حركة التشغيل</div>
+            <div style="font-size:0.8rem; color:#64748b;">يعتمد على الإكسل اليومي المرفوع — مؤجرة مقابل متاحة للإيجار — شامل فرع 0 والإدارة الرئيسية</div>
+          </div>
+        </div>
+        """, unsafe_allow_html=True)
+
+        if not fleet_kpis.get('daily_status_available', False):
+            st.warning("⚠️ الإكسل اليومي لا يحتوي عمود حالة صريح (متاحة/مؤجرة) — أرقام الحركة من حالة الأسطول فقط. ارفع شيت يتضمن «حالة السيارة» لكل لوحة.")
+        else:
+            st.success(f"✅ مطابق للإكسل اليومي: متاحة {fleet_kpis.get('daily_available_count', 0)} • مؤجرة {fleet_kpis.get('daily_rented_count', 0)} (شامل فرع 0 والإدارة الرئيسية)")
+
+        fa, fb, fc, fd = st.columns(4)
+        with fa:
             st.metric(
-                label="إجمالي أسطول الشركة",
-                value=f"{fleet_kpis['total_fleet']} سيارة",
-                delta=f"{fleet_kpis['target_daily_revenue']:,.2f} ر.س إيجار يومي مستهدف"
+                label="🅿️ متاحة للإيجار فوراً",
+                value=f"{fleet_kpis.get('available_count', 0)}",
+                delta="عرض السيارات ←"
             )
+        with fb:
+            st.metric(
+                label="📊 نسبة التشغيل الإجمالية (مؤجرة / متاحة)",
+                value=f"{fleet_kpis['utilization_rate']:.0f}%",
+                delta=f"{fleet_kpis['rented_count']} من {fleet_kpis.get('operational_total', fleet_kpis['rented_count'] + fleet_kpis.get('available_count', 0))} سيارة (مؤجرة + متاحة)"
+            )
+        with fc:
+            st.metric(
+                label="🏆 أكثر فرع تشغيلاً",
+                value=f"{fleet_kpis.get('best_branch', '-')}",
+                delta=f"{fleet_kpis.get('best_util', 0):.0f}% تشغيل"
+            )
+        with fd:
+            st.metric(
+                label="📉 أقل فرع تشغيلاً",
+                value=f"{fleet_kpis.get('worst_branch', '-')}",
+                delta=f"{fleet_kpis.get('worst_util', 0):.0f}% تشغيل",
+                delta_color="inverse"
+            )
+
+        st.markdown("---")
+        f2, f3, f4 = st.columns(3)
         with f2:
             st.metric(
-                label="السيارات المؤجرة اليوم",
+                label="السيارات المؤجرة (حالة الشيت)",
                 value=f"{fleet_kpis['rented_count']} سيارة",
-                delta=f"{fleet_kpis['utilization_rate']:.1f}% نسبة التشغيل"
+                delta=f"{fleet_kpis['utilization_rate']:.1f}% من (مؤجرة + متاحة)"
             )
         with f3:
             st.metric(
-                label="السيارات المتوقفة (Idle Fleet)",
+                label="السيارات المتاحة للإيجار (حالة الشيت)",
                 value=f"{fleet_kpis['idle_count']} سيارة",
                 delta=f"{fleet_kpis['lost_daily_revenue']:,.2f} ر.س فاقد يومي",
                 delta_color="inverse"
@@ -742,10 +830,10 @@ with tab7:
 
         col_fc1, col_fc2 = st.columns(2)
         with col_fc1:
-            st.markdown("##### 📊 نسبة التشغيل والتوقف للأسطول")
+            st.markdown("##### 📊 مؤجرة vs متاحة للإيجار (حسب حالة الشيت)")
             fig_util = px.pie(
                 values=[fleet_kpis['rented_count'], fleet_kpis['idle_count']],
-                names=["مؤجرة نشطة", "متوقفة شاغرة"],
+                names=["مؤجرة", "متاحة للإيجار"],
                 color_discrete_sequence=["#10b981", "#ef4444"],
                 hole=0.45
             )
@@ -753,13 +841,15 @@ with tab7:
 
         with col_fc2:
             st.markdown("##### 🏢 توزيع سيارات الأسطول ومعدل التشغيل حسب الفروع")
-            branch_fleet_agg = fleet_report_df.groupby(["Branch", "Status"]).size().reset_index(name="Count")
+            # التوزيع يُبنى على مؤجرة vs متاحة فقط
+            operational_df = fleet_report_df[fleet_report_df["Status"].isin(["مؤجرة", "متاحة للإيجار (شاغرة)"])].copy()
+            branch_fleet_agg = operational_df.groupby(["Branch", "Status"]).size().reset_index(name="Count")
             fig_br_fleet = px.bar(
                 branch_fleet_agg,
                 x="Branch",
                 y="Count",
                 color="Status",
-                color_discrete_map={"مؤجرة (نشطة)": "#10b981", "متوقفة (شاغرة)": "#ef4444"},
+                color_discrete_map={"مؤجرة": "#10b981", "متاحة للإيجار (شاغرة)": "#ef4444"},
                 barmode="group",
                 labels={"Count": "عدد السيارات", "Branch": "الفرع", "Status": "الحالة"}
             )
@@ -771,7 +861,7 @@ with tab7:
         # فلاتر داخل التبويب
         f_sub1, f_sub2, f_sub3 = st.columns([2, 2, 2])
         with f_sub1:
-            status_filter = st.selectbox("حالة التشغيل:", ["الكل", "مؤجرة (نشطة)", "متوقفة (شاغرة)"])
+            status_filter = st.selectbox("حالة التشغيل:", ["الكل", "مؤجرة", "متاحة للإيجار (شاغرة)"])
         with f_sub2:
             all_fleet_branches = ["الكل"] + sorted(fleet_report_df["Branch"].unique().tolist())
             branch_sub_filter = st.selectbox("فرع السيارة:", all_fleet_branches)
@@ -792,7 +882,8 @@ with tab7:
         st.dataframe(
             view_df[[
                 "Plate", "Model", "Year", "Category", "Branch",
-                "Daily_Rate", "Status", "Collected_Today", "Achievement_Pct", "Variance"
+                "Daily_Rate", "Status", "أيام_الركود",
+                "Collected_Today", "Achievement_Pct", "Variance"
             ]].rename(columns={
                 "Plate": "رقم اللوحة",
                 "Model": "الموديل",
@@ -801,14 +892,16 @@ with tab7:
                 "Branch": "الفرع",
                 "Daily_Rate": "الإيجار اليومي المستهدف (ر.س)",
                 "Status": "الحالة اليوم",
+                "أيام_الركود": "أيام الركود المتتالية",
                 "Collected_Today": "التحصيل الفعلي اليوم (ر.س)",
                 "Achievement_Pct": "نسبة الإنجاز %",
                 "Variance": "الفارق (ر.س)"
             }).style.format({
                 "الإيجار اليومي المستهدف (ر.س)": "{:,.2f}",
                 "التحصيل الفعلي اليوم (ر.س)": "{:,.2f}",
-                "نسبة الإنجاز %": "{:.1f}%",
-                "الفارق (ر.س)": "{:,.2f}"
+                "نسبة الإنجاز %": "{:,.1f}%",
+                "الفارق (ر.س)": "{:,.2f}",
+                "أيام الركود المتتالية": "{:d}"
             }),
             use_container_width=True,
             hide_index=True

@@ -878,7 +878,7 @@
       display: none;
     }
 
-    /* ============ COMPACT · MODERN · RESPONSIVE · DARK (v4.0.0) ============ */
+    /* ============ COMPACT · MODERN · RESPONSIVE · DARK (v5.0.0) ============ */
     html { scroll-behavior: smooth; }
     body { font-size: 13.5px; line-height: 1.45; }
     .sidebar { width: 210px; }
@@ -1029,7 +1029,7 @@
       .hero-text p { font-size: 0.72rem; }
       th, td { font-size: 0.7rem; padding: 6px 6px; }
     }
-    /* Toast (v4.0.0) */
+    /* Toast (v5.0.0) */
     #toast-wrap { position: fixed; bottom: 16px; left: 16px; z-index: 1200; display: flex; flex-direction: column; gap: 8px; max-width: min(92vw, 340px); }
     .toast { display: flex; gap: 8px; align-items: flex-start; background: #0f172a; color: #e2e8f0; border: 1px solid #263554; border-radius: 10px; padding: 9px 11px; font-size: 0.78rem; line-height: 1.45; box-shadow: 0 8px 24px rgba(0,0,0,0.28); transform: translateY(8px); opacity: 0; transition: all 0.22s ease; }
     .toast.show { transform: none; opacity: 1; }
@@ -1037,12 +1037,12 @@
     .toast.error { border-color: #7f1d1d; background: #2a0e0e; }
     .toast.info { border-color: #1e3a5f; background: #0b1e3a; }
     .toast i:first-child { margin-top: 1px; font-size: 0.85rem; }
-    /* Drag & Drop overlay (v4.0.0) */
+    /* Drag & Drop overlay (v5.0.0) */
     #drop-overlay { display: none; position: fixed; inset: 0; background: rgba(9,25,49,0.72); backdrop-filter: blur(3px); z-index: 1100; align-items: center; justify-content: center; }
     #drop-overlay.show { display: flex; }
     #drop-overlay .drop-box { border: 2px dashed #38bdf8; border-radius: 16px; padding: 28px 34px; color: #e0f2fe; text-align: center; background: rgba(2,132,199,0.12); }
   
-    /* Executive Dashboard Power Styles (v4.0.0) */
+    /* Executive Dashboard Power Styles (v5.0.0) */
     .pulse-ticker-bar {
       display: flex;
       align-items: center;
@@ -1120,7 +1120,7 @@
     }
 
 
-    /* Universal Global Filter Bar (v4.0.0) */
+    /* Universal Global Filter Bar (v5.0.0) */
     .global-filter-bar {
       display: flex;
       align-items: center;
@@ -1299,7 +1299,7 @@
     <div class="sidebar-footer">
       <a class="sidebar-item" onclick="triggerFileUpload()"><i class="fa-solid fa-cloud-arrow-up"></i><span>رفع شيت جديد</span></a>
       <a class="sidebar-item" style="color: #f87171;"><i class="fa-solid fa-arrow-right-from-bracket"></i><span>تسجيل الخروج</span></a>
-      <div class="version-row"><span>الإصدار</span><b id="app-version-sidebar">v4.0.0</b><span>Nov 2026</span></div>
+      <div class="version-row"><span>الإصدار</span><b id="app-version-sidebar">v5.0.0</b><span>Nov 2026</span></div>
     </div>
   </aside>
 
@@ -1357,7 +1357,7 @@
     <!-- Hero Panoramic Banner -->
     <section class="hero-banner">
       <div class="hero-text">
-        <h1><span id="hero-title">لوحة المؤشرات والقرارات المالية</span><span class="version-badge" id="app-version-hero">v4.0.0</span></h1>
+        <h1><span id="hero-title">لوحة المؤشرات والقرارات المالية</span><span class="version-badge" id="app-version-hero">v5.0.0</span></h1>
         <p id="hero-subtitle">تحليل فوري لكافة حركات الصناديق، تحصيلات الفروع، والتدفقات النقدية اليومية</p>
       </div>
       <div class="hero-controls">
@@ -2836,25 +2836,26 @@
               <div class="fmr-bar"><div class="fmr-fill" id="fmr-ready-bar" style="width:0%"></div></div>
               <div class="fmr-sub" id="fmr-ready-pct">0%</div>
             </div>
-            <div class="fmr-card" style="--fmr-c:#8b5cf6; --fmr-c2:#6d28d9; --fmr-bg:#ede9fe;">
+            <div class="fmr-card" style="--fmr-c:#8b5cf6; --fmr-c2:#6d28d9; --fmr-bg:#ede9fe; cursor:pointer;" onclick="setFleetTab('inspect'); document.getElementById('inspect-list-card').scrollIntoView({behavior:'smooth'});" title="اضغط لعرض قائمة الفحص">
               <div class="fmr-card-top"><div class="fmr-lab">تجديد فحص</div><div class="fmr-ico"><i class="fa-solid fa-magnifying-glass"></i></div></div>
               <div class="fmr-val" id="fmr-fahs">0</div>
               <div class="fmr-bar"><div class="fmr-fill" id="fmr-fahs-bar" style="width:0%"></div></div>
               <div class="fmr-sub" id="fmr-fahs-pct">0%</div>
+              <div class="fmr-link">عرض قائمة الفحص ←</div>
             </div>
-            <div class="fmr-card" style="--fmr-c:#f59e0b; --fmr-c2:#d97706; --fmr-bg:#fef3c7;">
+            <div class="fmr-card" style="--fmr-c:#f59e0b; --fmr-c2:#d97706; --fmr-bg:#fef3c7; cursor:pointer;" onclick="setFleetTab('rukha')" title="اضغط لعرض من يحتاج رخصة">
               <div class="fmr-card-top"><div class="fmr-lab">تجديد رخصة</div><div class="fmr-ico"><i class="fa-solid fa-id-card"></i></div></div>
               <div class="fmr-val" id="fmr-rukha">0</div>
               <div class="fmr-bar"><div class="fmr-fill" id="fmr-rukha-bar" style="width:0%"></div></div>
               <div class="fmr-sub" id="fmr-rukha-pct">0%</div>
             </div>
-            <div class="fmr-card" style="--fmr-c:#06b6d4; --fmr-c2:#0891b2; --fmr-bg:#cffafe;">
+            <div class="fmr-card" style="--fmr-c:#06b6d4; --fmr-c2:#0891b2; --fmr-bg:#cffafe; cursor:pointer;" onclick="setFleetTab('taamin')" title="اضغط لعرض من يحتاج تأمين">
               <div class="fmr-card-top"><div class="fmr-lab">تجديد تأمين</div><div class="fmr-ico"><i class="fa-solid fa-shield-halved"></i></div></div>
               <div class="fmr-val" id="fmr-taamin">0</div>
               <div class="fmr-bar"><div class="fmr-fill" id="fmr-taamin-bar" style="width:0%"></div></div>
               <div class="fmr-sub" id="fmr-taamin-pct">0%</div>
             </div>
-            <div class="fmr-card" style="--fmr-c:#ec4899; --fmr-c2:#db2777; --fmr-bg:#fce7f3;">
+            <div class="fmr-card" style="--fmr-c:#ec4899; --fmr-c2:#db2777; --fmr-bg:#fce7f3; cursor:pointer;" onclick="setFleetTab('tash')" title="اضغط لعرض من يحتاج بطاقة تشغيل">
               <div class="fmr-card-top"><div class="fmr-lab">تجديد بطاقة تشغيل</div><div class="fmr-ico"><i class="fa-solid fa-address-card"></i></div></div>
               <div class="fmr-val" id="fmr-tashghil">0</div>
               <div class="fmr-bar"><div class="fmr-fill" id="fmr-tashghil-bar" style="width:0%"></div></div>
@@ -2993,8 +2994,8 @@
         <div class="dashboard-card">
           <div class="card-title-row" style="flex-wrap: wrap; gap: 10px;">
             <div>
-              <h3><i class="fa-solid fa-table-list"></i> <span>كشف أداء أسطول الشركة وتفاصيل الإيجار اليومي لكل سيارة</span></h3>
-              <p style="font-size: 0.76rem; color: #64748b; margin: 2px 0 0;">فحص ومطابقة كل لوحة مع الحركات المسجلة وملاحظات الفاقد التشغيلي</p>
+              <h3><i class="fa-solid fa-table-list"></i> <span>كشف الأسطول — مع حالة الفحص لكل سيارة</span></h3>
+              <p style="font-size: 0.76rem; color: #64748b; margin: 2px 0 0;">نفس اللوحة اللي تظهر هنا تظهر في كشف الفحص لو فحصها منتهي/غير مسجل — البحث باللوحة الموحّدة (بمسافات أو بدونها)</p>
             </div>
             <div style="display: flex; gap: 8px; flex-wrap: wrap;">
               <input type="text" id="flt-table-search" placeholder="بحث برقم اللوحة، الموديل، أو الفرع..." class="filter-search-input" style="min-width: 220px;" oninput="applyFleetTableFilters()" />
@@ -3010,10 +3011,25 @@
                 <option value="sheet_service">🛠️ خدمة (حسب الشيت)</option>
                 <option value="sheet_missing">🔍 مفقودة من 2017 (حسب الشيت)</option>
               </select>
+              <select id="flt-inspect-filter" class="filter-select" onchange="applyFleetTableFilters()">
+                <option value="all">🔍 كل حالات الفحص</option>
+                <option value="needs">⚠️ تحتاج فحص (منتهي/غير مسجل/قريب)</option>
+                <option value="expired">🔴 فحص منتهي فقط</option>
+                <option value="missing">⚪ فحص غير مسجل فقط</option>
+                <option value="valid">🟢 فحص ساري فقط</option>
+              </select>
               <select id="flt-branch-filter" class="filter-select" onchange="applyFleetTableFilters()">
                 <option value="all">كل الفروع</option>
               </select>
             </div>
+          </div>
+
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
+            <button class="period-pill active" id="tab-fleet-all" onclick="setFleetTab('all')">🚗 كل الأسطول</button>
+            <button class="period-pill" id="tab-fleet-inspect" onclick="setFleetTab('inspect')">🔍 كشف الفحص (تحتاج فحص)</button>
+            <button class="period-pill" id="tab-fleet-rukha" onclick="setFleetTab('rukha')">📄 تحتاج رخصة</button>
+            <button class="period-pill" id="tab-fleet-taamin" onclick="setFleetTab('taamin')">🛡️ تحتاج تأمين</button>
+            <button class="period-pill" id="tab-fleet-tash" onclick="setFleetTab('tash')">🪪 تحتاج بطاقة تشغيل</button>
           </div>
 
           <div style="overflow-x: auto; max-height: 480px; margin-top: 10px;">
@@ -3026,6 +3042,11 @@
                   <th style="padding: 10px;">الفئة</th>
                   <th style="padding: 10px;">الفرع</th>
                   <th style="padding: 10px;">حالة الأسطول بالشيت</th>
+                  <th style="padding: 10px;">انتهاء الفحص</th>
+                  <th style="padding: 10px;">حالة الفحص</th>
+                  <th style="padding: 10px;">انتهاء الرخصة</th>
+                  <th style="padding: 10px;">انتهاء التأمين</th>
+                  <th style="padding: 10px;">انتهاء بطاقة التشغيل</th>
                   <th style="padding: 10px;">الإيجار اليومي المستهدف (ر.س)</th>
                   <th style="padding: 10px;">الحالة التشغيلية اليوم</th>
                   <th style="padding: 10px;">المحصل الفعلي اليوم (ر.س)</th>
@@ -3037,6 +3058,25 @@
               <tbody id="fleet-table-tbody">
                 <!-- Populated dynamically -->
               </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- كشف الفحص المستقل: نفس السيارات اللي تحتاج فحص، بحث منفصل باللوحة -->
+        <div class="dashboard-card" id="inspect-list-card">
+          <div class="card-title-row" style="flex-wrap: wrap; gap: 10px;">
+            <div>
+              <h3><i class="fa-solid fa-magnifying-glass"></i> <span>كشف الفحص — سيارات تحتاج تجديد فحص</span></h3>
+              <p style="font-size: 0.76rem; color: #64748b; margin: 2px 0 0;">منتهي + غير مسجل + قريب (≤30 يوم) — نفس قائمة كروت «تجديد فحص» والبحث هنا باللوحة الموحّدة</p>
+            </div>
+            <input type="text" id="flt-inspect-search" placeholder="بحث في كشف الفحص برقم اللوحة..." class="filter-search-input" style="min-width: 220px;" oninput="renderInspectList()" />
+          </div>
+          <div style="overflow-x: auto; max-height: 320px; margin-top: 10px;">
+            <table style="font-size: 0.82rem; width: 100%; border-collapse: collapse;" class="custom-table">
+              <thead><tr style="background:#f8fafc;border-bottom:2px solid #e2e8f0;text-align:right;">
+                <th style="padding:10px;">#</th><th style="padding:10px;">رقم اللوحة</th><th style="padding:10px;">الموديل</th><th style="padding:10px;">الفرع</th><th style="padding:10px;">حالة التشغيل</th><th style="padding:10px;">انتهاء الفحص</th><th style="padding:10px;">حالة الفحص</th><th style="padding:10px;">أيام متبقية</th>
+              </tr></thead>
+              <tbody id="inspect-table-tbody"></tbody>
             </table>
           </div>
         </div>
@@ -3274,7 +3314,7 @@
             <span style="font-weight:800;font-size:0.82rem;">التسجيل التلقائي للشيت اليومي في Supabase عند الرفع</span>
             <span style="font-size:0.72rem;color:#64748b;">(يحفظ فورًا لو Supabase مربوط، بدون ضغط يدوي)</span>
           </label>
-          <div class="settings-help-empty" style="margin-top:14px;">الإصدار الحالي: <b id="app-version-settings">v4.0.0</b> • تحديثات التوقعات والمقارنات 2026 • لا توجد إعدادات مخزنة بعد</div>
+          <div class="settings-help-empty" style="margin-top:14px;">الإصدار الحالي: <b id="app-version-settings">v5.0.0</b> • تحديثات التوقعات والمقارنات 2026 • لا توجد إعدادات مخزنة بعد</div>
         </div>
       </div>
 
@@ -3329,7 +3369,7 @@
 </div>
 
 <script>
-  const APP_VERSION = 'v4.0.0';
+  const APP_VERSION = 'v5.0.0';
   // State
   let globalData = [];
   let currentFilteredData = [];
@@ -5266,7 +5306,7 @@
   }
 
   // Handle Uploaded File
-  // Drag & Drop + file handling (v4.0.0)
+  // Drag & Drop + file handling (v5.0.0)
   let _dragCount = 0;
   window.addEventListener('dragenter', (e) => { e.preventDefault(); _dragCount++; document.getElementById('drop-overlay').classList.add('show'); });
   window.addEventListener('dragover', (e) => e.preventDefault());
@@ -5702,74 +5742,111 @@
   }
 
   function runOpportunityCalculation() {
-    if (!globalData || globalData.length === 0) return;
+    const fleet = window.companyFleet || [];
+    let fleetSize = (fleet && fleet.length > 0) ? fleet.length : (parseInt(document.getElementById('slider-opp-fleet').value) || 450);
 
-    let fleetSize = parseInt(document.getElementById('slider-opp-fleet').value) || 450;
-    let adr = parseFloat(document.getElementById('slider-opp-adr').value) || 165;
+    // 1. حساب متوسط سعر الإيجار اليومي الواقعي (ADR)
+    let adr = 120;
+    if (fleet.length > 0) {
+      fleetSize = fleet.length;
+      const totalDaily = fleet.reduce((sum, c) => {
+        let r = parseFloat(c.dailyRate) || 120;
+        if (r > 500) r = Math.round(r / 30);
+        return sum + r;
+      }, 0);
+      adr = Math.round(totalDaily / (fleetSize || 1)) || 120;
 
-    // Use uploaded company fleet if available
-    if (window.companyFleet && window.companyFleet.length > 0) {
-      fleetSize = window.companyFleet.length;
-      const totalDailyFleet = window.companyFleet.reduce((sum, c) => sum + (parseFloat(c.dailyRate) || 150), 0);
-      adr = Math.round(totalDailyFleet / (fleetSize || 1));
       const slFleet = document.getElementById('slider-opp-fleet');
-      if (slFleet) { slFleet.max = Math.max(fleetSize + 50, parseInt(slFleet.max) || 500); slFleet.value = fleetSize; }
+      if (slFleet) {
+        slFleet.max = Math.max(fleetSize + 50, parseInt(slFleet.max) || 500);
+        slFleet.value = fleetSize;
+      }
       const slAdr = document.getElementById('slider-opp-adr');
       if (slAdr) { slAdr.value = adr; }
+    } else {
+      adr = parseFloat(document.getElementById('slider-opp-adr').value) || 120;
+      if (adr > 500) adr = Math.round(adr / 30);
     }
+
     const targetUtil = parseFloat(document.getElementById('slider-opp-target-util').value) || 85;
 
-    document.getElementById('lbl-opp-fleet').innerText = `${fleetSize} سيارة`;
-    document.getElementById('lbl-opp-adr').innerText = `${adr} ر.س`;
+    document.getElementById('lbl-opp-fleet').innerText = `${fleetSize.toLocaleString('en-US')} سيارة`;
+    document.getElementById('lbl-opp-adr').innerText = `${adr.toLocaleString('en-US')} ر.س`;
     document.getElementById('lbl-opp-target-util').innerText = `${targetUtil}%`;
 
-    // Calculate actual active rented plates
-    const activePlates = new Set();
-    const branchPlates = {};
-    const branchInflows = {};
-    let totalInflow = 0;
+    // 2. القاعدة الأساسية الصارمة: نسبة التشغيل تعتمد على حالة السيارة «مؤجرة» فقط!
+    // أي حالة أخرى (متاحة للإيجار، تحت الصيانة، حجز، خدمة، نقل...) تعتبر إهداراً وتوقفاً!
+    let rentedCars = 0;
+    let idleCars = 0;
+    let idleDailyLoss = 0;
+    const branchFleetMap = {}; // branch -> { total, rented, idle, dailyLoss, inflow }
 
-    globalData.forEach(r => {
-      const inVal = parseFloat(String(r['قبض'] || 0).replace(/[^\d.-]/g, '')) || 0;
-      totalInflow += inVal;
-      const b = String(r['اسم الفرع'] || r['الفرع'] || 'عام').trim();
-      branchInflows[b] = (branchInflows[b] || 0) + inVal;
-
-      const plate = String(r['رقم اللوحة'] || '').trim();
-      if (plate && plate !== '-' && plate.length > 2) {
-        activePlates.add(plate);
-        if (!branchPlates[b]) branchPlates[b] = new Set();
-        branchPlates[b].add(plate);
+    // خريطة أي تحديثات لحظية لحالات السيارات من شيت اليومي إن وُجدت
+    const dailyPlates = new Map();
+    (globalData || []).forEach(r => {
+      const p = normalizePlate(r['رقم اللوحة']);
+      if (!p) return;
+      const stRaw = (typeof findCarStatusInRow === 'function') ? findCarStatusInRow(r) : null;
+      const canon = stRaw ? canonicalDailyStatus(stRaw) : null;
+      if (canon && canon !== 'أخرى') {
+        dailyPlates.set(p, canon);
       }
     });
 
-    // Actual rented cars count
-    const rentedCars = Math.max(activePlates.size, Math.min(fleetSize, Math.round(totalInflow / (adr * 1.2))));
-    const idleCars = Math.max(0, fleetSize - rentedCars);
+    if (fleet.length > 0) {
+      fleet.forEach(c => {
+        const np = normalizePlate(c.plate);
+        const b = c.branch || 'الفرع الرئيسي';
+        if (!branchFleetMap[b]) branchFleetMap[b] = { total: 0, rented: 0, idle: 0, dailyLoss: 0, inflow: 0 };
+        branchFleetMap[b].total++;
+
+        // الحالة الفعّالة: اليومي أولاً ثم حالة الأسطول
+        const effStatus = dailyPlates.has(np) ? dailyPlates.get(np) : (c.fleetStatus || 'متاحة للإيجار');
+        let carRate = parseFloat(c.dailyRate) || adr;
+        if (carRate > 500) carRate = Math.round(carRate / 30);
+
+        // مؤجرة فقط = تشغيل | غير مؤجرة = إهدار وفرصة بديلة
+        const isRented = (effStatus === 'مؤجرة');
+        if (isRented) {
+          rentedCars++;
+          branchFleetMap[b].rented++;
+        } else {
+          idleCars++;
+          idleDailyLoss += carRate;
+          branchFleetMap[b].idle++;
+          branchFleetMap[b].dailyLoss += carRate;
+        }
+      });
+    } else {
+      rentedCars = Math.round(fleetSize * 0.70);
+      idleCars = fleetSize - rentedCars;
+      idleDailyLoss = idleCars * adr;
+    }
+
     const currentUtil = fleetSize > 0 ? (rentedCars / fleetSize * 100) : 0;
-
-    const dailyLoss = idleCars * adr;
+    const dailyLoss = idleDailyLoss;
     const monthlyLoss = dailyLoss * 30;
-    const maxPotential = totalInflow + dailyLoss;
+    const maxPotential = (rentedCars * adr) + dailyLoss; // إجمالي طاقة الأسطول 100%
 
+    // تحديث بطاقات الفرصة البديلة
     document.getElementById('opp-utilization-badge').innerText = currentUtil.toFixed(1) + '%';
     document.getElementById('opp-daily-loss').innerText = dailyLoss.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ر.س';
     document.getElementById('opp-monthly-loss').innerText = monthlyLoss.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ر.س';
-    document.getElementById('opp-idle-count').innerText = `${idleCars} سيارة متوقفة`;
-    document.getElementById('opp-rented-count').innerText = `${rentedCars} سيارة مؤجرة نشطة`;
+    document.getElementById('opp-idle-count').innerText = `${idleCars.toLocaleString('en-US')} سيارة متوقفة (إهدار)`;
+    document.getElementById('opp-rented-count').innerText = `${rentedCars.toLocaleString('en-US')} سيارة مؤجرة نشطة من إجمالي ${fleetSize.toLocaleString('en-US')} سيارة`;
     document.getElementById('opp-max-potential').innerText = maxPotential.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ر.س';
 
-    // Simulation of Target Utilization
+    // محاكاة رفع نسبة الإشغال
     const targetCars = Math.round(fleetSize * (targetUtil / 100));
     const additionalCars = Math.max(0, targetCars - rentedCars);
     const dailyExtra = additionalCars * adr;
     const monthlyExtra = dailyExtra * 30;
 
-    document.getElementById('sim-additional-cars').innerText = additionalCars;
+    document.getElementById('sim-additional-cars').innerText = additionalCars.toLocaleString('en-US');
     document.getElementById('sim-daily-extra').innerText = `+${dailyExtra.toLocaleString('en-US', { maximumFractionDigits: 0 })} ر.س`;
     document.getElementById('sim-monthly-extra').innerText = `+${monthlyExtra.toLocaleString('en-US', { maximumFractionDigits: 0 })} ر.س`;
 
-    // 1. Chart: Opportunity Gap (Actual vs Loss vs Max Potential)
+    // 1. الرسم البياني: فجوة الإيراد (المحقق vs المهدور vs الأقصى)
     const ctxGap = document.getElementById('oppGapChart').getContext('2d');
     if (oppGapChartInstance) oppGapChartInstance.destroy();
     oppGapChartInstance = new Chart(ctxGap, {
@@ -5778,7 +5855,7 @@
         labels: ['الإيراد الفعلي المحقق', 'الإيراد المهدور (الفرصة البديلة)', 'الإيراد الأقصى الممكن (100%)'],
         datasets: [{
           label: 'المبلغ (ر.س)',
-          data: [totalInflow, dailyLoss, maxPotential],
+          data: [(rentedCars * adr), dailyLoss, maxPotential],
           backgroundColor: ['#0284c7', '#ef4444', '#10b981'],
           borderRadius: 8,
           barThickness: 36
@@ -5802,32 +5879,33 @@
       }
     });
 
-    // 2. Branch Opportunity Loss Calculation
-    const sortedBranches = Object.entries(branchInflows).sort((a,b) => b[1] - a[1]);
-    const branchCount = sortedBranches.length || 1;
+    // 2. تحليل تكلفة الفرصة البديلة بالفروع من أسطول الشركة الفعلي
     cachedOpportunityBranchData = [];
+    const branchInflows = {};
+    (globalData || []).forEach(r => {
+      const inVal = parseFloat(String(r['قبض'] || 0).replace(/[^\d.-]/g, '')) || 0;
+      const b = String(r['اسم الفرع'] || r['الفرع'] || 'الفرع الرئيسي').trim();
+      branchInflows[b] = (branchInflows[b] || 0) + inVal;
+    });
 
-    sortedBranches.forEach(([bName, bInflow]) => {
-      const bPlates = (branchPlates[bName] ? branchPlates[bName].size : 0) || Math.max(1, Math.round(rentedCars * (bInflow / (totalInflow || 1))));
-      // Estimated idle cars proportionally
-      const bFleetEst = Math.max(bPlates + 1, Math.round(fleetSize * (bInflow / (totalInflow || 1))));
-      const bIdleEst = Math.max(1, bFleetEst - bPlates);
-      const bDailyLoss = bIdleEst * adr;
+    Object.entries(branchFleetMap).forEach(([bName, bData]) => {
+      const bInflow = branchInflows[bName] || (bData.rented * adr);
+      const bDailyLoss = bData.dailyLoss;
       const bMonthlyLoss = bDailyLoss * 30;
       const bPotential = bInflow + bDailyLoss;
       const lossRatio = bPotential > 0 ? (bDailyLoss / bPotential * 100) : 0;
 
-      let recommendation = '✅ نسبة تشغيل متوازنة';
-      if (lossRatio > 55) {
-        recommendation = '⚠️ تخفيض السعر اليومي وتوجيه تسويق مكثف للفرع';
+      let recommendation = '✅ نسبة تشغيل ممتازة';
+      if (lossRatio > 60) {
+        recommendation = '⚠️ فاقد عالي: تخفيض السعر وتكثيف التسويق للفرع';
       } else if (lossRatio > 35) {
         recommendation = '🔄 نقل جزء من الأسطول المتوقف للفروع الأعلى طلباً';
       }
 
       cachedOpportunityBranchData.push({
         branch: bName,
-        rented: bPlates,
-        idle: bIdleEst,
+        rented: bData.rented,
+        idle: bData.idle,
         inflow: bInflow,
         dailyLoss: bDailyLoss,
         monthlyLoss: bMonthlyLoss,
@@ -5837,7 +5915,6 @@
       });
     });
 
-    // Sort by highest loss
     cachedOpportunityBranchData.sort((a,b) => b.dailyLoss - a.dailyLoss);
 
     // Chart: Branch Opportunity Loss
@@ -6253,7 +6330,7 @@
 
 
   // Process Dataset & Calculate Metrics (مع دعم التصفية الشاملة لكافة التبويبات)
-  // Toggle Auto-save daily sheet (v4.0.0)
+  // Toggle Auto-save daily sheet (v5.0.0)
   function isAutoSaveEnabled() {
     try { return localStorage.getItem('fa_auto_save_daily') !== '0'; } catch (e) { return true; }
   }
@@ -6752,7 +6829,7 @@
       console.warn('Subsystem view refresh error:', e);
     }
 
-    // Auto-save daily sheet to Supabase immediately after upload (v4.0.0)
+    // Auto-save daily sheet to Supabase immediately after upload (v5.0.0)
     if (isInitialLoad && data && data.length > 0) {
       autoSaveDailySheet(data);
     }
@@ -7142,6 +7219,47 @@
     return 'أخرى';
   }
 
+  // ====== حالات الانتهاء (فحص/رخصة/تأمين/تشغيل) — غير مسجل تُحتسب احتياجاً ======
+  const AR_MONTHS_JS = { 'يناير':1,'فبراير':2,'مارس':3,'ابريل':4,'أبريل':4,'مايو':5,'يونيو':6,'يوليو':7,'اغسطس':8,'أغسطس':8,'سبتمبر':9,'اكتوبر':10,'أكتوبر':10,'نوفمبر':11,'ديسمبر':12,'jan':1,'feb':2,'mar':3,'apr':4,'may':5,'jun':6,'jul':7,'aug':8,'sep':9,'oct':10,'nov':11,'dec':12 };
+  function parseExpiryDateJS(v) {
+    if (v === undefined || v === null) return null;
+    if (v instanceof Date && !isNaN(v.getTime())) return new Date(v.getFullYear(), v.getMonth(), v.getDate());
+    if (typeof v === 'number' && v > 30000 && v < 70000) { const d = new Date(Date.UTC(1899,11,30) + v*86400000); return new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()); }
+    const raw = String(v).trim();
+    if (!raw || raw === '-' || raw.toLowerCase() === 'nan') return null;
+    if (/^\d{4,6}(\.\d+)?$/.test(raw)) { const n = parseFloat(raw); if (n > 30000 && n < 70000) { const d = new Date(Date.UTC(1899,11,30) + n*86400000); return new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()); } }
+    let m = raw.match(/(\d{1,2})\s+([^\d\s]+)\s+(\d{4})/);
+    if (m) { const mon = AR_MONTHS_JS[m[2].trim().toLowerCase()] || AR_MONTHS_JS[normalizeFleetArabic(m[2]).trim()]; if (mon) return new Date(parseInt(m[3]), mon-1, parseInt(m[1])); }
+    const nums = raw.match(/\d{1,4}/g);
+    if (nums && nums.length >= 3) {
+      const a=parseInt(nums[0]), b=parseInt(nums[1]), c=parseInt(nums[2]);
+      if (a > 31 && c <= 12) return new Date(a, c-1, b);
+      if (a <= 31 && b <= 12 && c > 31) return new Date(c, b-1, a);
+      if (a <= 12 && b <= 31 && c > 31) return new Date(c, a-1, b);
+    }
+    const d = new Date(raw.replace(/\//g,'-'));
+    return isNaN(d.getTime()) ? null : new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  }
+  function expiryStatusJS(v, hasData) {
+    if (!hasData) return { status: 'لا بيانات', days: null, needs: false, date: null };
+    if (v === undefined || v === null || String(v).trim() === '' || String(v).trim() === '-') return { status: 'غير مسجل', days: null, needs: true, date: null };
+    const d = parseExpiryDateJS(v);
+    if (!d) return { status: 'غير مسجل', days: null, needs: true, date: null };
+    const today = new Date(); today.setHours(0,0,0,0);
+    const diff = Math.round((d - today) / 86400000);
+    if (diff < 0) return { status: 'منتهي', days: diff, needs: true, date: d };
+    if (diff <= 30) return { status: 'قريب', days: diff, needs: true, date: d };
+    return { status: 'ساري', days: diff, needs: false, date: d };
+  }
+  function expiryBadgeJS(st) {
+    if (st.status === 'منتهي') return '<span class="status-badge" style="background:#fee2e2;color:#b91c1c;font-weight:800;">🔴 منتهي</span>';
+    if (st.status === 'غير مسجل') return '<span class="status-badge" style="background:#f1f5f9;color:#475569;font-weight:800;">⚪ غير مسجل</span>';
+    if (st.status === 'قريب') return '<span class="status-badge" style="background:#fef3c7;color:#b45309;font-weight:800;">🟠 قريب (' + st.days + ' يوم)</span>';
+    if (st.status === 'ساري') return '<span class="status-badge" style="background:#dcfce7;color:#15803d;font-weight:800;">🟢 ساري</span>';
+    return '<span class="status-badge" style="background:#f8fafc;color:#94a3b8;">— لا بيانات</span>';
+  }
+  function fmtExpiryDateJS(d) { if (!d) return '—'; return d.toLocaleDateString('en-GB'); }
+
   // ⚠️ دالة قديمة للتوافق فقط — تقريرا الجاهزية وحركة التشغيل لا يستخدمانها:
   // كل الفروع داخلة بما فيها فرع 0 والإدارة الرئيسية.
   function isExcludedBranch(branch) {
@@ -7327,10 +7445,53 @@
     const purgedDetails = { sold: 0, forSale: 0, totalLoss: 0, other: 0 };
     const acceptedBreakdown = {};
 
+    // تعيين الأعمدة مرة واحدة من الترويسة (لا تخمين لكل صف) + تمييز وجود عمود الانتهاء
+    const _hdrs = Object.keys(rawJson[0] || {});
+    const _findHdr = (res, excludes) => {
+      for (const h of _hdrs) {
+        const nh = normalizeFleetArabic(h);
+        if ((excludes || []).some(x => nh.includes(x))) continue;
+        if (res.test(nh)) return h;
+      }
+      return null;
+    };
+    const colPlate = _findHdr(/لوحه|plate|رقم السياره|رقم المركبه/, []);
+    const colFahs = _findHdr(/فحص|فاحص/, ['حاله']);
+    const colRukha = _findHdr(/رخصه|استماره/, ['حاله']);
+    const colTaamin = _findHdr(/تامین|تأمين/, ['حاله']);
+    // Specific Daily Rate Column
+    const colDailyRate = _findHdr(/يومي|يوم|daily/, ['شهر', 'شهري', 'سنو', 'سنه', 'شراء', 'بيع', 'دفتر', 'تأمين', 'تامين', 'عداد', 'شاسيه', 'تكلف', 'اجمالي', 'مجموع']);
+    // Specific Monthly Rate Column
+    const colMonthlyRate = _findHdr(/شهري|شهر|monthly/, ['يومي', 'يوم', 'سنو', 'سنه', 'شراء', 'بيع', 'دفتر', 'عداد']);
+    // Generic Rate Column (only if daily not found)
+    const colGenericRate = !colDailyRate ? _findHdr(/ايجار|إيجار|اجار|سعر|rate|rent|price/, ['شهر', 'شهري', 'سنو', 'سنه', 'شراء', 'بيع', 'دفتر', 'تأمين', 'تامين', 'عداد', 'شاسيه', 'تكلف', 'اجمالي', 'مجموع']) : null;
+    // بطاقة التشغيل: «بطاقة» + «تشغيل» فقط — «حالة التشغيل» ليست تاريخاً
+    let colTash = _hdrs.find(h => { const nh = normalizeFleetArabic(h); return nh.includes('بطاقه') && nh.includes('تشغيل'); }) || null;
+    if (!colTash) colTash = _hdrs.find(h => ['تشغيل','بطاقه تشغيل','انتهاء التشغيل','تاريخ التشغيل'].includes(String(h).trim())) || null;
+    window.__fleetExpiryHas = { fahs: !!colFahs, rukha: !!colRukha, taamin: !!colTaamin, tashghil: !!colTash };
+
     dataRows.forEach(row => {
-      // Find Plate column
       let plate = '';
-      let dailyRate = 150;
+      let dailyRate = 0;
+      if (colDailyRate && row[colDailyRate] !== undefined && row[colDailyRate] !== null && String(row[colDailyRate]).trim() !== '') {
+        const n = parseFloat(String(row[colDailyRate]).replace(/[^\d.-]/g, ''));
+        if (!isNaN(n) && n > 0) dailyRate = n;
+      }
+      if ((!dailyRate || dailyRate <= 0) && colGenericRate && row[colGenericRate] !== undefined && row[colGenericRate] !== null && String(row[colGenericRate]).trim() !== '') {
+        const n = parseFloat(String(row[colGenericRate]).replace(/[^\d.-]/g, ''));
+        if (!isNaN(n) && n > 0) dailyRate = n;
+      }
+      if ((!dailyRate || dailyRate <= 0) && colMonthlyRate && row[colMonthlyRate] !== undefined && row[colMonthlyRate] !== null && String(row[colMonthlyRate]).trim() !== '') {
+        const n = parseFloat(String(row[colMonthlyRate]).replace(/[^\d.-]/g, ''));
+        if (!isNaN(n) && n > 0) dailyRate = Math.round(n / 30);
+      }
+      // إذا كان السعر أكبر من 500 فهو بالتأكيد إيجار شهري وليس يومي في قطاع تأجير السيارات
+      if (dailyRate > 500) {
+        dailyRate = Math.round(dailyRate / 30);
+      }
+      if (!dailyRate || dailyRate <= 0) {
+        dailyRate = 120;
+      }
       let model = 'سيارة';
       let year = '';
       let category = 'اقتصادي';
@@ -7340,29 +7501,24 @@
       for (let k of Object.keys(row)) {
         const key = k.trim().toLowerCase();
         const val = row[k];
-        if (val === undefined || val === null || String(val).trim() === '') continue;
-
+        if (val === undefined || val === null) continue;
+        const vStr = String(val).trim();
+        if (k === colPlate && vStr) { plate = vStr; continue; }
+        if (k === colFahs) { expiry.fahs = vStr; continue; }
+        if (k === colRukha) { expiry.rukha = vStr; continue; }
+        if (k === colTaamin) { expiry.taamin = vStr; continue; }
+        if (k === colTash) { expiry.tashghil = vStr; continue; }
+        if (!vStr) continue;
         if (/لوحة|اللوحة|plate|رقم السيارة|رقم المركبة/.test(key)) {
-          plate = String(val).trim();
-        } else if (/فحص|فاحص/.test(key)) {
-          expiry.fahs = String(val).trim();
-        } else if (/رخصة|رخصه|استمارة|استماره/.test(key)) {
-          expiry.rukha = String(val).trim();
-        } else if (/تأمين|تامين|تأمين/.test(key)) {
-          expiry.taamin = String(val).trim();
-        } else if (/بطاقة.*تشغيل|بطاقه.*تشغيل|تشغيل/.test(key)) {
-          expiry.tashghil = String(val).trim();
-        } else if (/إيجار|ايجار|اليومي|سعر|rate|price|daily/.test(key)) {
-          const num = parseFloat(String(val).replace(/[^\d.-]/g, ''));
-          if (!isNaN(num) && num > 0) dailyRate = num;
+          plate = vStr;
         } else if (/موديل|الموديل|النوع|الطراز|model|car|vehicle/.test(key)) {
-          model = String(val).trim();
+          model = vStr;
         } else if (/سنة|صنع|year/.test(key)) {
-          year = String(val).trim();
+          year = vStr;
         } else if (/فئة|الفئة|category|class|segment/.test(key)) {
-          category = String(val).trim();
+          category = vStr;
         } else if (/فرع|الفرع|branch/.test(key)) {
-          branch = String(val).trim();
+          branch = vStr;
         }
       }
 
@@ -7433,9 +7589,10 @@
     // OVERWRITE: Completely replaces the old fleet in memory and LocalStorage
     window.companyFleet = uniqueFleet;
     try {
-      const FLEET_RULE_VERSION = 'v4-exact3';
+      const FLEET_RULE_VERSION = 'v5-expiry';
       localStorage.setItem('fa_company_fleet', JSON.stringify(uniqueFleet));
       localStorage.setItem('fa_fleet_rule_version', FLEET_RULE_VERSION);
+      localStorage.setItem('fa_fleet_expiry_has', JSON.stringify(window.__fleetExpiryHas || { fahs:false, rukha:false, taamin:false, tashghil:false }));
       localStorage.setItem('fa_fleet_filter_stats', JSON.stringify({
         acceptedTotal: uniqueFleet.length,
         purgedTotal: totalPurgedCount,
@@ -7523,13 +7680,39 @@
     }
   }
 
+  function inferExpiryHasFromFleet(arr) {
+    // أسطول محفوظ قديماً بدون راية: نستنتج من وجود أي قيمة تاريخ في أي سيارة
+    const has = { fahs:false, rukha:false, taamin:false, tashghil:false };
+    (arr||[]).forEach(c => { const e = c.expiry || {}; if (e.fahs) has.fahs = true; if (e.rukha) has.rukha = true; if (e.taamin) has.taamin = true; if (e.tashghil) has.tashghil = true; });
+    return has;
+  }
+  function sanitizeFleetDailyRates(fleetList) {
+    if (!fleetList || !Array.isArray(fleetList)) return fleetList;
+    let modified = false;
+    fleetList.forEach(c => {
+      let r = parseFloat(c.dailyRate);
+      if (!isNaN(r) && r > 500) {
+        c.dailyRate = Math.round(r / 30);
+        modified = true;
+      } else if (isNaN(r) || r <= 0) {
+        c.dailyRate = 120;
+        modified = true;
+      }
+    });
+    if (modified) {
+      try { localStorage.setItem('fa_company_fleet', JSON.stringify(fleetList)); } catch (e) {}
+    }
+    return fleetList;
+  }
+
   function initCompanyFleet() {
     try {
       const saved = localStorage.getItem('fa_company_fleet');
       if (saved) {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed) && parsed.length > 0) {
-          window.companyFleet = parsed;
+          window.companyFleet = sanitizeFleetDailyRates(parsed);
+          try { window.__fleetExpiryHas = JSON.parse(localStorage.getItem('fa_fleet_expiry_has') || 'null') || inferExpiryHasFromFleet(parsed); } catch(e) { window.__fleetExpiryHas = inferExpiryHasFromFleet(parsed); }
           purgeSoldAndTotalLossCarsSilently();
           updateFleetBadges();
           return;
@@ -7603,7 +7786,20 @@
 
     // كل الفروع داخلة في الحساب بما فيها الفرع 0 والإدارة الرئيسية
     const fleetBase = window.companyFleet || [];
-    const ops = window.globalData || [];
+    const opsAll = window.globalData || [];
+    // تقرير حركة التشغيل من «آخر يوم» فقط — الأرشيف التراكمي فيه أيام قديمة،
+    // ولو بنينا الحالة من كل الأرشيف هتظهر سيارة متاحة من يوم قديم وهي مؤجرة اليوم.
+    let ops = opsAll;
+    let __latestDayStr = '';
+    try {
+      const __dated = opsAll.map(r => { try { const d = extractRowDate(r); return d ? { r, full: d.fullDate, ts: new Date(d.fullDate).getTime() } : null; } catch(e) { return null; } }).filter(Boolean);
+      if (__dated.length) {
+        __dated.sort((a,b) => b.ts - a.ts);
+        __latestDayStr = __dated[0].full;
+        ops = __dated.filter(x => x.full === __latestDayStr).map(x => x.r);
+        if (!ops.length) ops = opsAll;
+      }
+    } catch(e) { ops = opsAll; }
 
     // ===== تقرير حركة التشغيل: يعتمد على الإكسل اليومي =====
     // نبني أحدث حالة صريحة لكل لوحة من اليومي (بالمفتاح الموحّد)، ونجمع التحصيل
@@ -7663,24 +7859,27 @@
     fleet.forEach((car, idx) => {
       const p = car.plate;
       const np = normalizePlate(p);
-      const rate = parseFloat(car.dailyRate) || 150;
-      targetDailyRev += rate;
-
       const stats = plateStats[np] || { collected: 0, actions: 0, branch: car.branch };
       const collected = stats.collected || 0;
       actualCollected += collected;
 
-      // الحالة الفعّالة: اليومي الصريح أولاً، وإلا حالة الأسطول. «نشط»/غير معروف لا يُحتسب متاحاً.
+      // الحالة الفعّالة: مؤجرة فقط = تشغيل، أي حالة أخرى = إهدار وتوقف
       const dailyEntry = dailyLatest[np];
       const fleetStatus = (typeof canonicalDailyStatus === 'function' && car.fleetStatus) ? (canonicalDailyStatus(car.fleetStatus) || car.fleetStatus) : (car.fleetStatus || 'أخرى');
       const effectiveStatus = dailyEntry ? dailyEntry.status : fleetStatus;
       const effectiveBranch = dailyEntry && dailyEntry.branch ? dailyEntry.branch : (car.branch || stats.branch || 'الفرع الرئيسي');
       const statusSource = dailyEntry ? 'الإكسل اليومي' : 'ملف الأسطول';
-      const isRented = effectiveStatus === 'مؤجرة';
-      const isAvailable = effectiveStatus === 'متاحة للإيجار';
+
+      let rate = parseFloat(car.dailyRate) || 120;
+      if (rate > 500) rate = Math.round(rate / 30);
+      targetDailyRev += rate;
+
+      const isRented = (effectiveStatus === 'مؤجرة');
+      const isAvailable = (effectiveStatus === 'متاحة للإيجار');
       if (isRented) {
         rentedCount++;
-      } else if (isAvailable) {
+      } else {
+        // قاعدة العمل الأساسية: أي حالة غير مؤجرة تُحتسب إهداراً وتوقفاً
         idleCount++;
         lostDaily += rate;
       }
@@ -7702,6 +7901,13 @@
         assessment = '<span class="status-badge" style="background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;"><i class="fa-solid fa-clock"></i> نشطة جزئياً (' + achievementPct.toFixed(0) + '%)</span>';
       }
 
+      const _expHas = window.__fleetExpiryHas || inferExpiryHasFromFleet(fleetBase);
+      const _e = car.expiry || {};
+      const fahsSt = expiryStatusJS(_e.fahs, !!_expHas.fahs);
+      const rukhaSt = expiryStatusJS(_e.rukha, !!_expHas.rukha);
+      const taaminSt = expiryStatusJS(_e.taamin, !!_expHas.taamin);
+      const tashSt = expiryStatusJS(_e.tashghil, !!_expHas.tashghil);
+
       merged.push({
         idx: idx + 1,
         plate: p,
@@ -7720,14 +7926,18 @@
         collected: collected,
         achievementPct: achievementPct,
         variance: variance,
-        assessment: assessment
+        assessment: assessment,
+        expiry: _e,
+        fahsStatus: fahsSt, rukhaStatus: rukhaSt, taaminStatus: taaminSt, tashStatus: tashSt,
+        fahsNeeds: fahsSt.needs, rukhaNeeds: rukhaSt.needs, taaminNeeds: taaminSt.needs, tashNeeds: tashSt.needs
       });
     });
 
     cachedFleetMergedData = merged;
 
-    const operationalTotal = rentedCount + availableCount;
-    const utilRate = operationalTotal > 0 ? (rentedCount / operationalTotal * 100) : 0;
+    const operationalTotal = totalFleetCount;
+    // نسبة التشغيل تعتمد على مؤجرة فقط من إجمالي أسطول الشركة بالكامل
+    const utilRate = totalFleetCount > 0 ? (rentedCount / totalFleetCount * 100) : 0;
     const realizationPct = targetDailyRev > 0 ? (actualCollected / targetDailyRev * 100) : 0;
     const lostMonthly = lostDaily * 30;
 
@@ -7769,23 +7979,19 @@
     // ===== تقرير جاهزية السيارات (مودرن) =====
     const fmt = n => (n || 0).toLocaleString('en-US');
     const pct = (n, total) => total > 0 ? ((n / total) * 100).toFixed(1) + '%' : '0%';
-    // التجديدات: عدّ السيارات اللي تاريخ انتهائها قريب/منتهي (<=30 يوم) أو لو مفيش تواريخ 0
     const today = new Date(); today.setHours(0,0,0,0);
-    const isDueSoon = (v) => {
-      if (!v) return false;
-      const d = new Date(String(v).replace(/\//g,'-'));
-      if (isNaN(d.getTime())) return false;
-      const diff = (d - today) / (1000*60*60*24);
-      return diff <= 30;
-    };
+    // التجديدات الجديدة: منتهي + غير مسجل + قريب (غير مسجل كان يُخفى قديماً!)
     let cFahs = 0, cRukha = 0, cTaamin = 0, cTashghil = 0;
-    fleet.forEach(c => {
-      const e = c.expiry || {};
-      if (isDueSoon(e.fahs)) cFahs++;
-      if (isDueSoon(e.rukha)) cRukha++;
-      if (isDueSoon(e.taamin)) cTaamin++;
-      if (isDueSoon(e.tashghil)) cTashghil++;
+    let cFahsExp = 0, cFahsMiss = 0;
+    merged.forEach(c => {
+      if (c.fahsNeeds) cFahs++;
+      if (c.fahsStatus && c.fahsStatus.status === 'منتهي') cFahsExp++;
+      if (c.fahsStatus && c.fahsStatus.status === 'غير مسجل') cFahsMiss++;
+      if (c.rukhaNeeds) cRukha++;
+      if (c.taaminNeeds) cTaamin++;
+      if (c.tashNeeds) cTashghil++;
     });
+    window.__readinessBreakdown = { cFahs, cRukha, cTaamin, cTashghil, cFahsExp, cFahsMiss };
     // الركود +7 يوم: سجل الحالة في localStorage واحسب المتتالية
     let idleHist = {};
     try { idleHist = JSON.parse(localStorage.getItem('fa_fleet_status_history') || '{}'); } catch(e) {}
@@ -8004,16 +8210,55 @@
     });
   }
 
+  let __fleetTab = 'all';
+  function setFleetTab(tab) {
+    __fleetTab = tab;
+    ['all','inspect','rukha','taamin','tash'].forEach(t => {
+      const el = document.getElementById('tab-fleet-' + t);
+      if (el) el.classList.toggle('active', t === tab);
+    });
+    // مزامنة فلتر الفحص مع التبويب
+    const inspSel = document.getElementById('flt-inspect-filter');
+    if (inspSel) {
+      if (tab === 'inspect') inspSel.value = 'needs';
+      else if (tab === 'all') inspSel.value = 'all';
+    }
+    applyFleetTableFilters();
+  }
+  function renderInspectList() {
+    const tbody = document.getElementById('inspect-table-tbody');
+    if (!tbody) return;
+    const qRaw = (document.getElementById('flt-inspect-search') || {}).value || '';
+    const q = normalizePlate(qRaw);
+    const list = (cachedFleetMergedData || []).filter(c => c.fahsNeeds);
+    const filtered = q ? list.filter(c => normalizePlate(c.plate).includes(q) || String(c.model||'').toLowerCase().includes(qRaw.toLowerCase())) : list;
+    if (!filtered.length) {
+      tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:20px;color:#94a3b8;">لا توجد سيارات تحتاج فحص مطابقة للبحث</td></tr>';
+      return;
+    }
+    tbody.innerHTML = filtered.map((c, i) => {
+      const st = c.fahsStatus || { status: 'غير مسجل', days: null };
+      return '<tr style="border-bottom:1px solid #f1f5f9;"><td style="padding:10px;color:#64748b;font-weight:700;">' + (i+1) + '</td><td style="padding:10px;font-weight:800;color:#7c3aed;">' + c.plate + '</td><td style="padding:10px;">' + (c.model||'') + '</td><td style="padding:10px;color:#475569;">' + c.branch + '</td><td style="padding:10px;">' + (c.fleetStatus||'') + '</td><td style="padding:10px;">' + fmtExpiryDateJS(st.date) + '</td><td style="padding:10px;">' + expiryBadgeJS(st) + '</td><td style="padding:10px;font-weight:800;">' + (st.days === null || st.days === undefined ? '—' : st.days) + '</td></tr>';
+    }).join('');
+  }
+
   function applyFleetTableFilters() {
-    const search = (document.getElementById('flt-table-search').value || '').toLowerCase().trim();
-    const statusF = document.getElementById('flt-status-filter').value;
-    const branchF = document.getElementById('flt-branch-filter').value;
+    const searchRaw = (document.getElementById('flt-table-search') || {}).value || '';
+    const search = searchRaw.toLowerCase().trim();
+    const searchPlate = normalizePlate(searchRaw);
+    const statusF = (document.getElementById('flt-status-filter') || {}).value || 'all';
+    const inspectF = (document.getElementById('flt-inspect-filter') || {}).value || 'all';
+    const branchF = (document.getElementById('flt-branch-filter') || {}).value || 'all';
 
     const tbody = document.getElementById('fleet-table-tbody');
     if (!tbody) return;
     tbody.innerHTML = '';
 
     const filtered = cachedFleetMergedData.filter(c => {
+      if (__fleetTab === 'inspect' && !c.fahsNeeds) return false;
+      if (__fleetTab === 'rukha' && !c.rukhaNeeds) return false;
+      if (__fleetTab === 'taamin' && !c.taaminNeeds) return false;
+      if (__fleetTab === 'tash' && !c.tashNeeds) return false;
       if (statusF === 'rented' && !c.isRented) return false;
       if (statusF === 'idle' && c.isRented) return false;
       if (statusF === 'sheet_rented' && c.fleetStatus !== 'مؤجرة') return false;
@@ -8021,23 +8266,29 @@
       if (statusF === 'sheet_maint' && c.fleetStatus !== 'تحت الصيانة') return false;
       if (statusF === 'sheet_reserve' && c.fleetStatus !== 'حجز') return false;
       if (statusF === 'sheet_transfer' && c.fleetStatus !== 'محولة غير مستلمة') return false;
+      if (inspectF === 'needs' && !c.fahsNeeds) return false;
+      if (inspectF === 'expired' && (!c.fahsStatus || c.fahsStatus.status !== 'منتهي')) return false;
+      if (inspectF === 'missing' && (!c.fahsStatus || c.fahsStatus.status !== 'غير مسجل')) return false;
+      if (inspectF === 'valid' && (!c.fahsStatus || c.fahsStatus.status !== 'ساري')) return false;
       if (branchF !== 'all' && c.branch !== branchF) return false;
       if (search) {
-        const text = `${c.plate} ${c.model} ${c.branch} ${c.category} ${c.fleetStatus || ''}`.toLowerCase();
-        if (!text.includes(search)) return false;
+        // بحث موحّد: اللوحة بدون مسافات/شرطات + الباقي بالنص
+        const plateMatch = searchPlate && normalizePlate(c.plate).includes(searchPlate);
+        const text = `${c.model} ${c.branch} ${c.category} ${c.fleetStatus || ''}`.toLowerCase();
+        if (!plateMatch && !text.includes(search)) return false;
       }
       return true;
     });
 
     if (filtered.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="12" style="text-align:center; padding: 24px; color:#94a3b8;"><i class="fa-solid fa-car-side" style="font-size:2rem; margin-bottom:8px; display:block;"></i>لا توجد سيارات مطابقة لشروط البحث</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="17" style="text-align:center; padding: 24px; color:#94a3b8;"><i class="fa-solid fa-car-side" style="font-size:2rem; margin-bottom:8px; display:block;"></i>لا توجد سيارات مطابقة لشروط البحث — جرّب كتابة اللوحة بدون مسافات أو غيّر الفلتر</td></tr>';
       return;
     }
 
     filtered.forEach(c => {
       const tr = document.createElement('tr');
       tr.style.borderBottom = '1px solid #f1f5f9';
-      tr.style.background = c.isRented ? 'transparent' : '#fff7ed';
+      tr.style.background = c.fahsNeeds ? '#fff7ed' : (c.isRented ? 'transparent' : '#fff7ed');
 
       const statusHtml = c.isRented 
         ? '<span style="background:#ecfdf5;color:#047857;padding:3px 8px;border-radius:12px;font-weight:700;font-size:0.75rem;"><i class="fa-solid fa-check"></i> مؤجرة نشطة</span>'
@@ -8060,6 +8311,11 @@
 
       const varColor = c.variance >= 0 ? '#10b981' : '#ef4444';
       const varSign = c.variance >= 0 ? '+' : '';
+      const _e = c.expiry || {};
+      const fahsExp = fmtExpiryDateJS(c.fahsStatus ? c.fahsStatus.date : null);
+      const rukExp = fmtExpiryDateJS(c.rukhaStatus ? c.rukhaStatus.date : null);
+      const taaExp = fmtExpiryDateJS(c.taaminStatus ? c.taaminStatus.date : null);
+      const tashExp = fmtExpiryDateJS(c.tashStatus ? c.tashStatus.date : null);
 
       tr.innerHTML = `
         <td style="padding: 10px; font-weight: 700; color: #64748b;">${c.idx}</td>
@@ -8068,6 +8324,11 @@
         <td style="padding: 10px;"><span style="background:#f1f5f9;padding:2px 8px;border-radius:6px;font-size:0.75rem;">${c.category}</span></td>
         <td style="padding: 10px; color: #475569;">${c.branch}</td>
         <td style="padding: 10px;">${fleetStatusBadge}</td>
+        <td style="padding: 10px; font-weight:700;">${fahsExp}</td>
+        <td style="padding: 10px;">${expiryBadgeJS(c.fahsStatus || {status:'لا بيانات'})}</td>
+        <td style="padding: 10px;">${rukExp}${c.rukhaNeeds ? ' ' + expiryBadgeJS(c.rukhaStatus) : ''}</td>
+        <td style="padding: 10px;">${taaExp}${c.taaminNeeds ? ' ' + expiryBadgeJS(c.taaminStatus) : ''}</td>
+        <td style="padding: 10px;">${tashExp}${c.tashNeeds ? ' ' + expiryBadgeJS(c.tashStatus) : ''}</td>
         <td style="padding: 10px; font-weight: 700; color: #0f172a;">${c.dailyRate.toLocaleString('en-US', { minimumFractionDigits: 2 })} ر.س</td>
         <td style="padding: 10px;">${statusHtml}</td>
         <td style="padding: 10px; font-weight: 700; color: #047857;">${c.collected.toLocaleString('en-US', { minimumFractionDigits: 2 })} ر.س</td>
@@ -8077,6 +8338,7 @@
       `;
       tbody.appendChild(tr);
     });
+    renderInspectList();
   }
 
   function exportFleetPerformanceToExcel() {
@@ -8092,6 +8354,14 @@
       'الفئة': c.category,
       'الفرع التابع له': c.branch,
       'حالة الأسطول بالشيت': c.fleetStatus || 'أخرى',
+      'انتهاء الفحص': c.fahsStatus && c.fahsStatus.date ? fmtExpiryDateJS(c.fahsStatus.date) : '',
+      'حالة الفحص': c.fahsStatus ? c.fahsStatus.status : '',
+      'انتهاء الرخصة': c.rukhaStatus && c.rukhaStatus.date ? fmtExpiryDateJS(c.rukhaStatus.date) : '',
+      'حالة الرخصة': c.rukhaStatus ? c.rukhaStatus.status : '',
+      'انتهاء التأمين': c.taaminStatus && c.taaminStatus.date ? fmtExpiryDateJS(c.taaminStatus.date) : '',
+      'حالة التأمين': c.taaminStatus ? c.taaminStatus.status : '',
+      'انتهاء بطاقة التشغيل': c.tashStatus && c.tashStatus.date ? fmtExpiryDateJS(c.tashStatus.date) : '',
+      'حالة بطاقة التشغيل': c.tashStatus ? c.tashStatus.status : '',
       'الإيجار اليومي المستهدف (ر.س)': c.dailyRate,
       'الحالة التشغيلية اليوم': c.isRented ? 'مؤجرة نشطة' : 'متوقفة شاغرة',
       'المحصل الفعلي اليوم (ر.س)': c.collected,
