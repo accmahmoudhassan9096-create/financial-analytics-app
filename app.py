@@ -23,6 +23,9 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
+# تحميل أيقونات Font Awesome لعرض أيقونة ملف إكسل بوضوح
+st.markdown('<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">', unsafe_allow_html=True)
+
 # تخصيص التصميم والاتجاه (RTL) والألوان للواجهة العربية
 st.markdown("""
 <style>
@@ -142,6 +145,11 @@ if df_raw is None or df_raw.empty:
 
 # معالجة الشيت
 df = process_rental_sheet(df_raw)
+
+# استبعاد الفروع غير المرغوب عرضها في التقارير
+excluded_branches = ["0", "الإدارة الرئيسية"]
+df["Branch"] = df["Branch"].astype(str).str.strip()
+df = df[~df["Branch"].isin(excluded_branches)].copy()
 
 # فلاتر الشريط الجانبي
 with st.sidebar:
@@ -664,12 +672,12 @@ with tab6:
 with tab7:
     st.subheader("🚗 إدارة وتحليل أسطول سيارات الشركة والإيجار اليومي")
 
-    # أيقونة رفع ملف إكسل للأسطول بلون مميز داخل تبويب الأسطول (مثل أيقونات الإكسل و PDF المجاورة)
+    # أيقونة رفع ملف إكسل للأسطول صغيرة وفخمة داخل تبويب الأسطول (مثل أيقونات PDF و Excel المجاورة)
     sample_fleet_path = os.path.join(os.path.dirname(__file__) or ".", "sample_company_fleet.xlsx")
     st.markdown("""
     <div style="display:flex; align-items:center; gap:10px; margin: 4px 0 10px 0;">
-      <div style="display:flex; align-items:center; justify-content:center; width:42px; height:42px; border-radius:12px; background: linear-gradient(135deg, #10b981 0%, #059669 100%); color:#ffffff; box-shadow: 0 4px 14px rgba(16,185,129,0.35); font-size:1.5rem;">📊</div>
-      <div style="font-weight:800; color:#0f172a; font-size:0.95rem;">اختر ملف إكسل للأسطول</div>
+      <div style="display:flex; align-items:center; justify-content:center; width:36px; height:36px; border-radius:50%; background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color:#ffffff; box-shadow: 0 3px 10px rgba(245,158,11,0.4); font-size:1.15rem;"><i class="fa-solid fa-file-excel"></i></div>
+      <div style="font-weight:800; color:#0f172a; font-size:0.9rem;">اختر ملف إكسل للأسطول</div>
     </div>
     """, unsafe_allow_html=True)
     uploaded_fleet_tab = st.file_uploader(
@@ -789,7 +797,8 @@ with tab7:
         st.dataframe(
             view_df[[
                 "Plate", "Model", "Year", "Category", "Branch",
-                "Daily_Rate", "Status", "Collected_Today", "Achievement_Pct", "Variance"
+                "Daily_Rate", "Status", "أيام_الركود",
+                "Collected_Today", "Achievement_Pct", "Variance"
             ]].rename(columns={
                 "Plate": "رقم اللوحة",
                 "Model": "الموديل",
@@ -798,14 +807,16 @@ with tab7:
                 "Branch": "الفرع",
                 "Daily_Rate": "الإيجار اليومي المستهدف (ر.س)",
                 "Status": "الحالة اليوم",
+                "أيام_الركود": "أيام الركود المتتالية",
                 "Collected_Today": "التحصيل الفعلي اليوم (ر.س)",
                 "Achievement_Pct": "نسبة الإنجاز %",
                 "Variance": "الفارق (ر.س)"
             }).style.format({
                 "الإيجار اليومي المستهدف (ر.س)": "{:,.2f}",
                 "التحصيل الفعلي اليوم (ر.س)": "{:,.2f}",
-                "نسبة الإنجاز %": "{:.1f}%",
-                "الفارق (ر.س)": "{:,.2f}"
+                "نسبة الإنجاز %": "{:,.1f}%",
+                "الفارق (ر.س)": "{:,.2f}",
+                "أيام الركود المتتالية": "{:d}"
             }),
             use_container_width=True,
             hide_index=True

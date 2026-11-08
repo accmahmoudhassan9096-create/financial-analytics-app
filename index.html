@@ -5199,25 +5199,42 @@
     const reader = new FileReader();
     reader.onload = function(evt) {
       try {
-        if (file.name.endsWith('.xml') || (typeof evt.target.result === 'string' && evt.target.result.includes('<Workbook'))) {
-          parseSpreadsheetMLText(evt.target.result);
-        } else {
-          // Parse with cellDates: true so dates are converted to JavaScript Date objects
-          const workbook = XLSX.read(evt.target.result, { type: 'binary', cellDates: true });
-          const json = parseWorkbookToRecords(workbook);
-          if (!json || json.length === 0) {
-            showToast('الملف المرفوع فارغ أو لم يتم العثور على حركات صالحة.', 'error');
-            return;
-          }
-          processRawJsonData(json, true);
+        const buffer = evt.target.result;
+
+        // Check if file is XML SpreadsheetML (starts with <?xml or contains <Workbook)
+        const sampleSlice = new Uint8Array(buffer.slice(0, 1000));
+        let sampleText = '';
+        try { sampleText = new TextDecoder('utf-8', { fatal: false }).decode(sampleSlice); } catch (e) {}
+
+        if (sampleText.includes('<Workbook') || file.name.endsWith('.xml')) {
+          const fullText = new TextDecoder('utf-8').decode(buffer);
+          parseSpreadsheetMLText(fullText);
+          return;
         }
+
+        // Standard Excel or CSV
+        const workbook = XLSX.read(buffer, { type: 'array', cellDates: true });
+        let json = parseWorkbookToRecords(workbook);
+
+        // Fallback: if parseWorkbookToRecords returned 0 rows, use classic sheet_to_json
+        if (!json || json.length === 0) {
+          const sName = workbook.SheetNames[0];
+          json = XLSX.utils.sheet_to_json(workbook.Sheets[sName], { defval: '' });
+        }
+
+        if (!json || json.length === 0) {
+          showToast('الملف المرفوع فارغ أو لا يحتوي على صفوف حركات صالحة.', 'error');
+          return;
+        }
+
+        processRawJsonData(json, true);
+        showToast(`تم بنجاح رفع شيت ${file.name} (${json.length.toLocaleString('en-US')} حركة مسجلة) وتحديث كافة التقارير.`, 'success', 7000);
       } catch (err) {
         console.error('Error processing uploaded file:', err);
         showToast('خطأ أثناء قراءة ملف الحركات: ' + err.message, 'error');
       }
     };
-    if (file.name.endsWith('.xml') || file.name.endsWith('.txt')) reader.readAsText(file);
-    else reader.readAsBinaryString(file);
+    reader.readAsArrayBuffer(file);
   }
 
   // SpreadsheetML XML Parser
@@ -6420,52 +6437,25 @@
       showToast('يرجى اختيار ملف أكسل (.xlsx/.xls) أو CSV.', 'error');
       return;
     }
+
     const reader = new FileReader();
     reader.onload = function(evt) {
       try {
-        const data = evt.target.result;
-        // CSV: قراءة نصية لتجنب تشويه العربية
-        if (/\.csv$/i.test(file.name)) {
-          const text = typeof data === 'string' ? data : new TextDecoder('utf-8').decode(data);
-          const workbook = XLSX.read(text, { type: 'string' });
-          const ws = workbook.Sheets[workbook.SheetNames[0]];
-          const aoa = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
-          processFleetDataFromAoa(aoa, file.name);
-          return;
+        const buffer = evt.target.result;
+        const workbook = XLSX.read(buffer, { type: 'array' });
+        let json = parseWorkbookToRecords(workbook);
+        if (!json || json.length === 0) {
+          const sheetName = workbook.SheetNames[0];
+          json = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], { defval: '' });
         }
-        const workbook = XLSX.read(data, { type: 'array' });
-        const ws = workbook.Sheets[workbook.SheetNames[0]];
-        const aoa = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
-        processFleetDataFromAoa(aoa, file.name);
+        processFleetData(json, file.name);
       } catch (err) {
         console.error('Error reading fleet file:', err);
         showToast('خطأ أثناء قراءة ملف الأسطول: ' + err.message, 'error');
       }
     };
-    if (/\.csv$/i.test(file.name)) reader.readAsText(file);
-    else reader.readAsArrayBuffer(file);
+    reader.readAsArrayBuffer(file);
     e.target.value = '';
-  }
-
-  function processFleetDataFromAoa(aoa, sourceName) {
-    // Find header row: must contain plate column
-    let headerIdx = -1;
-    for (let i = 0; i < Math.min(aoa.length, 10); i++) {
-      const rowText = aoa[i].map(c => normalizeFleetArabic(c)).join(' | ');
-      if (/لوح|plate|رقم السياره|رقم المركبه/.test(rowText)) { headerIdx = i; break; }
-    }
-    if (headerIdx === -1) { showToast('تعذر العثور على عمود رقم اللوحة في الملف.', 'error'); return; }
-    const headers = aoa[headerIdx].map(h => String(h).trim());
-    const dataRows = [];
-    for (let r = headerIdx + 1; r < aoa.length; r++) {
-      const row = {};
-      aoa[r].forEach((val, ci) => {
-        const h = headers[ci] && headers[ci].trim() ? headers[ci] : ('Col_' + ci);
-        row[h] = val;
-      });
-      dataRows.push(row);
-    }
-    processFleetData(dataRows, sourceName);
   }
 
   function normalizeFleetArabic(str) {
@@ -6823,54 +6813,21 @@
 
   function initCompanyFleet() {
     try {
-      const FLEET_RULE_VERSION = 'v4-exact3';
-      if (localStorage.getItem('fa_fleet_rule_version') !== FLEET_RULE_VERSION) {
-        // قواعد العدّ اتغيرت: امسح الأسطول القديم (1087) لإعادة الرفع الصحيح (3865)
-        localStorage.removeItem('fa_company_fleet');
-        localStorage.removeItem('fa_fleet_filter_stats');
-        localStorage.setItem('fa_fleet_rule_version', FLEET_RULE_VERSION);
-        window.companyFleet = [];
-        updateFleetBadges();
-        showToast('تم تحديث قاعدة الأسطول. ارفع شيت الأسطول مرة جديدة ليُثبّت الرقم الصحيح.', 'info');
-        return;
-      }
       const saved = localStorage.getItem('fa_company_fleet');
       if (saved) {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed) && parsed.length > 0) {
           window.companyFleet = parsed;
-          // Auto-purge any lingering sold or total loss cars from previous sessions
           purgeSoldAndTotalLossCarsSilently();
-          // Re-deduplicate by normalized plate in case old cache had duplicates
-          const seen = new Set();
-          window.companyFleet = window.companyFleet.filter(c => {
-            const np = normalizePlate(c.plate);
-            if (seen.has(np)) return false;
-            seen.add(np);
-            return true;
-          });
-          try { localStorage.setItem('fa_fleet_rule_version', FLEET_RULE_VERSION); } catch (e) {}
           updateFleetBadges();
           return;
         }
       }
     } catch (e) {}
 
-    // Fallback: try fetching sample_company_fleet.xlsx
-    fetch('sample_company_fleet.xlsx')
-      .then(res => {
-        if (res.ok) return res.arrayBuffer();
-        throw new Error('No sample fleet file');
-      })
-      .then(buffer => {
-        const workbook = XLSX.read(buffer, { type: 'array' });
-        const sheetName = workbook.SheetNames[0];
-        const json = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName]);
-        processFleetData(json, 'sample_company_fleet.xlsx');
-      })
-      .catch(err => {
-        console.log('Sample fleet file not loaded via fetch, will load on demand.');
-      });
+    // No fleet uploaded yet - set empty and keep clean (DO NOT load fake 50 cars)
+    window.companyFleet = [];
+    updateFleetBadges();
   }
 
   function updateFleetBadges() {
@@ -6887,12 +6844,12 @@
 
     const badgeActive = document.getElementById('fleet-badge-text');
     if (badgeActive) {
-      badgeActive.textContent = count > 0 ? `الأسطول مفعل (${count} سيارة)` : 'لم يُرفع بعد';
+      badgeActive.textContent = count > 0 ? `الأسطول مفعل (${count.toLocaleString('en-US')} سيارة)` : 'لم يُرفع بعد';
     }
 
     const btnLabel = document.getElementById('btn-fleet-label');
-    if (btnLabel && count > 0) {
-      btnLabel.textContent = `أسطول الشركة (${count} سيارة)`;
+    if (btnLabel) {
+      btnLabel.textContent = count > 0 ? `أسطول الشركة (${count.toLocaleString('en-US')} سيارة)` : 'رفع أسطول السيارات والأسعار';
     }
   }
 

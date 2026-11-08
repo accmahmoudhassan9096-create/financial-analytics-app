@@ -10,7 +10,9 @@
 import io
 import os
 import re
+import json
 import xml.etree.ElementTree as ET
+from datetime import datetime
 from typing import Dict, Any, Tuple
 import pandas as pd
 import numpy as np
@@ -217,6 +219,17 @@ def process_rental_sheet(df: pd.DataFrame) -> pd.DataFrame:
     plate_col = next((c for c in clean_df.columns if "لوحة" in c), None)
     clean_df["Plate"] = clean_df[plate_col].fillna("-").astype(str).str.strip() if plate_col else "-"
 
+    # حالة السيارة اليومية (مؤجرة / متاحة للإيجار / صيانة / خدمة ...)
+    status_col = next(
+        (c for c in clean_df.columns if any(k in c for k in ["حالة", "Status"])),
+        None,
+    )
+    clean_df["Car_Status_Daily"] = (
+        clean_df[status_col].fillna("غير محدد").astype(str).str.strip()
+        if status_col
+        else "غير محدد"
+    )
+
     # نوع الحركة
     action_col = next((c for c in clean_df.columns if "نوع الحركة" in c), None)
     clean_df["Action_Type"] = clean_df[action_col].fillna("أخرى").astype(str).str.strip() if action_col else "أخرى"
@@ -405,6 +418,89 @@ def load_company_fleet(file_obj_or_path) -> pd.DataFrame:
 
     return fleet_df[["Plate", "Model", "Year", "Category", "Daily_Rate", "Branch", "Car_Status"]]
 
+STATUS_HISTORY_FILE = "fleet_status_history.json"
+
+
+def load_status_history() -> dict:
+    """تحميل سجل حالات السيارات اليومية من ملف محلي."""
+    if not os.path.exists(STATUS_HISTORY_FILE):
+        return {}
+    try:
+        with open(STATUS_HISTORY_FILE, "r", encoding="utf-8") as f:
+            return json.load(f)
+    except Exception:
+        return {}
+
+
+def save_status_history(history: dict):
+    """حفظ سجل حالات السيارات اليومية في ملف محلي."""
+    try:
+        with open(STATUS_HISTORY_FILE, "w", encoding="utf-8") as f:
+            json.dump(history, f, ensure_ascii=False, indent=2)
+    except Exception:
+        pass
+
+
+def update_and_calculate_idle_days(ops_df: pd.DataFrame) -> dict:
+    """
+    تحديث سجل الحالات اليومية وحساب أيام الركود المتتالية لكل لوحة.
+    يعيد قاموس: plate -> عدد أيام الركود المتتالية (متاحة للإيجار) حتى آخر تاريخ مسجل.
+    """
+    if ops_df is None or ops_df.empty or "Plate" not in ops_df.columns:
+        return {}
+
+    date_col = next((c for c in ops_df.columns if "تاريخ" in c), None)
+    status_col = next(
+        (c for c in ops_df.columns if any(k in c for k in ["حالة", "Status"])),
+        None,
+    )
+    if date_col is None or status_col is None:
+        return {}
+
+    history = load_status_history()
+
+    # تحديث السجل بالحالات الجديدة من الشيت المرفوع اليوم
+    for _, row in ops_df.iterrows():
+        plate = str(row["Plate"]).strip()
+        if plate == "-" or not plate:
+            continue
+        d = row[date_col]
+        if pd.isna(d):
+            continue
+        date_str = pd.to_datetime(d).strftime("%Y-%m-%d")
+        status = str(row[status_col]).strip()
+
+        if plate not in history:
+            history[plate] = []
+        existing_dates = [e["date"] for e in history[plate]]
+        if date_str not in existing_dates:
+            history[plate].append({"date": date_str, "status": status})
+
+    # ترتيب السجلات لكل لوحة حسب التاريخ
+    for plate in history:
+        history[plate].sort(key=lambda x: x["date"])
+
+    save_status_history(history)
+
+    # حساب أيام الركود المتتالية (من آخر تاريخ للوراء ما دام الوضع "متاحة للإيجار")
+    idle_days = {}
+    available_keywords = ["متاحة للإيجار", "متاحة", "شاغر", "جاهز"]
+
+    for plate, records in history.items():
+        if not records:
+            idle_days[plate] = 0
+            continue
+        count = 0
+        for rec in reversed(records):
+            if rec["status"] in available_keywords:
+                count += 1
+            else:
+                break
+        idle_days[plate] = count
+
+    return idle_days
+
+
 def analyze_fleet_performance(fleet_df: pd.DataFrame, ops_df: pd.DataFrame) -> Tuple[Dict[str, Any], pd.DataFrame]:
     """
     تحليل أداء أسطول الشركة ومطابقة الحركات اليومية مع الإيجار اليومي المستهدف.
@@ -442,6 +538,17 @@ def analyze_fleet_performance(fleet_df: pd.DataFrame, ops_df: pd.DataFrame) -> T
 
     # الفارق المالي عن المستهدف اليومي
     merged["Variance"] = merged["Collected_Today"] - merged["Daily_Rate"]
+
+    # حساب أيام الركود المتتالية من الحالات اليومية المرفوعة
+    idle_days_map = {}
+    if (
+        not ops_df.empty
+        and "Plate" in ops_df.columns
+        and "Car_Status_Daily" in ops_df.columns
+        and "Date" in ops_df.columns
+    ):
+        idle_days_map = update_and_calculate_idle_days(ops_df)
+    merged["أيام_الركود"] = merged["Plate"].map(idle_days_map).fillna(0).astype(int)
 
     # حساب المؤشرات الكلية
     total_fleet = len(merged)
