@@ -136,8 +136,20 @@ with st.sidebar:
     if uploaded_fleet is not None:
         st.session_state["use_sample_fleet"] = False
         try:
+            # عدد الصفوف الخام قبل التنظيف لحساب المحذوف
+            raw_fleet_rows = 0
+            try:
+                _raw = load_any_sheet(uploaded_fleet)
+                if _raw is not None:
+                    raw_fleet_rows = len(_raw)
+            except Exception:
+                pass
             fleet_df = load_company_fleet(uploaded_fleet)
-            st.success(f"تم تحميل أسطول الشركة ({len(fleet_df)} سيارة مسجلة بالأسعار)")
+            purged_n = max(0, raw_fleet_rows - len(fleet_df))
+            if purged_n > 0:
+                st.success(f"تم تحميل أسطول الشركة ({len(fleet_df)} سيارة تشغيلية) • تم حذف {purged_n} سيارة مباعة / هلاك كلي نهائياً من الأسطول")
+            else:
+                st.success(f"تم تحميل أسطول الشركة ({len(fleet_df)} سيارة تشغيلية)")
         except Exception as err:
             st.error(f"خطأ في قراءة ملف الأسطول: {err}")
     elif st.session_state.get("use_sample_fleet", False) and os.path.exists(sample_fleet_path):

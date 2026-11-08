@@ -322,11 +322,85 @@ def load_company_fleet(file_obj_or_path) -> pd.DataFrame:
     branch_col = next((c for c in fleet_df.columns if any(k in c for k in ["فرع", "الفرع", "Branch"])), None)
     fleet_df["Branch"] = fleet_df[branch_col].fillna("عام").astype(str).str.strip() if branch_col else "الفرع الرئيسي"
 
+    # فحص شامل لكل صف: أي سيارة مباعة أو معروضة للبيع أو هلاك كلي في أي عمود تستبعد فوراً
+    def is_sold_or_loss_row(row):
+        row_str = " ".join([str(val).lower() for val in row.values if pd.notna(val)])
+        row_str = re.sub(r'[\u064B-\u065F]', '', row_str)
+        row_str = row_str.replace('أ', 'ا').replace('إ', 'ا').replace('آ', 'ا').replace('ة', 'ه').replace('ى', 'ي')
+        
+        # استبعاد وحذف السيارات المباعة والمعروضة للبيع وهلاك كلي
+        if any(b in row_str for b in ['مباع', 'sold']) or ('بيع' in row_str and 'ايجار' not in row_str and 'تاجير' not in row_str):
+            return True
+        if any(b in row_str for b in ['معروض', 'للبيع', 'for sale']):
+            return True
+        if any(b in row_str for b in ['هلاك', 'تالف', 'شطب', 'تشليح', 'سكراب', 'scrap', 'loss', 'write off']):
+            return True
+        return False
+
+    fleet_df = fleet_df[~fleet_df.apply(is_sold_or_loss_row, axis=1)].copy()
+
+    # مطابقة عمود حالة السيارة والفلترة الصارمة
+    status_col = next((c for c in fleet_df.columns if any(k in c for k in ["حالة", "وضع", "Status", "State", "Operational"])), None)
+    # helper: فحص كل خلايا الصف لاكتشاف المباع/الهلاك حتى لو لا يوجد عمود حالة
+    def check_row_blacklist(row):
+        all_vals = " ".join(str(v).strip() for v in row.values if v is not None)
+        s = all_vals.lower()
+        s = re.sub(r'[ً-ٟ]', '', s)
+        s = s.replace('أ', 'ا').replace('إ', 'ا').replace('آ', 'ا').replace('ة', 'ه').replace('ى', 'ي')
+        s = re.sub(r'[^\sa-z\u0621-\u064a]', '', s)
+        if any(b in s for b in ['مباع', 'sold', 'تم بيع']):
+            return 'مباعة'
+        if any(b in s for b in ['معروض', 'للبيع', 'for sale']):
+            return 'معروضة للبيع'
+        if any(b in s for b in ['هلاك', 'تالف', 'شطب', 'تشليح', 'سكراب', 'scrap', 'total loss', 'write off', 'damaged', 'loss']):
+            return 'هلاك كلي'
+        # "بيع" وحيدة بدون سياق إيجار/تأجير تُعد بيع
+        if 'بيع' in s and 'ايجار' not in s and 'تاجير' not in s and 'تأجير' not in s:
+            return 'مباعة'
+        return None
+
+    if status_col:
+        def check_status(val):
+            if pd.isna(val) or not str(val).strip():
+                return "متاحة للإيجار"
+            s = str(val).strip().lower()
+            s = re.sub(r'[ً-ٟ]', '', s) # إزالة التشكيل
+            s = s.replace('أ', 'ا').replace('إ', 'ا').replace('آ', 'ا').replace('ة', 'ه').replace('ى', 'ي')
+            
+            # 1. استبعاد وحذف السيارات المباعة والمعروضة للبيع وهلاك كلي
+            if any(b in s for b in ['مباع', 'sold', 'مبيعة', 'تم بيع']) or ('بيع' in s and 'ايجار' not in s and 'تاجير' not in s):
+                return None
+            if any(b in s for b in ['معروض', 'للبيع', 'for sale']):
+                return None
+            if any(b in s for b in ['هلاك', 'تالف', 'شطب', 'تشليح', 'سكراب', 'scrap', 'loss', 'write off', 'total loss', 'damaged']):
+                return None
+                
+            # 2. الحالات الـ 5 التشغيلية المعتمدة فقط
+            if any(w in s for w in ['صيان', 'ورشه', 'maint', 'repair']):
+                return 'تحت الصيانة'
+            if any(w in s for w in ['حجز', 'محجوز', 'reserv', 'book']):
+                return 'حجز'
+            if any(w in s for w in ['متاح', 'جاهز', 'شاغر', 'avail']):
+                return 'متاحة للإيجار'
+            if any(w in s for w in ['محول', 'غير مستلم', 'نقل', 'تحويل', 'transit', 'transfer']):
+                return 'محولة غير مستلمة'
+            if any(w in s for w in ['موجر', 'ماجور', 'ايجار', 'rent']):
+                return 'مؤجرة'
+                
+            # استبعاد أي حالة أخرى غير الحالات الخمس
+            return None
+
+        fleet_df["Car_Status"] = fleet_df[status_col].apply(check_status)
+        fleet_df = fleet_df[fleet_df["Car_Status"].notna()].copy()
+    else:
+        fleet_df["Car_Status"] = "متاحة للإيجار"
+        # بدون عمود حالة: اعتمد على فحص كل الخلايا (موجود أصلاً في is_sold_or_loss_row)
+
     # تصفية السجلات الفارغة
     fleet_df = fleet_df[fleet_df["Plate"].str.len() > 1].copy()
     fleet_df = fleet_df.drop_duplicates(subset=["Plate"])
 
-    return fleet_df[["Plate", "Model", "Year", "Category", "Daily_Rate", "Branch"]]
+    return fleet_df[["Plate", "Model", "Year", "Category", "Daily_Rate", "Branch", "Car_Status"]]
 
 def analyze_fleet_performance(fleet_df: pd.DataFrame, ops_df: pd.DataFrame) -> Tuple[Dict[str, Any], pd.DataFrame]:
     """
