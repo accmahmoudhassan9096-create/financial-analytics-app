@@ -6376,16 +6376,13 @@
   }
 
   function inspectRowForVehicleStatus(row) {
-    // 1. Global inspection across ALL cell values in the row
+    // 1. Global inspection across ALL cell values in the row — الاستبعاد فقط مباعة / معروضة للبيع / هلاك كلي
     const allValues = Object.values(row).map(v => normalizeFleetArabic(v)).join(' ');
 
-    // Explicit Blacklist: مباعة، مسروقة، معروضة للبيع، هلاك كلي
     const isSold = allValues.includes('مباع') || 
                    allValues.includes('تم البيع') || 
                    allValues.includes('sold') || 
                    (allValues.includes('بيع') && !allValues.includes('ايجار') && !allValues.includes('تاجير'));
-
-    const isStolen = allValues.includes('مسروق') || allValues.includes('سرق') || allValues.includes('stolen');
 
     const isForSale = allValues.includes('معروض') || 
                       allValues.includes('للبيع') || 
@@ -6401,10 +6398,9 @@
                         allValues.includes('write off') ||
                         allValues.includes('damaged');
 
-    if (isSold || isStolen || isForSale || isTotalLoss) {
+    if (isSold || isForSale || isTotalLoss) {
       let reason = 'مباعة';
-      if (isStolen) reason = 'مسروقة';
-      else if (isForSale) reason = 'معروضة للبيع';
+      if (isForSale) reason = 'معروضة للبيع';
       else if (isTotalLoss) reason = 'هلاك كلي';
       return { allowed: false, isPurgeTarget: true, reason: reason };
     }
@@ -6417,9 +6413,6 @@
       // Blacklist check on status column
       if (s.includes('مباع') || s.includes('sold') || (s.includes('بيع') && !s.includes('ايجار') && !s.includes('تاجير'))) {
         return { allowed: false, isPurgeTarget: true, reason: 'مباعة' };
-      }
-      if (s.includes('مسروق') || s.includes('سرق') || s.includes('stolen')) {
-        return { allowed: false, isPurgeTarget: true, reason: 'مسروقة' };
       }
       if (s.includes('معروض') || s.includes('للبيع') || s.includes('for sale')) {
         return { allowed: false, isPurgeTarget: true, reason: 'معروضة للبيع' };
@@ -6446,6 +6439,9 @@
       }
       if (s.includes('خدم') || s.includes('service')) {
         return { allowed: true, canonical: 'خدمة' };
+      }
+      if (s.includes('مسروق') || s.includes('سرق') || s.includes('stolen')) {
+        return { allowed: true, canonical: 'مسروقة' };
       }
       if (s.includes('مفقود') || s.includes('lost') || s.includes('2017')) {
         return { allowed: true, canonical: 'مفقودة من عام 2017' };
@@ -6474,6 +6470,9 @@
     if (allValues.includes('خدم') || allValues.includes('service')) {
       return { allowed: true, canonical: 'خدمة' };
     }
+    if (allValues.includes('مسروق') || allValues.includes('سرق') || allValues.includes('stolen')) {
+      return { allowed: true, canonical: 'مسروقة' };
+    }
     if (allValues.includes('مفقود') || allValues.includes('2017')) {
       return { allowed: true, canonical: 'مفقودة من عام 2017' };
     }
@@ -6497,7 +6496,7 @@
 
     const parsed = [];
     const purgedPlates = new Set();
-    const purgedDetails = { sold: 0, stolen: 0, forSale: 0, totalLoss: 0, other: 0 };
+    const purgedDetails = { sold: 0, forSale: 0, totalLoss: 0, other: 0 };
     const acceptedBreakdown = {};
 
     dataRows.forEach(row => {
@@ -6538,7 +6537,7 @@
       const rowJoined = normalizeFleetArabic(Object.values(row).join(' '));
       if (/المجموع|الاجمالي|اجمالي|total/.test(rowJoined)) return;
 
-      // Check Status: All statuses accepted EXCEPT مباعة، مسروقة، هلاك كلي، معروضة للبيع
+      // Check Status: All statuses accepted EXCEPT مباعة، هلاك كلي، معروضة للبيع
       const statusCheck = inspectRowForVehicleStatus(row);
 
       // STRICT EXCLUSION
@@ -6546,7 +6545,6 @@
         if (plate) purgedPlates.add(plate);
 
         if (statusCheck.reason === 'مباعة') purgedDetails.sold++;
-        else if (statusCheck.reason === 'مسروقة') purgedDetails.stolen++;
         else if (statusCheck.reason === 'معروضة للبيع') purgedDetails.forSale++;
         else if (statusCheck.reason === 'هلاك كلي') purgedDetails.totalLoss++;
         else purgedDetails.other++;
@@ -6571,25 +6569,24 @@
       }
     });
 
-    const totalPurgedCount = purgedDetails.sold + purgedDetails.stolen + purgedDetails.forSale + purgedDetails.totalLoss + purgedDetails.other;
+    const totalPurgedCount = purgedDetails.sold + purgedDetails.forSale + purgedDetails.totalLoss + purgedDetails.other;
 
     if (parsed.length === 0) {
       if (totalPurgedCount > 0) {
-        showToast(`تم استبعاد وحذف جميع سيارات الملف (${totalPurgedCount.toLocaleString('en-US')} سيارة) لأنها مباعة أو مسروقة أو هلاك كلي أو معروضة للبيع.`, 'error', 9500);
+        showToast(`تم استبعاد وحذف جميع سيارات الملف (${totalPurgedCount.toLocaleString('en-US')} سيارة) لأنها مباعة أو هلاك كلي أو معروضة للبيع.`, 'error', 9500);
       } else {
         showToast('لم يتم العثور على أعمدة لوحات صالحة في الملف.', 'error');
       }
       return;
     }
 
-    // منع تكرار نفس السيارة بأشكال كتابة مختلفة (مسافات/شرطات)
+    // منع تكرار نفس السيارة بأشكال كتابة مختلفة (مسافات/شرطات) — مفتاح واحد باللوحة الموحدة فقط
     const Seen = new Set();
     const uniqueFleet = [];
     parsed.forEach(item => {
       const np = normalizePlate(item.plate);
-      const key = np + '|' + normalizeFleetArabic(item.plate);
-      if (!Seen.has(key) && !purgedPlates.has(item.plate)) {
-        Seen.add(key);
+      if (!Seen.has(np) && !purgedPlates.has(item.plate)) {
+        Seen.add(np);
         uniqueFleet.push(item);
       }
     });
@@ -6616,7 +6613,6 @@
     if (totalPurgedCount > 0) {
       const parts = [];
       if (purgedDetails.sold > 0) parts.push(`${purgedDetails.sold.toLocaleString('en-US')} مباعة`);
-      if (purgedDetails.stolen > 0) parts.push(`${purgedDetails.stolen.toLocaleString('en-US')} مسروقة`);
       if (purgedDetails.totalLoss > 0) parts.push(`${purgedDetails.totalLoss.toLocaleString('en-US')} هلاك كلي`);
       if (purgedDetails.forSale > 0) parts.push(`${purgedDetails.forSale.toLocaleString('en-US')} معروضة للبيع`);
       if (purgedDetails.other > 0) parts.push(`${purgedDetails.other.toLocaleString('en-US')} مستبعدة أخرى`);
