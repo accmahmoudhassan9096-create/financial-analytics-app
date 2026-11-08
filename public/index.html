@@ -878,7 +878,7 @@
       display: none;
     }
 
-    /* ============ COMPACT · MODERN · RESPONSIVE · DARK (v3.2.0) ============ */
+    /* ============ COMPACT · MODERN · RESPONSIVE · DARK (v3.2.3) ============ */
     html { scroll-behavior: smooth; }
     body { font-size: 13.5px; line-height: 1.45; }
     .sidebar { width: 210px; }
@@ -1029,7 +1029,7 @@
       .hero-text p { font-size: 0.72rem; }
       th, td { font-size: 0.7rem; padding: 6px 6px; }
     }
-    /* Toast (v3.2.0) */
+    /* Toast (v3.2.3) */
     #toast-wrap { position: fixed; bottom: 16px; left: 16px; z-index: 1200; display: flex; flex-direction: column; gap: 8px; max-width: min(92vw, 340px); }
     .toast { display: flex; gap: 8px; align-items: flex-start; background: #0f172a; color: #e2e8f0; border: 1px solid #263554; border-radius: 10px; padding: 9px 11px; font-size: 0.78rem; line-height: 1.45; box-shadow: 0 8px 24px rgba(0,0,0,0.28); transform: translateY(8px); opacity: 0; transition: all 0.22s ease; }
     .toast.show { transform: none; opacity: 1; }
@@ -1037,12 +1037,12 @@
     .toast.error { border-color: #7f1d1d; background: #2a0e0e; }
     .toast.info { border-color: #1e3a5f; background: #0b1e3a; }
     .toast i:first-child { margin-top: 1px; font-size: 0.85rem; }
-    /* Drag & Drop overlay (v3.2.0) */
+    /* Drag & Drop overlay (v3.2.3) */
     #drop-overlay { display: none; position: fixed; inset: 0; background: rgba(9,25,49,0.72); backdrop-filter: blur(3px); z-index: 1100; align-items: center; justify-content: center; }
     #drop-overlay.show { display: flex; }
     #drop-overlay .drop-box { border: 2px dashed #38bdf8; border-radius: 16px; padding: 28px 34px; color: #e0f2fe; text-align: center; background: rgba(2,132,199,0.12); }
   
-    /* Executive Dashboard Power Styles (v3.2.0) */
+    /* Executive Dashboard Power Styles (v3.2.3) */
     .pulse-ticker-bar {
       display: flex;
       align-items: center;
@@ -1120,7 +1120,7 @@
     }
 
 
-    /* Universal Global Filter Bar (v3.2.0) */
+    /* Universal Global Filter Bar (v3.2.3) */
     .global-filter-bar {
       display: flex;
       align-items: center;
@@ -1269,7 +1269,7 @@
     <div class="sidebar-footer">
       <a class="sidebar-item" onclick="triggerFileUpload()"><i class="fa-solid fa-cloud-arrow-up"></i><span>رفع شيت جديد</span></a>
       <a class="sidebar-item" style="color: #f87171;"><i class="fa-solid fa-arrow-right-from-bracket"></i><span>تسجيل الخروج</span></a>
-      <div class="version-row"><span>الإصدار</span><b id="app-version-sidebar">v3.2.0</b><span>Nov 2026</span></div>
+      <div class="version-row"><span>الإصدار</span><b id="app-version-sidebar">v3.2.3</b><span>Nov 2026</span></div>
     </div>
   </aside>
 
@@ -1327,7 +1327,7 @@
     <!-- Hero Panoramic Banner -->
     <section class="hero-banner">
       <div class="hero-text">
-        <h1><span id="hero-title">لوحة المؤشرات والقرارات المالية</span><span class="version-badge" id="app-version-hero">v3.2.0</span></h1>
+        <h1><span id="hero-title">لوحة المؤشرات والقرارات المالية</span><span class="version-badge" id="app-version-hero">v3.2.3</span></h1>
         <p id="hero-subtitle">تحليل فوري لكافة حركات الصناديق، تحصيلات الفروع، والتدفقات النقدية اليومية</p>
       </div>
       <div class="hero-controls">
@@ -3101,7 +3101,7 @@
             <span style="font-weight:800;font-size:0.82rem;">التسجيل التلقائي للشيت اليومي في Supabase عند الرفع</span>
             <span style="font-size:0.72rem;color:#64748b;">(يحفظ فورًا لو Supabase مربوط، بدون ضغط يدوي)</span>
           </label>
-          <div class="settings-help-empty" style="margin-top:14px;">الإصدار الحالي: <b id="app-version-settings">v3.2.0</b> • تحديثات التوقعات والمقارنات 2026 • لا توجد إعدادات مخزنة بعد</div>
+          <div class="settings-help-empty" style="margin-top:14px;">الإصدار الحالي: <b id="app-version-settings">v3.2.3</b> • تحديثات التوقعات والمقارنات 2026 • لا توجد إعدادات مخزنة بعد</div>
         </div>
       </div>
 
@@ -3156,7 +3156,7 @@
 </div>
 
 <script>
-  const APP_VERSION = 'v3.2.0';
+  const APP_VERSION = 'v3.2.3';
   // State
   let globalData = [];
   let currentFilteredData = [];
@@ -5074,7 +5074,7 @@
   }
 
   // Handle Uploaded File
-  // Drag & Drop + file handling (v3.2.0)
+  // Drag & Drop + file handling (v3.2.3)
   let _dragCount = 0;
   window.addEventListener('dragenter', (e) => { e.preventDefault(); _dragCount++; document.getElementById('drop-overlay').classList.add('show'); });
   window.addEventListener('dragover', (e) => e.preventDefault());
@@ -5804,7 +5804,7 @@
 
 
   // Process Dataset & Calculate Metrics (مع دعم التصفية الشاملة لكافة التبويبات)
-  // Toggle Auto-save daily sheet (v3.2.0)
+  // Toggle Auto-save daily sheet (v3.2.3)
   function isAutoSaveEnabled() {
     try { return localStorage.getItem('fa_auto_save_daily') !== '0'; } catch (e) { return true; }
   }
@@ -5948,7 +5948,7 @@
     // Render Table
     renderTable(data);
 
-    // Auto-save daily sheet to Supabase immediately after upload (v3.2.0)
+    // Auto-save daily sheet to Supabase immediately after upload (v3.2.3)
     // Runs only for fresh uploads (isInitialLoad=true) and not for filtered views or sync popups.
     if (isInitialLoad && data && data.length > 0) {
       autoSaveDailySheet(data);
@@ -6594,7 +6594,9 @@
     // OVERWRITE: Completely replaces the old fleet in memory and LocalStorage
     window.companyFleet = uniqueFleet;
     try {
+      const FLEET_RULE_VERSION = 'v4-exact3';
       localStorage.setItem('fa_company_fleet', JSON.stringify(uniqueFleet));
+      localStorage.setItem('fa_fleet_rule_version', FLEET_RULE_VERSION);
       localStorage.setItem('fa_fleet_filter_stats', JSON.stringify({
         acceptedTotal: uniqueFleet.length,
         purgedTotal: totalPurgedCount,
@@ -6684,6 +6686,17 @@
 
   function initCompanyFleet() {
     try {
+      const FLEET_RULE_VERSION = 'v4-exact3';
+      if (localStorage.getItem('fa_fleet_rule_version') !== FLEET_RULE_VERSION) {
+        // قواعد العدّ اتغيرت: امسح الأسطول القديم (1087) لإعادة الرفع الصحيح (3865)
+        localStorage.removeItem('fa_company_fleet');
+        localStorage.removeItem('fa_fleet_filter_stats');
+        localStorage.setItem('fa_fleet_rule_version', FLEET_RULE_VERSION);
+        window.companyFleet = [];
+        updateFleetBadges();
+        showToast('تم تحديث قاعدة الأسطول. ارفع شيت الأسطول مرة جديدة ليُثبّت الرقم الصحيح.', 'info');
+        return;
+      }
       const saved = localStorage.getItem('fa_company_fleet');
       if (saved) {
         const parsed = JSON.parse(saved);
@@ -6691,6 +6704,15 @@
           window.companyFleet = parsed;
           // Auto-purge any lingering sold or total loss cars from previous sessions
           purgeSoldAndTotalLossCarsSilently();
+          // Re-deduplicate by normalized plate in case old cache had duplicates
+          const seen = new Set();
+          window.companyFleet = window.companyFleet.filter(c => {
+            const np = normalizePlate(c.plate);
+            if (seen.has(np)) return false;
+            seen.add(np);
+            return true;
+          });
+          try { localStorage.setItem('fa_fleet_rule_version', FLEET_RULE_VERSION); } catch (e) {}
           updateFleetBadges();
           return;
         }
