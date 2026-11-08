@@ -118,43 +118,7 @@ with st.sidebar:
     if st.session_state.get("load_real_sample", False) and uploaded_file is None:
         use_sample = True
 
-    # خيار رفع أسطول سيارات الشركة والأسعار اليومية
-    st.markdown("---")
-    st.subheader("🚗 أسطول سيارات الشركة والأسعار")
-    sample_fleet_path = os.path.join(os.path.dirname(__file__) or ".", "sample_company_fleet.xlsx")
-    uploaded_fleet = st.file_uploader(
-        "ارفع أسطول الشركة مع الإيجار اليومي (Excel / CSV):",
-        type=["xlsx", "xls", "csv"],
-        help="ارفع ملف يحتوي على رقم اللوحة، الموديل، والإيجار اليومي للربط مع تقارير التشغيل اليومية."
-    )
-    if uploaded_fleet is None and os.path.exists(sample_fleet_path):
-        if st.button("🚗 تفعيل أسطول الشركة التجريبي (50 سيارة)", use_container_width=True):
-            st.session_state["use_sample_fleet"] = True
 
-    # تحميل أسطول الشركة إن وجد
-    fleet_df = None
-    if uploaded_fleet is not None:
-        st.session_state["use_sample_fleet"] = False
-        try:
-            # عدد الصفوف الخام قبل التنظيف لحساب المحذوف
-            raw_fleet_rows = 0
-            try:
-                _raw = load_any_sheet(uploaded_fleet)
-                if _raw is not None:
-                    raw_fleet_rows = len(_raw)
-            except Exception:
-                pass
-            fleet_df = load_company_fleet(uploaded_fleet)
-            purged_n = max(0, raw_fleet_rows - len(fleet_df))
-            if purged_n > 0:
-                st.success(f"تم تحميل أسطول الشركة ({len(fleet_df)} سيارة تشغيلية) • تم حذف {purged_n} سيارة مباعة / هلاك كلي نهائياً من الأسطول")
-            else:
-                st.success(f"تم تحميل أسطول الشركة ({len(fleet_df)} سيارة تشغيلية)")
-        except Exception as err:
-            st.error(f"خطأ في قراءة ملف الأسطول: {err}")
-    elif st.session_state.get("use_sample_fleet", False) and os.path.exists(sample_fleet_path):
-        fleet_df = load_company_fleet(sample_fleet_path)
-        st.info(f"تم تفعيل الأسطول التجريبي ({len(fleet_df)} سيارة)")
 
 # تحميل البيانات
 df_raw = None
@@ -700,8 +664,47 @@ with tab6:
 with tab7:
     st.subheader("🚗 إدارة وتحليل أسطول سيارات الشركة والإيجار اليومي")
 
+    # أيقونة رفع ملف إكسل للأسطول بلون مميز داخل تبويب الأسطول (مثل أيقونات الإكسل و PDF المجاورة)
+    sample_fleet_path = os.path.join(os.path.dirname(__file__) or ".", "sample_company_fleet.xlsx")
+    st.markdown("""
+    <div style="display:flex; align-items:center; gap:10px; margin: 4px 0 10px 0;">
+      <div style="display:flex; align-items:center; justify-content:center; width:42px; height:42px; border-radius:12px; background: linear-gradient(135deg, #10b981 0%, #059669 100%); color:#ffffff; box-shadow: 0 4px 14px rgba(16,185,129,0.35); font-size:1.5rem;">📊</div>
+      <div style="font-weight:800; color:#0f172a; font-size:0.95rem;">اختر ملف إكسل للأسطول</div>
+    </div>
+    """, unsafe_allow_html=True)
+    uploaded_fleet_tab = st.file_uploader(
+        "ارفع ملف أسطول الشركة مع الإيجار اليومي (Excel / CSV):",
+        type=["xlsx", "xls", "csv"],
+        key="fleet_tab_uploader",
+        help="ارفع ملف يحتوي على رقم اللوحة، الموديل، والإيجار اليومي للربط مع تقارير التشغيل اليومية."
+    )
+
+    # تحميل أسطول الشركة إن وجد (من تبويب الأسطول)
+    fleet_df = None
+    if uploaded_fleet_tab is not None:
+        st.session_state["use_sample_fleet"] = False
+        try:
+            raw_fleet_rows = 0
+            try:
+                _raw = load_any_sheet(uploaded_fleet_tab)
+                if _raw is not None:
+                    raw_fleet_rows = len(_raw)
+            except Exception:
+                pass
+            fleet_df = load_company_fleet(uploaded_fleet_tab)
+            purged_n = max(0, raw_fleet_rows - len(fleet_df))
+            if purged_n > 0:
+                st.success(f"تم تحميل أسطول الشركة ({len(fleet_df)} سيارة تشغيلية) • تم حذف {purged_n} سيارة مباعة / هلاك كلي نهائياً من الأسطول")
+            else:
+                st.success(f"تم تحميل أسطول الشركة ({len(fleet_df)} سيارة تشغيلية)")
+        except Exception as err:
+            st.error(f"خطأ في قراءة ملف الأسطول: {err}")
+    elif st.session_state.get("use_sample_fleet", False) and os.path.exists(sample_fleet_path):
+        fleet_df = load_company_fleet(sample_fleet_path)
+        st.info(f"تم تفعيل الأسطول التجريبي ({len(fleet_df)} سيارة)")
+
     if fleet_df is None or fleet_df.empty:
-        st.info("💡 لم يتم رفع أسطول سيارات الشركة بعد. يمكنك رفع ملف أسطولك من الشريط الجانبي أو تجربة النموذج التجريبي.")
+        st.info("💡 لم يتم رفع أسطول سيارات الشركة بعد. استخدم أيقونة إكسل أعلاه لرفع الملف أو جرب النموذج التجريبي.")
         col_f_demo, _ = st.columns([1, 3])
         with col_f_demo:
             if st.button("📥 تفعيل الأسطول التجريبي (50 سيارة) الآن", type="primary"):
@@ -711,13 +714,7 @@ with tab7:
         fleet_kpis, fleet_report_df = analyze_fleet_performance(fleet_df, filtered_df)
 
         # بطاقات المؤشرات للأسطول
-        f1, f2, f3, f4 = st.columns(4)
-        with f1:
-            st.metric(
-                label="إجمالي أسطول الشركة",
-                value=f"{fleet_kpis['total_fleet']} سيارة",
-                delta=f"{fleet_kpis['target_daily_revenue']:,.2f} ر.س إيجار يومي مستهدف"
-            )
+        f2, f3, f4 = st.columns(3)
         with f2:
             st.metric(
                 label="السيارات المؤجرة اليوم",

@@ -5824,33 +5824,40 @@
   }
 
   function processRawJsonData(data, isInitialLoad = true) {
+    if (!data || !Array.isArray(data) || data.length === 0) return;
+
     if (isInitialLoad) {
       masterOriginalData = data;
       globalData = data;
       populateGlobalFilterOptions();
-      const badge = document.getElementById('gf-status-badge');
-      const txt = document.getElementById('gf-count-text');
-      if (badge && txt) {
-        badge.classList.remove('filtered');
-        txt.innerText = `كافة البيانات: ${data.length} حركة`;
-      }
-      // Auto-switch to most recent day when sheet uploaded fresh
-      try {
-        const selDayEl = document.getElementById('gf-day');
-        const selMonthEl = document.getElementById('gf-month');
-        if (selDayEl && data && data.length) {
-          const last = data.map(r => extractRowDate(r)).filter(Boolean).sort((a,b) => b.fullDate.localeCompare(a.fullDate))[0];
-          if (last) {
-            if (selMonthEl) selMonthEl.value = last.yearMonth;
-            if (selDayEl) selDayEl.value = last.fullDate;
-            showToast(`تم تحميل الشيت (${data.length} حركة). الفلتر على يوم ${last.fullDate} — اختر يومًا آخر من الأيام للتغيير`, 'info');
-          }
+
+      // Reset filter selects in UI so we see the fresh uploaded data
+      const selDayEl = document.getElementById('gf-day');
+      const selMonthEl = document.getElementById('gf-month');
+
+      // Auto-detect dates and activate the latest day in the sheet
+      const dateObjects = data.map(r => extractRowDate(r)).filter(Boolean);
+      if (dateObjects.length > 0) {
+        dateObjects.sort((a,b) => b.fullDate.localeCompare(a.fullDate));
+        const latest = dateObjects[0];
+        if (selMonthEl) selMonthEl.value = latest.yearMonth;
+        if (selDayEl) selDayEl.value = latest.fullDate;
+        
+        showToast(`تم تحميل الشيت (${data.length} حركة). تفعيل عرض يوم ${latest.fullDate} تلقائياً.`, 'info', 6000);
+        
+        // Trigger global filter so the detected day's data is shown immediately!
+        setTimeout(() => applyGlobalFilters(), 10);
+      } else {
+        const badge = document.getElementById('gf-status-badge');
+        const txt = document.getElementById('gf-count-text');
+        if (badge && txt) {
+          badge.classList.remove('filtered');
+          txt.innerText = `كافة البيانات: ${data.length} حركة`;
         }
-      } catch (e) {}
+      }
     }
     currentFilteredData = data;
     globalData = data;
-    currentFilteredData = data;
 
     // Auto-purge any sold or scrap car identified in daily operations
     if (data && Array.isArray(data)) {
@@ -5946,7 +5953,7 @@
 
     // Update Performance Chart (Branches)
     const sortedBranches = Object.entries(branchInflow).sort((a,b) => b[1] - a[1]).slice(0, 10);
-    if (sortedBranches.length > 0) {
+    if (sortedBranches.length > 0 && typeof perfChartInstance !== 'undefined' && perfChartInstance) {
       perfChartInstance.data.labels = sortedBranches.map(b => b[0]);
       perfChartInstance.data.datasets[0].data = sortedBranches.map(b => b[1]);
       perfChartInstance.data.datasets[0].label = 'مقبوضات الفرع';
@@ -5959,20 +5966,31 @@
     // Update Donut Chart
     const payLabels = Object.keys(paymentMethods).filter(k => paymentMethods[k] > 0);
     const payVals = payLabels.map(k => paymentMethods[k]);
-    if (payVals.length > 0) {
+    if (payVals.length > 0 && typeof donutChartInstance !== 'undefined' && donutChartInstance) {
       donutChartInstance.data.labels = payLabels;
       donutChartInstance.data.datasets[0].data = payVals;
       donutChartInstance.update();
     }
 
     // Call Home Dashboard Power Analytics Engine
-    renderHomeDashboardPowerAnalytics(data, branchInflow, totalInflow, totalOutflow, totalDiscounts, totalHandovers);
+    if (typeof renderHomeDashboardPowerAnalytics === 'function') {
+      renderHomeDashboardPowerAnalytics(data, branchInflow, totalInflow, totalOutflow, totalDiscounts, totalHandovers);
+    }
 
     // Render Table
     renderTable(data);
 
+    // Refresh all linked subsystem views so the new sheet reflects across the entire platform!
+    try {
+      if (typeof renderFleetView === 'function') renderFleetView();
+      if (typeof renderContractsView === 'function') renderContractsView();
+      if (typeof populateComparisonDropdowns === 'function') populateComparisonDropdowns();
+      if (typeof runPeriodComparison === 'function') runPeriodComparison();
+    } catch (e) {
+      console.warn('Subsystem view refresh error:', e);
+    }
+
     // Auto-save daily sheet to Supabase immediately after upload (v3.2.4)
-    // Runs only for fresh uploads (isInitialLoad=true) and not for filtered views or sync popups.
     if (isInitialLoad && data && data.length > 0) {
       autoSaveDailySheet(data);
     }
@@ -7148,36 +7166,75 @@
 
   // Smart Date Parser handles ISO strings, dates with timestamps, slashes, etc.
   function extractRowDate(r) {
-    if (!r) return null;
-    const dVal = r['التاريخ والوقت'] || r['التاريخ'] || r['تاريخ'] || r['تاريخ الإضافة'] || r['Date'] || r['date'];
-    if (!dVal) return null;
+    if (!r || typeof r !== 'object') return null;
+    let dVal = r['التاريخ والوقت'] || r['التاريخ'] || r['تاريخ'] || r['تاريخ الحركة'] || r['تاريخ السند'] || r['تاريخ العملية'] || r['تاريخ الإضافة'] || r['Date'] || r['date'] || r['datetime'] || r['created_at'];
+
+    // Fallback: search row values for date-like pattern if header name is not in standard list
+    if (dVal === undefined || dVal === null || String(dVal).trim() === '') {
+      for (let k of Object.keys(r)) {
+        const v = String(r[k] || '').trim();
+        if (/^\d{1,4}[-/]\d{1,2}[-/]\d{1,4}/.test(v) || /^\d{5}(\.\d+)?$/.test(v)) {
+          dVal = v;
+          break;
+        }
+      }
+    }
+
+    if (dVal === undefined || dVal === null || String(dVal).trim() === '') return null;
+
+    // Case 1: Javascript Date object (from XLSX cellDates: true)
+    if (dVal instanceof Date && !isNaN(dVal.getTime())) {
+      const y = String(dVal.getFullYear());
+      const m = String(dVal.getMonth() + 1).padStart(2, '0');
+      const d = String(dVal.getDate()).padStart(2, '0');
+      return { fullDate: `${y}-${m}-${d}`, yearMonth: `${y}-${m}`, year: y, month: m, day: d };
+    }
+
+    // Case 2: Excel Serial Number (e.g. 46333)
+    if (typeof dVal === 'number' || (/^\d{5}(\.\d+)?$/.test(String(dVal).trim()))) {
+      const num = parseFloat(dVal);
+      if (!isNaN(num) && num > 30000 && num < 70000) {
+        const ms = Math.round((num - 25569) * 86400 * 1000);
+        const dt = new Date(ms);
+        if (!isNaN(dt.getTime())) {
+          const y = String(dt.getUTCFullYear());
+          const m = String(dt.getUTCMonth() + 1).padStart(2, '0');
+          const d = String(dt.getUTCDate()).padStart(2, '0');
+          return { fullDate: `${y}-${m}-${d}`, yearMonth: `${y}-${m}`, year: y, month: m, day: d };
+        }
+      }
+    }
+
     const s = String(dVal).trim();
-    const match = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
-    if (match) {
-      const y = match[1];
-      const m = match[2].padStart(2, '0');
-      const d = match[3].padStart(2, '0');
-      return {
-        fullDate: `${y}-${m}-${d}`,
-        yearMonth: `${y}-${m}`,
-        year: y,
-        month: m,
-        day: d
-      };
+
+    // Case 3: YYYY-MM-DD or YYYY/MM/DD
+    const ymd = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+    if (ymd) {
+      const y = ymd[1];
+      const m = ymd[2].padStart(2, '0');
+      const d = ymd[3].padStart(2, '0');
+      return { fullDate: `${y}-${m}-${d}`, yearMonth: `${y}-${m}`, year: y, month: m, day: d };
     }
-    const parsed = new Date(s);
-    if (!isNaN(parsed.getTime())) {
-      const y = parsed.getFullYear();
-      const m = String(parsed.getMonth() + 1).padStart(2, '0');
-      const d = String(parsed.getDate()).padStart(2, '0');
-      return {
-        fullDate: `${y}-${m}-${d}`,
-        yearMonth: `${y}-${m}`,
-        year: String(y),
-        month: m,
-        day: d
-      };
+
+    // Case 4: DD-MM-YYYY or DD/MM/YYYY (Standard Regional Format e.g. 07-11-2026 -> 2026-11-07)
+    const dmy = s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})/);
+    if (dmy) {
+      const d = dmy[1].padStart(2, '0');
+      const m = dmy[2].padStart(2, '0');
+      const y = dmy[3];
+      return { fullDate: `${y}-${m}-${d}`, yearMonth: `${y}-${m}`, year: y, month: m, day: d };
     }
+
+    // Case 5: DD-MM-YY or DD/MM/YY
+    const dmyShort = s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{2})/);
+    if (dmyShort) {
+      const d = dmyShort[1].padStart(2, '0');
+      const m = dmyShort[2].padStart(2, '0');
+      let y = parseInt(dmyShort[3], 10);
+      y = y < 50 ? 2000 + y : 1900 + y;
+      return { fullDate: `${y}-${m}-${d}`, yearMonth: `${y}-${m}`, year: String(y), month: m, day: d };
+    }
+
     return null;
   }
 
