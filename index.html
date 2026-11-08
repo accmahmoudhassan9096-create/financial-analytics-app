@@ -1410,9 +1410,13 @@
         </div>
 
         <div style="display: flex; align-items: center; gap: 10px;">
-          <span id="gf-status-badge" class="filter-count-badge">
+          <span id="gf-status-badge" class="filter-count-badge" title="إجمالي حركات الأرشيف التراكمي المحفوظة">
             <i class="fa-solid fa-database"></i> <span id="gf-count-text">كافة البيانات: 0 حركة</span>
           </span>
+          <button class="filter-btn-reset" style="background: rgba(239, 68, 68, 0.08); border-color: rgba(239, 68, 68, 0.3); color: #ef4444;" onclick="clearCumulativeTransactionsArchive()" title="مسح أرشيف الحركات اليومية التراكمي والبدء من جديد">
+            <i class="fa-solid fa-trash-can"></i>
+            <span>تفريغ الأرشيف</span>
+          </button>
         </div>
       </div>
 
@@ -3160,6 +3164,7 @@
   // State
   let globalData = [];
   let currentFilteredData = [];
+  let masterOriginalData = [];
   let perfChartInstance = null;
   let donutChartInstance = null;
   let trendChartInstance = null;
@@ -5060,13 +5065,30 @@
     });
   }
 
-  // Load Real Car Rental Dataset (XML / XLSX)
+  // Load Real Car Rental Dataset (XML / XLSX) or Stored Persistent Archive
   async function loadDefaultData() {
     try {
+      const stored = await retrieveCumulativeTransactions();
+      if (stored && Array.isArray(stored) && stored.length > 0) {
+        window.isUsingSampleTransactions = false;
+        masterOriginalData = stored;
+        globalData = stored;
+        populateGlobalFilterOptions(false);
+        applyGlobalFilters();
+        updateArchiveBadge();
+        console.info('Loaded cumulative archive from persistent storage: ' + stored.length + ' records');
+        return;
+      }
+    } catch (e) {
+      console.warn('Could not load stored archive:', e);
+    }
+
+    try {
+      window.isUsingSampleTransactions = true;
       const res = await fetch('sample_car_rental.xml');
       if (res.ok) {
         const text = await res.text();
-        parseSpreadsheetMLText(text);
+        parseSpreadsheetMLText(text, false);
       }
     } catch (e) {
       console.log('Using default state:', e);
@@ -5197,7 +5219,7 @@
       return; 
     }
     const reader = new FileReader();
-    reader.onload = function(evt) {
+    reader.onload = async function(evt) {
       try {
         const buffer = evt.target.result;
 
@@ -5208,7 +5230,7 @@
 
         if (sampleText.includes('<Workbook') || file.name.endsWith('.xml')) {
           const fullText = new TextDecoder('utf-8').decode(buffer);
-          parseSpreadsheetMLText(fullText);
+          await parseSpreadsheetMLText(fullText, true, file.name);
           return;
         }
 
@@ -5227,8 +5249,7 @@
           return;
         }
 
-        processRawJsonData(json, true);
-        showToast(`تم بنجاح رفع شيت ${file.name} (${json.length.toLocaleString('en-US')} حركة مسجلة) وتحديث كافة التقارير.`, 'success', 7000);
+        await mergeAndStoreDailyTransactions(json, file.name);
       } catch (err) {
         console.error('Error processing uploaded file:', err);
         showToast('خطأ أثناء قراءة ملف الحركات: ' + err.message, 'error');
@@ -5238,7 +5259,7 @@
   }
 
   // SpreadsheetML XML Parser
-  function parseSpreadsheetMLText(xmlStr) {
+  async function parseSpreadsheetMLText(xmlStr, isFileUpload = false, fileName = '') {
     try {
       const parser = new DOMParser();
       const xmlDoc = parser.parseFromString(xmlStr, "text/xml");
@@ -5274,7 +5295,11 @@
         records.push(rowObj);
       }
 
-      processRawJsonData(records);
+      if (isFileUpload) {
+        await mergeAndStoreDailyTransactions(records, fileName || 'ملف XML');
+      } else {
+        processRawJsonData(records, true);
+      }
     } catch (err) {
       console.error("XML parse error", err);
     }
@@ -5792,13 +5817,12 @@
       selDay.value = currD;
     }
 
-    // On fresh upload, auto-select the latest date found in the file
-    if (isFreshUpload && days.size > 0) {
-      const sortedDays = Array.from(days.keys()).sort((a,b) => b.localeCompare(a));
-      const latestDay = sortedDays[0]; // e.g. "2026-11-07"
-      if (selDay) selDay.value = latestDay;
-      if (selMonth) selMonth.value = latestDay.slice(0, 7);
-    }
+    // Retain previous day/month selection if still valid, otherwise keep "All Days" and "All Months"
+    if (selDay && currD && days.has(currD)) selDay.value = currD;
+    else if (selDay) selDay.value = '';
+
+    if (selMonth && currM && months.has(currM)) selMonth.value = currM;
+    else if (selMonth) selMonth.value = '';
 
     populateComparisonDropdowns();
 
@@ -5941,36 +5965,297 @@
     showToast(enabled ? 'التسجيل التلقائي مفتوح: سيُحفظ الشيت اليومي في Supabase فور الرفع.' : 'التسجيل التلقائي معطّل: استخدم زر الحفظ اليدوي.', enabled ? 'info' : 'info');
   }
 
+  // ===================== PERSISTENT CUMULATIVE TRANSACTIONS ARCHIVE =====================
+  const TRANSACTIONS_DB_NAME = 'FinancialAnalyticsDB';
+  const TRANSACTIONS_DB_VERSION = 1;
+  const TRANSACTIONS_STORE_NAME = 'cumulative_transactions';
+
+  function openTransactionsDB() {
+    return new Promise((resolve) => {
+      if (!window.indexedDB) {
+        resolve(null);
+        return;
+      }
+      try {
+        const req = indexedDB.open(TRANSACTIONS_DB_NAME, TRANSACTIONS_DB_VERSION);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(TRANSACTIONS_STORE_NAME)) {
+            db.createObjectStore(TRANSACTIONS_STORE_NAME, { keyPath: 'id' });
+          }
+        };
+        req.onsuccess = (e) => resolve(e.target.result);
+        req.onerror = (e) => {
+          console.warn('IndexedDB open error:', e);
+          resolve(null);
+        };
+      } catch (err) {
+        console.warn('IndexedDB exception:', err);
+        resolve(null);
+      }
+    });
+  }
+
+  async function persistCumulativeTransactions(records) {
+    if (!records || !Array.isArray(records)) return;
+
+    // 1. IndexedDB (primary, virtually unlimited storage)
+    try {
+      const db = await openTransactionsDB();
+      if (db) {
+        const tx = db.transaction(TRANSACTIONS_STORE_NAME, 'readwrite');
+        const store = tx.objectStore(TRANSACTIONS_STORE_NAME);
+        await new Promise((resolve, reject) => {
+          const putReq = store.put({
+            id: 'archive_master',
+            records: records,
+            count: records.length,
+            savedAt: new Date().toISOString()
+          });
+          putReq.onsuccess = () => resolve();
+          putReq.onerror = (err) => reject(err);
+        });
+      }
+    } catch (err) {
+      console.warn('IndexedDB persist error:', err);
+    }
+
+    // 2. localStorage (fast fallback cache, safe size guard)
+    try {
+      localStorage.setItem('fa_has_stored_archive', '1');
+      localStorage.setItem('fa_archive_records_count', String(records.length));
+      const serialized = JSON.stringify(records);
+      if (serialized.length < 4500000) {
+        localStorage.setItem('fa_cumulative_transactions', serialized);
+      }
+    } catch (err) {
+      console.warn('localStorage quota exceeded, preserved in IndexedDB:', err);
+    }
+  }
+
+  async function retrieveCumulativeTransactions() {
+    // 1. IndexedDB
+    try {
+      const db = await openTransactionsDB();
+      if (db) {
+        const tx = db.transaction(TRANSACTIONS_STORE_NAME, 'readonly');
+        const store = tx.objectStore(TRANSACTIONS_STORE_NAME);
+        const res = await new Promise((resolve) => {
+          const req = store.get('archive_master');
+          req.onsuccess = () => resolve(req.result ? req.result.records : null);
+          req.onerror = () => resolve(null);
+        });
+        if (res && Array.isArray(res) && res.length > 0) {
+          return res;
+        }
+      }
+    } catch (err) {
+      console.warn('IndexedDB read error:', err);
+    }
+
+    // 2. localStorage fallback
+    try {
+      const raw = localStorage.getItem('fa_cumulative_transactions');
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      }
+    } catch (e) {}
+
+    return null;
+  }
+
+  function getTransactionDeduplicationKey(r) {
+    if (!r || typeof r !== 'object') return Math.random().toString();
+    const voucher = String(r['رقم السند'] || r['سند'] || r['السند'] || '').trim();
+    const branch = String(r['اسم الفرع'] || r['الفرع'] || '').trim();
+    const branchSeq = String(r['تسلسل الفرع'] || '').trim();
+    const dObj = extractRowDate(r);
+    const dateKey = dObj ? dObj.fullDate : String(r['التاريخ'] || r['التاريخ والوقت'] || '').trim();
+    const debit = String(r['قبض'] || r['القبض'] || '0').trim();
+    const credit = String(r['صرف'] || r['الصرف'] || '0').trim();
+    const contract = String(r['رقم العقد'] || r['العقد'] || '').trim();
+    const plate = String(r['رقم اللوحة'] || r['اللوحة'] || '').trim();
+    const desc = String(r['البــيـان'] || r['البيان'] || '').trim();
+
+    if (voucher && voucher !== '-' && voucher !== '0') {
+      return 'V_' + voucher + '_' + branch;
+    }
+    if (branchSeq && branchSeq !== '-' && branchSeq !== '0') {
+      return 'B_' + branch + '_' + branchSeq + '_' + dateKey;
+    }
+    return 'C_' + dateKey + '_' + branch + '_' + contract + '_' + plate + '_' + debit + '_' + credit + '_' + desc.slice(0, 35);
+  }
+
+  async function mergeAndStoreDailyTransactions(newRecords, fileName) {
+    if (!newRecords || !Array.isArray(newRecords) || newRecords.length === 0) return;
+
+    let currentArchive = masterOriginalData || [];
+    if (window.isUsingSampleTransactions || !currentArchive || currentArchive.length === 0) {
+      currentArchive = [];
+      window.isUsingSampleTransactions = false;
+    }
+
+    const recordMap = new Map();
+    currentArchive.forEach(r => {
+      recordMap.set(getTransactionDeduplicationKey(r), r);
+    });
+
+    let addedCount = 0;
+    let updatedCount = 0;
+
+    newRecords.forEach(r => {
+      const key = getTransactionDeduplicationKey(r);
+      if (recordMap.has(key)) {
+        recordMap.set(key, r);
+        updatedCount++;
+      } else {
+        recordMap.set(key, r);
+        addedCount++;
+      }
+    });
+
+    const mergedArchive = Array.from(recordMap.values());
+
+    await persistCumulativeTransactions(mergedArchive);
+
+    masterOriginalData = mergedArchive;
+    globalData = mergedArchive;
+
+    const distinctDays = new Set();
+    mergedArchive.forEach(r => {
+      const d = extractRowDate(r);
+      if (d) distinctDays.add(d.fullDate);
+    });
+
+    // Populate global filters with ALL accumulated days and months
+    populateGlobalFilterOptions(false);
+
+    // Auto-purge any sold or scrap car identified in operations
+    purgeSoldCarsFromOperations(mergedArchive);
+
+    // Apply filters to display all days by default
+    applyGlobalFilters();
+    updateArchiveBadge();
+
+    const fileLabel = fileName ? ' (' + fileName + ')' : '';
+    if (addedCount > 0 && updatedCount > 0) {
+      showToast('تم بنجاح حفظ ودمج الشيت' + fileLabel + ': أضيف ' + addedCount + ' حركة جديدة وحُدث ' + updatedCount + '. إجمالي الأرشيف الآن: ' + mergedArchive.length.toLocaleString('en-US') + ' حركة عبر ' + distinctDays.size + ' أيام مسجلة.', 'success', 8000);
+    } else if (addedCount > 0) {
+      showToast('تم بنجاح حفظ ودمج الشيت' + fileLabel + ': أضيف ' + addedCount + ' حركة جديدة. إجمالي الأرشيف: ' + mergedArchive.length.toLocaleString('en-US') + ' حركة عبر ' + distinctDays.size + ' أيام مسجلة.', 'success', 8000);
+    } else {
+      showToast('تمت مراجعة الشيت' + fileLabel + ': جميع الحركات (' + newRecords.length + ') مسجلة بالفعل في الأرشيف (' + mergedArchive.length + ' حركة عبر ' + distinctDays.size + ' أيام).', 'info', 7000);
+    }
+
+    if (isAutoSaveEnabled() && window.supabaseClient) {
+      try { autoSaveDailySheet(mergedArchive); } catch (e) {}
+    }
+  }
+
+  async function clearCumulativeTransactionsArchive() {
+    const count = (masterOriginalData || []).length;
+    if (!confirm('هل أنت متأكد من مسح جميع الحركات اليومية المخزنة في الأرشيف (' + count.toLocaleString('en-US') + ' حركة)؟\n\nسيتم مسح الأرشيف التراكمي وإعادة ضبط الفلاتر لتتمكن من رفع شيتات جديدة من البداية.')) {
+      return;
+    }
+
+    try {
+      const db = await openTransactionsDB();
+      if (db) {
+        const tx = db.transaction(TRANSACTIONS_STORE_NAME, 'readwrite');
+        tx.objectStore(TRANSACTIONS_STORE_NAME).clear();
+      }
+    } catch (e) {}
+
+    try {
+      localStorage.removeItem('fa_cumulative_transactions');
+      localStorage.removeItem('fa_has_stored_archive');
+      localStorage.removeItem('fa_archive_records_count');
+    } catch (e) {}
+
+    masterOriginalData = [];
+    globalData = [];
+    currentFilteredData = [];
+    window.isUsingSampleTransactions = false;
+
+    populateGlobalFilterOptions(false);
+    resetGlobalFilters();
+    updateArchiveBadge();
+
+    showToast('تم بنجاح تفريغ أرشيف الحركات اليومية بالكامل. يمكنك الآن رفع شيتات جديدة.', 'info', 6000);
+  }
+
+  function purgeSoldCarsFromOperations(data) {
+    if (!data || !Array.isArray(data)) return;
+    const soldPlates = new Set();
+    data.forEach(r => {
+      const text = normalizeFleetArabic(String(r['رقم اللوحة'] || '') + ' ' + String(r['البــيـان'] || '') + ' ' + String(r['نوع الحركة'] || '') + ' ' + String(r['ملاحظات'] || '') + ' ' + String(r['الحالة'] || ''));
+      const p = String(r['رقم اللوحة'] || '').trim();
+      if (p && (
+        text.includes('بيع سيار') || text.includes('مباع') || text.includes('هلاك كلي') || text.includes('تالف') || text.includes('شطب') || text.includes('تشليح')
+      )) {
+        soldPlates.add(p);
+      }
+    });
+    if (soldPlates.size > 0 && window.companyFleet && window.companyFleet.length > 0) {
+      const bCount = window.companyFleet.length;
+      window.companyFleet = window.companyFleet.filter(c => !soldPlates.has(c.plate));
+      if (window.companyFleet.length !== bCount) {
+        try { localStorage.setItem('fa_company_fleet', JSON.stringify(window.companyFleet)); } catch (e) {}
+        updateFleetBadges();
+      }
+    }
+  }
+
+  function updateArchiveBadge() {
+    const badge = document.getElementById('gf-status-badge');
+    const txt = document.getElementById('gf-count-text');
+    const total = (masterOriginalData || globalData || []).length;
+
+    const distinctDays = new Set();
+    (masterOriginalData || globalData || []).forEach(r => {
+      const d = extractRowDate(r);
+      if (d) distinctDays.add(d.fullDate);
+    });
+
+    if (badge && txt) {
+      if (isGlobalFilteringActive) {
+        badge.classList.add('filtered');
+        txt.innerHTML = 'مصفى: <strong>' + (currentFilteredData || []).length + '</strong> من <strong>' + total + '</strong> حركة';
+      } else {
+        badge.classList.remove('filtered');
+        txt.innerHTML = 'الأرشيف التراكمي: <strong>' + total + '</strong> حركة (' + distinctDays.size + ' أيام)';
+      }
+    }
+  }
+
   function processRawJsonData(data, isInitialLoad = true) {
-    if (!data || !Array.isArray(data) || data.length === 0) return;
+    if (!data || !Array.isArray(data)) return;
+
+    if (data.length === 0) {
+      currentFilteredData = [];
+      const revEl = document.getElementById('kpi-revenue'); if (revEl) revEl.innerText = '0.00';
+      const expEl = document.getElementById('kpi-expense'); if (expEl) expEl.innerText = '0.00';
+      const profEl = document.getElementById('kpi-profit'); if (profEl) profEl.innerText = '0.00';
+      const margEl = document.getElementById('kpi-margin'); if (margEl) margEl.innerText = '0.0%';
+      const cashEl = document.getElementById('stat-cashflow'); if (cashEl) cashEl.innerText = '0K';
+      const assetEl = document.getElementById('stat-assets'); if (assetEl) assetEl.innerText = '0 فروع';
+      const grwEl = document.getElementById('stat-growth'); if (grwEl) grwEl.innerText = '0x';
+      const roiEl = document.getElementById('stat-roi'); if (roiEl) roiEl.innerText = '0K خصم';
+      const tbody = document.getElementById('table-body');
+      if (tbody) tbody.innerHTML = '<tr><td colspan="10" style="text-align:center; padding:2rem; color:#64748b;">لا توجد حركات مطابقة للفلاتر المحددة</td></tr>';
+      const cntEl = document.getElementById('record-count-badge'); if (cntEl) cntEl.innerText = '0 حركة مسجلة';
+      updateArchiveBadge();
+      return;
+    }
 
     if (isInitialLoad) {
       masterOriginalData = data;
       globalData = data;
-      populateGlobalFilterOptions(true); // Fresh upload: auto-populates and selects latest day
-
-      const selDayEl = document.getElementById('gf-day');
-      const selMonthEl = document.getElementById('gf-month');
-      const activeDay = selDayEl ? selDayEl.value : '';
-
-      const badge = document.getElementById('gf-status-badge');
-      const txt = document.getElementById('gf-count-text');
-      if (badge && txt) {
-        badge.classList.remove('filtered');
-        txt.innerText = `كافة البيانات: ${data.length} حركة`;
-      }
-
-      if (activeDay) {
-        const dObj = extractRowDate({ 'التاريخ': activeDay });
-        const label = dObj ? `يوم ${dObj.day}-${dObj.month}-${dObj.year}` : activeDay;
-        showToast(`تم بنجاح رفع الشيت (${data.length} حركة مسجلة). تم ضبط الفلتر وعرض ${label} تلقائياً.`, 'success', 7000);
-        setTimeout(() => applyGlobalFilters(), 10);
-      } else {
-        showToast(`تم بنجاح رفع الشيت وإدراج ${data.length} حركة مسجلة.`, 'success', 6000);
-      }
+      populateGlobalFilterOptions(false);
+      updateArchiveBadge();
     }
     currentFilteredData = data;
-    globalData = data;
+    globalData = masterOriginalData && masterOriginalData.length > 0 ? masterOriginalData : data;
 
     // Auto-purge any sold or scrap car identified in daily operations
     if (data && Array.isArray(data)) {
@@ -6400,8 +6685,8 @@
         'أضيف بواسطة': d.created_by
       }));
 
-      processRawJsonData(formatted, false);
-      showToast(`تمت المزامنة بنجاح! تم جلب ${data.length} حركة مسجلة من Supabase.`,'success');
+      await mergeAndStoreDailyTransactions(formatted, 'قاعدة بيانات Supabase');
+      showToast(`تمت المزامنة بنجاح! تم دمج ${data.length} حركة مسجلة من Supabase في الأرشيف التراكمي.`,'success');
     } catch (err) {
       console.error(err);
       showToast('خطأ أثناء جلب البيانات: ' + (err.message || ''),'error');
@@ -6468,6 +6753,30 @@
       .replace(/ة/g, 'ه')
       .replace(/ى/g, 'ي')
       .replace(/[\s\-_]+/g, ' ');
+  }
+
+  // تجاهل الفرع 0 والإدارة الرئيسية على مستوى الشركة كلها
+  function isExcludedBranch(branch) {
+    const s = String(branch || '').trim();
+    if (!s) return false;
+    if (s === '0' || s === '0.0' || s === '00' || s === '000') return true;
+    const num = parseFloat(s);
+    if (!isNaN(num) && num === 0 && /^[0-9.\s]+$/.test(s)) return true;
+    const norm = normalizeFleetArabic(s);
+    if (
+      norm === 'الاداره الرئيسيه' ||
+      norm === 'الاداره' ||
+      norm === 'اداره رئيسيه' ||
+      norm.includes('الاداره الرئيسيه') ||
+      norm === 'main administration' ||
+      norm === 'head office' ||
+      norm === 'head branch'
+    ) return true;
+    return false;
+  }
+
+  function filterExcludedBranchesFromFleet(fleetArr) {
+    return (fleetArr || []).filter(c => !isExcludedBranch(c.branch || c['الفرع التابع له'] || c['الفرع'] || ''));
   }
 
   function findCarStatusInRow(row) {
@@ -6548,12 +6857,12 @@
         return { allowed: false, isPurgeTarget: true, reason: 'هلاك كلي' };
       }
 
-      // Approved whitelist statuses
-      if (s.includes('موجر') || s.includes('ماجور') || s.includes('ايجار') || s.includes('rent')) {
-        return { allowed: true, canonical: 'مؤجرة' };
-      }
-      if (s.includes('متاح') || s.includes('جاهز') || s.includes('شاغر') || s.includes('avail')) {
+      // Approved whitelist statuses — متاحة للإيجار قبل مؤجرة (لأن "متاحة للإيجار" تحتوي كلمة "ايجار")
+      if (s.includes('متاح') || s.includes('متوفر') || s.includes('جاهز') || s.includes('شاغر') || s.includes('avail')) {
         return { allowed: true, canonical: 'متاحة للإيجار' };
+      }
+      if (s.includes('موجر') || s.includes('ماجور') || (s.includes('ايجار') && !s.includes('متاح') && !s.includes('متوفر')) || s.includes('rent')) {
+        return { allowed: true, canonical: 'مؤجرة' };
       }
       if (s.includes('صيان') || s.includes('ورشه') || s.includes('maint') || s.includes('repair')) {
         return { allowed: true, canonical: 'تحت الصيانة' };
@@ -6578,12 +6887,12 @@
       return { allowed: true, canonical: statusColVal.trim() };
     }
 
-    // 3. Whitelist check across all values if no explicit status column exists
-    if (allValues.includes('موجر') || allValues.includes('ماجور') || allValues.includes('ايجار') || allValues.includes('rent')) {
-      return { allowed: true, canonical: 'مؤجرة' };
-    }
-    if (allValues.includes('متاح') || allValues.includes('جاهز') || allValues.includes('شاغر') || allValues.includes('avail')) {
+    // 3. Whitelist check across all values if no explicit status column exists — متاحة قبل مؤجرة
+    if (allValues.includes('متاح') || allValues.includes('متوفر') || allValues.includes('جاهز') || allValues.includes('شاغر') || allValues.includes('avail')) {
       return { allowed: true, canonical: 'متاحة للإيجار' };
+    }
+    if (allValues.includes('موجر') || allValues.includes('ماجور') || (allValues.includes('ايجار') && !allValues.includes('متاح') && !allValues.includes('متوفر')) || allValues.includes('rent')) {
+      return { allowed: true, canonical: 'مؤجرة' };
     }
     if (allValues.includes('صيان') || allValues.includes('ورشه') || allValues.includes('maint')) {
       return { allowed: true, canonical: 'تحت الصيانة' };
@@ -6659,7 +6968,8 @@
       // لوحة صريحة فقط — بلا اختراع لوحات من خلايا أخرى
       if (!plate) return;
       const normPlate = normalizePlate(plate);
-      const isValidPlate = /^(?:[A-Z\u0621-\u064A]{1,4}\d{3,4}\d*)$/.test(normPlate) && normPlate.length >= 4;
+      // لوحة سعودية عادية: حروف + أرقام، والمدة 4+، وفيها رقم واحد على الأقل (فضفاض عشان اللوحات المختلفة)
+      const isValidPlate = normPlate.length >= 4 && /[0-9]/.test(normPlate) && /^[A-Z\u0621-\u064A0-9]+$/.test(normPlate);
       if (!isValidPlate) return;
       const rowJoined = normalizeFleetArabic(Object.values(row).join(' '));
       if (/المجموع|الاجمالي|اجمالي|total/.test(rowJoined)) return;
@@ -6889,6 +7199,7 @@
       initCompanyFleet();
     }
 
+    // كل الفروع داخلة في الحساب بما فيها الفرع 0 والإدارة الرئيسية
     const fleet = window.companyFleet || [];
     const ops = window.globalData || [];
 
@@ -6910,6 +7221,7 @@
     let actualCollected = 0;
     let rentedCount = 0;
     let idleCount = 0;
+    let availableCount = 0;
     let lostDaily = 0;
 
     const merged = [];
@@ -6923,20 +7235,28 @@
       const collected = stats.collected;
       actualCollected += collected;
 
-      const isRented = collected > 0 || stats.actions > 0;
+      // تقرير حركة التشغيل يُبنى على حالة الشيت: مؤجرة vs متاحة للإيجار فقط (وليس على القبض)
+      const fleetStatus = car.fleetStatus || 'متاحة للإيجار';
+      const isRented = fleetStatus === 'مؤجرة';
+      const isAvailable = fleetStatus === 'متاحة للإيجار';
       if (isRented) {
         rentedCount++;
-      } else {
+      } else if (isAvailable) {
         idleCount++;
         lostDaily += rate;
+      }
+      if (isAvailable) {
+        availableCount++;
       }
 
       const achievementPct = rate > 0 ? (collected / rate * 100) : 0;
       const variance = collected - rate;
 
       let assessment = '';
-      if (!isRented) {
-        assessment = '<span class="status-badge" style="background:#fef2f2;color:#dc2626;border:1px solid #fecaca;"><i class="fa-solid fa-triangle-exclamation"></i> متوقفة (فاقد ' + rate + ' ر.س)</span>';
+      if (isAvailable) {
+        assessment = '<span class="status-badge" style="background:#fef2f2;color:#dc2626;border:1px solid #fecaca;"><i class="fa-solid fa-triangle-exclamation"></i> متاحة (فاقد ' + rate + ' ر.س)</span>';
+      } else if (!isRented) {
+        assessment = '<span class="status-badge" style="background:#f1f5f9;color:#475569;border:1px solid #e2e8f0;"><i class="fa-solid fa-car"></i> ' + (fleetStatus || 'متوقفة') + '</span>';
       } else if (achievementPct >= 100) {
         assessment = '<span class="status-badge" style="background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;"><i class="fa-solid fa-check-double"></i> حققت المستهدف وزيادة</span>';
       } else {
@@ -6953,6 +7273,7 @@
         fleetStatus: car.fleetStatus || 'متاحة للإيجار',
         dailyRate: rate,
         isRented: isRented,
+        isAvailable: isAvailable,
         collected: collected,
         achievementPct: achievementPct,
         variance: variance,
@@ -6962,9 +7283,30 @@
 
     cachedFleetMergedData = merged;
 
-    const utilRate = totalFleetCount > 0 ? (rentedCount / totalFleetCount * 100) : 0;
+    const operationalTotal = rentedCount + availableCount;
+    const utilRate = operationalTotal > 0 ? (rentedCount / operationalTotal * 100) : 0;
     const realizationPct = targetDailyRev > 0 ? (actualCollected / targetDailyRev * 100) : 0;
     const lostMonthly = lostDaily * 30;
+
+    // أكثر وأقل فرع تشغيلاً — مؤجرة vs متاحة (كل الفروع بما فيها 0 والإدارة الرئيسية)
+    const branchAggTmp = {};
+    merged.forEach(c => {
+      const b = c.branch || 'عام';
+      if (!c.isRented && !c.isAvailable) return; // يُبنى التقرير على مؤجرة/متاحة فقط
+      if (!branchAggTmp[b]) branchAggTmp[b] = { operational: 0, rented: 0 };
+      branchAggTmp[b].operational++;
+      if (c.isRented) branchAggTmp[b].rented++;
+    });
+    let bestBranch = '-', bestUtil = 0, worstBranch = '-', worstUtil = 0;
+    const branchEntries = Object.entries(branchAggTmp).map(([name, v]) => ({
+      name, operational: v.operational, rented: v.rented, util: v.operational > 0 ? (v.rented / v.operational * 100) : 0
+    })).filter(e => e.operational > 0);
+    if (branchEntries.length) {
+      const sorted = [...branchEntries].sort((a, b) => b.util - a.util);
+      bestBranch = sorted[0].name; bestUtil = sorted[0].util;
+      worstBranch = sorted[sorted.length - 1].name; worstUtil = sorted[sorted.length - 1].util;
+    }
+    window.__fleetMovementReport = { availableCount, operationalTotal, totalFleetCount, rentedCount, utilRate, bestBranch, bestUtil, worstBranch, worstUtil };
 
     // Update KPI UI
     document.getElementById('flt-total-count').textContent = `${totalFleetCount} سيارة`;
@@ -6976,6 +7318,24 @@
     document.getElementById('flt-idle-count').textContent = `${idleCount} سيارة`;
     document.getElementById('flt-daily-loss').innerHTML = `<i class="fa-solid fa-arrow-down"></i> ${lostDaily.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ر.س فاقد يومي`;
     document.getElementById('flt-monthly-loss').textContent = `تكلفة الفرصة البديلة شهرياً: ${lostMonthly.toLocaleString('en-US', { maximumFractionDigits: 0 })} ر.س`;
+
+    // تقرير حركة تشغيل السيارات (المتاح على مستوى الشركة كلها) — يُحدَّث إن وُجدت عناصر الكارت في الصفحة
+    const setTextIfExists = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
+    const setHtmlIfExists = (id, html) => { const el = document.getElementById(id); if (el) el.innerHTML = html; };
+    setTextIfExists('flt-available-count', `${availableCount}`);
+    setTextIfExists('fmr-available-count', `${availableCount}`);
+    setTextIfExists('flt-util-total', `${utilRate.toFixed(0)}%`);
+    setTextIfExists('fmr-util-total', `${utilRate.toFixed(0)}%`);
+    setTextIfExists('flt-rented-of-total', `${rentedCount} من ${operationalTotal} سيارة مؤجرة`);
+    setTextIfExists('fmr-rented-of-total', `${rentedCount} من ${operationalTotal} سيارة مؤجرة`);
+    setTextIfExists('flt-best-branch', `${bestBranch}`);
+    setTextIfExists('fmr-best-branch', `${bestBranch}`);
+    setTextIfExists('flt-best-util', `${bestUtil.toFixed(0)}% تشغيل`);
+    setTextIfExists('fmr-best-util', `${bestUtil.toFixed(0)}% تشغيل`);
+    setTextIfExists('flt-worst-branch', `${worstBranch}`);
+    setTextIfExists('fmr-worst-branch', `${worstBranch}`);
+    setTextIfExists('flt-worst-util', `${worstUtil.toFixed(0)}% تشغيل`);
+    setTextIfExists('fmr-worst-util', `${worstUtil.toFixed(0)}% تشغيل`);
 
     document.getElementById('flt-realization-pct').textContent = `${realizationPct.toFixed(1)}%`;
     document.getElementById('flt-collected-vs-target').textContent = `الفعلي: ${actualCollected.toLocaleString('en-US', { maximumFractionDigits: 0 })} ر.س`;
@@ -7038,13 +7398,14 @@
   }
 
   function renderFleetCharts(merged) {
-    // 1. Branch Chart: Rented vs Idle per branch
+    // 1. Branch Chart: مؤجرة vs متاحة للإيجار (حسب شيت الحالة فقط)
     const branchAgg = {};
     merged.forEach(c => {
       const b = c.branch || 'عام';
+      if (!c.isRented && !c.isAvailable) return;
       if (!branchAgg[b]) branchAgg[b] = { rented: 0, idle: 0 };
       if (c.isRented) branchAgg[b].rented++;
-      else branchAgg[b].idle++;
+      else if (c.isAvailable) branchAgg[b].idle++;
     });
 
     const branches = Object.keys(branchAgg);
@@ -7058,8 +7419,8 @@
       data: {
         labels: branches,
         datasets: [
-          { label: 'مؤجرة نشطة', data: rentedData, backgroundColor: '#10b981', borderRadius: 6 },
-          { label: 'متوقفة شاغرة', data: idleData, backgroundColor: '#ef4444', borderRadius: 6 }
+          { label: 'مؤجرة', data: rentedData, backgroundColor: '#10b981', borderRadius: 6 },
+          { label: 'متاحة للإيجار', data: idleData, backgroundColor: '#ef4444', borderRadius: 6 }
         ]
       },
       options: {
@@ -7211,7 +7572,6 @@
 
 
   // ===================== ADVANCED DATE FILTERING & COMPARISONS & CONTRACTS HUB =====================
-  let masterOriginalData = null;
   let cachedLeaderboardData = [];
   let currentCompSubTab = 'periods';
   // let branchCompareChartInstance = null;
@@ -7322,27 +7682,33 @@
 
   function handleMonthFilterChange() {
     // When month changes, update available days in day dropdown to match selected month
-    const mVal = document.getElementById('gf-month').value.trim();
+    const mVal = document.getElementById('gf-month') ? document.getElementById('gf-month').value.trim() : '';
     const selDay = document.getElementById('gf-day');
-    if (selDay && masterOriginalData) {
+    const targetList = masterOriginalData || globalData || [];
+    const mNames = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+
+    if (selDay && targetList.length > 0) {
       const currD = selDay.value;
-      selDay.innerHTML = '<option value="">🗓️ كل الأيام</option>';
-      const days = new Set();
-      masterOriginalData.forEach(r => {
+      selDay.innerHTML = mVal ? '<option value="">🗓️ كل أيام الشهر</option>' : '<option value="">🗓️ كل الأيام</option>';
+      const daysMap = new Map();
+      targetList.forEach(r => {
         const dObj = extractRowDate(r);
         if (dObj) {
           if (!mVal || dObj.yearMonth === mVal) {
-            days.add(dObj.fullDate);
+            if (!daysMap.has(dObj.fullDate)) {
+              const mIdx = parseInt(dObj.month, 10) - 1;
+              daysMap.set(dObj.fullDate, `يوم ${dObj.day}-${dObj.month}-${dObj.year} (${dObj.day} ${mNames[mIdx] || ''})`);
+            }
           }
         }
       });
-      Array.from(days).sort().reverse().forEach(dKey => {
+      Array.from(daysMap.entries()).sort((a,b) => b[0].localeCompare(a[0])).forEach(([dKey, dTxt]) => {
         const opt = document.createElement('option');
         opt.value = dKey;
-        opt.innerText = dKey;
+        opt.innerText = dTxt;
         selDay.appendChild(opt);
       });
-      if (days.has(currD)) selDay.value = currD;
+      if (daysMap.has(currD)) selDay.value = currD;
       else selDay.value = '';
     }
     applyGlobalFilters();
