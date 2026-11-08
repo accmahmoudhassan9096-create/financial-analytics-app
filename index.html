@@ -1374,9 +1374,9 @@
           <i class="fa-solid fa-file-pdf"></i>
           <span>تقرير الإقفال PDF</span>
         </button>
-        <button class="btn-glow" onclick="triggerFileUpload()">
-          <i class="fa-solid fa-file-excel"></i>
-          <span>رفع الشيت اليومي</span>
+        <button class="btn-glow" onclick="triggerFileUpload()" id="btn-upload-daily" title="رفع شيت الحركات المالية اليومي">
+          <i class="fa-solid fa-file-excel" id="btn-daily-icon"></i>
+          <span id="btn-daily-label">رفع الشيت اليومي</span>
         </button>
         <input type="file" id="fleet-file-input" accept=".xlsx,.xls,.csv" style="display:none;" onchange="handleFleetFileSelect(event)" />
         <button class="btn-glow" style="background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); box-shadow: 0 4px 14px rgba(2, 132, 199, 0.35);" onclick="triggerFleetUpload()" id="btn-upload-fleet" title="رفع ملف أسطول سيارات الشركة والأسعار اليومية">
@@ -1393,6 +1393,25 @@
     <!-- Main Dynamic Content -->
     <div class="content-body">
       <!-- ================= UNIVERSAL GLOBAL FILTER BAR (يعمل في كافة التبويبات) ================= -->
+      <!-- Prominent Upload Success Banner (علامة وتأكيد الرفع الفوري) -->
+      <div id="daily-sheet-success-banner" style="display:none; margin: 0 0 16px 0; padding: 14px 20px; border-radius: 12px; background: linear-gradient(135deg, rgba(16, 185, 129, 0.14) 0%, rgba(5, 150, 105, 0.06) 100%); border: 1.5px solid #10b981; color: #065f46; align-items: center; justify-content: space-between; box-shadow: 0 4px 15px rgba(16, 185, 129, 0.15); animation: fadeIn 0.4s ease;">
+        <div style="display: flex; align-items: center; gap: 14px;">
+          <div style="width: 42px; height: 42px; border-radius: 50%; background: #10b981; color: #ffffff; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; box-shadow: 0 0 14px rgba(16, 185, 129, 0.45); flex-shrink: 0;">
+            <i class="fa-solid fa-circle-check"></i>
+          </div>
+          <div>
+            <div style="font-weight: 800; font-size: 1rem; color: #047857;" id="banner-sheet-title">تم بنجاح رفع وتأكيد الشيت اليومي! ✓</div>
+            <div style="font-size: 0.85rem; color: #065f46; margin-top: 2px;" id="banner-sheet-details">تم دمج الحركات وإدراج الأيام في الفلتر وتحديث كافة التقارير تلقائياً.</div>
+          </div>
+        </div>
+        <div style="display: flex; align-items: center; gap: 12px;">
+          <span class="badge" id="banner-sheet-badge" style="background: #10b981; color: #fff; padding: 6px 14px; border-radius: 20px; font-weight: 700; font-size: 0.82rem; display: flex; align-items: center; gap: 6px;">
+            <i class="fa-solid fa-check"></i> <span>مسجل في المنصة</span>
+          </span>
+          <button onclick="document.getElementById('daily-sheet-success-banner').style.display='none'" style="background: none; border: none; color: #059669; font-size: 1.2rem; cursor: pointer; padding: 4px;" title="إغلاق الإشعار"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+      </div>
+
       <div class="global-filter-bar" id="universal-filter-bar">
         <div class="filter-controls-group">
           <span style="font-size: 0.82rem; font-weight: 800; color: #0284c7; display: flex; align-items: center; gap: 6px;">
@@ -3338,6 +3357,7 @@
     initDefaultCharts();
     loadDefaultData();
     initCompanyFleet();
+    restoreDailyUploadIndicator();
     try { const t = document.getElementById('auto-save-toggle'); if (t) t.checked = isAutoSaveEnabled(); } catch (e) {}
     try {
       const h = location.hash.replace('#/', '').replace('#', '');
@@ -5359,7 +5379,17 @@
 
   function handleFileSelect(e) {
     const file = e.target.files[0];
-    if (file) processFile(file);
+    if (file) {
+      const btn = document.getElementById('btn-upload-daily');
+      const label = document.getElementById('btn-daily-label');
+      const icon = document.getElementById('btn-daily-icon');
+      if (btn && label) {
+        btn.style.background = 'linear-gradient(135deg, #0284c7 0%, #0369a1 100%)';
+        if (icon) icon.className = 'fa-solid fa-spinner fa-spin';
+        label.innerText = `جارٍ فحص ورفع ${file.name.slice(0, 16)}...`;
+      }
+      processFile(file);
+    }
     e.target.value = ''; // Always reset so re-uploading triggers onchange
   }
 
@@ -6354,6 +6384,60 @@
     return 'C_' + dateKey + '_' + branch + '_' + contract + '_' + plate + '_' + debit + '_' + credit + '_' + desc.slice(0, 35);
   }
 
+  // ===================== DAILY UPLOAD VISUAL CONFIRMATION SYSTEM =====================
+  function setDailyUploadSuccessIndicator(fileName, recordsCount, daysCount, addedCount, updatedCount) {
+    // 1. Update Upload Button to Glowing Green with Checkmark
+    const btn = document.getElementById('btn-upload-daily');
+    const label = document.getElementById('btn-daily-label');
+    const icon = document.getElementById('btn-daily-icon');
+    if (btn && label) {
+      btn.style.background = 'linear-gradient(135deg, #10b981 0%, #059669 100%)';
+      btn.style.boxShadow = '0 4px 16px rgba(16, 185, 129, 0.45)';
+      if (icon) icon.className = 'fa-solid fa-circle-check';
+      const cleanName = String(fileName || 'الشيت').replace(/\.[^/.]+$/, '').slice(0, 16);
+      label.innerText = `تم رفع ${cleanName} (${recordsCount.toLocaleString('en-US')} حركة ✓)`;
+    }
+
+    // 2. Show prominent Verification Banner above filter bar
+    const banner = document.getElementById('daily-sheet-success-banner');
+    const bannerTitle = document.getElementById('banner-sheet-title');
+    const bannerDetails = document.getElementById('banner-sheet-details');
+    if (banner && bannerTitle && bannerDetails) {
+      banner.style.display = 'flex';
+      bannerTitle.innerText = `تم بنجاح رفع وتأكيد الشيت اليومي (${fileName}) ✓`;
+      bannerDetails.innerText = `تم تسجيل ${recordsCount.toLocaleString('en-US')} حركة مالية (أضيف ${addedCount || recordsCount} حركة جديدة${updatedCount > 0 ? `، وحُدث ${updatedCount}` : ''}). الأرشيف يحتوي الآن على ${daysCount || 1} أيام مسجلة، وتم تحديث الفلاتر والتقارير تلقائياً.`;
+    }
+
+    // 3. Persist to localStorage
+    try {
+      localStorage.setItem('fa_last_daily_sheet', JSON.stringify({
+        name: fileName,
+        count: recordsCount,
+        days: daysCount,
+        time: new Date().toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' })
+      }));
+    } catch (e) {}
+  }
+
+  function restoreDailyUploadIndicator() {
+    try {
+      const raw = localStorage.getItem('fa_last_daily_sheet');
+      if (raw) {
+        const data = JSON.parse(raw);
+        const btn = document.getElementById('btn-upload-daily');
+        const label = document.getElementById('btn-daily-label');
+        const icon = document.getElementById('btn-daily-icon');
+        if (btn && label && data && data.name) {
+          btn.style.background = 'linear-gradient(135deg, #10b981 0%, #059669 100%)';
+          btn.style.boxShadow = '0 4px 16px rgba(16, 185, 129, 0.45)';
+          if (icon) icon.className = 'fa-solid fa-circle-check';
+          const cleanName = String(data.name).replace(/\.[^/.]+$/, '').slice(0, 16);
+          label.innerText = `تم رفع ${cleanName} (${(data.count || 0).toLocaleString('en-US')} حركة ✓)`;
+        }
+      }
+    } catch (e) {}
+  }
+
   async function mergeAndStoreDailyTransactions(newRecords, fileName) {
     if (!newRecords || !Array.isArray(newRecords) || newRecords.length === 0) return;
 
@@ -6404,6 +6488,7 @@
     // Apply filters to display all days by default
     applyGlobalFilters();
     updateArchiveBadge();
+    setDailyUploadSuccessIndicator(fileName || 'الشيت اليومي', mergedArchive.length, distinctDays.size, addedCount, updatedCount);
 
     const fileLabel = fileName ? ' (' + fileName + ')' : '';
     if (addedCount > 0 && updatedCount > 0) {
@@ -6448,6 +6533,18 @@
     resetGlobalFilters();
     updateArchiveBadge();
 
+    const btn = document.getElementById('btn-upload-daily');
+    const label = document.getElementById('btn-daily-label');
+    const icon = document.getElementById('btn-daily-icon');
+    if (btn && label) {
+      btn.style.background = '';
+      btn.style.boxShadow = '';
+      if (icon) icon.className = 'fa-solid fa-file-excel';
+      label.innerText = 'رفع الشيت اليومي';
+    }
+    const banner = document.getElementById('daily-sheet-success-banner');
+    if (banner) banner.style.display = 'none';
+    try { localStorage.removeItem('fa_last_daily_sheet'); } catch (e) {}
     showToast('تم بنجاح تفريغ أرشيف الحركات اليومية بالكامل. يمكنك الآن رفع شيتات جديدة.', 'info', 6000);
   }
 
