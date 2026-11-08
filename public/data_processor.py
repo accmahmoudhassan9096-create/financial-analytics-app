@@ -136,12 +136,53 @@ def is_excluded_branch(branch) -> bool:
 
 
 def normalize_plate(plate) -> str:
-    """توحيد اللوحة للمطابقة: إزالة المسافات والشرطات والشرطات السفلية + توحيد الألف + لاتيني كبير."""
+    """توحيد اللوحة للمطابقة: إزالة المسافات والشرطات والشرطات السفلية + توحيد الألف + لاتيني كبير.
+
+    ملاحظة: ملفات الشركة تحتوي أحياناً محارف تنسيق خفية (RLM ‏U+200F، ZWJ/ZWNJ)
+    وأرقام عربية (٠١٢٣…) — الأول كان يُسقط 52 لوحة في المتصفح، والثاني لا يطابق
+    الأرقام اللاتينية. نُزيل التنسيق ونُحوّل الأرقام لكل الصور قبل وزارة المفتاح.
+    """
     if plate is None:
         return ""
-    s = str(plate).strip().replace(" ", "").replace("-", "").replace("_", "").replace("\u200b", "")
+    s = str(plate)
+    s = re.sub(r'[\s\-\_\u200B-\u200F\uFEFF\u061C\u2066-\u206F]', '', s)
+    s = "".join(
+        chr(ord('0') + (ord(ch) - 0x0660)) if "\u0660" <= ch <= "\u0669"
+        else chr(ord('0') + (ord(ch) - 0x06F0)) if "\u06F0" <= ch <= "\u06F9"
+        else ch for ch in s
+    )
     s = s.replace("أ", "ا").replace("إ", "ا").replace("آ", "ا")
     return s.upper()
+
+
+def _find_car_status_column(columns):
+    """اختيار عمود حالة السيارة دون الوقوع في «حالة التأمين» (سبب رقم 0 المتاح!).
+
+    ملف «إجمالي السيارات» ترتيب أعمدته: «حالة التأمين» قبل «الحالة» — الاختيار
+    الساذج «أول عمود فيه كلمة حالة» كان يلتقط التأمين (ساري/لا يوجد → أخرى)
+    فلا يُحتسب أي مؤجر/متاح. نفضّل النصوص الصريحة أولاً ونستبعد أعمدة التأمين
+    والكارت والفحص والرخصة من المرشحين.
+    """
+    cols = [str(c) for c in columns]
+    preferred = [
+        "حالة السيارة", "حالة المركبة", "حالة الاسطول", "حالة الأسطول",
+        "حالة التشغيل", "وضع السيارة", "وضع المركبة", "حالة الحركة",
+        "الحالة", "حالة", "status", "car status", "vehicle status", "fleet status",
+    ]
+    lower_map = {c.strip().lower(): c for c in cols}
+    for pk in preferred:
+        if pk.lower() in lower_map:
+            return lower_map[pk.lower()]
+    for c in cols:
+        nc = normalize_arabic_text(c)
+        if any(k in nc for k in ("تامین", "كارت", "فحص", "رخصه", "استماره", "بطاقه")):
+            continue
+        if re.search(r'حاله.*(سيار|مركب|اسطول|تشغيل|حرك)|وضع|status|state', nc):
+            return c
+    for c in cols:
+        if normalize_arabic_text(c) in ("حاله", "الحاله"):
+            return c
+    return None
 
 
 def normalize_arabic_text(val) -> str:
@@ -432,10 +473,7 @@ def process_rental_sheet(df: pd.DataFrame) -> pd.DataFrame:
     clean_df["Plate"] = clean_df[plate_col].fillna("-").astype(str).str.strip() if plate_col else "-"
 
     # حالة السيارة اليومية (مؤجرة / متاحة للإيجار / صيانة / خدمة ...)
-    status_col = next(
-        (c for c in clean_df.columns if any(k in c for k in ["حالة", "Status"])),
-        None,
-    )
+    status_col = _find_car_status_column(clean_df.columns)
     clean_df["Car_Status_Daily"] = (
         clean_df[status_col].fillna("غير محدد").astype(str).str.strip()
         if status_col
@@ -653,7 +691,7 @@ def load_company_fleet(file_obj_or_path) -> pd.DataFrame:
     fleet_df = fleet_df[~fleet_df.apply(is_sold_or_loss_row, axis=1)].copy()
 
     # مطابقة عمود حالة السيارة والفلترة الصارمة
-    status_col = next((c for c in fleet_df.columns if any(k in c for k in ["حالة", "وضع", "Status", "State", "Operational"])), None)
+    status_col = _find_car_status_column(fleet_df.columns)
     # helper: فحص كل خلايا الصف لاكتشاف المباع/الهلاك حتى لو لا يوجد عمود حالة
     def check_row_blacklist(row):
         all_vals = " ".join(str(v).strip() for v in row.values if v is not None)
@@ -739,10 +777,7 @@ def update_and_calculate_idle_days(ops_df: pd.DataFrame) -> dict:
     if "Car_Status_Daily" in ops_df.columns and ops_df["Car_Status_Daily"].notna().any():
         status_col = "Car_Status_Daily"
     else:
-        status_col = next(
-            (c for c in ops_df.columns if any(k in c for k in ["حالة", "Status"])),
-            None,
-        )
+        status_col = _find_car_status_column(ops_df.columns)
     if date_col is None or status_col is None:
         return {}
 
@@ -841,7 +876,7 @@ def analyze_fleet_performance(fleet_df: pd.DataFrame, ops_df: pd.DataFrame) -> T
         if "Car_Status_Daily" in _ops.columns:
             _status_vals = _ops["Car_Status_Daily"]
         else:
-            _sc = next((c for c in _ops.columns if any(k in str(c) for k in ["حالة", "Status"])), None)
+            _sc = _find_car_status_column(_ops.columns)
             _status_vals = _ops[_sc] if _sc is not None else [None] * len(_ops)
         for (_idx, row), _sv in zip(_ops.iterrows(), _status_vals):
             plate_raw = str(row.get("Plate", "")).strip()

@@ -3384,7 +3384,7 @@
 </div>
 
 <script>
-  const APP_VERSION = 'v5.0.0';
+  const APP_VERSION = 'v5.0.1';
   // State
   let globalData = [];
   let currentFilteredData = [];
@@ -7305,7 +7305,12 @@
   }
 
   function normalizePlate(v) {
-    return String(v || '').replace(/[\s\-\_\u200B-\u200D\uFEFF]/g, '').trim().replace(/[أإآ]/g,'ا').toUpperCase();
+    // تزيل فواصل التنسيق الخفية (RLM/ZWJ) وتحول الأرقام العربية ٠١٢٣… للاتينية
+    // فقط — ملف النتائج فيه 52 لوحة تنتهي بـ RLM وكانت تُرفض في الفحص قديماً.
+    return String(v || '').replace(/[\s\-\_\u200B-\u200F\uFEFF\u061C\u2066-\u206F]/g, '').trim()
+      .replace(/[\u0660-\u0669]/g, d => String(d.charCodeAt(0) - 0x0660))
+      .replace(/[\u06F0-\u06F9]/g, d => String(d.charCodeAt(0) - 0x06F0))
+      .replace(/[أإآ]/g,'ا').toUpperCase();
   }
   function handleFleetFileSelect(e) {
     const file = e.target.files[0];
@@ -7698,7 +7703,7 @@
 
       // STRICT EXCLUSION
       if (!statusCheck.allowed) {
-        if (plate) purgedPlates.add(plate);
+        if (plate) purgedPlates.add(normalizePlate(plate));
 
         if (statusCheck.reason === 'مباعة') purgedDetails.sold++;
         else if (statusCheck.reason === 'معروضة للبيع') purgedDetails.forSale++;
@@ -7752,7 +7757,7 @@
     const uniqueFleet = [];
     parsed.forEach(item => {
       const np = normalizePlate(item.plate);
-      if (!Seen.has(np) && !purgedPlates.has(item.plate)) {
+      if (!Seen.has(np) && !purgedPlates.has(np)) {
         Seen.add(np);
         uniqueFleet.push(item);
       }
@@ -8109,9 +8114,11 @@
 
     cachedFleetMergedData = merged;
 
-    const operationalTotal = totalFleetCount;
-    // نسبة التشغيل تعتمد على مؤجرة فقط من إجمالي أسطول الشركة بالكامل
-    const utilRate = totalFleetCount > 0 ? (rentedCount / totalFleetCount * 100) : 0;
+    // التشغيلي = مؤجرة + متاحة فقط (صيانة/خدمة خارج المقام) — نفس تعريف الفروع
+    // وcar-readiness-report وdata_processor، حتى لا يعطي الإجمالي 70% بينما
+    // مجموع الفروع يعطي 74% على نفس الملف. إجمالي الأسطول يبقى totalFleetCount.
+    const operationalTotal = rentedCount + availableCount;
+    const utilRate = operationalTotal > 0 ? (rentedCount / operationalTotal * 100) : 0;
     const realizationPct = targetDailyRev > 0 ? (actualCollected / targetDailyRev * 100) : 0;
     const lostMonthly = lostDaily * 30;
 
