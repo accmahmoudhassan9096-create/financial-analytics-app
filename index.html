@@ -5099,23 +5099,122 @@
     toast.onclick = close;
   }
 
+    // Robust Header & Sheet Detection Engine
+  function findBestSheetName(workbook) {
+    if (!workbook || !workbook.SheetNames || workbook.SheetNames.length === 0) return null;
+    if (workbook.SheetNames.length === 1) return workbook.SheetNames[0];
+
+    let bestName = workbook.SheetNames[0];
+    let maxRowCount = -1;
+
+    for (let sName of workbook.SheetNames) {
+      const sheet = workbook.Sheets[sName];
+      if (!sheet || !sheet['!ref']) continue;
+      const aoa = XLSX.utils.sheet_to_json(sheet, { header: 1 });
+      const nonEmpties = aoa.filter(r => r && r.length > 0 && r.some(c => c !== undefined && c !== null && String(c).trim() !== ''));
+      if (nonEmpties.length > maxRowCount) {
+        maxRowCount = nonEmpties.length;
+        bestName = sName;
+      }
+    }
+    return bestName;
+  }
+
+  function findHeaderRowIndex(aoa) {
+    let bestIdx = 0;
+    let maxScore = -1;
+
+    for (let r = 0; r < Math.min(15, aoa.length); r++) {
+      const row = aoa[r] || [];
+      const nonEmptyCells = row.filter(c => c !== undefined && c !== null && String(c).trim() !== '');
+      if (nonEmptyCells.length < 3) continue;
+
+      let score = 0;
+      const rowStr = nonEmptyCells.map(c => String(c).trim().toLowerCase()).join(' ');
+
+      if (/سند|voucher|receipt/i.test(rowStr)) score += 3;
+      if (/تاريخ|وقت|date|time/i.test(rowStr)) score += 3;
+      if (/فرع|branch/i.test(rowStr)) score += 3;
+      if (/قبض|صرف|debit|credit|amount|مبلغ/i.test(rowStr)) score += 3;
+      if (/لوحة|مركبة|سيارة|plate|car/i.test(rowStr)) score += 3;
+      if (/عميل|زبون|customer|client/i.test(rowStr)) score += 2;
+      if (/عقد|عقود|contract/i.test(rowStr)) score += 2;
+      if (/بيان|ملاحظات|note|desc/i.test(rowStr)) score += 2;
+      if (/طريقة|دفع|payment/i.test(rowStr)) score += 2;
+
+      if (score > maxScore) {
+        maxScore = score;
+        bestIdx = r;
+      }
+    }
+
+    return maxScore >= 4 ? bestIdx : 0;
+  }
+
+  function parseWorkbookToRecords(workbook) {
+    const sheetName = findBestSheetName(workbook);
+    if (!sheetName) return [];
+    const sheet = workbook.Sheets[sheetName];
+    if (!sheet) return [];
+
+    const aoa = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
+    if (!aoa || aoa.length === 0) return [];
+
+    const headerIdx = findHeaderRowIndex(aoa);
+    const rawHeaders = aoa[headerIdx] || [];
+    const headers = rawHeaders.map((h, i) => String(h || '').trim() || ('Col_' + (i + 1)));
+
+    const records = [];
+    for (let r = headerIdx + 1; r < aoa.length; r++) {
+      const row = aoa[r] || [];
+      const nonEmpties = row.filter(c => c !== undefined && c !== null && String(c).trim() !== '');
+      if (nonEmpties.length === 0) continue;
+
+      const rowStr = nonEmpties.map(c => String(c).trim()).join(' ');
+      if (rowStr.includes('المجموع') || rowStr.includes('الإجمالي') || rowStr.includes('الاجمالي') || /^(total|sum)/i.test(rowStr)) {
+        continue;
+      }
+
+      const obj = {};
+      headers.forEach((h, cIdx) => {
+        obj[h] = row[cIdx] !== undefined ? row[cIdx] : '';
+      });
+      records.push(obj);
+    }
+
+    return records;
+  }
+
   function handleFileSelect(e) {
     const file = e.target.files[0];
     if (file) processFile(file);
+    e.target.value = ''; // Always reset so re-uploading triggers onchange
   }
 
   function processFile(file) {
-    if (!/\.(xlsx|xls|xml|csv|txt)$/i.test(file.name)) { showToast('نوع الملف غير مدعوم. اختر Excel أو XML أو CSV.', 'error'); return; }
+    if (!/\.(xlsx|xls|xml|csv|txt)$/i.test(file.name)) { 
+      showToast('نوع الملف غير مدعوم. اختر Excel أو XML أو CSV.', 'error'); 
+      return; 
+    }
     const reader = new FileReader();
     reader.onload = function(evt) {
-      if (file.name.endsWith('.xml') || (typeof evt.target.result === 'string' && evt.target.result.includes('<Workbook'))) {
-        parseSpreadsheetMLText(evt.target.result);
-      } else {
-        const workbook = XLSX.read(evt.target.result, { type: 'binary' });
-        const json = XLSX.utils.sheet_to_json(workbook.Sheets[workbook.SheetNames[0]]);
-        processRawJsonData(json);
+      try {
+        if (file.name.endsWith('.xml') || (typeof evt.target.result === 'string' && evt.target.result.includes('<Workbook'))) {
+          parseSpreadsheetMLText(evt.target.result);
+        } else {
+          // Parse with cellDates: true so dates are converted to JavaScript Date objects
+          const workbook = XLSX.read(evt.target.result, { type: 'binary', cellDates: true });
+          const json = parseWorkbookToRecords(workbook);
+          if (!json || json.length === 0) {
+            showToast('الملف المرفوع فارغ أو لم يتم العثور على حركات صالحة.', 'error');
+            return;
+          }
+          processRawJsonData(json, true);
+        }
+      } catch (err) {
+        console.error('Error processing uploaded file:', err);
+        showToast('خطأ أثناء قراءة ملف الحركات: ' + err.message, 'error');
       }
-      showToast(`تم رفع ${file.name} وتحليل الحركات.`, 'success');
     };
     if (file.name.endsWith('.xml') || file.name.endsWith('.txt')) reader.readAsText(file);
     else reader.readAsBinaryString(file);
@@ -5602,9 +5701,7 @@
   // ===================== UNIVERSAL GLOBAL FILTERS ENGINE (يعمل عبر كل التبويبات) =====================
   let isGlobalFilteringActive = false;
 
-  function populateGlobalFilterOptions() {
-    if (!globalData || globalData.length === 0) return;
-
+  function populateGlobalFilterOptions(isFreshUpload = false) {
     const branches = new Set();
     const actions = new Set();
     const payments = new Set();
@@ -5614,16 +5711,20 @@
     const days = new Map();
 
     const targetList = masterOriginalData || globalData;
+    if (!targetList || !Array.isArray(targetList)) return;
+
+    const mNames = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+
     targetList.forEach(r => {
       const dObj = extractRowDate(r);
       if (dObj) {
         if (!months.has(dObj.yearMonth)) {
-          const mNames = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
           const mIdx = parseInt(dObj.month, 10) - 1;
-          months.set(dObj.yearMonth, `${dObj.yearMonth} (${mNames[mIdx] || ''} ${dObj.year})`);
+          months.set(dObj.yearMonth, `شهر ${dObj.month}-${dObj.year} (${mNames[mIdx] || ''} ${dObj.year})`);
         }
         if (!days.has(dObj.fullDate)) {
-          days.set(dObj.fullDate, dObj.fullDate);
+          const mIdx = parseInt(dObj.month, 10) - 1;
+          days.set(dObj.fullDate, `يوم ${dObj.day}-${dObj.month}-${dObj.year} (${dObj.day} ${mNames[mIdx] || ''})`);
         }
       }
 
@@ -5649,8 +5750,9 @@
     // Populate Month & Day selects
     const selMonth = document.getElementById('gf-month');
     const selDay = document.getElementById('gf-day');
+
     if (selMonth) {
-      const currM = selMonth.value;
+      const currM = isFreshUpload ? '' : selMonth.value;
       selMonth.innerHTML = '<option value="">📅 كل الشهور</option>';
       Array.from(months.entries()).sort((a,b) => b[0].localeCompare(a[0])).forEach(([mKey, mTxt]) => {
         const opt = document.createElement('option');
@@ -5660,27 +5762,26 @@
       });
       selMonth.value = currM;
     }
+
     if (selDay) {
-      const currD = selDay.value;
+      const currD = isFreshUpload ? '' : selDay.value;
       selDay.innerHTML = '<option value="">🗓️ كل الأيام</option>';
       Array.from(days.entries()).sort((a,b) => b[0].localeCompare(a[0])).forEach(([dKey, dTxt]) => {
         const opt = document.createElement('option');
         opt.value = dKey;
-        opt.innerText = `يوم ${dTxt}`;
+        opt.innerText = dTxt;
         selDay.appendChild(opt);
       });
       selDay.value = currD;
     }
-    // Ensure most recent day pre-selected for daily sheet upload
-    try {
-      if (selDay && !selDay.value && days.size > 0) {
-        const sortedDays = Array.from(days.keys()).sort((a,b) => b.localeCompare(a));
-        selDay.value = sortedDays[0];
-        if (selMonth) selMonth.value = sortedDays[0].slice(0, 7);
-        // Activate filtering to show day result immediately
-        setTimeout(() => applyGlobalFilters(), 0);
-      }
-    } catch (e) {}
+
+    // On fresh upload, auto-select the latest date found in the file
+    if (isFreshUpload && days.size > 0) {
+      const sortedDays = Array.from(days.keys()).sort((a,b) => b.localeCompare(a));
+      const latestDay = sortedDays[0]; // e.g. "2026-11-07"
+      if (selDay) selDay.value = latestDay;
+      if (selMonth) selMonth.value = latestDay.slice(0, 7);
+    }
 
     populateComparisonDropdowns();
 
@@ -5690,10 +5791,10 @@
     const selPay = document.getElementById('gf-payment');
     const selEmp = document.getElementById('gf-employee');
 
-    const currB = selBranch.value;
-    const currA = selAction.value;
-    const currP = selPay.value;
-    const currE = selEmp.value;
+    const currB = isFreshUpload ? '' : selBranch.value;
+    const currA = isFreshUpload ? '' : selAction.value;
+    const currP = isFreshUpload ? '' : selPay.value;
+    const currE = isFreshUpload ? '' : selEmp.value;
 
     selBranch.innerHTML = '<option value="">🏢 كل الفروع</option>';
     Array.from(branches).sort().forEach(b => {
@@ -5829,31 +5930,26 @@
     if (isInitialLoad) {
       masterOriginalData = data;
       globalData = data;
-      populateGlobalFilterOptions();
+      populateGlobalFilterOptions(true); // Fresh upload: auto-populates and selects latest day
 
-      // Reset filter selects in UI so we see the fresh uploaded data
       const selDayEl = document.getElementById('gf-day');
       const selMonthEl = document.getElementById('gf-month');
+      const activeDay = selDayEl ? selDayEl.value : '';
 
-      // Auto-detect dates and activate the latest day in the sheet
-      const dateObjects = data.map(r => extractRowDate(r)).filter(Boolean);
-      if (dateObjects.length > 0) {
-        dateObjects.sort((a,b) => b.fullDate.localeCompare(a.fullDate));
-        const latest = dateObjects[0];
-        if (selMonthEl) selMonthEl.value = latest.yearMonth;
-        if (selDayEl) selDayEl.value = latest.fullDate;
-        
-        showToast(`تم تحميل الشيت (${data.length} حركة). تفعيل عرض يوم ${latest.fullDate} تلقائياً.`, 'info', 6000);
-        
-        // Trigger global filter so the detected day's data is shown immediately!
+      const badge = document.getElementById('gf-status-badge');
+      const txt = document.getElementById('gf-count-text');
+      if (badge && txt) {
+        badge.classList.remove('filtered');
+        txt.innerText = `كافة البيانات: ${data.length} حركة`;
+      }
+
+      if (activeDay) {
+        const dObj = extractRowDate({ 'التاريخ': activeDay });
+        const label = dObj ? `يوم ${dObj.day}-${dObj.month}-${dObj.year}` : activeDay;
+        showToast(`تم بنجاح رفع الشيت (${data.length} حركة مسجلة). تم ضبط الفلتر وعرض ${label} تلقائياً.`, 'success', 7000);
         setTimeout(() => applyGlobalFilters(), 10);
       } else {
-        const badge = document.getElementById('gf-status-badge');
-        const txt = document.getElementById('gf-count-text');
-        if (badge && txt) {
-          badge.classList.remove('filtered');
-          txt.innerText = `كافة البيانات: ${data.length} حركة`;
-        }
+        showToast(`تم بنجاح رفع الشيت وإدراج ${data.length} حركة مسجلة.`, 'success', 6000);
       }
     }
     currentFilteredData = data;
@@ -7167,13 +7263,33 @@
   // Smart Date Parser handles ISO strings, dates with timestamps, slashes, etc.
   function extractRowDate(r) {
     if (!r || typeof r !== 'object') return null;
-    let dVal = r['التاريخ والوقت'] || r['التاريخ'] || r['تاريخ'] || r['تاريخ الحركة'] || r['تاريخ السند'] || r['تاريخ العملية'] || r['تاريخ الإضافة'] || r['Date'] || r['date'] || r['datetime'] || r['created_at'];
 
-    // Fallback: search row values for date-like pattern if header name is not in standard list
+    // Check known date keys first
+    let dVal = null;
+    for (let k of Object.keys(r)) {
+      if (/تاريخ|وقت|date|time|created/i.test(k)) {
+        const v = r[k];
+        if (v !== undefined && v !== null && String(v).trim() !== '') {
+          dVal = v;
+          break;
+        }
+      }
+    }
+
+    // Fallback: check row values directly for Date object, Excel serial number, or date string
     if (dVal === undefined || dVal === null || String(dVal).trim() === '') {
       for (let k of Object.keys(r)) {
-        const v = String(r[k] || '').trim();
-        if (/^\d{1,4}[-/]\d{1,2}[-/]\d{1,4}/.test(v) || /^\d{5}(\.\d+)?$/.test(v)) {
+        const v = r[k];
+        if (v instanceof Date && !isNaN(v.getTime())) {
+          dVal = v;
+          break;
+        }
+        if (typeof v === 'number' && v > 30000 && v < 70000) {
+          dVal = v;
+          break;
+        }
+        const sVal = String(v || '').trim();
+        if (/^\d{1,4}[-/]\d{1,2}[-/]\d{1,4}/.test(sVal) || /^\d{1,2}[-/]\d{1,2}$/.test(sVal) || /^\d{5}(\.\d+)?$/.test(sVal)) {
           dVal = v;
           break;
         }
@@ -7182,7 +7298,7 @@
 
     if (dVal === undefined || dVal === null || String(dVal).trim() === '') return null;
 
-    // Case 1: Javascript Date object (from XLSX cellDates: true)
+    // Case 1: Javascript Date object
     if (dVal instanceof Date && !isNaN(dVal.getTime())) {
       const y = String(dVal.getFullYear());
       const m = String(dVal.getMonth() + 1).padStart(2, '0');
@@ -7216,7 +7332,7 @@
       return { fullDate: `${y}-${m}-${d}`, yearMonth: `${y}-${m}`, year: y, month: m, day: d };
     }
 
-    // Case 4: DD-MM-YYYY or DD/MM/YYYY (Standard Regional Format e.g. 07-11-2026 -> 2026-11-07)
+    // Case 4: DD-MM-YYYY or DD/MM/YYYY (Standard Regional Format e.g. 07-11-2026 or 7-11-2026)
     const dmy = s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})/);
     if (dmy) {
       const d = dmy[1].padStart(2, '0');
@@ -7233,6 +7349,15 @@
       let y = parseInt(dmyShort[3], 10);
       y = y < 50 ? 2000 + y : 1900 + y;
       return { fullDate: `${y}-${m}-${d}`, yearMonth: `${y}-${m}`, year: String(y), month: m, day: d };
+    }
+
+    // Case 6: DD-MM without year (e.g. '7-11' or '07/11')
+    const dmOnly = s.match(/^(\d{1,2})[-/](\d{1,2})$/);
+    if (dmOnly) {
+      const d = dmOnly[1].padStart(2, '0');
+      const m = dmOnly[2].padStart(2, '0');
+      const y = '2026';
+      return { fullDate: `${y}-${m}-${d}`, yearMonth: `${y}-${m}`, year: y, month: m, day: d };
     }
 
     return null;
