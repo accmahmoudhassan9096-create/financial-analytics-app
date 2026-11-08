@@ -2731,6 +2731,7 @@
             <button class="btn-glow" onclick="triggerFleetUpload()"><i class="fa-solid fa-cloud-arrow-up"></i> رفع ملف أسطول جديد</button>
             <button class="btn-outline-white" style="color:#0284c7; border-color:#cbd5e1; background:#fff;" onclick="downloadFleetTemplate()"><i class="fa-solid fa-file-excel"></i> تحميل نموذج إكسل</button>
             <button class="btn-outline-white" style="color:#0f172a; border-color:#cbd5e1; background:#fff;" onclick="exportFleetPerformanceToExcel()"><i class="fa-solid fa-download"></i> تصدير التقرير Excel</button>
+            <button class="btn-outline-white" style="color:#b91c1c; border-color:#fca5a5; background:#fff; font-weight:700;" onclick="purgeSoldAndTotalLossCars()" title="فحص الأسطول وحذف أي سيارة مباعة أو هلاك كلي فوراً"><i class="fa-solid fa-broom"></i> تنظيف وحذف المباعة والتالفة</button>
             <button class="btn-outline-white" style="color:#ef4444; border-color:#fecaca; background:#fff;" onclick="clearFleetData()"><i class="fa-solid fa-trash"></i> تفريغ</button>
           </div>
         </div>
@@ -5806,6 +5807,28 @@
     globalData = data;
     currentFilteredData = data;
 
+    // Auto-purge any sold or scrap car identified in daily operations
+    if (data && Array.isArray(data)) {
+      const soldPlates = new Set();
+      data.forEach(r => {
+        const text = normalizeFleetArabic(`${r['رقم اللوحة'] || ''} ${r['البــيـان'] || ''} ${r['نوع الحركة'] || ''} ${r['ملاحظات'] || ''} ${r['الحالة'] || ''}`);
+        const p = String(r['رقم اللوحة'] || '').trim();
+        if (p && (
+          text.includes('بيع سيار') || text.includes('مباع') || text.includes('هلاك كلي') || text.includes('تالف') || text.includes('شطب') || text.includes('تشليح')
+        )) {
+          soldPlates.add(p);
+        }
+      });
+      if (soldPlates.size > 0 && window.companyFleet && window.companyFleet.length > 0) {
+        const bCount = window.companyFleet.length;
+        window.companyFleet = window.companyFleet.filter(c => !soldPlates.has(c.plate));
+        if (window.companyFleet.length !== bCount) {
+          try { localStorage.setItem('fa_company_fleet', JSON.stringify(window.companyFleet)); } catch (e) {}
+          updateFleetBadges();
+        }
+      }
+    }
+
     let totalInflow = 0;
     let totalOutflow = 0;
     let totalDiscounts = 0;
@@ -6270,47 +6293,86 @@
     return null;
   }
 
-  function checkFleetVehicleStatus(rawStatus) {
-    if (!rawStatus || String(rawStatus).trim() === '') {
-      return { allowed: true, canonical: 'متاحة للإيجار', isDefault: true };
-    }
-    const s = normalizeFleetArabic(rawStatus);
+  function inspectRowForVehicleStatus(row) {
+    // 1. Global inspection across ALL cell values in the row
+    const allValues = Object.values(row).map(v => normalizeFleetArabic(v)).join(' ');
 
-    // 1. Explicit Exclusions (Blacklist) - استبعاد وحذف السيارات المباعة ومعروضة للبيع وهلاك كلي
-    if (s.includes('مباع') || (s.includes('بيع') && !s.includes('ايجار') && !s.includes('تاجير')) || s.includes('sold')) {
-      return { allowed: false, reason: 'مباعة', canonical: 'مباعة' };
-    }
-    if (s.includes('معروض') || s.includes('للبيع') || s.includes('for sale')) {
-      return { allowed: false, reason: 'معروضة للبيع', canonical: 'معروضة للبيع' };
-    }
-    if (s.includes('هلاك') || s.includes('تالف') || s.includes('شطب') || s.includes('سكراب') || s.includes('scrap') || s.includes('loss') || s.includes('write off')) {
-      return { allowed: false, reason: 'هلاك كلي', canonical: 'هلاك كلي' };
+    // Explicit Blacklist: مباعة، معروضة للبيع، هلاك كلي، شطب، تشليح، تالف
+    const isSold = allValues.includes('مباع') || 
+                   allValues.includes('تم البيع') || 
+                   allValues.includes('sold') || 
+                   (allValues.includes('بيع') && !allValues.includes('ايجار') && !allValues.includes('تاجير'));
+
+    const isForSale = allValues.includes('معروض') || 
+                      allValues.includes('للبيع') || 
+                      allValues.includes('for sale');
+
+    const isTotalLoss = allValues.includes('هلاك') || 
+                        allValues.includes('تالف') || 
+                        allValues.includes('شطب') || 
+                        allValues.includes('تشليح') || 
+                        allValues.includes('سكراب') || 
+                        allValues.includes('scrap') || 
+                        allValues.includes('total loss') || 
+                        allValues.includes('write off') ||
+                        allValues.includes('damaged');
+
+    if (isSold || isForSale || isTotalLoss) {
+      let reason = 'مباعة';
+      if (isForSale) reason = 'معروضة للبيع';
+      if (isTotalLoss) reason = 'هلاك كلي';
+      return { allowed: false, isPurgeTarget: true, reason: reason };
     }
 
-    // 2. Explicit Inclusions (Whitelist) - الحالات الـ 5 المعتمدة فقط
-    // تحت الصيانة
-    if (s.includes('صيان') || s.includes('ورشه') || s.includes('maint') || s.includes('repair')) {
+    // 2. Specific Status Column inspection
+    const statusColVal = findCarStatusInRow(row);
+    if (statusColVal) {
+      const s = normalizeFleetArabic(statusColVal);
+
+      // Check blacklist on status column
+      if (s.includes('مباع') || s.includes('معروض') || s.includes('للبيع') || s.includes('هلاك') || s.includes('تالف') || s.includes('شطب') || s.includes('تشليح') || s.includes('سكراب') || s.includes('scrap') || s.includes('sold') || s.includes('loss')) {
+        return { allowed: false, isPurgeTarget: true, reason: 'مباعة / هلاك كلي' };
+      }
+
+      // Whitelist
+      if (s.includes('صيان') || s.includes('ورشه') || s.includes('maint') || s.includes('repair')) {
+        return { allowed: true, canonical: 'تحت الصيانة' };
+      }
+      if (s.includes('حجز') || s.includes('محجوز') || s.includes('reserv') || s.includes('book')) {
+        return { allowed: true, canonical: 'حجز' };
+      }
+      if (s.includes('متاح') || s.includes('جاهز') || s.includes('شاغر') || s.includes('avail')) {
+        return { allowed: true, canonical: 'متاحة للإيجار' };
+      }
+      if (s.includes('محول') || s.includes('غير مستلم') || s.includes('نقل') || s.includes('تحويل') || s.includes('transit') || s.includes('transfer')) {
+        return { allowed: true, canonical: 'محولة غير مستلمة' };
+      }
+      if (s.includes('موجر') || s.includes('ماجور') || s.includes('ايجار') || s.includes('rent')) {
+        return { allowed: true, canonical: 'مؤجرة' };
+      }
+
+      // Any unrecognized status in the status column is excluded
+      return { allowed: false, isPurgeTarget: true, reason: 'حالة غير تشغيلية (' + statusColVal + ')' };
+    }
+
+    // 3. Whitelist check across all values if no explicit status column exists
+    if (allValues.includes('صيان') || allValues.includes('ورشه') || allValues.includes('maint')) {
       return { allowed: true, canonical: 'تحت الصيانة' };
     }
-    // حجز
-    if (s.includes('حجز') || s.includes('محجوز') || s.includes('reserv') || s.includes('book')) {
+    if (allValues.includes('حجز') || allValues.includes('محجوز') || allValues.includes('reserv')) {
       return { allowed: true, canonical: 'حجز' };
     }
-    // متاحة للإيجار
-    if (s.includes('متاح') || s.includes('جاهز') || s.includes('شاغر') || s.includes('avail')) {
+    if (allValues.includes('متاح') || allValues.includes('جاهز') || allValues.includes('شاغر') || allValues.includes('avail')) {
       return { allowed: true, canonical: 'متاحة للإيجار' };
     }
-    // محولة غير مستلمة
-    if (s.includes('محول') || s.includes('غير مستلم') || s.includes('نقل') || s.includes('تحويل') || s.includes('transit') || s.includes('transfer')) {
+    if (allValues.includes('محول') || allValues.includes('غير مستلم') || allValues.includes('transit')) {
       return { allowed: true, canonical: 'محولة غير مستلمة' };
     }
-    // مؤجرة
-    if (s.includes('موجر') || s.includes('ماجور') || s.includes('ايجار') || s.includes('rent')) {
+    if (allValues.includes('موجر') || allValues.includes('ماجور') || allValues.includes('ايجار') || allValues.includes('rent')) {
       return { allowed: true, canonical: 'مؤجرة' };
     }
 
-    // 3. استبعاد أي حالة أخرى غير الحالات الخمس المعتمدة ("ولا تاخد اي سيارات تانيه")
-    return { allowed: false, reason: 'حالة غير تشغيلية (' + rawStatus + ')', canonical: 'مستبعدة' };
+    return { allowed: true, canonical: 'متاحة للإيجار', isDefault: true };
   }
 
   function processFleetData(rawJson, sourceName) {
@@ -6319,12 +6381,30 @@
       return;
     }
 
+    // Dynamic header detection if row 1 is a title
+    let dataRows = rawJson;
+    if (rawJson.length > 0) {
+      const firstRowVals = Object.values(rawJson[0]).map(v => normalizeFleetArabic(v));
+      const hasHeaderKeywords = firstRowVals.some(v => v.includes('لوح') || v.includes('مركب') || v.includes('حال') || v.includes('ايجار') || v.includes('سعر'));
+      if (hasHeaderKeywords && Object.keys(rawJson[0]).some(k => k.startsWith('__EMPTY'))) {
+        const headers = Object.values(rawJson[0]).map(v => String(v).trim());
+        dataRows = rawJson.slice(1).map(row => {
+          const newRow = {};
+          Object.values(row).forEach((val, idx) => {
+            const h = headers[idx] || `Col_${idx}`;
+            newRow[h] = val;
+          });
+          return newRow;
+        });
+      }
+    }
+
     const parsed = [];
-    let excludedCount = 0;
-    const excludedBreakdown = { sold: 0, forSale: 0, totalLoss: 0, other: 0 };
+    const purgedPlates = new Set();
+    const purgedDetails = { sold: 0, forSale: 0, totalLoss: 0, other: 0 };
     const acceptedBreakdown = { rented: 0, available: 0, maint: 0, reserved: 0, transfer: 0 };
 
-    rawJson.forEach(row => {
+    dataRows.forEach(row => {
       // Find Plate column
       let plate = '';
       let dailyRate = 150;
@@ -6336,14 +6416,14 @@
       for (let k of Object.keys(row)) {
         const key = k.trim().toLowerCase();
         const val = row[k];
-        if (val === undefined || val === null) continue;
+        if (val === undefined || val === null || String(val).trim() === '') continue;
 
-        if (/لوحة|اللوحة|plate|رقم السيارة/.test(key)) {
+        if (/لوحة|اللوحة|plate|رقم السيارة|رقم المركبة/.test(key)) {
           plate = String(val).trim();
         } else if (/إيجار|ايجار|اليومي|سعر|rate|price|daily/.test(key)) {
           const num = parseFloat(String(val).replace(/[^\d.-]/g, ''));
           if (!isNaN(num) && num > 0) dailyRate = num;
-        } else if (/موديل|الموديل|النوع|model|car|vehicle/.test(key)) {
+        } else if (/موديل|الموديل|النوع|الطراز|model|car|vehicle/.test(key)) {
           model = String(val).trim();
         } else if (/سنة|صنع|year/.test(key)) {
           year = String(val).trim();
@@ -6354,27 +6434,40 @@
         }
       }
 
-      // Check Car Status filtering
-      const rawStatus = findCarStatusInRow(row);
-      const statusCheck = checkFleetVehicleStatus(rawStatus);
-
-      if (!statusCheck.allowed) {
-        excludedCount++;
-        if (statusCheck.reason === 'مباعة') excludedBreakdown.sold++;
-        else if (statusCheck.reason === 'معروضة للبيع') excludedBreakdown.forSale++;
-        else if (statusCheck.reason === 'هلاك كلي') excludedBreakdown.totalLoss++;
-        else excludedBreakdown.other++;
-        return; // Exclude / skip non-operational vehicle
+      // Fallback: search for plate pattern if header regex missed it
+      if (!plate) {
+        for (let k of Object.keys(row)) {
+          const valStr = String(row[k] || '').trim();
+          if (/[\u0621-\u064A\s]{2,}\s*\d{1,4}|\d{1,4}\s*[\u0621-\u064A\s]{2,}/.test(valStr)) {
+            plate = valStr;
+            break;
+          }
+        }
       }
 
-      // Track accepted canonical status
-      if (statusCheck.canonical === 'مؤجرة') acceptedBreakdown.rented++;
-      else if (statusCheck.canonical === 'متاحة للإيجار') acceptedBreakdown.available++;
-      else if (statusCheck.canonical === 'تحت الصيانة') acceptedBreakdown.maint++;
-      else if (statusCheck.canonical === 'حجز') acceptedBreakdown.reserved++;
-      else if (statusCheck.canonical === 'محولة غير مستلمة') acceptedBreakdown.transfer++;
+      // Check Status across all columns
+      const statusCheck = inspectRowForVehicleStatus(row);
 
+      // STRICT PURGE: If car is SOLD, FOR SALE, TOTAL LOSS, or NOT operational:
+      if (!statusCheck.allowed) {
+        if (plate) purgedPlates.add(plate);
+
+        if (statusCheck.reason === 'مباعة') purgedDetails.sold++;
+        else if (statusCheck.reason === 'معروضة للبيع') purgedDetails.forSale++;
+        else if (statusCheck.reason === 'هلاك كلي') purgedDetails.totalLoss++;
+        else purgedDetails.other++;
+
+        return; // DO NOT RECORD!
+      }
+
+      // Record only accepted operational vehicles
       if (plate && plate.length > 1 && plate !== '-') {
+        if (statusCheck.canonical === 'مؤجرة') acceptedBreakdown.rented++;
+        else if (statusCheck.canonical === 'متاحة للإيجار') acceptedBreakdown.available++;
+        else if (statusCheck.canonical === 'تحت الصيانة') acceptedBreakdown.maint++;
+        else if (statusCheck.canonical === 'حجز') acceptedBreakdown.reserved++;
+        else if (statusCheck.canonical === 'محولة غير مستلمة') acceptedBreakdown.transfer++;
+
         parsed.push({
           plate: plate,
           model: model,
@@ -6387,33 +6480,36 @@
       }
     });
 
+    const totalPurgedCount = purgedDetails.sold + purgedDetails.forSale + purgedDetails.totalLoss + purgedDetails.other;
+
     if (parsed.length === 0) {
-      if (excludedCount > 0) {
-        showToast(`تم استبعاد وحذف جميع سيارات الملف (${excludedCount.toLocaleString('en-US')} سيارة) لأنها بحالات غير تشغيلية (مباعة / معروضة للبيع / هلاك كلي).`, 'error', 8000);
+      if (totalPurgedCount > 0) {
+        showToast(`تم استبعاد وحذف جميع سيارات الملف (${totalPurgedCount.toLocaleString('en-US')} سيارة) لأنها مباعة أو هلاك كلي أو غير تشغيلية.`, 'error', 9000);
       } else {
         showToast('لم يتم العثور على أعمدة لوحات صالحة في الملف.', 'error');
       }
       return;
     }
 
-    // Deduplicate by plate
+    // Deduplicate accepted fleet by plate
     const seen = new Set();
     const uniqueFleet = [];
     parsed.forEach(item => {
-      if (!seen.has(item.plate)) {
+      if (!purgedPlates.has(item.plate) && !seen.has(item.plate)) {
         seen.add(item.plate);
         uniqueFleet.push(item);
       }
     });
 
-    // OVERWRITE fleet data: replaces old list and permanently purges sold/scrapped cars
+    // OVERWRITE: Completely replaces the old fleet in memory and LocalStorage.
+    // Any previously recorded car that is now sold/loss or missing is permanently purged!
     window.companyFleet = uniqueFleet;
     try {
       localStorage.setItem('fa_company_fleet', JSON.stringify(uniqueFleet));
       localStorage.setItem('fa_fleet_filter_stats', JSON.stringify({
         acceptedTotal: uniqueFleet.length,
-        excludedTotal: excludedCount,
-        excludedBreakdown: excludedBreakdown,
+        purgedTotal: totalPurgedCount,
+        purgedDetails: purgedDetails,
         acceptedBreakdown: acceptedBreakdown,
         updatedAt: new Date().toISOString()
       }));
@@ -6423,22 +6519,75 @@
 
     updateFleetBadges();
 
-    // Construct detailed toast feedback
-    let toastMsg = `تم بنجاح تحديث أسطول الشركة: اعتماد ${uniqueFleet.length.toLocaleString('en-US')} سيارة تشغيلية نشطة.`;
-    if (excludedCount > 0) {
-      const excludedParts = [];
-      if (excludedBreakdown.sold > 0) excludedParts.push(`${excludedBreakdown.sold.toLocaleString('en-US')} مباعة`);
-      if (excludedBreakdown.forSale > 0) excludedParts.push(`${excludedBreakdown.forSale.toLocaleString('en-US')} معروضة للبيع`);
-      if (excludedBreakdown.totalLoss > 0) excludedParts.push(`${excludedBreakdown.totalLoss.toLocaleString('en-US')} هلاك كلي`);
-      if (excludedBreakdown.other > 0) excludedParts.push(`${excludedBreakdown.other.toLocaleString('en-US')} غير تشغيلية أخرى`);
-      toastMsg += ` (تم تلقائياً حذف واستبعاد ${excludedCount.toLocaleString('en-US')} سيارة: ${excludedParts.join('، ')})`;
+    // Feedback message
+    let toastMsg = `تم بنجاح تحديث أسطول المنصة: اعتماد ${uniqueFleet.length.toLocaleString('en-US')} سيارة تشغيلية نشطة فقط.`;
+    if (totalPurgedCount > 0) {
+      const parts = [];
+      if (purgedDetails.sold > 0) parts.push(`${purgedDetails.sold.toLocaleString('en-US')} مباعة`);
+      if (purgedDetails.totalLoss > 0) parts.push(`${purgedDetails.totalLoss.toLocaleString('en-US')} هلاك كلي`);
+      if (purgedDetails.forSale > 0) parts.push(`${purgedDetails.forSale.toLocaleString('en-US')} معروضة للبيع`);
+      if (purgedDetails.other > 0) parts.push(`${purgedDetails.other.toLocaleString('en-US')} غير تشغيلية`);
+      toastMsg += ` (تم حذف واستبعاد ${totalPurgedCount.toLocaleString('en-US')} سيارة نهائياً: ${parts.join('، ')})`;
     }
-    showToast(toastMsg, 'success', 8500);
+    showToast(toastMsg, 'success', 9000);
 
-    // Re-render views
     renderFleetView();
     if (typeof runOpportunityCalculation === 'function') {
       runOpportunityCalculation();
+    }
+  }
+
+  function purgeSoldAndTotalLossCarsSilently() {
+    if (!window.companyFleet || !Array.isArray(window.companyFleet)) return;
+    const initialCount = window.companyFleet.length;
+    window.companyFleet = window.companyFleet.filter(car => {
+      const text = normalizeFleetArabic(`${car.plate} ${car.model} ${car.category} ${car.branch} ${car.fleetStatus || ''}`);
+      if (
+        text.includes('مباع') || text.includes('sold') ||
+        text.includes('معروض') || text.includes('للبيع') ||
+        text.includes('هلاك') || text.includes('تالف') || text.includes('شطب') || text.includes('تشليح') || text.includes('سكراب') || text.includes('scrap')
+      ) {
+        return false;
+      }
+      return true;
+    });
+    if (window.companyFleet.length !== initialCount) {
+      try { localStorage.setItem('fa_company_fleet', JSON.stringify(window.companyFleet)); } catch (e) {}
+      updateFleetBadges();
+    }
+  }
+
+  function purgeSoldAndTotalLossCars() {
+    if (!window.companyFleet || window.companyFleet.length === 0) {
+      showToast('لا توجد بيانات أسطول مسجلة حالياً.', 'info');
+      return;
+    }
+    const initialCount = window.companyFleet.length;
+    window.companyFleet = window.companyFleet.filter(car => {
+      const text = normalizeFleetArabic(`${car.plate} ${car.model} ${car.category} ${car.branch} ${car.fleetStatus || ''}`);
+      if (
+        text.includes('مباع') || text.includes('sold') ||
+        text.includes('معروض') || text.includes('للبيع') ||
+        text.includes('هلاك') || text.includes('تالف') || text.includes('شطب') || text.includes('تشليح') || text.includes('سكراب') || text.includes('scrap')
+      ) {
+        return false;
+      }
+      return true;
+    });
+
+    const purged = initialCount - window.companyFleet.length;
+    try {
+      localStorage.setItem('fa_company_fleet', JSON.stringify(window.companyFleet));
+    } catch (e) {}
+
+    updateFleetBadges();
+    renderFleetView();
+    if (typeof runOpportunityCalculation === 'function') runOpportunityCalculation();
+
+    if (purged > 0) {
+      showToast(`تم بنجاح تنظيف المنصة وحذف ${purged.toLocaleString('en-US')} سيارة مباعة / هلاك كلي فوراً!`, 'success', 8000);
+    } else {
+      showToast(`تم فحص الأسطول (${window.companyFleet.length.toLocaleString('en-US')} سيارة): جميع السيارات المتبقية تشغيلية ونشطة ولا توجد سيارات مباعة أو تالفة.`, 'info', 7000);
     }
   }
 
@@ -6449,6 +6598,8 @@
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed) && parsed.length > 0) {
           window.companyFleet = parsed;
+          // Auto-purge any lingering sold or total loss cars from previous sessions
+          purgeSoldAndTotalLossCarsSilently();
           updateFleetBadges();
           return;
         }

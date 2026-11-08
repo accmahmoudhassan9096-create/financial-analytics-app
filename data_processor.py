@@ -322,6 +322,23 @@ def load_company_fleet(file_obj_or_path) -> pd.DataFrame:
     branch_col = next((c for c in fleet_df.columns if any(k in c for k in ["فرع", "الفرع", "Branch"])), None)
     fleet_df["Branch"] = fleet_df[branch_col].fillna("عام").astype(str).str.strip() if branch_col else "الفرع الرئيسي"
 
+    # فحص شامل لكل صف: أي سيارة مباعة أو معروضة للبيع أو هلاك كلي في أي عمود تستبعد فوراً
+    def is_sold_or_loss_row(row):
+        row_str = " ".join([str(val).lower() for val in row.values if pd.notna(val)])
+        row_str = re.sub(r'[\u064B-\u065F]', '', row_str)
+        row_str = row_str.replace('أ', 'ا').replace('إ', 'ا').replace('آ', 'ا').replace('ة', 'ه').replace('ى', 'ي')
+        
+        # استبعاد وحذف السيارات المباعة والمعروضة للبيع وهلاك كلي
+        if any(b in row_str for b in ['مباع', 'sold']) or ('بيع' in row_str and 'ايجار' not in row_str and 'تاجير' not in row_str):
+            return True
+        if any(b in row_str for b in ['معروض', 'للبيع', 'for sale']):
+            return True
+        if any(b in row_str for b in ['هلاك', 'تالف', 'شطب', 'تشليح', 'سكراب', 'scrap', 'loss', 'write off']):
+            return True
+        return False
+
+    fleet_df = fleet_df[~fleet_df.apply(is_sold_or_loss_row, axis=1)].copy()
+
     # مطابقة عمود حالة السيارة والفلترة الصارمة
     status_col = next((c for c in fleet_df.columns if any(k in c for k in ["حالة", "وضع", "Status", "State", "Operational"])), None)
     if status_col:
