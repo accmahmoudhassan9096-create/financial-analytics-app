@@ -512,7 +512,17 @@ def load_company_fleet(file_obj_or_path) -> pd.DataFrame:
         return pd.DataFrame()
 
     fleet_df = raw_df.copy()
-    fleet_df.columns = [str(c).strip() for c in fleet_df.columns]
+    # إزالة تكرار أسماء الأعمدة (الملف الحقيقي فيه «السعر الأدنى» مرتين) — وإلا df[col] ترجع DataFrame وتكسر الدالة
+    _seen = {}
+    _uniq = []
+    for _c in [str(c).strip() for c in fleet_df.columns]:
+        if _c in _seen:
+            _seen[_c] += 1
+            _uniq.append(f"{_c}_{_seen[_c]}")
+        else:
+            _seen[_c] = 0
+            _uniq.append(_c)
+    fleet_df.columns = _uniq
 
     # مطابقة عمود رقم اللوحة
     plate_col = next((c for c in fleet_df.columns if any(k in c for k in ["لوحة", "اللوحة", "Plate", "رقم السيارة"])), None)
@@ -521,10 +531,12 @@ def load_company_fleet(file_obj_or_path) -> pd.DataFrame:
         plate_col = fleet_df.columns[0]
     fleet_df["Plate"] = fleet_df[plate_col].astype(str).str.strip()
 
-    # مطابقة عمود الإيجار اليومي بدقة مع استبعاد الشهري والسنوي وسعر الشراء
-    daily_rate_col = next((c for c in fleet_df.columns if any(k in c.lower() for k in ["يومي", "daily"]) and not any(x in c for x in ["شهري", "شهر", "سنوي", "شراء", "بيع", "دفترية", "عداد"])), None)
+    # مطابقة عمود الإيجار اليومي بدقة: «سعر اليوم» أولاً، مع استبعاد الشهري/الأدنى/الشراء
+    daily_rate_col = next((c for c in fleet_df.columns if c.strip() in ("سعر اليوم", "الإيجار اليومي", "اليومي", "Daily Rate")), None)
     if not daily_rate_col:
-        daily_rate_col = next((c for c in fleet_df.columns if any(k in c for k in ["إيجار", "ايجار", "اليومي", "السعر", "Rate", "Price", "Daily"]) and not any(x in c for x in ["شهري", "شهر", "سنوي", "شراء", "بيع", "دفترية", "عداد"])), None)
+        daily_rate_col = next((c for c in fleet_df.columns if any(k in c.lower() for k in ["يومي", "daily"]) and not any(x in c for x in ["شهري", "شهر", "سنوي", "شراء", "بيع", "دفترية", "عداد", "أدنى", "ادنى"])), None)
+    if not daily_rate_col:
+        daily_rate_col = next((c for c in fleet_df.columns if any(k in c for k in ["إيجار", "ايجار", "اليومي", "سعر اليوم", "Rate", "Price", "Daily"]) and not any(x in c for x in ["شهري", "شهر", "سنوي", "شراء", "بيع", "دفترية", "عداد", "أدنى", "ادنى"])), None)
     monthly_rate_col = next((c for c in fleet_df.columns if any(k in c for k in ["شهري", "Monthly"]) and any(x in c for x in ["إيجار", "ايجار", "سعر", "Rate"])), None)
 
     if daily_rate_col:
@@ -543,13 +555,19 @@ def load_company_fleet(file_obj_or_path) -> pd.DataFrame:
     # إذا كان السعر أكبر من 500 فهو بالتأكيد إيجار شهري وليس يومي
     fleet_df["Daily_Rate"] = fleet_df["Daily_Rate"].apply(lambda r: round(r / 30.0) if r > 500 else (120.0 if r <= 0 else r))
 
-    # مطابقة الموديل / نوع السيارة
-    model_col = next((c for c in fleet_df.columns if any(k in c for k in ["موديل", "الموديل", "السيارة", "النوع", "Model", "Car", "Vehicle"])), None)
-    fleet_df["Model"] = fleet_df[model_col].fillna("سيارة").astype(str).str.strip() if model_col else "سيارة"
-
-    # مطابقة سنة الصنع
-    year_col = next((c for c in fleet_df.columns if any(k in c for k in ["سنة", "صنع", "Year"])), None)
-    fleet_df["Year"] = fleet_df[year_col].fillna("").astype(str).str.strip() if year_col else ""
+    # الموديل/الطراز/السنة: في ملف السيارات الحقيقي «الموديل» = سنة الصنع، و«الطراز» = الماركة، و«النوع» = اسم السيارة
+    _t_col = next((c for c in fleet_df.columns if c.strip() == "الطراز"), None)
+    _n_col = next((c for c in fleet_df.columns if c.strip() == "النوع"), None)
+    _m_col = next((c for c in fleet_df.columns if c.strip() == "الموديل"), None)
+    if _t_col and _n_col:
+        fleet_df["Model"] = (fleet_df[_t_col].fillna("").astype(str).str.strip() + " " + fleet_df[_n_col].fillna("").astype(str).str.strip()).str.strip()
+        fleet_df.loc[fleet_df["Model"] == "", "Model"] = "سيارة"
+        fleet_df["Year"] = fleet_df[_m_col].fillna("").astype(str).str.strip() if _m_col else ""
+    else:
+        model_col = next((c for c in fleet_df.columns if any(k in c for k in ["موديل", "الموديل", "السيارة", "النوع", "Model", "Car", "Vehicle"])), None)
+        fleet_df["Model"] = fleet_df[model_col].fillna("سيارة").astype(str).str.strip() if model_col else "سيارة"
+        year_col = next((c for c in fleet_df.columns if any(k in c for k in ["سنة", "صنع", "Year"])), None)
+        fleet_df["Year"] = fleet_df[year_col].fillna("").astype(str).str.strip() if year_col else ""
 
     # مطابقة الفئة
     cat_col = next((c for c in fleet_df.columns if any(k in c for k in ["فئة", "الفئة", "Category", "Class", "Segment"])), None)
@@ -894,7 +912,7 @@ def analyze_fleet_performance(fleet_df: pd.DataFrame, ops_df: pd.DataFrame) -> T
         if pk in fleet_keys:
             continue
         canon = v.get("status_canon")
-        if canon is None or canon in ("مباعة", "معروضة للبيع", "هلاك كلي"):
+        if canon is None or canon in ("مباعة", "معروضة للبيع", "هلاك كلي", "مسروقة", "مفقودة"):
             # لوحة وردت في اليومي بلا حالة صريحة وبلا أسطول: لا نضيفها (لا نعرفها)
             continue
         daily_only_rows.append({
