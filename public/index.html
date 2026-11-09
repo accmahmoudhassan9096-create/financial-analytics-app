@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -1683,6 +1683,203 @@
       transform: translateY(-1px);
     }
 
+    /* ================= OPPORTUNITY COST MODERN CARDS & ICONS ================= */
+    .opp-kpi-card {
+      background: var(--card-bg, #ffffff);
+      border-radius: 18px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border: 1px solid rgba(226, 232, 240, 0.9);
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.035);
+      position: relative;
+      overflow: hidden;
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      min-height: 158px;
+    }
+    .opp-kpi-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
+    }
+    body.dark-theme .opp-kpi-card {
+      background: rgba(15, 23, 42, 0.85);
+      border-color: rgba(255, 255, 255, 0.08);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+    }
+    body.dark-theme .opp-kpi-card:hover {
+      border-color: rgba(255, 255, 255, 0.18);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+    }
+
+    /* Ambient top glow bar */
+    .opp-kpi-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3.5px;
+    }
+    .opp-kpi-card.card-rose::before {
+      background: linear-gradient(90deg, #f43f5e, #fb7185);
+      box-shadow: 0 0 12px rgba(244, 63, 94, 0.5);
+    }
+    .opp-kpi-card.card-amber::before {
+      background: linear-gradient(90deg, #f59e0b, #fbbf24);
+      box-shadow: 0 0 12px rgba(245, 158, 11, 0.5);
+    }
+    .opp-kpi-card.card-sky::before {
+      background: linear-gradient(90deg, #0284c7, #38bdf8);
+      box-shadow: 0 0 12px rgba(2, 132, 199, 0.5);
+    }
+    .opp-kpi-card.card-emerald::before {
+      background: linear-gradient(90deg, #10b981, #34d399);
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.5);
+    }
+
+    .opp-icon-box {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      flex-shrink: 0;
+      transition: transform 0.25s ease;
+    }
+    .opp-kpi-card:hover .opp-icon-box {
+      transform: scale(1.08);
+    }
+    .opp-icon-box.icon-rose {
+      background: rgba(244, 63, 94, 0.12);
+      color: #f43f5e;
+      border: 1px solid rgba(244, 63, 94, 0.25);
+    }
+    .opp-icon-box.icon-amber {
+      background: rgba(245, 158, 11, 0.12);
+      color: #f59e0b;
+      border: 1px solid rgba(245, 158, 11, 0.25);
+    }
+    .opp-icon-box.icon-sky {
+      background: rgba(2, 132, 199, 0.12);
+      color: #0284c7;
+      border: 1px solid rgba(2, 132, 199, 0.25);
+    }
+    .opp-icon-box.icon-emerald {
+      background: rgba(16, 185, 129, 0.12);
+      color: #10b981;
+      border: 1px solid rgba(16, 185, 129, 0.25);
+    }
+
+    .opp-card-title {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #64748b;
+      letter-spacing: -0.2px;
+    }
+    body.dark-theme .opp-card-title {
+      color: #94a3b8;
+    }
+
+    .opp-card-number {
+      font-size: 1.7rem;
+      font-weight: 900;
+      letter-spacing: -0.5px;
+      line-height: 1.15;
+      margin: 10px 0 8px;
+      font-feature-settings: "tnum";
+    }
+
+    .opp-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      width: fit-content;
+    }
+    .opp-chip.chip-rose {
+      background: rgba(244, 63, 94, 0.1);
+      color: #e11d48;
+      border: 1px solid rgba(244, 63, 94, 0.2);
+    }
+    .opp-chip.chip-amber {
+      background: rgba(245, 158, 11, 0.1);
+      color: #d97706;
+      border: 1px solid rgba(245, 158, 11, 0.2);
+    }
+    .opp-chip.chip-sky {
+      background: rgba(2, 132, 199, 0.1);
+      color: #0284c7;
+      border: 1px solid rgba(2, 132, 199, 0.2);
+    }
+    .opp-chip.chip-emerald {
+      background: rgba(16, 185, 129, 0.1);
+      color: #059669;
+      border: 1px solid rgba(16, 185, 129, 0.2);
+    }
+
+    body.dark-theme .opp-chip.chip-rose {
+      background: rgba(244, 63, 94, 0.15);
+      color: #fb7185;
+      border-color: rgba(244, 63, 94, 0.3);
+    }
+    body.dark-theme .opp-chip.chip-amber {
+      background: rgba(245, 158, 11, 0.15);
+      color: #fbbf24;
+      border-color: rgba(245, 158, 11, 0.3);
+    }
+    body.dark-theme .opp-chip.chip-sky {
+      background: rgba(2, 132, 199, 0.15);
+      color: #38bdf8;
+      border-color: rgba(2, 132, 199, 0.3);
+    }
+    body.dark-theme .opp-chip.chip-emerald {
+      background: rgba(16, 185, 129, 0.15);
+      color: #34d399;
+      border-color: rgba(16, 185, 129, 0.3);
+    }
+
+    .opp-submetric {
+      font-size: 0.72rem;
+      color: #94a3b8;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .opp-header-banner {
+      background: linear-gradient(135deg, rgba(9, 26, 54, 0.95) 0%, rgba(30, 27, 75, 0.95) 100%);
+      padding: 16px 22px;
+      border-radius: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+    }
+
+    .opp-util-pill {
+      background: rgba(251, 191, 36, 0.14);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      color: #fbbf24;
+      padding: 6px 14px;
+      border-radius: 14px;
+      font-weight: 700;
+      font-size: 0.82rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      letter-spacing: 0.2px;
+    }
+
 </style>
 
 </head>
@@ -2867,67 +3064,100 @@
 
       <!-- ================= OPPORTUNITY COST & IDLE FLEET SECTION ================= -->
       <div id="section-opportunity" style="display: none; flex-direction: column; gap: 14px;">
-        <!-- Header -->
-        <div style="background: linear-gradient(135deg, #091a36 0%, #1e1b4b 100%); padding: 18px 24px; border-radius: 16px; border: 1px solid rgba(255,255,255,0.12); color: #fff; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px;">
-          <div>
-            <h2 style="font-size: 1.25rem; font-weight: 800; color: #fff; display: flex; align-items: center; gap: 10px; margin: 0;">
-              <i class="fa-solid fa-lightbulb" style="color: #fbbf24;"></i>
-              <span>تقرير تكلفة الفرصة البديلة والإيراد المهدور (Opportunity Cost Analysis)</span>
-            </h2>
-            <p style="font-size: 0.85rem; color: #cbd5e1; margin: 4px 0 0;">كم كان الإيراد ليكون لو تم تأجير السيارات المتوقفة اليوم ورفع نسبة تشغيل أسطول الشركة؟</p>
+        <!-- Modern Opportunity Cost Executive Banner -->
+        <div class="opp-header-banner">
+          <div style="display: flex; align-items: center; gap: 14px;">
+            <div style="width: 44px; height: 44px; border-radius: 12px; background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 1.25rem; box-shadow: 0 4px 14px rgba(245, 158, 11, 0.4); flex-shrink: 0;">
+              <i class="fa-solid fa-chart-pie"></i>
+            </div>
+            <div>
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <h2 style="font-size: 1.15rem; font-weight: 800; color: #fff; margin: 0; letter-spacing: -0.2px;">Opportunity Cost & Idle Revenue Analytics</h2>
+                <span style="font-size: 0.65rem; font-weight: 800; background: rgba(251, 191, 36, 0.2); color: #fbbf24; border: 1px solid rgba(251, 191, 36, 0.4); padding: 1px 7px; border-radius: 6px;">SIMULATOR</span>
+              </div>
+              <p style="font-size: 0.8rem; color: #cbd5e1; margin: 3px 0 0;">محاكاة العوائد الممكنة وفرص تعظيم الأرباح عند تأجير السيارات المتوقفة</p>
+            </div>
           </div>
-          <div style="display: flex; align-items: center; gap: 8px;">
-            <span style="background: rgba(251, 191, 36, 0.2); border: 1px solid rgba(251, 191, 36, 0.4); color: #fbbf24; padding: 6px 14px; border-radius: 20px; font-weight: 800; font-size: 0.82rem;">
-              <i class="fa-solid fa-car-side"></i> نسبة تشغيل الأسطول: <span id="opp-utilization-badge">0%</span>
-            </span>
-            <button class="btn-glow" onclick="exportOpportunityReport()"><i class="fa-solid fa-download"></i> تصدير التقرير</button>
+          <div style="display: flex; align-items: center; gap: 10px;">
+            <div class="opp-util-pill">
+              <i class="fa-solid fa-gauge-high"></i>
+              <span>نسبة التشغيل:</span>
+              <b id="opp-utilization-badge" style="color: #fff; font-size: 0.95rem;">0.0%</b>
+            </div>
+            <button class="hero-icon-btn btn-export" onclick="exportOpportunityReport()" data-tooltip="تصدير تقرير الفرصة البديلة (Excel)" aria-label="Export Report">
+              <i class="fa-solid fa-download"></i>
+            </button>
           </div>
         </div>
 
-        <!-- 4 Top KPI Cards -->
+        <!-- 4 Top Modern KPI Cards (Icons & Numbers First) -->
         <div class="compare-card-grid">
-          <!-- Daily Opportunity Loss -->
-          <div class="kpi-card" style="border-top: 3px solid #ef4444;">
-            <div class="kpi-header">
-              <span class="kpi-title">الإيراد المهدور اليوم (الفرصة البديلة)</span>
-              <div class="kpi-icon-badge badge-expense"><i class="fa-solid fa-money-bill-wave"></i></div>
+          <!-- 1. Daily Opportunity Loss -->
+          <div class="opp-kpi-card card-rose">
+            <div style="display: flex; align-items: center; justify-content: space-between;">
+              <span class="opp-card-title">الفاقد اليومي (الفرصة البديلة)</span>
+              <div class="opp-icon-box icon-rose">
+                <i class="fa-solid fa-arrow-trend-down"></i>
+              </div>
             </div>
-            <div class="kpi-value" id="opp-daily-loss" style="color: #ef4444;">0.00 ر.س</div>
-            <div class="kpi-delta negative"><i class="fa-solid fa-arrow-down"></i> فاقد يومي نتيجة توقف السيارات</div>
-            <div style="font-size: 0.72rem; color: #94a3b8; margin-top: 4px;">محسوب على أساس متوسط سعر اليوم للسيارة</div>
+            <div class="opp-card-number" id="opp-daily-loss" style="color: #f43f5e;">0.00 ر.س</div>
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-top: auto;">
+              <span class="opp-chip chip-rose">
+                <i class="fa-solid fa-circle-down"></i> فاقد يومي
+              </span>
+              <span class="opp-submetric"><i class="fa-solid fa-clock"></i> متوسط اليوم</span>
+            </div>
           </div>
 
-          <!-- Monthly Opportunity Loss -->
-          <div class="kpi-card" style="border-top: 3px solid #f59e0b;">
-            <div class="kpi-header">
-              <span class="kpi-title">الأثر المهدور شهرياً (إذا استمر التوقف)</span>
-              <div class="kpi-icon-badge badge-margin"><i class="fa-solid fa-calendar-xmark"></i></div>
+          <!-- 2. Monthly Opportunity Loss -->
+          <div class="opp-kpi-card card-amber">
+            <div style="display: flex; align-items: center; justify-content: space-between;">
+              <span class="opp-card-title">الأثر المهدور شهرياً (30 يوم)</span>
+              <div class="opp-icon-box icon-amber">
+                <i class="fa-solid fa-calendar-xmark"></i>
+              </div>
             </div>
-            <div class="kpi-value" id="opp-monthly-loss" style="color: #d97706;">0.00 ر.س</div>
-            <div class="kpi-delta" style="color: #d97706;"><i class="fa-solid fa-triangle-exclamation"></i> خسارة شهرية محتملة</div>
-            <div style="font-size: 0.72rem; color: #94a3b8; margin-top: 4px;">30 يوماً بنفس معدل عدم التأجير</div>
+            <div class="opp-card-number" id="opp-monthly-loss" style="color: #f59e0b;">0.00 ر.س</div>
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-top: auto;">
+              <span class="opp-chip chip-amber">
+                <i class="fa-solid fa-triangle-exclamation"></i> عجز شهري متوقع
+              </span>
+              <span class="opp-submetric"><i class="fa-solid fa-calendar-days"></i> 30 يوماً</span>
+            </div>
           </div>
 
-          <!-- Idle vs Rented Cars -->
-          <div class="kpi-card" style="border-top: 3px solid #0284c7;">
-            <div class="kpi-header">
-              <span class="kpi-title">السيارات المتوقفة اليوم (Idle Fleet)</span>
-              <div class="kpi-icon-badge badge-revenue"><i class="fa-solid fa-car-on"></i></div>
+          <!-- 3. Idle vs Rented Cars -->
+          <div class="opp-kpi-card card-sky">
+            <div style="display: flex; align-items: center; justify-content: space-between;">
+              <span class="opp-card-title">السيارات المتوقفة (Idle Fleet)</span>
+              <div class="opp-icon-box icon-sky">
+                <i class="fa-solid fa-car-side"></i>
+              </div>
             </div>
-            <div class="kpi-value" id="opp-idle-count" style="color: #0284c7;">0 سيارة</div>
-            <div class="kpi-delta" id="opp-rented-count">0 سيارة مؤجرة نشطة</div>
-            <div style="font-size: 0.72rem; color: #94a3b8; margin-top: 4px;">من إجمالي الأسطول التقديري</div>
+            <div class="opp-card-number" id="opp-idle-count" style="color: #0284c7;">0 سيارة</div>
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-top: auto;">
+              <span class="opp-chip chip-sky" id="opp-rented-count">
+                <i class="fa-solid fa-key"></i> 0 مؤجرة نشطة
+              </span>
+              <span class="opp-submetric"><i class="fa-solid fa-warehouse"></i> جاهزة للتشغيل</span>
+            </div>
           </div>
 
-          <!-- Maximum Full Potential Revenue -->
-          <div class="kpi-card" style="border-top: 3px solid #10b981;">
-            <div class="kpi-header">
-              <span class="kpi-title">الإيراد الأقصى الممكن (100% تشغيل)</span>
-              <div class="kpi-icon-badge badge-profit"><i class="fa-solid fa-trophy"></i></div>
+          <!-- 4. Maximum Full Potential Revenue -->
+          <div class="opp-kpi-card card-emerald">
+            <div style="display: flex; align-items: center; justify-content: space-between;">
+              <span class="opp-card-title">الإيراد الأقصى (تشغيل 100%)</span>
+              <div class="opp-icon-box icon-emerald">
+                <i class="fa-solid fa-trophy"></i>
+              </div>
             </div>
-            <div class="kpi-value" id="opp-max-potential" style="color: #10b981;">0.00 ر.س</div>
-            <div class="kpi-delta" style="color: #10b981;"><i class="fa-solid fa-arrow-trend-up"></i> إيراد تشغيل كامل الطاقة</div>
-            <div style="font-size: 0.72rem; color: #94a3b8; margin-top: 4px;">الإيراد الفعلي + الفرصة البديلة</div>
+            <div class="opp-card-number" id="opp-max-potential" style="color: #10b981;">0.00 ر.س</div>
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-top: auto;">
+              <span class="opp-chip chip-emerald">
+                <i class="fa-solid fa-arrow-trend-up"></i> طاقة 100%
+              </span>
+              <span class="opp-submetric"><i class="fa-solid fa-coins"></i> الفعلي + البديل</span>
+            </div>
           </div>
         </div>
 
@@ -5441,7 +5671,7 @@
           .signatures { display: flex; justify-content: space-between; margin-top: 40px; padding-top: 20px; page-break-inside: avoid; }
           .sig-box { width: 22%; text-align: center; border-top: 1px solid #0f172a; padding-top: 8px; font-size: 13px; font-weight: bold; }
           @media print { body { padding: 0; } .btn-print { display: none; } }
-        </style>
+</style>
       </head>
       <body>
         <div style="text-align: left; margin-bottom: 10px;">
@@ -6455,12 +6685,12 @@
     const monthlyLoss = dailyLoss * 30;
     const maxPotential = (rentedCars * adr) + dailyLoss; // إجمالي طاقة الأسطول 100%
 
-    // تحديث بطاقات الفرصة البديلة
+    // تحديث بطاقات الفرصة البديلة الحديثة
     document.getElementById('opp-utilization-badge').innerText = currentUtil.toFixed(1) + '%';
     document.getElementById('opp-daily-loss').innerText = dailyLoss.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ر.س';
     document.getElementById('opp-monthly-loss').innerText = monthlyLoss.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ر.س';
-    document.getElementById('opp-idle-count').innerText = `${idleCars.toLocaleString('en-US')} سيارة متوقفة (إهدار)`;
-    document.getElementById('opp-rented-count').innerText = `${rentedCars.toLocaleString('en-US')} سيارة مؤجرة نشطة من إجمالي ${fleetSize.toLocaleString('en-US')} سيارة`;
+    document.getElementById('opp-idle-count').innerText = `${idleCars.toLocaleString('en-US')} سيارة`;
+    document.getElementById('opp-rented-count').innerHTML = `<i class="fa-solid fa-key"></i> ${rentedCars.toLocaleString('en-US')} مؤجرة / ${fleetSize.toLocaleString('en-US')} أسطول`;
     document.getElementById('opp-max-potential').innerText = maxPotential.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ر.س';
 
     // محاكاة رفع نسبة الإشغال
