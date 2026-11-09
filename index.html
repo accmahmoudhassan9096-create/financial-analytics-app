@@ -61,68 +61,207 @@
       min-height: 100vh;
     }
 
-    /* Right Sidebar */
+    /* Right Sidebar (Fixed & Pinned) */
     .sidebar {
-      width: 250px;
-      background: linear-gradient(180deg, #091830 0%, #0d2347 100%);
+      width: 255px;
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      height: 100vh;
+      height: 100dvh;
+      background: linear-gradient(180deg, #07152b 0%, #0a1f3c 50%, #0d274d 100%);
       color: #ffffff;
       display: flex;
       flex-direction: column;
       flex-shrink: 0;
-      box-shadow: -4px 0 20px rgba(0, 0, 0, 0.15);
+      box-shadow: -4px 0 25px rgba(0, 0, 0, 0.25);
       z-index: 50;
-      transition: all 0.3s ease;
+      overflow-y: auto;
+      overflow-x: hidden;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255, 255, 255, 0.15) transparent;
+      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .sidebar::-webkit-scrollbar {
+      width: 5px;
+    }
+    .sidebar::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .sidebar::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 4px;
+    }
+    .sidebar::-webkit-scrollbar-thumb:hover {
+      background: rgba(255, 255, 255, 0.3);
+    }
+
+    .sidebar-brand {
+      padding: 18px 16px 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.02);
+      flex-shrink: 0;
+    }
+
+    .sidebar-brand .brand-icon {
+      width: 38px;
+      height: 38px;
+      background: linear-gradient(135deg, #0284c7 0%, #06b6d4 100%);
+      border-radius: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 1.15rem;
+      box-shadow: 0 4px 14px rgba(6, 182, 212, 0.35);
+      flex-shrink: 0;
+    }
+
+    .sidebar-brand .brand-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #fff;
+      line-height: 1.2;
+    }
+
+    .sidebar-brand .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.72rem;
+      color: #38bdf8;
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .sidebar-brand .status-indicator {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #10b981;
+      box-shadow: 0 0 8px #10b981;
+      display: inline-block;
+    }
+
+    .sidebar-nav {
+      flex-grow: 1;
+      padding: 10px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .sidebar-group {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .sidebar-heading {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: #64748b;
+      letter-spacing: 0.3px;
+      padding: 8px 10px 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      user-select: none;
+    }
+
+    .sidebar-heading::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: rgba(255, 255, 255, 0.06);
     }
 
     .sidebar-menu {
       list-style: none;
-      padding: 16px 12px;
+      padding: 0;
+      margin: 0;
       display: flex;
       flex-direction: column;
-      gap: 6px;
-      flex-grow: 1;
+      gap: 3px;
     }
 
     .sidebar-item {
       display: flex;
       align-items: center;
-      gap: 12px;
-      padding: 11px 16px;
-      border-radius: 12px;
+      gap: 11px;
+      padding: 8px 12px;
+      border-radius: 9px;
       cursor: pointer;
       color: #94a3b8;
       font-weight: 600;
-      font-size: 0.94rem;
-      transition: all 0.25s ease;
+      font-size: 0.86rem;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
       text-decoration: none;
-    }
-
-    .sidebar-item i {
-      font-size: 1.15rem;
-      width: 22px;
-      text-align: center;
-      transition: color 0.25s ease;
+      position: relative;
+      border-right: 3px solid transparent;
+      user-select: none;
     }
 
     .sidebar-item:hover {
       color: #ffffff;
-      background: rgba(255, 255, 255, 0.06);
+      background: rgba(255, 255, 255, 0.05);
+      transform: translateX(-2px);
+    }
+
+    .sidebar-item i {
+      font-size: 1rem;
+      width: 20px;
+      text-align: center;
+      flex-shrink: 0;
+      transition: transform 0.2s ease;
+    }
+
+    .sidebar-item:hover i {
+      transform: scale(1.1);
     }
 
     .sidebar-item.active {
-      color: #ffffff;
-      background: var(--sidebar-active);
-      border: 1px solid rgba(6, 182, 212, 0.4);
-      box-shadow: 0 0 16px rgba(6, 182, 212, 0.25);
+      color: #ffffff !important;
+      background: linear-gradient(90deg, rgba(6, 182, 212, 0.2) 0%, rgba(2, 132, 199, 0.1) 100%) !important;
+      border: 1px solid rgba(6, 182, 212, 0.35);
+      border-right: 3px solid #06b6d4 !important;
+      box-shadow: 0 2px 12px rgba(6, 182, 212, 0.2);
     }
 
     .sidebar-item.active i {
-      color: var(--primary-cyan);
+      color: #38bdf8 !important;
+      filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.6));
+    }
+
+    .sidebar-badge {
+      margin-right: auto;
+      background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+      color: #ffffff;
+      font-size: 0.68rem;
+      padding: 1px 7px;
+      border-radius: 12px;
+      font-weight: 700;
+      box-shadow: 0 2px 6px rgba(16, 185, 129, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.2);
     }
 
     .sidebar-footer {
-      padding: 16px 14px;
+      padding: 12px 10px;
       border-top: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.02);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .sidebar-footer .sidebar-item {
+      padding: 7px 10px;
+      font-size: 0.82rem;
     }
 
     /* Main Content Area */
@@ -130,8 +269,10 @@
       flex-grow: 1;
       display: flex;
       flex-direction: column;
-      overflow-y: auto;
-      max-width: calc(100% - 250px);
+      margin-right: 255px;
+      width: calc(100% - 255px);
+      max-width: calc(100% - 255px);
+      min-width: 0;
     }
 
     /* Top Navbar */
@@ -172,12 +313,33 @@
       font-weight: 800;
       color: #0f172a;
       line-height: 1.2;
+      letter-spacing: -0.2px;
     }
 
     .brand-text span {
       font-size: 0.78rem;
       color: var(--primary-blue);
       font-weight: 600;
+      letter-spacing: 0.1px;
+    }
+
+    .brand-pro-tag {
+      background: rgba(2, 132, 199, 0.12);
+      color: #0284c7;
+      border: 1px solid rgba(2, 132, 199, 0.25);
+      border-radius: 6px;
+      font-size: 0.65rem;
+      font-weight: 800;
+      padding: 1px 6px;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      display: inline-flex;
+      align-items: center;
+    }
+    body.dark-theme .brand-pro-tag {
+      background: rgba(56, 189, 248, 0.15);
+      color: #38bdf8;
+      border-color: rgba(56, 189, 248, 0.3);
     }
 
     /* Search bar */
@@ -188,15 +350,51 @@
 
     .search-box input {
       width: 100%;
-      padding: 9px 40px 9px 16px;
+      padding: 9px 40px 9px 50px;
       border-radius: 24px;
       border: 1px solid #cbd5e1;
       background-color: #ffffff;
       font-family: inherit;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       outline: none;
       transition: all 0.25s ease;
       box-shadow: inset 0 1px 2px rgba(0,0,0,0.04);
+    }
+
+    .search-kbd {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 0.68rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-weight: 700;
+      color: #94a3b8;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      padding: 2px 6px;
+      border-radius: 6px;
+      pointer-events: none;
+    }
+    body.dark-theme .search-kbd {
+      background: #1e293b;
+      border-color: #334155;
+      color: #94a3b8;
+    }
+
+    .supabase-pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #10b981;
+      box-shadow: 0 0 8px #10b981;
+      display: inline-block;
+      margin-left: 2px;
+      animation: pulseGlow 2s infinite;
+    }
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.6; transform: scale(0.85); }
     }
 
     .search-box input:focus {
@@ -878,15 +1076,14 @@
       display: none;
     }
 
-    /* ============ COMPACT · MODERN · RESPONSIVE · DARK (v3.2.4) ============ */
+    /* ============ COMPACT · MODERN · RESPONSIVE · DARK (v5.0.0) ============ */
     html { scroll-behavior: smooth; }
     body { font-size: 13.5px; line-height: 1.45; }
-    .sidebar { width: 210px; }
-    .main-wrapper { max-width: calc(100% - 210px); }
-    .sidebar-menu { padding: 10px 8px; gap: 3px; }
-    .sidebar-item { padding: 7px 10px; font-size: 0.84rem; gap: 8px; border-radius: 8px; }
-    .sidebar-item i { font-size: 0.95rem; width: 18px; opacity: 0.9; }
-    .sidebar-footer { padding: 10px 8px; display: flex; flex-direction: column; gap: 2px; }
+    .sidebar { width: 255px; }
+    .main-wrapper { margin-right: 255px; width: calc(100% - 255px); max-width: calc(100% - 255px); }
+    .sidebar-item { padding: 7px 11px; font-size: 0.84rem; gap: 9px; border-radius: 8px; }
+    .sidebar-item i { font-size: 0.95rem; width: 18px; opacity: 0.95; }
+    .sidebar-footer { padding: 10px 8px; display: flex; flex-direction: column; gap: 3px; }
     .top-navbar { padding: 8px 16px; gap: 12px; }
     .brand-section { gap: 8px; }
     .brand-logo-icon { width: 32px; height: 32px; border-radius: 9px; font-size: 1rem; }
@@ -996,10 +1193,10 @@
     }
     /* Responsive · Mobile */
     @media (max-width: 768px) {
-      .sidebar { position: fixed; right: 0; top: 0; height: 100dvh; width: 240px; transform: translateX(105%); z-index: 60; box-shadow: 0 0 30px rgba(0,0,0,0.35); }
+      .sidebar { position: fixed; right: 0; top: 0; height: 100dvh; width: 255px; transform: translateX(105%); z-index: 60; box-shadow: 0 0 30px rgba(0,0,0,0.4); }
       body.sidebar-open .sidebar { transform: translateX(0); }
       body.sidebar-open #sidebar-backdrop { display: block; }
-      .main-wrapper { max-width: 100%; }
+      .main-wrapper { margin-right: 0 !important; width: 100% !important; max-width: 100% !important; }
       .mobile-menu-btn { display: inline-flex; }
       .top-navbar { padding: 7px 10px; gap: 8px; }
       .brand-text h2 { font-size: 0.85rem; }
@@ -1029,7 +1226,7 @@
       .hero-text p { font-size: 0.72rem; }
       th, td { font-size: 0.7rem; padding: 6px 6px; }
     }
-    /* Toast (v3.2.4) */
+    /* Toast (v5.0.0) */
     #toast-wrap { position: fixed; bottom: 16px; left: 16px; z-index: 1200; display: flex; flex-direction: column; gap: 8px; max-width: min(92vw, 340px); }
     .toast { display: flex; gap: 8px; align-items: flex-start; background: #0f172a; color: #e2e8f0; border: 1px solid #263554; border-radius: 10px; padding: 9px 11px; font-size: 0.78rem; line-height: 1.45; box-shadow: 0 8px 24px rgba(0,0,0,0.28); transform: translateY(8px); opacity: 0; transition: all 0.22s ease; }
     .toast.show { transform: none; opacity: 1; }
@@ -1037,12 +1234,12 @@
     .toast.error { border-color: #7f1d1d; background: #2a0e0e; }
     .toast.info { border-color: #1e3a5f; background: #0b1e3a; }
     .toast i:first-child { margin-top: 1px; font-size: 0.85rem; }
-    /* Drag & Drop overlay (v3.2.4) */
+    /* Drag & Drop overlay (v5.0.0) */
     #drop-overlay { display: none; position: fixed; inset: 0; background: rgba(9,25,49,0.72); backdrop-filter: blur(3px); z-index: 1100; align-items: center; justify-content: center; }
     #drop-overlay.show { display: flex; }
     #drop-overlay .drop-box { border: 2px dashed #38bdf8; border-radius: 16px; padding: 28px 34px; color: #e0f2fe; text-align: center; background: rgba(2,132,199,0.12); }
   
-    /* Executive Dashboard Power Styles (v3.2.4) */
+    /* Executive Dashboard Power Styles (v5.0.0) */
     .pulse-ticker-bar {
       display: flex;
       align-items: center;
@@ -1120,7 +1317,7 @@
     }
 
 
-    /* Universal Global Filter Bar (v3.2.4) */
+    /* Universal Global Filter Bar (v5.0.0) */
     .global-filter-bar {
       display: flex;
       align-items: center;
@@ -1227,6 +1424,265 @@
       color: #b45309;
     }
 
+    /* ======= تقارير مودرن v4.0: الجاهزية + حركة التشغيل — ألوان زاهية عصرية ======= */
+    .fmr-wrap { background: linear-gradient(180deg,#ffffff 0%,#f8fbff 100%); border:1px solid #dbe7f5; border-radius:24px; padding:20px 20px 18px; box-shadow:0 16px 40px rgba(2,132,199,.10),0 4px 14px rgba(15,23,42,.06); position:relative; overflow:hidden; }
+    .fmr-wrap::before { content:''; position:absolute; top:0; right:0; left:0; height:6px; background:linear-gradient(90deg,#0284c7,#10b981,#f59e0b,#ec4899,#8b5cf6); }
+    .fmr-head { background:linear-gradient(135deg,#0f2a4d 0%,#0e4a7a 55%,#0f766e 100%); margin:-6px -6px 16px; padding:16px 18px; border-radius:18px 18px 0 0; display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; color:#fff; box-shadow:0 10px 26px rgba(2,132,199,.18); }
+    .fmr-title { display:flex; align-items:center; gap:12px; }
+    .fmr-icon { width:58px; height:58px; border-radius:18px; display:flex; align-items:center; justify-content:center; color:#fff; font-size:1.45rem; box-shadow:0 10px 24px rgba(0,0,0,.28); border:2px solid rgba(255,255,255,.35); backdrop-filter:blur(6px); }
+    .fmr-icon.ready { background: linear-gradient(135deg,#0284c7 0%,#06b6d4 60%,#10b981 100%); }
+    .fmr-icon.move { background: linear-gradient(135deg,#7c3aed 0%,#ec4899 55%,#f59e0b 100%); }
+    .fmr-icon.idle { background: linear-gradient(135deg,#ef4444 0%,#f97316 60%,#facc15 100%); }
+    .fmr-h-title { font-size:1.3rem; font-weight:900; color:#ffffff; line-height:1.25; }
+    .fmr-h-desc { font-size:.82rem; color:#cfeaff; font-weight:600; margin-top:2px; }
+    .fmr-grid-6 { display:grid; grid-template-columns:repeat(6,1fr); gap:14px; }
+    .fmr-grid-4 { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; }
+    @media(max-width:1200px){ .fmr-grid-6{grid-template-columns:repeat(3,1fr);} .fmr-grid-4{grid-template-columns:repeat(2,1fr);} }
+    @media(max-width:640px){ .fmr-grid-6,.fmr-grid-4{grid-template-columns:repeat(2,1fr);} }
+    .fmr-card { position:relative; background:#fff; border:1.5px solid #eef2f7; border-radius:20px; padding:18px 15px 15px; overflow:hidden; box-shadow:0 8px 22px rgba(15,23,42,.07); transition:.28s; }
+    .fmr-card:hover { transform:translateY(-5px) scale(1.01); box-shadow:0 18px 38px rgba(15,23,42,.13); border-color:var(--fmr-c,#06b6d4); }
+    .fmr-card::before { content:''; position:absolute; top:0; right:0; left:0; height:6px; background:linear-gradient(90deg,var(--fmr-c,#06b6d4),var(--fmr-c2,#0284c7)); }
+    .fmr-card::after { content:''; position:absolute; left:-28px; top:-28px; width:88px; height:88px; border-radius:50%; background:var(--fmr-bg,#ecfeff); opacity:.55; pointer-events:none; }
+    .fmr-card-top { display:flex; align-items:flex-start; justify-content:space-between; gap:8px; margin-bottom:10px; position:relative; z-index:1; }
+    .fmr-lab { font-size:.85rem; font-weight:800; color:#334155; line-height:1.4; max-width:70%; }
+    .fmr-ico { width:50px; height:50px; border-radius:16px; display:flex; align-items:center; justify-content:center; font-size:1.25rem; color:#fff; flex-shrink:0; box-shadow:0 10px 22px rgba(0,0,0,.18); background:linear-gradient(135deg,var(--fmr-c,#06b6d4),var(--fmr-c2,#0284c7)); position:relative; z-index:1; }
+    .fmr-val { font-size:1.85rem; font-weight:900; color:#0f172a; line-height:1.1; position:relative; z-index:1; }
+    .fmr-sub { font-size:.82rem; font-weight:800; color:var(--fmr-c,#06b6d4); margin-top:5px; position:relative; z-index:1; }
+    .fmr-bar { height:9px; background:#eef2f7; border-radius:999px; overflow:hidden; margin-top:12px; position:relative; z-index:1; border:1px solid #e2e8f0; }
+    .fmr-fill { height:100%; border-radius:999px; background:linear-gradient(90deg,var(--fmr-c,#06b6d4),var(--fmr-c2,#0284c7)); transition:width .8s cubic-bezier(.22,.61,.36,1); box-shadow:inset 0 2px 3px rgba(255,255,255,.35); }
+    .fmr-link { display:inline-flex; align-items:center; gap:4px; font-size:.78rem; font-weight:800; color:#0284c7; margin-top:10px; cursor:pointer; position:relative; z-index:1; background:#e0f2fe; padding:5px 10px; border-radius:999px; }
+    .fmr-link:hover { background:#0284c7; color:#fff; }
+    .fmr-tag { font-size:.78rem; font-weight:800; padding:8px 14px; border-radius:999px; background:rgba(255,255,255,.16); color:#fff; border:1px solid rgba(255,255,255,.28); backdrop-filter:blur(6px); }
+
+
+    /* ================= MODERN ICON DOCK & TOOLTIPS (v5.0.2) ================= */
+    .hero-controls {
+      display: inline-flex !important;
+      align-items: center !important;
+      gap: 10px !important;
+      background: rgba(8, 20, 42, 0.65) !important;
+      backdrop-filter: blur(16px) !important;
+      -webkit-backdrop-filter: blur(16px) !important;
+      padding: 7px 12px !important;
+      border-radius: 18px !important;
+      border: 1px solid rgba(255, 255, 255, 0.16) !important;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+      flex-wrap: wrap !important;
+    }
+
+    .hero-icon-btn {
+      position: relative !important;
+      width: 42px !important;
+      height: 42px !important;
+      min-width: 42px !important;
+      max-width: 42px !important;
+      border-radius: 12px !important;
+      border: 1px solid rgba(255, 255, 255, 0.18) !important;
+      background: rgba(255, 255, 255, 0.08) !important;
+      color: #ffffff !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      font-size: 1.15rem !important;
+      cursor: pointer !important;
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1) !important;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2) !important;
+      outline: none !important;
+      padding: 0 !important;
+      flex-shrink: 0 !important;
+      overflow: visible !important;
+    }
+
+    /* Never show text labels inside compact hero buttons */
+    .hero-icon-btn span:not(.hero-icon-badge) {
+      display: none !important;
+    }
+
+    .hero-icon-btn:hover {
+      transform: translateY(-2px) scale(1.05) !important;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.4) !important;
+      border-color: rgba(255, 255, 255, 0.4) !important;
+    }
+
+    .hero-icon-btn:active {
+      transform: translateY(0) scale(0.96) !important;
+    }
+
+    .hero-icon-btn.btn-save {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.25) 0%, rgba(5, 150, 105, 0.35) 100%) !important;
+      border-color: rgba(16, 185, 129, 0.45) !important;
+      color: #34d399 !important;
+    }
+    .hero-icon-btn.btn-save:hover {
+      box-shadow: 0 0 20px rgba(16, 185, 129, 0.6) !important;
+      color: #ffffff !important;
+    }
+
+    .hero-icon-btn.btn-sync {
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.25) 0%, rgba(79, 70, 229, 0.35) 100%) !important;
+      border-color: rgba(99, 102, 241, 0.45) !important;
+      color: #a5b4fc !important;
+    }
+    .hero-icon-btn.btn-sync:hover {
+      box-shadow: 0 0 20px rgba(99, 102, 241, 0.6) !important;
+      color: #ffffff !important;
+    }
+
+    .hero-icon-btn.btn-pdf {
+      background: linear-gradient(135deg, rgba(239, 68, 68, 0.25) 0%, rgba(220, 38, 38, 0.35) 100%) !important;
+      border-color: rgba(239, 68, 68, 0.45) !important;
+      color: #fca5a5 !important;
+    }
+    .hero-icon-btn.btn-pdf:hover {
+      box-shadow: 0 0 20px rgba(239, 68, 68, 0.6) !important;
+      color: #ffffff !important;
+    }
+
+    .hero-icon-btn.btn-upload {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.3) 0%, rgba(6, 182, 212, 0.3) 100%) !important;
+      border-color: rgba(16, 185, 129, 0.5) !important;
+      color: #6ee7b7 !important;
+    }
+    .hero-icon-btn.btn-upload:hover {
+      box-shadow: 0 0 22px rgba(16, 185, 129, 0.65) !important;
+      color: #ffffff !important;
+    }
+
+    .hero-icon-btn.btn-fleet {
+      background: linear-gradient(135deg, rgba(2, 132, 199, 0.3) 0%, rgba(14, 165, 233, 0.3) 100%) !important;
+      border-color: rgba(2, 132, 199, 0.5) !important;
+      color: #7dd3fc !important;
+    }
+    .hero-icon-btn.btn-fleet:hover {
+      box-shadow: 0 0 22px rgba(2, 132, 199, 0.65) !important;
+      color: #ffffff !important;
+    }
+
+    .hero-icon-btn.btn-export {
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.25) 0%, rgba(3, 105, 161, 0.35) 100%) !important;
+      border-color: rgba(14, 165, 233, 0.45) !important;
+      color: #bae6fd !important;
+    }
+    .hero-icon-btn.btn-export:hover {
+      box-shadow: 0 0 20px rgba(14, 165, 233, 0.6) !important;
+      color: #ffffff !important;
+    }
+
+    /* Floating Micro-Badges */
+    .hero-icon-badge {
+      position: absolute !important;
+      top: -6px !important;
+      right: -6px !important;
+      min-width: 18px !important;
+      height: 18px !important;
+      padding: 0 5px !important;
+      border-radius: 999px !important;
+      background: #10b981 !important;
+      color: #ffffff !important;
+      font-size: 0.62rem !important;
+      font-weight: 800 !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      border: 1.5px solid #07152b !important;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45) !important;
+      pointer-events: none !important;
+      line-height: 1 !important;
+      z-index: 10 !important;
+    }
+
+    /* Ultra-sleek CSS Tooltips */
+    [data-tooltip] {
+      position: relative;
+    }
+    [data-tooltip]::before {
+      content: attr(data-tooltip);
+      position: absolute;
+      bottom: calc(100% + 9px);
+      left: 50%;
+      transform: translateX(-50%) translateY(4px);
+      background: rgba(15, 23, 42, 0.95);
+      color: #ffffff;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 8px;
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      z-index: 1000;
+      backdrop-filter: blur(8px);
+    }
+    [data-tooltip]::after {
+      content: "";
+      position: absolute;
+      bottom: calc(100% + 4px);
+      left: 50%;
+      transform: translateX(-50%) translateY(4px);
+      border-width: 5px 5px 0 5px;
+      border-style: solid;
+      border-color: rgba(15, 23, 42, 0.95) transparent transparent transparent;
+      pointer-events: none;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      z-index: 1000;
+    }
+    [data-tooltip]:hover::before,
+    [data-tooltip]:hover::after {
+      opacity: 1;
+      visibility: visible;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Compact modern Filter Bar buttons */
+    .filter-btn-reset-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      background: #ffffff;
+      color: #64748b;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      padding: 0;
+    }
+    .filter-btn-reset-icon:hover {
+      background: #f1f5f9;
+      color: var(--primary-blue);
+      border-color: #cbd5e1;
+      transform: translateY(-1px);
+    }
+    .archive-trash-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      background: rgba(239, 68, 68, 0.08);
+      color: #ef4444;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      padding: 0;
+    }
+    .archive-trash-icon:hover {
+      background: rgba(239, 68, 68, 0.18);
+      color: #dc2626;
+      border-color: rgba(239, 68, 68, 0.5);
+      transform: translateY(-1px);
+    }
+
 </style>
 
 </head>
@@ -1235,73 +1691,105 @@
 <div id="drop-overlay"><div class="drop-box"><i class="fa-solid fa-cloud-arrow-up" style="font-size:2rem;margin-bottom:10px;"></i><div style="font-weight:800;">اسحب الشيت هنا</div><div style="font-size:0.8rem;opacity:0.85;">Excel أو XML أو CSV</div></div></div>
 
 <div class="app-layout">
-  <!-- Right Navigation Sidebar -->
+  <!-- Right Navigation Sidebar (Fixed & Categorized) -->
   <aside class="sidebar">
-    <div style="padding: 24px 18px 12px; display: flex; align-items: center; gap: 10px;">
-      <div style="width: 36px; height: 36px; background: linear-gradient(135deg, #0284c7 0%, #06b6d4 100%); border-radius: 10px; display: flex; align-items: center; justify-content: center; color: white;">
+    <div class="sidebar-brand">
+      <div class="brand-icon">
         <i class="fa-solid fa-chart-pie"></i>
       </div>
-      <div>
-        <h3 style="font-size: 1.05rem; font-weight: 800; color: #fff;">التحليل المالي</h3>
-        <span style="font-size: 0.72rem; color: #38bdf8;">نسخة المؤسسات</span>
+      <div class="brand-info">
+        <h3 class="brand-title">التحليل المالي</h3>
+        <div class="brand-badge">
+          <span class="status-indicator"></span>
+          <span>نسخة المؤسسات</span>
+        </div>
       </div>
     </div>
 
-    <ul class="sidebar-menu">
-      <li><a class="sidebar-item active" onclick="switchSection('dashboard', this)"><i class="fa-solid fa-house"></i><span>الرئيسية</span></a></li>
-      <li><a class="sidebar-item" onclick="switchSection('comparisons', this)"><i class="fa-solid fa-scale-balanced"></i><span>المقارنات الزمنية</span></a></li>
-      <li><a class="sidebar-item" onclick="switchSection('forecast', this)"><i class="fa-solid fa-wand-magic-sparkles"></i><span>التوقعات المالية</span></a></li>
-      <li><a class="sidebar-item" onclick="switchSection('opportunity', this)"><i class="fa-solid fa-lightbulb"></i><span>تكلفة الفرصة البديلة</span></a></li>
-      <li><a class="sidebar-item" onclick="switchSection('branches', this)"><i class="fa-solid fa-building"></i><span>مقارنة الفروع</span></a></li>
-      <li><a class="sidebar-item" onclick="switchSection('contracts', this)"><i class="fa-solid fa-file-contract"></i><span>تحليل العقود والتشغيل</span></a></li>
-      <li><a class="sidebar-item" onclick="switchSection('fleet', this)"><i class="fa-solid fa-car-side" style="color: #38bdf8;"></i><span>أسطول الشركة والأسعار</span><span id="badge-fleet-count" style="display:none; margin-right:auto; background:#10b981; color:#fff; font-size:0.68rem; padding:1px 6px; border-radius:10px; font-weight:700;">0</span></a></li>
-      <li><a class="sidebar-item" onclick="switchSection('reports', this)"><i class="fa-solid fa-chart-column"></i><span>التقارير المالية</span></a></li>
-      <li><a class="sidebar-item" onclick="switchSection('revenue', this)"><i class="fa-solid fa-chart-line"></i><span>تحليل الإيرادات</span></a></li>
-      <li><a class="sidebar-item" onclick="switchSection('expense', this)"><i class="fa-solid fa-wallet"></i><span>تحليل المصروفات</span></a></li>
-      <li><a class="sidebar-item" onclick="switchSection('cashflow', this)"><i class="fa-solid fa-arrow-right-arrow-left"></i><span>التدفقات النقدية</span></a></li>
-      <li><a class="sidebar-item" onclick="switchSection('debts', this)"><i class="fa-solid fa-users-gear"></i><span>تحليل المديونيات</span></a></li>
-      <li><a class="sidebar-item" onclick="switchSection('discounts', this)"><i class="fa-solid fa-tags"></i><span>تدقيق الخصومات</span></a></li>
-      <li><a class="sidebar-item" onclick="switchSection('table', this)"><i class="fa-solid fa-table-list"></i><span>سجل العمليات اليومية</span></a></li>
-      <li><a class="sidebar-item" onclick="switchSection('settings', this)"><i class="fa-solid fa-gear"></i><span>الإعدادات</span></a></li>
-      <li><a class="sidebar-item" onclick="switchSection('help', this)"><i class="fa-solid fa-circle-question"></i><span>المساعدة</span></a></li>
-    </ul>
+    <div class="sidebar-nav">
+      <!-- 1. لوحة القيادة والذكاء الاستراتيجي -->
+      <div class="sidebar-group">
+        <div class="sidebar-heading">لوحة القيادة والذكاء</div>
+        <ul class="sidebar-menu">
+          <li><a class="sidebar-item active" onclick="switchSection('dashboard', this)"><i class="fa-solid fa-house" style="color: #38bdf8;"></i><span>الرئيسية</span></a></li>
+          <li><a class="sidebar-item" onclick="switchSection('comparisons', this)"><i class="fa-solid fa-scale-balanced" style="color: #818cf8;"></i><span>المقارنات الزمنية</span></a></li>
+          <li><a class="sidebar-item" onclick="switchSection('forecast', this)"><i class="fa-solid fa-wand-magic-sparkles" style="color: #c084fc;"></i><span>التوقعات المالية</span></a></li>
+          <li><a class="sidebar-item" onclick="switchSection('opportunity', this)"><i class="fa-solid fa-lightbulb" style="color: #fbbf24;"></i><span>تكلفة الفرصة البديلة</span></a></li>
+        </ul>
+      </div>
+
+      <!-- 2. العمليات والأسطول والفروع -->
+      <div class="sidebar-group">
+        <div class="sidebar-heading">العمليات والأسطول</div>
+        <ul class="sidebar-menu">
+          <li><a class="sidebar-item" onclick="switchSection('fleet', this)"><i class="fa-solid fa-car-side" style="color: #34d399;"></i><span>أسطول الشركة والأسعار</span><span id="badge-fleet-count" class="sidebar-badge" style="display:none;">0</span></a></li>
+          <li><a class="sidebar-item" onclick="switchSection('contracts', this)"><i class="fa-solid fa-file-contract" style="color: #60a5fa;"></i><span>تحليل العقود والتشغيل</span></a></li>
+          <li><a class="sidebar-item" onclick="switchSection('branches', this)"><i class="fa-solid fa-building" style="color: #2dd4bf;"></i><span>مقارنة الفروع</span></a></li>
+        </ul>
+      </div>
+
+      <!-- 3. التقارير والتحليل المالي -->
+      <div class="sidebar-group">
+        <div class="sidebar-heading">التقارير والتحليل المالي</div>
+        <ul class="sidebar-menu">
+          <li><a class="sidebar-item" onclick="switchSection('reports', this)"><i class="fa-solid fa-chart-column" style="color: #f472b6;"></i><span>التقارير المالية</span></a></li>
+          <li><a class="sidebar-item" onclick="switchSection('revenue', this)"><i class="fa-solid fa-chart-line" style="color: #10b981;"></i><span>تحليل الإيرادات</span></a></li>
+          <li><a class="sidebar-item" onclick="switchSection('expense', this)"><i class="fa-solid fa-wallet" style="color: #f87171;"></i><span>تحليل المصروفات</span></a></li>
+          <li><a class="sidebar-item" onclick="switchSection('cashflow', this)"><i class="fa-solid fa-arrow-right-arrow-left" style="color: #38bdf8;"></i><span>التدفقات النقدية</span></a></li>
+          <li><a class="sidebar-item" onclick="switchSection('debts', this)"><i class="fa-solid fa-users-gear" style="color: #fb923c;"></i><span>تحليل المديونيات</span></a></li>
+          <li><a class="sidebar-item" onclick="switchSection('discounts', this)"><i class="fa-solid fa-tags" style="color: #a78bfa;"></i><span>تدقيق الخصومات</span></a></li>
+          <li><a class="sidebar-item" onclick="switchSection('table', this)"><i class="fa-solid fa-table-list" style="color: #94a3b8;"></i><span>سجل العمليات اليومية</span></a></li>
+        </ul>
+      </div>
+
+      <!-- 4. النظام والدعم -->
+      <div class="sidebar-group">
+        <div class="sidebar-heading">النظام والدعم</div>
+        <ul class="sidebar-menu">
+          <li><a class="sidebar-item" onclick="switchSection('settings', this)"><i class="fa-solid fa-gear" style="color: #94a3b8;"></i><span>الإعدادات</span></a></li>
+          <li><a class="sidebar-item" onclick="switchSection('help', this)"><i class="fa-solid fa-circle-question" style="color: #38bdf8;"></i><span>المساعدة</span></a></li>
+        </ul>
+      </div>
+    </div>
 
     <div class="sidebar-footer">
-      <a class="sidebar-item" onclick="triggerFileUpload()"><i class="fa-solid fa-cloud-arrow-up"></i><span>رفع شيت جديد</span></a>
+      <a class="sidebar-item" onclick="triggerFileUpload()" style="color: #38bdf8;"><i class="fa-solid fa-cloud-arrow-up"></i><span>رفع شيت جديد</span></a>
       <a class="sidebar-item" style="color: #f87171;"><i class="fa-solid fa-arrow-right-from-bracket"></i><span>تسجيل الخروج</span></a>
-      <div class="version-row"><span>الإصدار</span><b id="app-version-sidebar">v3.2.4</b><span>Nov 2026</span></div>
+      <div class="version-row"><span>الإصدار</span><b id="app-version-sidebar">v5.0.0</b><span>Nov 2026</span></div>
     </div>
   </aside>
 
   <!-- Main Content Wrapper -->
   <main class="main-wrapper">
     <div id="sidebar-backdrop" onclick="toggleSidebar()"></div>
-    <!-- Top Navbar -->
+    <!-- Top Navbar (Modernized English Header) -->
     <header class="top-navbar">
-      <button class="mobile-menu-btn" onclick="toggleSidebar()" aria-label="القائمة"><i class="fa-solid fa-bars"></i></button>
-      <!-- User Profile (Rightmost in Arabic) -->
-      <div class="profile-pill">
-        <div class="profile-avatar">م</div>
+      <button class="mobile-menu-btn" onclick="toggleSidebar()" aria-label="Menu"><i class="fa-solid fa-bars"></i></button>
+      
+      <!-- User Profile (Mahmoud Hassan) -->
+      <div class="profile-pill" data-tooltip="Active User: Mahmoud Hassan">
+        <div class="profile-avatar">MH</div>
         <div class="profile-info">
-          <span class="profile-name">محمود حسن</span>
-          <span class="profile-role">مدير النظام <i class="fa-solid fa-angle-down" style="font-size: 0.65rem;"></i></span>
+          <span class="profile-name">Mahmoud Hassan</span>
+          <span class="profile-role">System Administrator <i class="fa-solid fa-angle-down" style="font-size: 0.65rem;"></i></span>
         </div>
       </div>
 
-      <!-- Action Buttons -->
+      <!-- Quick Action Controls -->
       <div class="nav-actions">
-        <button class="supabase-btn" id="supabase-pill" onclick="openSupabaseModal()" title="إعدادات ربط Supabase">
+        <button class="supabase-btn icon-btn" id="supabase-pill" onclick="openSupabaseModal()" data-tooltip="Supabase Database Status" aria-label="Supabase Status" style="position:relative;">
+          <span class="supabase-pulse-dot"></span>
           <i class="fa-solid fa-database"></i>
-          <span id="supabase-status-text">ربط Supabase</span>
+          <span id="supabase-status-text" class="supabase-status-label" style="display:none;">Supabase</span>
         </button>
-        <div class="icon-btn" title="الإشعارات">
+        <div class="icon-btn" data-tooltip="3 Unread Notifications" title="Notifications">
           <i class="fa-regular fa-bell"></i>
           <span class="icon-badge">3</span>
         </div>
-        <div class="icon-btn" title="المظهر الليلي" onclick="toggleDarkMode()">
+        <div class="icon-btn" data-tooltip="Toggle Theme (Dark / Light)" title="Toggle Theme" onclick="toggleDarkMode()">
           <i class="fa-regular fa-moon"></i>
         </div>
-        <div class="icon-btn" title="تحديث البيانات" onclick="loadDefaultData()">
+        <div class="icon-btn" data-tooltip="Refresh System Data" title="Refresh Data" onclick="loadDefaultData()">
           <i class="fa-solid fa-arrows-rotate"></i>
         </div>
       </div>
@@ -1309,14 +1797,18 @@
       <!-- Center Search -->
       <div class="search-box">
         <i class="fa-solid fa-magnifying-glass"></i>
-        <input type="text" id="search-input" placeholder="بحث في التقارير والبيانات والعمليات..." oninput="handleSearch(this.value)" />
+        <input type="text" id="search-input" placeholder="Search reports, metrics, operations..." oninput="handleSearch(this.value)" />
+        <span class="search-kbd">⌘K</span>
       </div>
 
-      <!-- Left Brand & Logo -->
+      <!-- Brand & Platform Identity (English Modern) -->
       <div class="brand-section">
         <div class="brand-text">
-          <h2>منصة التحليل المالي</h2>
-          <span>رؤية أعمق .. لقرارات أفضل</span>
+          <div style="display: flex; align-items: center; gap: 7px;">
+            <h2>Financial Analytics</h2>
+            <span class="brand-pro-tag">PRO</span>
+          </div>
+          <span>Deeper Insights · Smarter Decisions</span>
         </div>
         <div class="brand-logo-icon">
           <i class="fa-solid fa-chart-line"></i>
@@ -1324,38 +1816,48 @@
       </div>
     </header>
 
-    <!-- Hero Panoramic Banner -->
+    <!-- Hero Panoramic Banner (Compact Modern Icon Dock) -->
     <section class="hero-banner">
       <div class="hero-text">
-        <h1><span id="hero-title">لوحة المؤشرات والقرارات المالية</span><span class="version-badge" id="app-version-hero">v3.2.4</span></h1>
-        <p id="hero-subtitle">تحليل فوري لكافة حركات الصناديق، تحصيلات الفروع، والتدفقات النقدية اليومية</p>
+        <h1><span id="hero-title">Financial Intelligence & Decision Dashboard</span><span class="version-badge" id="app-version-hero">v5.0.2</span></h1>
+        <p id="hero-subtitle">Real-time financial analytics, revenue simulations, and cash flow operations</p>
       </div>
-      <div class="hero-controls">
-        <input type="file" id="file-input" accept=".xlsx,.xls,.xml,.csv" onchange="handleFileSelect(event)" />
-        <button class="btn-glow" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);" onclick="saveToSupabase()" id="btn-save-supabase" title="حفظ الشيت الحالي في قاعدة بيانات Supabase">
+      <div class="hero-controls" role="toolbar" aria-label="Executive Quick Actions">
+        <input type="file" id="file-input" accept=".xlsx,.xls,.xml,.csv" onchange="handleFileSelect(event)" style="display:none;" />
+        
+        <!-- Save to Supabase -->
+        <button class="hero-icon-btn btn-save" onclick="saveToSupabase()" id="btn-save-supabase" data-tooltip="Save to Supabase / حفظ في Supabase" aria-label="Save to Supabase">
           <i class="fa-solid fa-cloud-arrow-up"></i>
-          <span>حفظ في Supabase</span>
         </button>
-        <button class="btn-outline-white" onclick="syncFromSupabase()" id="btn-sync-supabase" title="مزامنة وجلب البيانات التاريخية من Supabase">
+
+        <!-- Sync from Supabase -->
+        <button class="hero-icon-btn btn-sync" onclick="syncFromSupabase()" id="btn-sync-supabase" data-tooltip="Sync from Supabase / جلب من Supabase" aria-label="Sync from Supabase">
           <i class="fa-solid fa-arrows-rotate"></i>
-          <span>جلب من Supabase</span>
         </button>
-        <button class="btn-outline-white" style="background: rgba(16, 185, 129, 0.25); border-color: rgba(16, 185, 129, 0.5); color: #ffffff;" onclick="generateDailyClosingPDF()" title="توليد وطباعة تقرير الإقفال المالي اليومي الرسمي">
+
+        <!-- Daily Closing PDF -->
+        <button class="hero-icon-btn btn-pdf" onclick="generateDailyClosingPDF()" id="btn-pdf-closing" data-tooltip="Export Closing PDF / تقرير الإقفال PDF" aria-label="Closing PDF">
           <i class="fa-solid fa-file-pdf"></i>
-          <span>تقرير الإقفال PDF</span>
         </button>
-        <button class="btn-glow" onclick="triggerFileUpload()">
-          <i class="fa-solid fa-file-excel"></i>
-          <span>رفع الشيت اليومي</span>
+
+        <!-- Upload Daily Sheet -->
+        <button class="hero-icon-btn btn-upload" onclick="triggerFileUpload()" id="btn-upload-daily" data-tooltip="Upload Daily Sheet / رفع الشيت اليومي" aria-label="Upload Daily Sheet">
+          <i class="fa-solid fa-file-excel" id="btn-daily-icon"></i>
+          <span id="btn-daily-badge" class="hero-icon-badge" style="display:none;">✓</span>
+          <span id="btn-daily-label" style="display:none !important;"></span>
         </button>
+
+        <!-- Upload Company Fleet & Rates -->
         <input type="file" id="fleet-file-input" accept=".xlsx,.xls,.csv" style="display:none;" onchange="handleFleetFileSelect(event)" />
-        <button class="btn-glow" style="background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); box-shadow: 0 4px 14px rgba(2, 132, 199, 0.35);" onclick="triggerFleetUpload()" id="btn-upload-fleet" title="رفع ملف أسطول سيارات الشركة والأسعار اليومية">
+        <button class="hero-icon-btn btn-fleet" onclick="triggerFleetUpload()" id="btn-upload-fleet" data-tooltip="Company Fleet & Rates / أسطول السيارات" aria-label="Company Fleet">
           <i class="fa-solid fa-car"></i>
-          <span id="btn-fleet-label">رفع أسطول السيارات والأسعار</span>
+          <span id="btn-fleet-badge" class="hero-icon-badge" style="display:none; background:#0284c7;">0</span>
+          <span id="btn-fleet-label" style="display:none !important;"></span>
         </button>
-        <button class="btn-outline-white" onclick="exportToExcel()">
+
+        <!-- Export Report to Excel -->
+        <button class="hero-icon-btn btn-export" onclick="exportToExcel()" id="btn-export-excel" data-tooltip="Export Report (Excel) / تصدير التقرير" aria-label="Export Report">
           <i class="fa-solid fa-download"></i>
-          <span>تصدير التقرير</span>
         </button>
       </div>
     </section>
@@ -1363,6 +1865,25 @@
     <!-- Main Dynamic Content -->
     <div class="content-body">
       <!-- ================= UNIVERSAL GLOBAL FILTER BAR (يعمل في كافة التبويبات) ================= -->
+      <!-- Prominent Upload Success Banner (علامة وتأكيد الرفع الفوري) -->
+      <div id="daily-sheet-success-banner" style="display:none; margin: 0 0 16px 0; padding: 14px 20px; border-radius: 12px; background: linear-gradient(135deg, rgba(16, 185, 129, 0.14) 0%, rgba(5, 150, 105, 0.06) 100%); border: 1.5px solid #10b981; color: #065f46; align-items: center; justify-content: space-between; box-shadow: 0 4px 15px rgba(16, 185, 129, 0.15); animation: fadeIn 0.4s ease;">
+        <div style="display: flex; align-items: center; gap: 14px;">
+          <div style="width: 42px; height: 42px; border-radius: 50%; background: #10b981; color: #ffffff; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; box-shadow: 0 0 14px rgba(16, 185, 129, 0.45); flex-shrink: 0;">
+            <i class="fa-solid fa-circle-check"></i>
+          </div>
+          <div>
+            <div style="font-weight: 800; font-size: 1rem; color: #047857;" id="banner-sheet-title">تم بنجاح رفع وتأكيد الشيت اليومي! ✓</div>
+            <div style="font-size: 0.85rem; color: #065f46; margin-top: 2px;" id="banner-sheet-details">تم دمج الحركات وإدراج الأيام في الفلتر وتحديث كافة التقارير تلقائياً.</div>
+          </div>
+        </div>
+        <div style="display: flex; align-items: center; gap: 12px;">
+          <span class="badge" id="banner-sheet-badge" style="background: #10b981; color: #fff; padding: 6px 14px; border-radius: 20px; font-weight: 700; font-size: 0.82rem; display: flex; align-items: center; gap: 6px;">
+            <i class="fa-solid fa-check"></i> <span>مسجل في المنصة</span>
+          </span>
+          <button onclick="document.getElementById('daily-sheet-success-banner').style.display='none'" style="background: none; border: none; color: #059669; font-size: 1.2rem; cursor: pointer; padding: 4px;" title="إغلاق الإشعار"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+      </div>
+
       <div class="global-filter-bar" id="universal-filter-bar">
         <div class="filter-controls-group">
           <span style="font-size: 0.82rem; font-weight: 800; color: #0284c7; display: flex; align-items: center; gap: 6px;">
@@ -1402,17 +1923,19 @@
           <!-- Text Search -->
           <input type="text" id="gf-search" class="filter-search-input" placeholder="🔍 عميل، لوحة، عقد، سند..." oninput="applyGlobalFilters()" />
 
-          <!-- Reset Button -->
-          <button class="filter-btn-reset" onclick="resetGlobalFilters()" title="إعادة ضبط الفلاتر">
+          <!-- Reset Button (Icon Only) -->
+          <button class="filter-btn-reset-icon" onclick="resetGlobalFilters()" data-tooltip="إعادة ضبط وإلغاء كافة الفلاتر" aria-label="إلغاء الفلاتر">
             <i class="fa-solid fa-rotate-left"></i>
-            <span>إلغاء الفلاتر</span>
           </button>
         </div>
 
         <div style="display: flex; align-items: center; gap: 10px;">
-          <span id="gf-status-badge" class="filter-count-badge">
+          <span id="gf-status-badge" class="filter-count-badge" title="إجمالي حركات الأرشيف التراكمي المحفوظة">
             <i class="fa-solid fa-database"></i> <span id="gf-count-text">كافة البيانات: 0 حركة</span>
           </span>
+          <button class="archive-trash-icon" onclick="clearCumulativeTransactionsArchive()" data-tooltip="تفريغ ومسح أرشيف الحركات التراكمي" aria-label="تفريغ الأرشيف">
+            <i class="fa-solid fa-trash-can"></i>
+          </button>
         </div>
       </div>
 
@@ -1448,6 +1971,73 @@
           <div class="pulse-item">
             <i class="fa-solid fa-hand-holding-dollar" style="color: #ef4444;"></i>
             <span>كاش مورد للمشرفين: <b id="pulse-handovers-val" style="color: #ef4444;">0 ر.س</b></span>
+          </div>
+        </div>
+
+        <!-- AI Smart Executive Daily Briefing Card -->
+        <div id="ai-executive-briefing-card" class="dashboard-card" style="margin-bottom: 14px; background: linear-gradient(135deg, #091e3a 0%, #0f2d59 50%, #083344 100%); color: #fff; border: 1.5px solid #1e4976; border-radius: 16px; padding: 18px 22px; box-shadow: 0 12px 30px rgba(9, 30, 58, 0.25); position: relative; overflow: hidden;">
+          <div style="position: absolute; top: -60px; left: -60px; width: 180px; height: 180px; background: radial-gradient(circle, rgba(56, 189, 248, 0.18) 0%, transparent 70%); pointer-events: none;"></div>
+          
+          <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; border-bottom: 1px solid rgba(255,255,255,0.12); padding-bottom: 12px;">
+            <div style="display: flex; align-items: center; gap: 12px;">
+              <div style="width: 42px; height: 42px; border-radius: 12px; background: linear-gradient(135deg, #0284c7, #06b6d4); display: flex; align-items: center; justify-content: center; font-size: 1.25rem; box-shadow: 0 4px 12px rgba(2, 132, 199, 0.4);">
+                <i class="fa-solid fa-wand-magic-sparkles" style="color: #fff;"></i>
+              </div>
+              <div>
+                <div style="font-size: 1.08rem; font-weight: 800; display: flex; align-items: center; gap: 8px;">
+                  <span>الموجز التنفيذي الذكي</span>
+                  <span style="font-size: 0.72rem; background: rgba(56, 189, 248, 0.2); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.4); padding: 2px 8px; border-radius: 12px; font-weight: 700;">تحليل آلي فوري ⚡</span>
+                </div>
+                <p style="font-size: 0.76rem; color: #94a3b8; margin: 2px 0 0;" id="ai-briefing-date">قراءة تنفيذية ذكية وموجزة للأداء المالي، تشغيل الأسطول، وتوصيات اتخاذ القرار</p>
+              </div>
+            </div>
+            
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <button type="button" class="btn-outline-white" onclick="copyExecutiveBriefing()" style="padding: 5px 12px; font-size: 0.78rem; border-radius: 8px; border: 1px solid rgba(255,255,255,0.25); background: rgba(255,255,255,0.08); color: #fff; cursor: pointer; display: flex; align-items: center; gap: 6px;" title="نسخ الموجز للمشاركة على واتساب أو إيميل">
+                <i class="fa-regular fa-copy"></i> <span>نسخ الموجز التنفيذي</span>
+              </button>
+              <button type="button" class="btn-outline-white" onclick="toggleExecutiveBriefing()" id="btn-toggle-briefing" style="padding: 5px 10px; font-size: 0.78rem; border-radius: 8px; border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.05); color: #94a3b8; cursor: pointer;" title="طي / فتح">
+                <i class="fa-solid fa-chevron-up" id="icon-toggle-briefing"></i>
+              </button>
+            </div>
+          </div>
+
+          <div id="ai-briefing-content" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px;">
+            <div style="background: rgba(15, 23, 42, 0.45); border: 1px solid rgba(255,255,255,0.09); border-radius: 12px; padding: 12px 14px;">
+              <div style="font-size: 0.8rem; font-weight: 700; color: #38bdf8; display: flex; align-items: center; gap: 6px; margin-bottom: 6px;">
+                <i class="fa-solid fa-coins"></i> <span>السيولة والتحصيل المالي</span>
+              </div>
+              <div id="ai-briefing-financial" style="font-size: 0.82rem; line-height: 1.55; color: #e2e8f0;">
+                جاري استخراج مؤشرات التدفق المالي...
+              </div>
+            </div>
+
+            <div style="background: rgba(15, 23, 42, 0.45); border: 1px solid rgba(255,255,255,0.09); border-radius: 12px; padding: 12px 14px;">
+              <div style="font-size: 0.8rem; font-weight: 700; color: #34d399; display: flex; align-items: center; gap: 6px; margin-bottom: 6px;">
+                <i class="fa-solid fa-car-side"></i> <span>كفاءة الأسطول والتشغيل</span>
+              </div>
+              <div id="ai-briefing-fleet" style="font-size: 0.82rem; line-height: 1.55; color: #e2e8f0;">
+                جاري فحص مؤشرات الأسطول وتكلفة الفرصة البديلة...
+              </div>
+            </div>
+
+            <div style="background: rgba(15, 23, 42, 0.45); border: 1px solid rgba(255,255,255,0.09); border-radius: 12px; padding: 12px 14px;">
+              <div style="font-size: 0.8rem; font-weight: 700; color: #fbbf24; display: flex; align-items: center; gap: 6px; margin-bottom: 6px;">
+                <i class="fa-solid fa-ranking-star"></i> <span>بوصلة الفروع والتحصيل</span>
+              </div>
+              <div id="ai-briefing-branches" style="font-size: 0.82rem; line-height: 1.55; color: #e2e8f0;">
+                جاري حصر أداء الفروع وحصتها من الإيراد...
+              </div>
+            </div>
+
+            <div style="background: rgba(15, 23, 42, 0.45); border: 1px solid rgba(255,255,255,0.09); border-radius: 12px; padding: 12px 14px;">
+              <div style="font-size: 0.8rem; font-weight: 700; color: #c084fc; display: flex; align-items: center; gap: 6px; margin-bottom: 6px;">
+                <i class="fa-solid fa-lightbulb"></i> <span>توصية القرار التنفيذي</span>
+              </div>
+              <div id="ai-briefing-recommendation" style="font-size: 0.82rem; line-height: 1.55; color: #e2e8f0;">
+                جاري صياغة التوصية التشغيلية الذكية...
+              </div>
+            </div>
           </div>
         </div>
 
@@ -2758,6 +3348,43 @@
           <div id="flt-status-summary-chips" style="display: flex; gap: 6px; flex-wrap: wrap;"></div>
         </div>
 
+        <!-- ===== تقرير حركة التشغيل (يعتمد على الإكسل اليومي — شامل فرع 0 والإدارة الرئيسية) ===== -->
+        <div class="fmr-wrap">
+          <div class="fmr-head">
+            <div class="fmr-title">
+              <div class="fmr-icon move"><i class="fa-solid fa-chart-column"></i></div>
+              <div>
+                <div class="fmr-h-title">تقرير حركة التشغيل 📊</div>
+                <div class="fmr-h-desc">يعتمد على الإكسل اليومي المرفوع — متاحة للإيجار / مؤجرة • شامل فرع 0 والإدارة الرئيسية</div>
+              </div>
+            </div>
+            <span class="fmr-tag" style="--fmr-c:#7c3aed; --fmr-bg:#ede9fe;">من الإكسل اليومي</span>
+          </div>
+          <div class="fmr-grid-4">
+            <div class="fmr-card" style="--fmr-c:#10b981; --fmr-c2:#06b6d4; --fmr-bg:#dcfce7;">
+              <div class="fmr-card-top"><div class="fmr-lab">متاحة للإيجار فوراً</div><div class="fmr-ico"><i class="fa-solid fa-square-parking"></i></div></div>
+              <div class="fmr-val" id="fmr-available">0</div>
+              <div class="fmr-link">عرض السيارات ←</div>
+            </div>
+            <div class="fmr-card" style="--fmr-c:#0284c7; --fmr-c2:#7c3aed; --fmr-bg:#dbeafe;">
+              <div class="fmr-card-top"><div class="fmr-lab">نسبة التشغيل الإجمالية</div><div class="fmr-ico"><i class="fa-solid fa-chart-pie"></i></div></div>
+              <div class="fmr-val" id="fmr-util">0%</div>
+              <div class="fmr-sub" id="fmr-util-sub">0 من 0 سيارة مؤجرة</div>
+              <div class="fmr-bar"><div class="fmr-fill" id="fmr-util-bar" style="width:0%"></div></div>
+            </div>
+            <div class="fmr-card" style="--fmr-c:#f59e0b; --fmr-c2:#f97316; --fmr-bg:#fef3c7;">
+              <div class="fmr-card-top"><div class="fmr-lab">أكثر فرع تشغيلاً</div><div class="fmr-ico"><i class="fa-solid fa-trophy"></i></div></div>
+              <div class="fmr-val" id="fmr-best">—</div>
+              <div class="fmr-sub" id="fmr-best-pct">0% تشغيل</div>
+            </div>
+            <div class="fmr-card" style="--fmr-c:#ef4444; --fmr-c2:#ec4899; --fmr-bg:#fee2e2;">
+              <div class="fmr-card-top"><div class="fmr-lab">أقل فرع تشغيلاً</div><div class="fmr-ico"><i class="fa-solid fa-arrow-trend-down"></i></div></div>
+              <div class="fmr-val" id="fmr-worst">—</div>
+              <div class="fmr-sub" id="fmr-worst-pct">0% تشغيل</div>
+            </div>
+          </div>
+        </div>
+
         <!-- 4 KPI Cards -->
         <div class="compare-card-grid">
           <!-- Total Fleet -->
@@ -2820,11 +3447,11 @@
         <div class="dashboard-card">
           <div class="card-title-row" style="flex-wrap: wrap; gap: 10px;">
             <div>
-              <h3><i class="fa-solid fa-table-list"></i> <span>كشف أداء أسطول الشركة وتفاصيل الإيجار اليومي لكل سيارة</span></h3>
-              <p style="font-size: 0.76rem; color: #64748b; margin: 2px 0 0;">فحص ومطابقة كل لوحة مع الحركات المسجلة وملاحظات الفاقد التشغيلي</p>
+              <h3><i class="fa-solid fa-table-list"></i> <span>كشف الأسطول — مع حالة الفحص لكل سيارة</span></h3>
+              <p style="font-size: 0.76rem; color: #64748b; margin: 2px 0 0;">نفس اللوحة اللي تظهر هنا تظهر في كشف الفحص لو فحصها منتهي/غير مسجل — البحث باللوحة الموحّدة (بمسافات أو بدونها)</p>
             </div>
             <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-              <input type="text" id="flt-table-search" placeholder="بحث برقم اللوحة، الموديل، أو الفرع..." class="filter-search-input" style="min-width: 220px;" oninput="applyFleetTableFilters()" />
+              <input type="text" id="flt-table-search" placeholder="بحث برقم اللوحة، الموديل، أو الفرع..." class="filter-search-input" style="min-width: 220px;" oninput="debouncedFleetSearch()" />
               <select id="flt-status-filter" class="filter-select" onchange="applyFleetTableFilters()">
                 <option value="all">كل الحالات المقبولة</option>
                 <option value="rented">🟢 المؤجرة فقط (نشطة اليوم)</option>
@@ -2837,10 +3464,25 @@
                 <option value="sheet_service">🛠️ خدمة (حسب الشيت)</option>
                 <option value="sheet_missing">🔍 مفقودة من 2017 (حسب الشيت)</option>
               </select>
+              <select id="flt-inspect-filter" class="filter-select" onchange="applyFleetTableFilters()">
+                <option value="all">🔍 كل حالات الفحص</option>
+                <option value="needs">⚠️ تحتاج فحص (منتهي/غير مسجل/قريب)</option>
+                <option value="expired">🔴 فحص منتهي فقط</option>
+                <option value="missing">⚪ فحص غير مسجل فقط</option>
+                <option value="valid">🟢 فحص ساري فقط</option>
+              </select>
               <select id="flt-branch-filter" class="filter-select" onchange="applyFleetTableFilters()">
                 <option value="all">كل الفروع</option>
               </select>
             </div>
+          </div>
+
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
+            <button class="period-pill active" id="tab-fleet-all" onclick="setFleetTab('all')">🚗 كل الأسطول</button>
+            <button class="period-pill" id="tab-fleet-inspect" onclick="setFleetTab('inspect')">🔍 كشف الفحص (تحتاج فحص)</button>
+            <button class="period-pill" id="tab-fleet-rukha" onclick="setFleetTab('rukha')">📄 تحتاج رخصة</button>
+            <button class="period-pill" id="tab-fleet-taamin" onclick="setFleetTab('taamin')">🛡️ تحتاج تأمين</button>
+            <button class="period-pill" id="tab-fleet-tash" onclick="setFleetTab('tash')">🪪 تحتاج بطاقة تشغيل</button>
           </div>
 
           <div style="overflow-x: auto; max-height: 480px; margin-top: 10px;">
@@ -2853,6 +3495,11 @@
                   <th style="padding: 10px;">الفئة</th>
                   <th style="padding: 10px;">الفرع</th>
                   <th style="padding: 10px;">حالة الأسطول بالشيت</th>
+                  <th style="padding: 10px;">انتهاء الفحص</th>
+                  <th style="padding: 10px;">حالة الفحص</th>
+                  <th style="padding: 10px;">انتهاء الرخصة</th>
+                  <th style="padding: 10px;">انتهاء التأمين</th>
+                  <th style="padding: 10px;">انتهاء بطاقة التشغيل</th>
                   <th style="padding: 10px;">الإيجار اليومي المستهدف (ر.س)</th>
                   <th style="padding: 10px;">الحالة التشغيلية اليوم</th>
                   <th style="padding: 10px;">المحصل الفعلي اليوم (ر.س)</th>
@@ -2865,6 +3512,57 @@
                 <!-- Populated dynamically -->
               </tbody>
             </table>
+          </div>
+          <!-- شريط الترقيم والتنقل السريع لأسطول الشركة -->
+          <div id="fleet-pagination" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding: 12px 18px; background: #f8fafc; border: 1px solid #e2e8f0; border-top: none; border-radius: 0 0 12px 12px; font-size: 0.82rem; margin-bottom: 14px;">
+            <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+              <span id="fleet-page-info" style="color: #334155; font-weight: 700;">عرض 1 - 50 من 0 سيارة</span>
+              <div style="display: flex; align-items: center; gap: 6px;">
+                <label for="fleet-page-size" style="color: #64748b; font-weight: 600;">سيارات لكل صفحة:</label>
+                <select id="fleet-page-size" class="filter-select" style="padding: 4px 10px; font-size: 0.8rem; background: #fff; border: 1px solid #cbd5e1; border-radius: 6px; cursor: pointer;" onchange="changeFleetPageSize(this.value)">
+                  <option value="50" selected>50 سيارة (سريع جداً ⚡)</option>
+                  <option value="100">100 سيارة</option>
+                  <option value="250">250 سيارة</option>
+                  <option value="500">500 سيارة</option>
+                  <option value="all">عرض الكل دفعة واحدة</option>
+                </select>
+              </div>
+            </div>
+            <div style="display: flex; align-items: center; gap: 6px;" id="fleet-page-buttons">
+              <button type="button" class="btn-outline-white" style="padding: 5px 11px; font-size: 0.78rem; border-radius: 6px; border: 1px solid #cbd5e1; background: #fff; color: #1e293b; cursor: pointer;" onclick="goFleetPage(1)" title="الصفحة الأولى"><i class="fa-solid fa-angles-right"></i> الأولى</button>
+              <button type="button" class="btn-outline-white" style="padding: 5px 12px; font-size: 0.78rem; border-radius: 6px; border: 1px solid #cbd5e1; background: #fff; color: #1e293b; cursor: pointer;" onclick="prevFleetPage()" title="السابق"><i class="fa-solid fa-chevron-right"></i> السابق</button>
+              <span id="fleet-page-current" style="font-weight: 800; color: #0284c7; padding: 4px 12px; background: #e0f2fe; border-radius: 6px; min-width: 65px; text-align: center;">1 / 1</span>
+              <button type="button" class="btn-outline-white" style="padding: 5px 12px; font-size: 0.78rem; border-radius: 6px; border: 1px solid #cbd5e1; background: #fff; color: #1e293b; cursor: pointer;" onclick="nextFleetPage()" title="التالي">التالي <i class="fa-solid fa-chevron-left"></i></button>
+              <button type="button" class="btn-outline-white" style="padding: 5px 11px; font-size: 0.78rem; border-radius: 6px; border: 1px solid #cbd5e1; background: #fff; color: #1e293b; cursor: pointer;" onclick="goFleetPage('last')" title="الصفحة الأخيرة">الأخيرة <i class="fa-solid fa-angles-left"></i></button>
+            </div>
+          </div>
+        </div>
+
+        <!-- كشف الفحص المستقل: نفس السيارات اللي تحتاج فحص، بحث منفصل باللوحة -->
+        <div class="dashboard-card" id="inspect-list-card">
+          <div class="card-title-row" style="flex-wrap: wrap; gap: 10px;">
+            <div>
+              <h3><i class="fa-solid fa-magnifying-glass"></i> <span>كشف الفحص — سيارات تحتاج تجديد فحص</span></h3>
+              <p style="font-size: 0.76rem; color: #64748b; margin: 2px 0 0;">منتهي + غير مسجل + قريب (≤30 يوم) — نفس قائمة كروت «تجديد فحص» والبحث هنا باللوحة الموحّدة</p>
+            </div>
+            <input type="text" id="flt-inspect-search" placeholder="بحث في كشف الفحص برقم اللوحة..." class="filter-search-input" style="min-width: 220px;" oninput="debouncedInspectSearch()" />
+          </div>
+          <div style="overflow-x: auto; max-height: 320px; margin-top: 10px;">
+            <table style="font-size: 0.82rem; width: 100%; border-collapse: collapse;" class="custom-table">
+              <thead><tr style="background:#f8fafc;border-bottom:2px solid #e2e8f0;text-align:right;">
+                <th style="padding:10px;">#</th><th style="padding:10px;">رقم اللوحة</th><th style="padding:10px;">الموديل</th><th style="padding:10px;">الفرع</th><th style="padding:10px;">حالة التشغيل</th><th style="padding:10px;">انتهاء الفحص</th><th style="padding:10px;">حالة الفحص</th><th style="padding:10px;">أيام متبقية</th>
+              </tr></thead>
+              <tbody id="inspect-table-tbody"></tbody>
+            </table>
+          </div>
+          <!-- شريط الترقيم والتنقل لكشف الفحص -->
+          <div id="inspect-pagination" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; padding: 10px 16px; background: #f8fafc; border: 1px solid #e2e8f0; border-top: none; border-radius: 0 0 12px 12px; font-size: 0.8rem;">
+            <span id="inspect-page-info" style="color: #334155; font-weight: 700;">عرض 1 - 50 من 0 سيارة تحتاج فحص</span>
+            <div style="display: flex; align-items: center; gap: 6px;">
+              <button type="button" class="btn-outline-white" style="padding: 4px 10px; font-size: 0.75rem; border-radius: 6px; border: 1px solid #cbd5e1; background: #fff; color: #1e293b; cursor: pointer;" onclick="prevInspectPage()"><i class="fa-solid fa-chevron-right"></i> السابق</button>
+              <span id="inspect-page-current" style="font-weight: 800; color: #7c3aed; padding: 3px 10px; background: #ede9fe; border-radius: 6px; min-width: 55px; text-align: center;">1 / 1</span>
+              <button type="button" class="btn-outline-white" style="padding: 4px 10px; font-size: 0.75rem; border-radius: 6px; border: 1px solid #cbd5e1; background: #fff; color: #1e293b; cursor: pointer;" onclick="nextInspectPage()">التالي <i class="fa-solid fa-chevron-left"></i></button>
+            </div>
           </div>
         </div>
       </div> <!-- End #section-fleet -->
@@ -3101,7 +3799,7 @@
             <span style="font-weight:800;font-size:0.82rem;">التسجيل التلقائي للشيت اليومي في Supabase عند الرفع</span>
             <span style="font-size:0.72rem;color:#64748b;">(يحفظ فورًا لو Supabase مربوط، بدون ضغط يدوي)</span>
           </label>
-          <div class="settings-help-empty" style="margin-top:14px;">الإصدار الحالي: <b id="app-version-settings">v3.2.4</b> • تحديثات التوقعات والمقارنات 2026 • لا توجد إعدادات مخزنة بعد</div>
+          <div class="settings-help-empty" style="margin-top:14px;">الإصدار الحالي: <b id="app-version-settings">v5.0.0</b> • تحديثات التوقعات والمقارنات 2026 • لا توجد إعدادات مخزنة بعد</div>
         </div>
       </div>
 
@@ -3156,10 +3854,11 @@
 </div>
 
 <script>
-  const APP_VERSION = 'v3.2.4';
+  const APP_VERSION = 'v5.0.1';
   // State
   let globalData = [];
   let currentFilteredData = [];
+  let masterOriginalData = [];
   let perfChartInstance = null;
   let donutChartInstance = null;
   let trendChartInstance = null;
@@ -3183,6 +3882,7 @@
     initDefaultCharts();
     loadDefaultData();
     initCompanyFleet();
+    restoreDailyUploadIndicator();
     try { const t = document.getElementById('auto-save-toggle'); if (t) t.checked = isAutoSaveEnabled(); } catch (e) {}
     try {
       const h = location.hash.replace('#/', '').replace('#', '');
@@ -3251,21 +3951,21 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } else if (section === 'dashboard') {
       document.getElementById('section-dashboard').style.display = 'block';
-      setHero('ملخص الأداء المالي والقرارات التنفيذية', 'نظرة شاملة وموجزة لكافة المؤشرات والرسوم البيانية التشغيلية');
+      setHero('Financial Intelligence & Executive Decisions', 'Executive overview of operations, cash flows, and performance KPIs');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } else if (section === 'comparisons') {
       document.getElementById('section-comparisons').style.display = 'flex';
-      setHero('المقارنات الزمنية وأداء الفترات', 'مقارنة أداء اليوم بالأمس (DoD)، والأسبوع السابق (WoW)، ومزيج السداد');
+      setHero('المقارنات الزمنية وأداء الفترات (Time-Series Comparisons)', 'مقارنة أداء اليوم بالأمس (DoD)، والأسبوع السابق (WoW)، ومزيج السداد');
       renderComparisonsView();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } else if (section === 'forecast') {
       document.getElementById('section-forecast').style.display = 'flex';
-      setHero('التوقعات المالية والذكاء التنبؤي', 'توقع إيرادات الشهر، واستمرار تمديدات العقود، ومحاكي السيناريوهات الذكي');
+      setHero('التوقعات المالية والذكاء التنبؤي (Predictive Analytics)', 'توقع إيرادات الشهر، واستمرار تمديدات العقود، ومحاكي السيناريوهات الذكي');
       renderForecastView();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } else if (section === 'opportunity') {
       document.getElementById('section-opportunity').style.display = 'flex';
-      setHero('تقرير تكلفة الفرصة البديلة والإيراد المهدور', 'محاكاة الإيرادات الممكن تحقيقها في حال تأجير السيارات المتوقفة ورفع نسبة إشغال الأسطول');
+      setHero('Opportunity Cost & Idle Revenue Analytics', 'Simulating potential revenue by activating idle vehicles and maximizing fleet utilization');
       renderOpportunityView();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } else if (section === 'branches') {
@@ -5060,13 +5760,30 @@
     });
   }
 
-  // Load Real Car Rental Dataset (XML / XLSX)
+  // Load Real Car Rental Dataset (XML / XLSX) or Stored Persistent Archive
   async function loadDefaultData() {
     try {
+      const stored = await retrieveCumulativeTransactions();
+      if (stored && Array.isArray(stored) && stored.length > 0) {
+        window.isUsingSampleTransactions = false;
+        masterOriginalData = stored;
+        globalData = stored;
+        populateGlobalFilterOptions(false);
+        applyGlobalFilters();
+        updateArchiveBadge();
+        console.info('Loaded cumulative archive from persistent storage: ' + stored.length + ' records');
+        return;
+      }
+    } catch (e) {
+      console.warn('Could not load stored archive:', e);
+    }
+
+    try {
+      window.isUsingSampleTransactions = true;
       const res = await fetch('sample_car_rental.xml');
       if (res.ok) {
         const text = await res.text();
-        parseSpreadsheetMLText(text);
+        parseSpreadsheetMLText(text, false);
       }
     } catch (e) {
       console.log('Using default state:', e);
@@ -5074,7 +5791,7 @@
   }
 
   // Handle Uploaded File
-  // Drag & Drop + file handling (v3.2.4)
+  // Drag & Drop + file handling (v5.0.0)
   let _dragCount = 0;
   window.addEventListener('dragenter', (e) => { e.preventDefault(); _dragCount++; document.getElementById('drop-overlay').classList.add('show'); });
   window.addEventListener('dragover', (e) => e.preventDefault());
@@ -5187,7 +5904,23 @@
 
   function handleFileSelect(e) {
     const file = e.target.files[0];
-    if (file) processFile(file);
+    if (file) {
+      const btn = document.getElementById('btn-upload-daily');
+      const label = document.getElementById('btn-daily-label');
+      const icon = document.getElementById('btn-daily-icon');
+      if (btn) {
+        btn.style.background = 'linear-gradient(135deg, #0284c7 0%, #0369a1 100%)';
+        if (icon) icon.className = 'fa-solid fa-spinner fa-spin';
+        const tipText = `جارٍ فحص ورفع ${file.name.slice(0, 16)}...`;
+        if (label) {
+          label.innerText = tipText;
+          label.style.display = 'none';
+        }
+        btn.setAttribute('data-tooltip', tipText);
+        btn.title = tipText;
+      }
+      processFile(file);
+    }
     e.target.value = ''; // Always reset so re-uploading triggers onchange
   }
 
@@ -5197,7 +5930,7 @@
       return; 
     }
     const reader = new FileReader();
-    reader.onload = function(evt) {
+    reader.onload = async function(evt) {
       try {
         const buffer = evt.target.result;
 
@@ -5208,7 +5941,7 @@
 
         if (sampleText.includes('<Workbook') || file.name.endsWith('.xml')) {
           const fullText = new TextDecoder('utf-8').decode(buffer);
-          parseSpreadsheetMLText(fullText);
+          await parseSpreadsheetMLText(fullText, true, file.name);
           return;
         }
 
@@ -5227,8 +5960,7 @@
           return;
         }
 
-        processRawJsonData(json, true);
-        showToast(`تم بنجاح رفع شيت ${file.name} (${json.length.toLocaleString('en-US')} حركة مسجلة) وتحديث كافة التقارير.`, 'success', 7000);
+        await mergeAndStoreDailyTransactions(json, file.name);
       } catch (err) {
         console.error('Error processing uploaded file:', err);
         showToast('خطأ أثناء قراءة ملف الحركات: ' + err.message, 'error');
@@ -5238,7 +5970,7 @@
   }
 
   // SpreadsheetML XML Parser
-  function parseSpreadsheetMLText(xmlStr) {
+  async function parseSpreadsheetMLText(xmlStr, isFileUpload = false, fileName = '') {
     try {
       const parser = new DOMParser();
       const xmlDoc = parser.parseFromString(xmlStr, "text/xml");
@@ -5274,7 +6006,11 @@
         records.push(rowObj);
       }
 
-      processRawJsonData(records);
+      if (isFileUpload) {
+        await mergeAndStoreDailyTransactions(records, fileName || 'ملف XML');
+      } else {
+        processRawJsonData(records, true);
+      }
     } catch (err) {
       console.error("XML parse error", err);
     }
@@ -5285,6 +6021,142 @@
   let dashBranchGrowthChartInstance = null;
   let dashIntradayCurveChartInstance = null;
 
+  
+  // ===================== AI EXECUTIVE DAILY BRIEFING ENGINE =====================
+  function updateAIExecutiveBriefing(data, branchInflow, totalInflow, totalOutflow, totalDiscounts, totalHandovers) {
+    const elCard = document.getElementById('ai-executive-briefing-card');
+    if (!elCard) return;
+
+    data = data || [];
+    branchInflow = branchInflow || {};
+    totalInflow = totalInflow || 0;
+    totalOutflow = totalOutflow || 0;
+    totalHandovers = totalHandovers || 0;
+
+    const fleet = window.companyFleet || [];
+    const fmt = n => (Math.round(n) || 0).toLocaleString('en-US');
+
+    // Date header
+    const selDay = (document.getElementById('filter-day') || {}).value || '';
+    const selMonth = (document.getElementById('filter-month') || {}).value || '';
+    const elDate = document.getElementById('ai-briefing-date');
+    if (elDate) {
+      if (selDay) elDate.innerText = 'تحليل تنفيذي شامل لأداء يوم (' + selDay + ') مقارنة بكفاءة الأسطول';
+      else if (selMonth) elDate.innerText = 'تحليل تنفيذي تراكمي لأداء شهر (' + selMonth + ')';
+      else elDate.innerText = 'تحليل تنفيذي شامل لكافة البيانات والعمليات المحفوظة بالمنصة';
+    }
+
+    // 1. Financial Narrative
+    const netCash = totalInflow - totalOutflow - totalHandovers;
+    const txCount = data.length;
+    let electronicInflow = 0;
+    data.forEach(r => {
+      const inVal = parseFloat(String(r['قبض'] || 0).replace(/[^\d.-]/g, '')) || 0;
+      if (inVal <= 0) return;
+      const type = String(r['نوع الحركة'] || r['طريقة الدفع'] || '').trim();
+      if (/شبك|مدى|فيزا|ماستر|نقاط|بطاق|سداد|mada|visa/i.test(type)) {
+        electronicInflow += inVal;
+      }
+    });
+    const digitalPct = totalInflow > 0 ? Math.min(100, Math.round((electronicInflow / totalInflow) * 100)) : 0;
+    const elFin = document.getElementById('ai-briefing-financial');
+    if (elFin) {
+      elFin.innerHTML = 'بلغ إجمالي التحصيل <b>' + fmt(totalInflow) + ' ر.س</b> عبر <b>' + txCount.toLocaleString('en-US') + ' حركة</b>، بصافي تدفق نقدي <b>' + fmt(netCash) + ' ر.س</b> (بعد مصروفات ' + fmt(totalOutflow) + ' وتوريدات ' + fmt(totalHandovers) + '). نسبة التحصيل الرقمي (مدى/شبكة) سجلت <b>' + digitalPct + '%</b> مما يضمن تدفقاً بنكياً منضبطاً.';
+    }
+
+    // 2. Fleet & Utilization Narrative (Strictly based on مؤجرة)
+    const elFlt = document.getElementById('ai-briefing-fleet');
+    let utilRate = 0;
+    let rentedCars = 0;
+    let idleCars = 0;
+    let lostDaily = 0;
+    if (elFlt) {
+      if (fleet && fleet.length > 0) {
+        const fleetSize = fleet.length;
+        fleet.forEach(c => {
+          const st = c.fleetStatus || '';
+          let r = parseFloat(c.dailyRate) || 80;
+          if (r > 500) r = Math.round(r / 30);
+          if (st === 'مؤجرة') {
+            rentedCars++;
+          } else {
+            idleCars++;
+            lostDaily += r;
+          }
+        });
+        utilRate = fleetSize > 0 ? ((rentedCars / fleetSize) * 100).toFixed(1) : 0;
+        elFlt.innerHTML = 'أسطول الشركة يضم <b>' + fleetSize.toLocaleString('en-US') + ' سيارة</b>، يعمل منها <b>' + rentedCars.toLocaleString('en-US') + ' سيارة مؤجرة</b> بنسبة تشغيل <b>' + utilRate + '%</b>. بينما توجد <b>' + idleCars.toLocaleString('en-US') + ' سيارة متوقفة</b> تمثل فاقد إيراد مهدور قدره <b>' + fmt(lostDaily) + ' ر.س/يومياً</b>.';
+      } else {
+        elFlt.innerHTML = 'لم يتم تفعيل شيت الأسطول بعد. عند رفع ملف الأسطول سيتم حساب نسبة التشغيل المعتمدة على سيارات «مؤجرة» فقط وفاقد الفرصة البديلة آلياً.';
+      }
+    }
+
+    // 3. Branches Narrative
+    const branchEntries = Object.entries(branchInflow).filter(e => e[1] > 0).sort((a,b) => b[1] - a[1]);
+    const elBr = document.getElementById('ai-briefing-branches');
+    if (elBr) {
+      if (branchEntries.length > 0) {
+        const topB = branchEntries[0];
+        const topPct = totalInflow > 0 ? Math.round((topB[1] / totalInflow) * 100) : 0;
+        const lowB = branchEntries[branchEntries.length - 1];
+        elBr.innerHTML = 'نشط اليوم <b>' + branchEntries.length + ' فروع</b>. تصدر المركز الأول <b>فرع (' + topB[0] + ')</b> بإيراد <b>' + fmt(topB[1]) + ' ر.س</b> مساهماً بنسبة <b>' + topPct + '%</b> من دخل الشركة، بينما سجل <b>فرع (' + lowB[0] + ')</b> أقل تحصيل بقيمة <b>' + fmt(lowB[1]) + ' ر.س</b>.';
+      } else {
+        elBr.innerHTML = 'لا توجد حركات فروع مسجلة للتاريخ المحدد.';
+      }
+    }
+
+    // 4. Actionable AI Recommendation Narrative
+    const elRec = document.getElementById('ai-briefing-recommendation');
+    if (elRec) {
+      if (fleet && fleet.length > 0 && parseFloat(utilRate) < 70) {
+        elRec.innerHTML = '⚠️ <b>تنبيه تشغيلي:</b> نسبة تشغيل الأسطول (' + utilRate + '%) أقل من المستهدف (85%). يُنصح بتكثيف عروض التأجير على السيارات الراكدة للحد من الفاقد اليومي البالغ <b>' + fmt(lostDaily) + ' ر.س</b>.';
+      } else if (branchEntries.length >= 2 && (branchEntries[0][1] / (totalInflow || 1)) > 0.40) {
+        elRec.innerHTML = '💡 <b>توصية إعادة توازن:</b> فرع (' + branchEntries[0][0] + ') يستحوذ على الحصة الأكبر من الطلب؛ يُقترح دعمه بسيارات إضافية من الفروع الأقل إشغالاً لتعظيم العائد اليومي.';
+      } else if (totalOutflow > 0 && (totalOutflow / (totalInflow || 1)) > 0.20) {
+        elRec.innerHTML = '⚠️ <b>رقابة الصرف:</b> بلغت نسبة المصروفات (' + Math.round(totalOutflow/(totalInflow||1)*100) + '%) من الإيراد؛ يُوصى بتدقيق أوجه الصرف في الفروع لتعظيم صافي النقد.';
+      } else {
+        elRec.innerHTML = '✅ <b>أداء متزن:</b> مؤشرات التحصيل ومسار التدفق النقدي يسيران بصورة جيدة. استمر في متابعة إرجاع وتجديد العقود لضمان استقرار الإيراد.';
+      }
+    }
+  }
+
+  function copyExecutiveBriefing() {
+    const dateStr = (document.getElementById('ai-briefing-date') || {}).innerText || 'اليوم';
+    const fin = (document.getElementById('ai-briefing-financial') || {}).innerText || '';
+    const flt = (document.getElementById('ai-briefing-fleet') || {}).innerText || '';
+    const br = (document.getElementById('ai-briefing-branches') || {}).innerText || '';
+    const rec = (document.getElementById('ai-briefing-recommendation') || {}).innerText || '';
+
+    const text = '📊 *الموجز التنفيذي الذكي - تقرير الأداء اليومي*\n' +
+      '📅 ' + dateStr + '\n\n' +
+      '💵 *السيولة والتحصيل المالي:*\n' + fin + '\n\n' +
+      '🚗 *كفاءة الأسطول والتشغيل:*\n' + flt + '\n\n' +
+      '📍 *بوصلة الفروع والتحصيل:*\n' + br + '\n\n' +
+      '💡 *توصية القرار التنفيذي:*\n' + rec + '\n\n' +
+      '---\nتم إنشاؤه آلياً عبر منصة التحليلات المالية لشركة تأجير السيارات';
+
+    if (navigator && navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => {
+        showToast('تم نسخ الموجز التنفيذي بنجاح لمشاركته مع الإدارة العليا ✓', 'success');
+      }).catch(() => {
+        showToast('تم نسخ التقرير.', 'info');
+      });
+    } else {
+      showToast('المتصفح لا يدعم النسخ التلقائي المباشر.', 'info');
+    }
+  }
+
+  function toggleExecutiveBriefing() {
+    const content = document.getElementById('ai-briefing-content');
+    const icon = document.getElementById('icon-toggle-briefing');
+    if (!content) return;
+    const isHidden = content.style.display === 'none';
+    content.style.display = isHidden ? 'grid' : 'none';
+    if (icon) {
+      icon.className = isHidden ? 'fa-solid fa-chevron-up' : 'fa-solid fa-chevron-down';
+    }
+  }
+  
   function renderHomeDashboardPowerAnalytics(data, branchInflow, totalInflow, totalOutflow, totalDiscounts, totalHandovers) {
     if (!data || data.length === 0) return;
 
@@ -5497,74 +6369,111 @@
   }
 
   function runOpportunityCalculation() {
-    if (!globalData || globalData.length === 0) return;
+    const fleet = window.companyFleet || [];
+    let fleetSize = (fleet && fleet.length > 0) ? fleet.length : (parseInt(document.getElementById('slider-opp-fleet').value) || 450);
 
-    let fleetSize = parseInt(document.getElementById('slider-opp-fleet').value) || 450;
-    let adr = parseFloat(document.getElementById('slider-opp-adr').value) || 165;
+    // 1. حساب متوسط سعر الإيجار اليومي الواقعي (ADR)
+    let adr = 120;
+    if (fleet.length > 0) {
+      fleetSize = fleet.length;
+      const totalDaily = fleet.reduce((sum, c) => {
+        let r = parseFloat(c.dailyRate) || 120;
+        if (r > 500) r = Math.round(r / 30);
+        return sum + r;
+      }, 0);
+      adr = Math.round(totalDaily / (fleetSize || 1)) || 120;
 
-    // Use uploaded company fleet if available
-    if (window.companyFleet && window.companyFleet.length > 0) {
-      fleetSize = window.companyFleet.length;
-      const totalDailyFleet = window.companyFleet.reduce((sum, c) => sum + (parseFloat(c.dailyRate) || 150), 0);
-      adr = Math.round(totalDailyFleet / (fleetSize || 1));
       const slFleet = document.getElementById('slider-opp-fleet');
-      if (slFleet) { slFleet.max = Math.max(fleetSize + 50, parseInt(slFleet.max) || 500); slFleet.value = fleetSize; }
+      if (slFleet) {
+        slFleet.max = Math.max(fleetSize + 50, parseInt(slFleet.max) || 500);
+        slFleet.value = fleetSize;
+      }
       const slAdr = document.getElementById('slider-opp-adr');
       if (slAdr) { slAdr.value = adr; }
+    } else {
+      adr = parseFloat(document.getElementById('slider-opp-adr').value) || 120;
+      if (adr > 500) adr = Math.round(adr / 30);
     }
+
     const targetUtil = parseFloat(document.getElementById('slider-opp-target-util').value) || 85;
 
-    document.getElementById('lbl-opp-fleet').innerText = `${fleetSize} سيارة`;
-    document.getElementById('lbl-opp-adr').innerText = `${adr} ر.س`;
+    document.getElementById('lbl-opp-fleet').innerText = `${fleetSize.toLocaleString('en-US')} سيارة`;
+    document.getElementById('lbl-opp-adr').innerText = `${adr.toLocaleString('en-US')} ر.س`;
     document.getElementById('lbl-opp-target-util').innerText = `${targetUtil}%`;
 
-    // Calculate actual active rented plates
-    const activePlates = new Set();
-    const branchPlates = {};
-    const branchInflows = {};
-    let totalInflow = 0;
+    // 2. القاعدة الأساسية الصارمة: نسبة التشغيل تعتمد على حالة السيارة «مؤجرة» فقط!
+    // أي حالة أخرى (متاحة للإيجار، تحت الصيانة، حجز، خدمة، نقل...) تعتبر إهداراً وتوقفاً!
+    let rentedCars = 0;
+    let idleCars = 0;
+    let idleDailyLoss = 0;
+    const branchFleetMap = {}; // branch -> { total, rented, idle, dailyLoss, inflow }
 
-    globalData.forEach(r => {
-      const inVal = parseFloat(String(r['قبض'] || 0).replace(/[^\d.-]/g, '')) || 0;
-      totalInflow += inVal;
-      const b = String(r['اسم الفرع'] || r['الفرع'] || 'عام').trim();
-      branchInflows[b] = (branchInflows[b] || 0) + inVal;
-
-      const plate = String(r['رقم اللوحة'] || '').trim();
-      if (plate && plate !== '-' && plate.length > 2) {
-        activePlates.add(plate);
-        if (!branchPlates[b]) branchPlates[b] = new Set();
-        branchPlates[b].add(plate);
+    // خريطة أي تحديثات لحظية لحالات السيارات من شيت اليومي إن وُجدت
+    const dailyPlates = new Map();
+    (globalData || []).forEach(r => {
+      const p = normalizePlate(r['رقم اللوحة']);
+      if (!p) return;
+      const stRaw = (typeof findCarStatusInRow === 'function') ? findCarStatusInRow(r) : null;
+      const canon = stRaw ? canonicalDailyStatus(stRaw) : null;
+      if (canon && canon !== 'أخرى') {
+        dailyPlates.set(p, canon);
       }
     });
 
-    // Actual rented cars count
-    const rentedCars = Math.max(activePlates.size, Math.min(fleetSize, Math.round(totalInflow / (adr * 1.2))));
-    const idleCars = Math.max(0, fleetSize - rentedCars);
+    if (fleet.length > 0) {
+      fleet.forEach(c => {
+        const np = normalizePlate(c.plate);
+        const b = c.branch || 'الفرع الرئيسي';
+        if (!branchFleetMap[b]) branchFleetMap[b] = { total: 0, rented: 0, idle: 0, dailyLoss: 0, inflow: 0 };
+        branchFleetMap[b].total++;
+
+        // الحالة الفعّالة: اليومي أولاً ثم حالة الأسطول
+        const effStatus = dailyPlates.has(np) ? dailyPlates.get(np) : (c.fleetStatus || 'متاحة للإيجار');
+        let carRate = parseFloat(c.dailyRate) || adr;
+        if (carRate > 500) carRate = Math.round(carRate / 30);
+
+        // مؤجرة فقط = تشغيل | غير مؤجرة = إهدار وفرصة بديلة
+        const isRented = (effStatus === 'مؤجرة');
+        if (isRented) {
+          rentedCars++;
+          branchFleetMap[b].rented++;
+        } else {
+          idleCars++;
+          idleDailyLoss += carRate;
+          branchFleetMap[b].idle++;
+          branchFleetMap[b].dailyLoss += carRate;
+        }
+      });
+    } else {
+      rentedCars = Math.round(fleetSize * 0.70);
+      idleCars = fleetSize - rentedCars;
+      idleDailyLoss = idleCars * adr;
+    }
+
     const currentUtil = fleetSize > 0 ? (rentedCars / fleetSize * 100) : 0;
-
-    const dailyLoss = idleCars * adr;
+    const dailyLoss = idleDailyLoss;
     const monthlyLoss = dailyLoss * 30;
-    const maxPotential = totalInflow + dailyLoss;
+    const maxPotential = (rentedCars * adr) + dailyLoss; // إجمالي طاقة الأسطول 100%
 
+    // تحديث بطاقات الفرصة البديلة
     document.getElementById('opp-utilization-badge').innerText = currentUtil.toFixed(1) + '%';
     document.getElementById('opp-daily-loss').innerText = dailyLoss.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ر.س';
     document.getElementById('opp-monthly-loss').innerText = monthlyLoss.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ر.س';
-    document.getElementById('opp-idle-count').innerText = `${idleCars} سيارة متوقفة`;
-    document.getElementById('opp-rented-count').innerText = `${rentedCars} سيارة مؤجرة نشطة`;
+    document.getElementById('opp-idle-count').innerText = `${idleCars.toLocaleString('en-US')} سيارة متوقفة (إهدار)`;
+    document.getElementById('opp-rented-count').innerText = `${rentedCars.toLocaleString('en-US')} سيارة مؤجرة نشطة من إجمالي ${fleetSize.toLocaleString('en-US')} سيارة`;
     document.getElementById('opp-max-potential').innerText = maxPotential.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ر.س';
 
-    // Simulation of Target Utilization
+    // محاكاة رفع نسبة الإشغال
     const targetCars = Math.round(fleetSize * (targetUtil / 100));
     const additionalCars = Math.max(0, targetCars - rentedCars);
     const dailyExtra = additionalCars * adr;
     const monthlyExtra = dailyExtra * 30;
 
-    document.getElementById('sim-additional-cars').innerText = additionalCars;
+    document.getElementById('sim-additional-cars').innerText = additionalCars.toLocaleString('en-US');
     document.getElementById('sim-daily-extra').innerText = `+${dailyExtra.toLocaleString('en-US', { maximumFractionDigits: 0 })} ر.س`;
     document.getElementById('sim-monthly-extra').innerText = `+${monthlyExtra.toLocaleString('en-US', { maximumFractionDigits: 0 })} ر.س`;
 
-    // 1. Chart: Opportunity Gap (Actual vs Loss vs Max Potential)
+    // 1. الرسم البياني: فجوة الإيراد (المحقق vs المهدور vs الأقصى)
     const ctxGap = document.getElementById('oppGapChart').getContext('2d');
     if (oppGapChartInstance) oppGapChartInstance.destroy();
     oppGapChartInstance = new Chart(ctxGap, {
@@ -5573,7 +6482,7 @@
         labels: ['الإيراد الفعلي المحقق', 'الإيراد المهدور (الفرصة البديلة)', 'الإيراد الأقصى الممكن (100%)'],
         datasets: [{
           label: 'المبلغ (ر.س)',
-          data: [totalInflow, dailyLoss, maxPotential],
+          data: [(rentedCars * adr), dailyLoss, maxPotential],
           backgroundColor: ['#0284c7', '#ef4444', '#10b981'],
           borderRadius: 8,
           barThickness: 36
@@ -5597,32 +6506,33 @@
       }
     });
 
-    // 2. Branch Opportunity Loss Calculation
-    const sortedBranches = Object.entries(branchInflows).sort((a,b) => b[1] - a[1]);
-    const branchCount = sortedBranches.length || 1;
+    // 2. تحليل تكلفة الفرصة البديلة بالفروع من أسطول الشركة الفعلي
     cachedOpportunityBranchData = [];
+    const branchInflows = {};
+    (globalData || []).forEach(r => {
+      const inVal = parseFloat(String(r['قبض'] || 0).replace(/[^\d.-]/g, '')) || 0;
+      const b = String(r['اسم الفرع'] || r['الفرع'] || 'الفرع الرئيسي').trim();
+      branchInflows[b] = (branchInflows[b] || 0) + inVal;
+    });
 
-    sortedBranches.forEach(([bName, bInflow]) => {
-      const bPlates = (branchPlates[bName] ? branchPlates[bName].size : 0) || Math.max(1, Math.round(rentedCars * (bInflow / (totalInflow || 1))));
-      // Estimated idle cars proportionally
-      const bFleetEst = Math.max(bPlates + 1, Math.round(fleetSize * (bInflow / (totalInflow || 1))));
-      const bIdleEst = Math.max(1, bFleetEst - bPlates);
-      const bDailyLoss = bIdleEst * adr;
+    Object.entries(branchFleetMap).forEach(([bName, bData]) => {
+      const bInflow = branchInflows[bName] || (bData.rented * adr);
+      const bDailyLoss = bData.dailyLoss;
       const bMonthlyLoss = bDailyLoss * 30;
       const bPotential = bInflow + bDailyLoss;
       const lossRatio = bPotential > 0 ? (bDailyLoss / bPotential * 100) : 0;
 
-      let recommendation = '✅ نسبة تشغيل متوازنة';
-      if (lossRatio > 55) {
-        recommendation = '⚠️ تخفيض السعر اليومي وتوجيه تسويق مكثف للفرع';
+      let recommendation = '✅ نسبة تشغيل ممتازة';
+      if (lossRatio > 60) {
+        recommendation = '⚠️ فاقد عالي: تخفيض السعر وتكثيف التسويق للفرع';
       } else if (lossRatio > 35) {
         recommendation = '🔄 نقل جزء من الأسطول المتوقف للفروع الأعلى طلباً';
       }
 
       cachedOpportunityBranchData.push({
         branch: bName,
-        rented: bPlates,
-        idle: bIdleEst,
+        rented: bData.rented,
+        idle: bData.idle,
         inflow: bInflow,
         dailyLoss: bDailyLoss,
         monthlyLoss: bMonthlyLoss,
@@ -5632,7 +6542,6 @@
       });
     });
 
-    // Sort by highest loss
     cachedOpportunityBranchData.sort((a,b) => b.dailyLoss - a.dailyLoss);
 
     // Chart: Branch Opportunity Loss
@@ -5718,136 +6627,252 @@
   // ===================== UNIVERSAL GLOBAL FILTERS ENGINE (يعمل عبر كل التبويبات) =====================
   let isGlobalFilteringActive = false;
 
-  function populateGlobalFilterOptions(isFreshUpload = false) {
-    const branches = new Set();
-    const actions = new Set();
-    const payments = new Set();
-    const employees = new Set();
+// Smart Date Parser handles ISO strings, dates with timestamps, slashes, etc.
+  function extractRowDate(r) {
+    if (!r || typeof r !== 'object') return null;
 
-    const months = new Map();
-    const days = new Map();
-
-    const targetList = masterOriginalData || globalData;
-    if (!targetList || !Array.isArray(targetList)) return;
-
-    const mNames = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
-
-    targetList.forEach(r => {
-      const dObj = extractRowDate(r);
-      if (dObj) {
-        if (!months.has(dObj.yearMonth)) {
-          const mIdx = parseInt(dObj.month, 10) - 1;
-          months.set(dObj.yearMonth, `شهر ${dObj.month}-${dObj.year} (${mNames[mIdx] || ''} ${dObj.year})`);
-        }
-        if (!days.has(dObj.fullDate)) {
-          const mIdx = parseInt(dObj.month, 10) - 1;
-          days.set(dObj.fullDate, `يوم ${dObj.day}-${dObj.month}-${dObj.year} (${dObj.day} ${mNames[mIdx] || ''})`);
+    // Check known date keys first
+    let dVal = null;
+    for (let k of Object.keys(r)) {
+      if (/تاريخ|وقت|date|time|created/i.test(k)) {
+        const v = r[k];
+        if (v !== undefined && v !== null && String(v).trim() !== '') {
+          dVal = v;
+          break;
         }
       }
+    }
 
-      const b = String(r['اسم الفرع'] || r['الفرع'] || '').trim();
-      if (b && b !== '-') branches.add(b);
+    // Fallback: check row values directly for Date object, Excel serial number, or date string
+    if (dVal === undefined || dVal === null || String(dVal).trim() === '') {
+      for (let k of Object.keys(r)) {
+        const v = r[k];
+        if (v instanceof Date && !isNaN(v.getTime())) {
+          dVal = v;
+          break;
+        }
+        if (typeof v === 'number' && v > 30000 && v < 70000) {
+          dVal = v;
+          break;
+        }
+        const sVal = String(v || '').trim();
+        if (/^\d{1,4}[-/]\d{1,2}[-/]\d{1,4}/.test(sVal) || /^\d{1,2}[-/]\d{1,2}$/.test(sVal) || /^\d{5}(\.\d+)?$/.test(sVal)) {
+          dVal = v;
+          break;
+        }
+      }
+    }
 
-      const act = String(r['نوع الحركة'] || '').trim();
-      if (act && act !== '-') actions.add(act);
+    if (dVal === undefined || dVal === null || String(dVal).trim() === '') return null;
 
-      const pay = String(r['طريقة الدفع'] || r['نوع العملية'] || r['من حساب'] || '').trim();
-      if (pay && pay !== '-') {
-        if (pay.includes('مدى') || pay.includes('شبكة')) payments.add('بطاقة مدى (شبكة)');
-        else if (pay.includes('تحويل') || pay.includes('الراجحى') || pay.includes('بنك')) payments.add('تحويل بنكي');
-        else if (pay.includes('تابي')) payments.add('تابي (تقسيط)');
-        else if (pay.includes('نقد') || pay.includes('كاش')) payments.add('نقداً (كاش)');
-        else payments.add(pay);
+    // Case 1: Javascript Date object
+    if (dVal instanceof Date && !isNaN(dVal.getTime())) {
+      const y = String(dVal.getFullYear());
+      const m = String(dVal.getMonth() + 1).padStart(2, '0');
+      const d = String(dVal.getDate()).padStart(2, '0');
+      return { fullDate: `${y}-${m}-${d}`, yearMonth: `${y}-${m}`, year: y, month: m, day: d };
+    }
+
+    // Case 2: Excel Serial Number (e.g. 46333)
+    if (typeof dVal === 'number' || (/^\d{5}(\.\d+)?$/.test(String(dVal).trim()))) {
+      const num = parseFloat(dVal);
+      if (!isNaN(num) && num > 30000 && num < 70000) {
+        const ms = Math.round((num - 25569) * 86400 * 1000);
+        const dt = new Date(ms);
+        if (!isNaN(dt.getTime())) {
+          const y = String(dt.getUTCFullYear());
+          const m = String(dt.getUTCMonth() + 1).padStart(2, '0');
+          const d = String(dt.getUTCDate()).padStart(2, '0');
+          return { fullDate: `${y}-${m}-${d}`, yearMonth: `${y}-${m}`, year: y, month: m, day: d };
+        }
+      }
+    }
+
+    const s = String(dVal).trim();
+
+    // Case 3: YYYY-MM-DD or YYYY/MM/DD
+    const ymd = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+    if (ymd) {
+      const y = ymd[1];
+      const m = ymd[2].padStart(2, '0');
+      const d = ymd[3].padStart(2, '0');
+      return { fullDate: `${y}-${m}-${d}`, yearMonth: `${y}-${m}`, year: y, month: m, day: d };
+    }
+
+    // Case 4: DD-MM-YYYY or DD/MM/YYYY (Standard Regional Format e.g. 07-11-2026 or 7-11-2026)
+    const dmy = s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})/);
+    if (dmy) {
+      const d = dmy[1].padStart(2, '0');
+      const m = dmy[2].padStart(2, '0');
+      const y = dmy[3];
+      return { fullDate: `${y}-${m}-${d}`, yearMonth: `${y}-${m}`, year: y, month: m, day: d };
+    }
+
+    // Case 5: DD-MM-YY or DD/MM/YY
+    const dmyShort = s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{2})/);
+    if (dmyShort) {
+      const d = dmyShort[1].padStart(2, '0');
+      const m = dmyShort[2].padStart(2, '0');
+      let y = parseInt(dmyShort[3], 10);
+      y = y < 50 ? 2000 + y : 1900 + y;
+      return { fullDate: `${y}-${m}-${d}`, yearMonth: `${y}-${m}`, year: String(y), month: m, day: d };
+    }
+
+    // Case 6: DD-MM without year (e.g. '7-11' or '07/11')
+    const dmOnly = s.match(/^(\d{1,2})[-/](\d{1,2})$/);
+    if (dmOnly) {
+      const d = dmOnly[1].padStart(2, '0');
+      const m = dmOnly[2].padStart(2, '0');
+      const y = '2026';
+      return { fullDate: `${y}-${m}-${d}`, yearMonth: `${y}-${m}`, year: y, month: m, day: d };
+    }
+
+    return null;
+  }
+
+    function populateGlobalFilterOptions(isFreshUpload = false) {
+    try {
+      const branches = new Set();
+      const actions = new Set();
+      const payments = new Set();
+      const employees = new Set();
+
+      const months = new Map();
+      const days = new Map();
+
+      const targetList = masterOriginalData || globalData;
+      if (!targetList || !Array.isArray(targetList)) return;
+
+      const mNames = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+
+      targetList.forEach(r => {
+        const dObj = extractRowDate(r);
+        if (dObj) {
+          if (!months.has(dObj.yearMonth)) {
+            const mIdx = parseInt(dObj.month, 10) - 1;
+            months.set(dObj.yearMonth, `شهر ${dObj.month}-${dObj.year} (${mNames[mIdx] || ''} ${dObj.year})`);
+          }
+          if (!days.has(dObj.fullDate)) {
+            const mIdx = parseInt(dObj.month, 10) - 1;
+            days.set(dObj.fullDate, `يوم ${dObj.day}-${dObj.month}-${dObj.year} (${dObj.day} ${mNames[mIdx] || ''})`);
+          }
+        }
+
+        const b = String(r['اسم الفرع'] || r['الفرع'] || '').trim();
+        if (b && b !== '-') branches.add(b);
+
+        const act = String(r['نوع الحركة'] || '').trim();
+        if (act && act !== '-') actions.add(act);
+
+        const pay = String(r['طريقة الدفع'] || r['نوع العملية'] || r['من حساب'] || '').trim();
+        if (pay && pay !== '-') {
+          if (pay.includes('مدى') || pay.includes('شبكة')) payments.add('بطاقة مدى (شبكة)');
+          else if (pay.includes('تحويل') || pay.includes('الراجحى') || pay.includes('بنك')) payments.add('تحويل بنكي');
+          else if (pay.includes('تابي')) payments.add('تابي (تقسيط)');
+          else if (pay.includes('نقد') || pay.includes('كاش')) payments.add('نقداً (كاش)');
+          else payments.add(pay);
+        }
+
+        const emp = String(r['أضيف بواسطة'] || '').split('SysVR')[0].trim();
+        if (emp && emp !== '-' && emp !== 'عام') employees.add(emp);
+      });
+
+      // Populate Month & Day selects cleanly
+      const selMonth = document.getElementById('gf-month');
+      const selDay = document.getElementById('gf-day');
+
+      const currM = (selMonth && !isFreshUpload) ? selMonth.value : '';
+      const currD = (selDay && !isFreshUpload) ? selDay.value : '';
+
+      if (selMonth) {
+        selMonth.innerHTML = '<option value="">📅 كل الشهور</option>';
+        Array.from(months.entries()).sort((a,b) => b[0].localeCompare(a[0])).forEach(([mKey, mTxt]) => {
+          const opt = document.createElement('option');
+          opt.value = mKey;
+          opt.innerText = mTxt;
+          selMonth.appendChild(opt);
+        });
+        if (currM && months.has(currM)) selMonth.value = currM;
+        else selMonth.value = '';
       }
 
-      const emp = String(r['أضيف بواسطة'] || '').split('SysVR')[0].trim();
-      if (emp && emp !== '-' && emp !== 'عام') employees.add(emp);
-    });
+      if (selDay) {
+        selDay.innerHTML = '<option value="">🗓️ كل الأيام</option>';
+        Array.from(days.entries()).sort((a,b) => b[0].localeCompare(a[0])).forEach(([dKey, dTxt]) => {
+          const opt = document.createElement('option');
+          opt.value = dKey;
+          opt.innerText = dTxt;
+          selDay.appendChild(opt);
+        });
+        if (currD && days.has(currD)) selDay.value = currD;
+        else selDay.value = '';
+      }
 
-    // Populate Month & Day selects
-    const selMonth = document.getElementById('gf-month');
-    const selDay = document.getElementById('gf-day');
+      if (typeof populateComparisonDropdowns === 'function') {
+        populateComparisonDropdowns();
+      }
 
-    if (selMonth) {
-      const currM = isFreshUpload ? '' : selMonth.value;
-      selMonth.innerHTML = '<option value="">📅 كل الشهور</option>';
-      Array.from(months.entries()).sort((a,b) => b[0].localeCompare(a[0])).forEach(([mKey, mTxt]) => {
-        const opt = document.createElement('option');
-        opt.value = mKey;
-        opt.innerText = mTxt;
-        selMonth.appendChild(opt);
-      });
-      selMonth.value = currM;
+      // Populate Selects while preserving selection
+      const selBranch = document.getElementById('gf-branch');
+      const selAction = document.getElementById('gf-action');
+      const selPay = document.getElementById('gf-payment');
+      const selEmp = document.getElementById('gf-employee');
+
+      const currB = (selBranch && !isFreshUpload) ? selBranch.value : '';
+      const currA = (selAction && !isFreshUpload) ? selAction.value : '';
+      const currP = (selPay && !isFreshUpload) ? selPay.value : '';
+      const currE = (selEmp && !isFreshUpload) ? selEmp.value : '';
+
+      if (selBranch) {
+        selBranch.innerHTML = '<option value="">🏢 كل الفروع</option>';
+        Array.from(branches).sort().forEach(b => {
+          const opt = document.createElement('option');
+          opt.value = b;
+          opt.innerText = b;
+          selBranch.appendChild(opt);
+        });
+        if (currB && branches.has(currB)) selBranch.value = currB;
+        else selBranch.value = '';
+      }
+
+      if (selAction) {
+        selAction.innerHTML = '<option value="">📋 كل الحركات</option>';
+        Array.from(actions).sort().forEach(a => {
+          const opt = document.createElement('option');
+          opt.value = a;
+          opt.innerText = a;
+          selAction.appendChild(opt);
+        });
+        if (currA && actions.has(currA)) selAction.value = currA;
+        else selAction.value = '';
+      }
+
+      if (selPay) {
+        selPay.innerHTML = '<option value="">💳 كل وسائل الدفع</option>';
+        Array.from(payments).sort().forEach(p => {
+          const opt = document.createElement('option');
+          opt.value = p;
+          opt.innerText = p;
+          selPay.appendChild(opt);
+        });
+        if (currP && payments.has(currP)) selPay.value = currP;
+        else selPay.value = '';
+      }
+
+      if (selEmp) {
+        selEmp.innerHTML = '<option value="">👤 كل الموظفين</option>';
+        Array.from(employees).sort().forEach(e => {
+          const opt = document.createElement('option');
+          opt.value = e;
+          opt.innerText = e;
+          selEmp.appendChild(opt);
+        });
+        if (currE && employees.has(currE)) selEmp.value = currE;
+        else selEmp.value = '';
+      }
+    } catch (err) {
+      console.error('Error in populateGlobalFilterOptions:', err);
     }
-
-    if (selDay) {
-      const currD = isFreshUpload ? '' : selDay.value;
-      selDay.innerHTML = '<option value="">🗓️ كل الأيام</option>';
-      Array.from(days.entries()).sort((a,b) => b[0].localeCompare(a[0])).forEach(([dKey, dTxt]) => {
-        const opt = document.createElement('option');
-        opt.value = dKey;
-        opt.innerText = dTxt;
-        selDay.appendChild(opt);
-      });
-      selDay.value = currD;
-    }
-
-    // On fresh upload, auto-select the latest date found in the file
-    if (isFreshUpload && days.size > 0) {
-      const sortedDays = Array.from(days.keys()).sort((a,b) => b.localeCompare(a));
-      const latestDay = sortedDays[0]; // e.g. "2026-11-07"
-      if (selDay) selDay.value = latestDay;
-      if (selMonth) selMonth.value = latestDay.slice(0, 7);
-    }
-
-    populateComparisonDropdowns();
-
-    // Populate Selects while preserving selection
-    const selBranch = document.getElementById('gf-branch');
-    const selAction = document.getElementById('gf-action');
-    const selPay = document.getElementById('gf-payment');
-    const selEmp = document.getElementById('gf-employee');
-
-    const currB = isFreshUpload ? '' : selBranch.value;
-    const currA = isFreshUpload ? '' : selAction.value;
-    const currP = isFreshUpload ? '' : selPay.value;
-    const currE = isFreshUpload ? '' : selEmp.value;
-
-    selBranch.innerHTML = '<option value="">🏢 كل الفروع</option>';
-    Array.from(branches).sort().forEach(b => {
-      const opt = document.createElement('option');
-      opt.value = b;
-      opt.innerText = b;
-      selBranch.appendChild(opt);
-    });
-    selBranch.value = currB;
-
-    selAction.innerHTML = '<option value="">📋 كل الحركات</option>';
-    Array.from(actions).sort().forEach(a => {
-      const opt = document.createElement('option');
-      opt.value = a;
-      opt.innerText = a;
-      selAction.appendChild(opt);
-    });
-    selAction.value = currA;
-
-    selPay.innerHTML = '<option value="">💳 كل وسائل الدفع</option>';
-    Array.from(payments).sort().forEach(p => {
-      const opt = document.createElement('option');
-      opt.value = p;
-      opt.innerText = p;
-      selPay.appendChild(opt);
-    });
-    selPay.value = currP;
-
-    selEmp.innerHTML = '<option value="">👤 كل الموظفين</option>';
-    Array.from(employees).sort().forEach(e => {
-      const opt = document.createElement('option');
-      opt.value = e;
-      opt.innerText = e;
-      selEmp.appendChild(opt);
-    });
-    selEmp.value = currE;
   }
 
   function applyGlobalFilters() {
@@ -5932,7 +6957,7 @@
 
 
   // Process Dataset & Calculate Metrics (مع دعم التصفية الشاملة لكافة التبويبات)
-  // Toggle Auto-save daily sheet (v3.2.4)
+  // Toggle Auto-save daily sheet (v5.0.0)
   function isAutoSaveEnabled() {
     try { return localStorage.getItem('fa_auto_save_daily') !== '0'; } catch (e) { return true; }
   }
@@ -5941,36 +6966,390 @@
     showToast(enabled ? 'التسجيل التلقائي مفتوح: سيُحفظ الشيت اليومي في Supabase فور الرفع.' : 'التسجيل التلقائي معطّل: استخدم زر الحفظ اليدوي.', enabled ? 'info' : 'info');
   }
 
+  // ===================== PERSISTENT CUMULATIVE TRANSACTIONS ARCHIVE =====================
+  const TRANSACTIONS_DB_NAME = 'FinancialAnalyticsDB';
+  const TRANSACTIONS_DB_VERSION = 1;
+  const TRANSACTIONS_STORE_NAME = 'cumulative_transactions';
+
+  function openTransactionsDB() {
+    return new Promise((resolve) => {
+      if (!window.indexedDB) {
+        resolve(null);
+        return;
+      }
+      try {
+        const req = indexedDB.open(TRANSACTIONS_DB_NAME, TRANSACTIONS_DB_VERSION);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(TRANSACTIONS_STORE_NAME)) {
+            db.createObjectStore(TRANSACTIONS_STORE_NAME, { keyPath: 'id' });
+          }
+        };
+        req.onsuccess = (e) => resolve(e.target.result);
+        req.onerror = (e) => {
+          console.warn('IndexedDB open error:', e);
+          resolve(null);
+        };
+      } catch (err) {
+        console.warn('IndexedDB exception:', err);
+        resolve(null);
+      }
+    });
+  }
+
+  async function persistCumulativeTransactions(records) {
+    if (!records || !Array.isArray(records)) return;
+
+    // 1. IndexedDB (primary, virtually unlimited storage)
+    try {
+      const db = await openTransactionsDB();
+      if (db) {
+        const tx = db.transaction(TRANSACTIONS_STORE_NAME, 'readwrite');
+        const store = tx.objectStore(TRANSACTIONS_STORE_NAME);
+        await new Promise((resolve, reject) => {
+          const putReq = store.put({
+            id: 'archive_master',
+            records: records,
+            count: records.length,
+            savedAt: new Date().toISOString()
+          });
+          putReq.onsuccess = () => resolve();
+          putReq.onerror = (err) => reject(err);
+        });
+      }
+    } catch (err) {
+      console.warn('IndexedDB persist error:', err);
+    }
+
+    // 2. localStorage (fast fallback cache, safe size guard)
+    try {
+      localStorage.setItem('fa_has_stored_archive', '1');
+      localStorage.setItem('fa_archive_records_count', String(records.length));
+      const serialized = JSON.stringify(records);
+      if (serialized.length < 4500000) {
+        localStorage.setItem('fa_cumulative_transactions', serialized);
+      }
+    } catch (err) {
+      console.warn('localStorage quota exceeded, preserved in IndexedDB:', err);
+    }
+  }
+
+  async function retrieveCumulativeTransactions() {
+    // 1. IndexedDB
+    try {
+      const db = await openTransactionsDB();
+      if (db) {
+        const tx = db.transaction(TRANSACTIONS_STORE_NAME, 'readonly');
+        const store = tx.objectStore(TRANSACTIONS_STORE_NAME);
+        const res = await new Promise((resolve) => {
+          const req = store.get('archive_master');
+          req.onsuccess = () => resolve(req.result ? req.result.records : null);
+          req.onerror = () => resolve(null);
+        });
+        if (res && Array.isArray(res) && res.length > 0) {
+          return res;
+        }
+      }
+    } catch (err) {
+      console.warn('IndexedDB read error:', err);
+    }
+
+    // 2. localStorage fallback
+    try {
+      const raw = localStorage.getItem('fa_cumulative_transactions');
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      }
+    } catch (e) {}
+
+    return null;
+  }
+
+  function getTransactionDeduplicationKey(r) {
+    if (!r || typeof r !== 'object') return Math.random().toString();
+    const voucher = String(r['رقم السند'] || r['سند'] || r['السند'] || '').trim();
+    const branch = String(r['اسم الفرع'] || r['الفرع'] || '').trim();
+    const branchSeq = String(r['تسلسل الفرع'] || '').trim();
+    const dObj = extractRowDate(r);
+    const dateKey = dObj ? dObj.fullDate : String(r['التاريخ'] || r['التاريخ والوقت'] || '').trim();
+    const debit = String(r['قبض'] || r['القبض'] || '0').trim();
+    const credit = String(r['صرف'] || r['الصرف'] || '0').trim();
+    const contract = String(r['رقم العقد'] || r['العقد'] || '').trim();
+    const plate = String(r['رقم اللوحة'] || r['اللوحة'] || '').trim();
+    const desc = String(r['البــيـان'] || r['البيان'] || '').trim();
+
+    if (voucher && voucher !== '-' && voucher !== '0') {
+      return 'V_' + voucher + '_' + branch;
+    }
+    if (branchSeq && branchSeq !== '-' && branchSeq !== '0') {
+      return 'B_' + branch + '_' + branchSeq + '_' + dateKey;
+    }
+    return 'C_' + dateKey + '_' + branch + '_' + contract + '_' + plate + '_' + debit + '_' + credit + '_' + desc.slice(0, 35);
+  }
+
+  // ===================== DAILY UPLOAD VISUAL CONFIRMATION SYSTEM =====================
+  function setDailyUploadSuccessIndicator(fileName, recordsCount, daysCount, addedCount, updatedCount) {
+    // 1. Update Upload Button to Glowing Green with Checkmark & Tooltip (Compact Icon)
+    const btn = document.getElementById('btn-upload-daily');
+    const label = document.getElementById('btn-daily-label');
+    const icon = document.getElementById('btn-daily-icon');
+    if (btn) {
+      btn.style.background = 'linear-gradient(135deg, #10b981 0%, #059669 100%)';
+      btn.style.boxShadow = '0 4px 16px rgba(16, 185, 129, 0.45)';
+      if (icon) icon.className = 'fa-solid fa-circle-check';
+      const cleanName = String(fileName || 'الشيت').replace(/\.[^/.]+$/, '').slice(0, 16);
+      const tipText = `تم رفع ${cleanName} (${recordsCount.toLocaleString('en-US')} حركة ✓)`;
+      if (label) {
+        label.innerText = tipText;
+        label.style.display = 'none';
+      }
+      btn.setAttribute('data-tooltip', tipText);
+      btn.title = tipText;
+      const bBadge = document.getElementById('btn-daily-badge');
+      if (bBadge) {
+        bBadge.textContent = recordsCount > 999 ? (recordsCount/1000).toFixed(1) + 'k' : recordsCount;
+        bBadge.style.display = 'inline-flex';
+      }
+    }
+
+    // 2. Show prominent Verification Banner above filter bar
+    const banner = document.getElementById('daily-sheet-success-banner');
+    const bannerTitle = document.getElementById('banner-sheet-title');
+    const bannerDetails = document.getElementById('banner-sheet-details');
+    if (banner && bannerTitle && bannerDetails) {
+      banner.style.display = 'flex';
+      bannerTitle.innerText = `تم بنجاح رفع وتأكيد الشيت اليومي (${fileName}) ✓`;
+      bannerDetails.innerText = `تم تسجيل ${recordsCount.toLocaleString('en-US')} حركة مالية (أضيف ${addedCount || recordsCount} حركة جديدة${updatedCount > 0 ? `، وحُدث ${updatedCount}` : ''}). الأرشيف يحتوي الآن على ${daysCount || 1} أيام مسجلة، وتم تحديث الفلاتر والتقارير تلقائياً.`;
+    }
+
+    // 3. Persist to localStorage
+    try {
+      localStorage.setItem('fa_last_daily_sheet', JSON.stringify({
+        name: fileName,
+        count: recordsCount,
+        days: daysCount,
+        time: new Date().toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' })
+      }));
+    } catch (e) {}
+  }
+
+  function restoreDailyUploadIndicator() {
+    try {
+      const raw = localStorage.getItem('fa_last_daily_sheet');
+      if (raw) {
+        const data = JSON.parse(raw);
+        const btn = document.getElementById('btn-upload-daily');
+        const label = document.getElementById('btn-daily-label');
+        const icon = document.getElementById('btn-daily-icon');
+        if (btn && data && data.name) {
+          btn.style.background = 'linear-gradient(135deg, #10b981 0%, #059669 100%)';
+          btn.style.boxShadow = '0 4px 16px rgba(16, 185, 129, 0.45)';
+          if (icon) icon.className = 'fa-solid fa-circle-check';
+          const cleanName = String(data.name).replace(/\.[^/.]+$/, '').slice(0, 16);
+          const tipText = `تم رفع ${cleanName} (${(data.count || 0).toLocaleString('en-US')} حركة ✓)`;
+          if (label) {
+            label.innerText = tipText;
+            label.style.display = 'none';
+          }
+          btn.setAttribute('data-tooltip', tipText);
+          btn.title = tipText;
+          const bBadge = document.getElementById('btn-daily-badge');
+          if (bBadge && data.count) {
+            bBadge.textContent = data.count > 999 ? (data.count/1000).toFixed(1) + 'k' : data.count;
+            bBadge.style.display = 'inline-flex';
+          }
+        }
+      }
+    } catch (e) {}
+  }
+
+  async function mergeAndStoreDailyTransactions(newRecords, fileName) {
+    if (!newRecords || !Array.isArray(newRecords) || newRecords.length === 0) return;
+
+    let currentArchive = masterOriginalData || [];
+    if (window.isUsingSampleTransactions || !currentArchive || currentArchive.length === 0) {
+      currentArchive = [];
+      window.isUsingSampleTransactions = false;
+    }
+
+    const recordMap = new Map();
+    currentArchive.forEach(r => {
+      recordMap.set(getTransactionDeduplicationKey(r), r);
+    });
+
+    let addedCount = 0;
+    let updatedCount = 0;
+
+    newRecords.forEach(r => {
+      const key = getTransactionDeduplicationKey(r);
+      if (recordMap.has(key)) {
+        recordMap.set(key, r);
+        updatedCount++;
+      } else {
+        recordMap.set(key, r);
+        addedCount++;
+      }
+    });
+
+    const mergedArchive = Array.from(recordMap.values());
+
+    await persistCumulativeTransactions(mergedArchive);
+
+    masterOriginalData = mergedArchive;
+    globalData = mergedArchive;
+
+    const distinctDays = new Set();
+    mergedArchive.forEach(r => {
+      const d = extractRowDate(r);
+      if (d) distinctDays.add(d.fullDate);
+    });
+
+    // Populate global filters with ALL accumulated days and months
+    populateGlobalFilterOptions(false);
+
+    // Auto-purge any sold or scrap car identified in operations
+    purgeSoldCarsFromOperations(mergedArchive);
+
+    // Apply filters to display all days by default
+    applyGlobalFilters();
+    updateArchiveBadge();
+    setDailyUploadSuccessIndicator(fileName || 'الشيت اليومي', mergedArchive.length, distinctDays.size, addedCount, updatedCount);
+
+    const fileLabel = fileName ? ' (' + fileName + ')' : '';
+    if (addedCount > 0 && updatedCount > 0) {
+      showToast('تم بنجاح حفظ ودمج الشيت' + fileLabel + ': أضيف ' + addedCount + ' حركة جديدة وحُدث ' + updatedCount + '. إجمالي الأرشيف الآن: ' + mergedArchive.length.toLocaleString('en-US') + ' حركة عبر ' + distinctDays.size + ' أيام مسجلة.', 'success', 8000);
+    } else if (addedCount > 0) {
+      showToast('تم بنجاح حفظ ودمج الشيت' + fileLabel + ': أضيف ' + addedCount + ' حركة جديدة. إجمالي الأرشيف: ' + mergedArchive.length.toLocaleString('en-US') + ' حركة عبر ' + distinctDays.size + ' أيام مسجلة.', 'success', 8000);
+    } else {
+      showToast('تمت مراجعة الشيت' + fileLabel + ': جميع الحركات (' + newRecords.length + ') مسجلة بالفعل في الأرشيف (' + mergedArchive.length + ' حركة عبر ' + distinctDays.size + ' أيام).', 'info', 7000);
+    }
+
+    if (isAutoSaveEnabled() && window.supabaseClient) {
+      try { autoSaveDailySheet(mergedArchive); } catch (e) {}
+    }
+  }
+
+  async function clearCumulativeTransactionsArchive() {
+    const count = (masterOriginalData || []).length;
+    if (!confirm('هل أنت متأكد من مسح جميع الحركات اليومية المخزنة في الأرشيف (' + count.toLocaleString('en-US') + ' حركة)؟\n\nسيتم مسح الأرشيف التراكمي وإعادة ضبط الفلاتر لتتمكن من رفع شيتات جديدة من البداية.')) {
+      return;
+    }
+
+    try {
+      const db = await openTransactionsDB();
+      if (db) {
+        const tx = db.transaction(TRANSACTIONS_STORE_NAME, 'readwrite');
+        tx.objectStore(TRANSACTIONS_STORE_NAME).clear();
+      }
+    } catch (e) {}
+
+    try {
+      localStorage.removeItem('fa_cumulative_transactions');
+      localStorage.removeItem('fa_has_stored_archive');
+      localStorage.removeItem('fa_archive_records_count');
+    } catch (e) {}
+
+    masterOriginalData = [];
+    globalData = [];
+    currentFilteredData = [];
+    window.isUsingSampleTransactions = false;
+
+    populateGlobalFilterOptions(false);
+    resetGlobalFilters();
+    updateArchiveBadge();
+
+    const btn = document.getElementById('btn-upload-daily');
+    const label = document.getElementById('btn-daily-label');
+    const icon = document.getElementById('btn-daily-icon');
+    if (btn && label) {
+      btn.style.background = '';
+      btn.style.boxShadow = '';
+      if (icon) icon.className = 'fa-solid fa-file-excel';
+      label.innerText = 'رفع الشيت اليومي';
+      btn.setAttribute('data-tooltip', 'رفع الشيت اليومي');
+      btn.title = 'رفع الشيت اليومي';
+      const bBadge = document.getElementById('btn-daily-badge');
+      if (bBadge) bBadge.style.display = 'none';
+    }
+    const banner = document.getElementById('daily-sheet-success-banner');
+    if (banner) banner.style.display = 'none';
+    try { localStorage.removeItem('fa_last_daily_sheet'); } catch (e) {}
+    showToast('تم بنجاح تفريغ أرشيف الحركات اليومية بالكامل. يمكنك الآن رفع شيتات جديدة.', 'info', 6000);
+  }
+
+  function purgeSoldCarsFromOperations(data) {
+    if (!data || !Array.isArray(data)) return;
+    const soldPlates = new Set();
+    data.forEach(r => {
+      const text = normalizeFleetArabic(String(r['رقم اللوحة'] || '') + ' ' + String(r['البــيـان'] || '') + ' ' + String(r['نوع الحركة'] || '') + ' ' + String(r['ملاحظات'] || '') + ' ' + String(r['الحالة'] || ''));
+      const p = String(r['رقم اللوحة'] || '').trim();
+      if (p && (
+        text.includes('بيع سيار') || text.includes('مباع') || text.includes('هلاك كلي') || text.includes('تالف') || text.includes('شطب') || text.includes('تشليح')
+      )) {
+        soldPlates.add(p);
+      }
+    });
+    if (soldPlates.size > 0 && window.companyFleet && window.companyFleet.length > 0) {
+      const bCount = window.companyFleet.length;
+      window.companyFleet = window.companyFleet.filter(c => !soldPlates.has(c.plate));
+      if (window.companyFleet.length !== bCount) {
+        try { localStorage.setItem('fa_company_fleet', JSON.stringify(window.companyFleet)); } catch (e) {}
+        updateFleetBadges();
+      }
+    }
+  }
+
+  function updateArchiveBadge() {
+    const badge = document.getElementById('gf-status-badge');
+    const txt = document.getElementById('gf-count-text');
+    const total = (masterOriginalData || globalData || []).length;
+
+    const distinctDays = new Set();
+    (masterOriginalData || globalData || []).forEach(r => {
+      const d = extractRowDate(r);
+      if (d) distinctDays.add(d.fullDate);
+    });
+
+    if (badge && txt) {
+      if (isGlobalFilteringActive) {
+        badge.classList.add('filtered');
+        txt.innerHTML = 'مصفى: <strong>' + (currentFilteredData || []).length + '</strong> من <strong>' + total + '</strong> حركة';
+      } else {
+        badge.classList.remove('filtered');
+        txt.innerHTML = 'الأرشيف التراكمي: <strong>' + total + '</strong> حركة (' + distinctDays.size + ' أيام)';
+      }
+    }
+  }
+
   function processRawJsonData(data, isInitialLoad = true) {
-    if (!data || !Array.isArray(data) || data.length === 0) return;
+    if (!data || !Array.isArray(data)) return;
+
+    if (data.length === 0) {
+      currentFilteredData = [];
+      const revEl = document.getElementById('kpi-revenue'); if (revEl) revEl.innerText = '0.00';
+      const expEl = document.getElementById('kpi-expense'); if (expEl) expEl.innerText = '0.00';
+      const profEl = document.getElementById('kpi-profit'); if (profEl) profEl.innerText = '0.00';
+      const margEl = document.getElementById('kpi-margin'); if (margEl) margEl.innerText = '0.0%';
+      const cashEl = document.getElementById('stat-cashflow'); if (cashEl) cashEl.innerText = '0K';
+      const assetEl = document.getElementById('stat-assets'); if (assetEl) assetEl.innerText = '0 فروع';
+      const grwEl = document.getElementById('stat-growth'); if (grwEl) grwEl.innerText = '0x';
+      const roiEl = document.getElementById('stat-roi'); if (roiEl) roiEl.innerText = '0K خصم';
+      const tbody = document.getElementById('table-body');
+      if (tbody) tbody.innerHTML = '<tr><td colspan="10" style="text-align:center; padding:2rem; color:#64748b;">لا توجد حركات مطابقة للفلاتر المحددة</td></tr>';
+      const cntEl = document.getElementById('record-count-badge'); if (cntEl) cntEl.innerText = '0 حركة مسجلة';
+      updateArchiveBadge();
+      return;
+    }
 
     if (isInitialLoad) {
       masterOriginalData = data;
       globalData = data;
-      populateGlobalFilterOptions(true); // Fresh upload: auto-populates and selects latest day
-
-      const selDayEl = document.getElementById('gf-day');
-      const selMonthEl = document.getElementById('gf-month');
-      const activeDay = selDayEl ? selDayEl.value : '';
-
-      const badge = document.getElementById('gf-status-badge');
-      const txt = document.getElementById('gf-count-text');
-      if (badge && txt) {
-        badge.classList.remove('filtered');
-        txt.innerText = `كافة البيانات: ${data.length} حركة`;
-      }
-
-      if (activeDay) {
-        const dObj = extractRowDate({ 'التاريخ': activeDay });
-        const label = dObj ? `يوم ${dObj.day}-${dObj.month}-${dObj.year}` : activeDay;
-        showToast(`تم بنجاح رفع الشيت (${data.length} حركة مسجلة). تم ضبط الفلتر وعرض ${label} تلقائياً.`, 'success', 7000);
-        setTimeout(() => applyGlobalFilters(), 10);
-      } else {
-        showToast(`تم بنجاح رفع الشيت وإدراج ${data.length} حركة مسجلة.`, 'success', 6000);
-      }
+      populateGlobalFilterOptions(false);
+      updateArchiveBadge();
     }
     currentFilteredData = data;
-    globalData = data;
+    globalData = masterOriginalData && masterOriginalData.length > 0 ? masterOriginalData : data;
 
     // Auto-purge any sold or scrap car identified in daily operations
     if (data && Array.isArray(data)) {
@@ -6103,7 +7482,7 @@
       console.warn('Subsystem view refresh error:', e);
     }
 
-    // Auto-save daily sheet to Supabase immediately after upload (v3.2.4)
+    // Auto-save daily sheet to Supabase immediately after upload (v5.0.0)
     if (isInitialLoad && data && data.length > 0) {
       autoSaveDailySheet(data);
     }
@@ -6290,7 +7669,8 @@
 
     const btn = document.getElementById('btn-save-supabase');
     const origHTML = btn.innerHTML;
-    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>جاري الحفظ...</span>';
+    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
+    btn.setAttribute('data-tooltip', 'Saving to Supabase / جاري الحفظ...');
     btn.disabled = true;
 
     try {
@@ -6364,7 +7744,8 @@
 
     const btn = document.getElementById('btn-sync-supabase');
     const origHTML = btn.innerHTML;
-    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>جاري الجلب...</span>';
+    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
+    btn.setAttribute('data-tooltip', 'Syncing from Supabase / جاري الجلب...');
     btn.disabled = true;
 
     try {
@@ -6400,8 +7781,8 @@
         'أضيف بواسطة': d.created_by
       }));
 
-      processRawJsonData(formatted, false);
-      showToast(`تمت المزامنة بنجاح! تم جلب ${data.length} حركة مسجلة من Supabase.`,'success');
+      await mergeAndStoreDailyTransactions(formatted, 'قاعدة بيانات Supabase');
+      showToast(`تمت المزامنة بنجاح! تم دمج ${data.length} حركة مسجلة من Supabase في الأرشيف التراكمي.`,'success');
     } catch (err) {
       console.error(err);
       showToast('خطأ أثناء جلب البيانات: ' + (err.message || ''),'error');
@@ -6428,7 +7809,12 @@
   }
 
   function normalizePlate(v) {
-    return String(v || '').replace(/[\s\-\_\u200B-\u200D\uFEFF]/g, '').trim().replace(/[أإآ]/g,'ا').toUpperCase();
+    // تزيل فواصل التنسيق الخفية (RLM/ZWJ) وتحول الأرقام العربية ٠١٢٣… للاتينية
+    // فقط — ملف النتائج فيه 52 لوحة تنتهي بـ RLM وكانت تُرفض في الفحص قديماً.
+    return String(v || '').replace(/[\s\-\_\u200B-\u200F\uFEFF\u061C\u2066-\u206F]/g, '').trim()
+      .replace(/[\u0660-\u0669]/g, d => String(d.charCodeAt(0) - 0x0660))
+      .replace(/[\u06F0-\u06F9]/g, d => String(d.charCodeAt(0) - 0x06F0))
+      .replace(/[أإآ]/g,'ا').toUpperCase();
   }
   function handleFleetFileSelect(e) {
     const file = e.target.files[0];
@@ -6464,10 +7850,99 @@
       .trim()
       .toLowerCase()
       .replace(/[\u064B-\u065F]/g, '') // Remove tashkeel/diacritics
-      .replace(/[أإآآ]/g, 'ا')
+      .replace(/[أإآ]/g, 'ا')
       .replace(/ة/g, 'ه')
       .replace(/ى/g, 'ي')
+      .replace(/ؤ/g, 'و') // مهم: مؤجرة حتى تطابق «موجر»
+      .replace(/ئ/g, 'ي')
       .replace(/[\s\-_]+/g, ' ');
+  }
+
+  // توحيد الحالة إلى قياسية — متاحة قبل مؤجرة، والغير معروف/«نشط» لا يُحتسب متاحاً
+  function canonicalDailyStatus(raw) {
+    if (raw === undefined || raw === null) return null;
+    const sRaw = String(raw).trim();
+    if (!sRaw || sRaw === '-' || sRaw.toLowerCase() === 'غير محدد') return null;
+    const s = normalizeFleetArabic(sRaw);
+    if (s.includes('مباع') || s.includes('sold')) return 'مباعة';
+    if (s.includes('معروض') || s.includes('للبيع') || s.includes('for sale')) return 'معروضة للبيع';
+    if (s.includes('هلاك') || s.includes('تالف') || s.includes('شطب') || s.includes('تشليح') || s.includes('سكراب') || s.includes('scrap') || s.includes('total loss') || s.includes('write off') || s.includes('damaged')) return 'هلاك كلي';
+    if (s.includes('مسروق') || s.includes('سرق') || s.includes('stolen')) return 'مسروقة';
+    if (s.includes('متاح') || s.includes('متوفر') || s.includes('جاهز') || s.includes('شاغر') || s.includes('avail')) return 'متاحة للإيجار';
+    if (s.includes('موجر') || s.includes('ماجور') || (s.includes('ايجار') && !s.includes('متاح') && !s.includes('متوفر')) || s.includes('rent')) return 'مؤجرة';
+    if (s.includes('صيان') || s.includes('ورشه') || s.includes('maint') || s.includes('repair')) return 'تحت الصيانة';
+    if (s.includes('حجز') || s.includes('محجوز') || s.includes('reserv') || s.includes('book')) return 'حجز';
+    if (s.includes('محول') || s.includes('غير مستلم') || s.includes('نقل') || s.includes('تحويل') || s.includes('transit') || s.includes('transfer')) return 'محولة غير مستلمة';
+    if (s.includes('خدم') || s.includes('service')) return 'خدمة';
+    if (s.includes('نشط') || s.includes('active')) return 'نشطة (غير محددة)';
+    if (s.includes('مفقود') || s.includes('lost')) return 'مفقودة';
+    return 'أخرى';
+  }
+
+  // ====== حالات الانتهاء (فحص/رخصة/تأمين/تشغيل) — غير مسجل تُحتسب احتياجاً ======
+  const AR_MONTHS_JS = { 'يناير':1,'فبراير':2,'مارس':3,'ابريل':4,'أبريل':4,'مايو':5,'يونيو':6,'يوليو':7,'اغسطس':8,'أغسطس':8,'سبتمبر':9,'اكتوبر':10,'أكتوبر':10,'نوفمبر':11,'ديسمبر':12,'jan':1,'feb':2,'mar':3,'apr':4,'may':5,'jun':6,'jul':7,'aug':8,'sep':9,'oct':10,'nov':11,'dec':12 };
+  function parseExpiryDateJS(v) {
+    if (v === undefined || v === null) return null;
+    if (v instanceof Date && !isNaN(v.getTime())) return new Date(v.getFullYear(), v.getMonth(), v.getDate());
+    if (typeof v === 'number' && v > 30000 && v < 70000) { const d = new Date(Date.UTC(1899,11,30) + v*86400000); return new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()); }
+    const raw = String(v).trim();
+    if (!raw || raw === '-' || raw.toLowerCase() === 'nan') return null;
+    if (/^\d{4,6}(\.\d+)?$/.test(raw)) { const n = parseFloat(raw); if (n > 30000 && n < 70000) { const d = new Date(Date.UTC(1899,11,30) + n*86400000); return new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()); } }
+    let m = raw.match(/(\d{1,2})\s+([^\d\s]+)\s+(\d{4})/);
+    if (m) { const mon = AR_MONTHS_JS[m[2].trim().toLowerCase()] || AR_MONTHS_JS[normalizeFleetArabic(m[2]).trim()]; if (mon) return new Date(parseInt(m[3]), mon-1, parseInt(m[1])); }
+    const nums = raw.match(/\d{1,4}/g);
+    if (nums && nums.length >= 3) {
+      const a=parseInt(nums[0]), b=parseInt(nums[1]), c=parseInt(nums[2]);
+      if (a > 31 && c <= 12) return new Date(a, c-1, b);
+      if (a <= 31 && b <= 12 && c > 31) return new Date(c, b-1, a);
+      if (a <= 12 && b <= 31 && c > 31) return new Date(c, a-1, b);
+    }
+    const d = new Date(raw.replace(/\//g,'-'));
+    return isNaN(d.getTime()) ? null : new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  }
+  function expiryStatusJS(v, hasData) {
+    if (!hasData) return { status: 'لا بيانات', days: null, needs: false, date: null };
+    if (v === undefined || v === null || String(v).trim() === '' || String(v).trim() === '-') return { status: 'غير مسجل', days: null, needs: true, date: null };
+    const d = parseExpiryDateJS(v);
+    if (!d) return { status: 'غير مسجل', days: null, needs: true, date: null };
+    const today = new Date(); today.setHours(0,0,0,0);
+    const diff = Math.round((d - today) / 86400000);
+    if (diff < 0) return { status: 'منتهي', days: diff, needs: true, date: d };
+    if (diff <= 30) return { status: 'قريب', days: diff, needs: true, date: d };
+    return { status: 'ساري', days: diff, needs: false, date: d };
+  }
+  function expiryBadgeJS(st) {
+    if (st.status === 'منتهي') return '<span class="status-badge" style="background:#fee2e2;color:#b91c1c;font-weight:800;">🔴 منتهي</span>';
+    if (st.status === 'غير مسجل') return '<span class="status-badge" style="background:#f1f5f9;color:#475569;font-weight:800;">⚪ غير مسجل</span>';
+    if (st.status === 'قريب') return '<span class="status-badge" style="background:#fef3c7;color:#b45309;font-weight:800;">🟠 قريب (' + st.days + ' يوم)</span>';
+    if (st.status === 'ساري') return '<span class="status-badge" style="background:#dcfce7;color:#15803d;font-weight:800;">🟢 ساري</span>';
+    return '<span class="status-badge" style="background:#f8fafc;color:#94a3b8;">— لا بيانات</span>';
+  }
+  function fmtExpiryDateJS(d) { if (!d) return '—'; return d.toLocaleDateString('en-GB'); }
+
+  // ⚠️ دالة قديمة للتوافق فقط — تقريرا الجاهزية وحركة التشغيل لا يستخدمانها:
+  // كل الفروع داخلة بما فيها فرع 0 والإدارة الرئيسية.
+  function isExcludedBranch(branch) {
+    const s = String(branch || '').trim();
+    if (!s) return false;
+    if (s === '0' || s === '0.0' || s === '00' || s === '000') return true;
+    const num = parseFloat(s);
+    if (!isNaN(num) && num === 0 && /^[0-9.\s]+$/.test(s)) return true;
+    const norm = normalizeFleetArabic(s);
+    if (
+      norm === 'الاداره الرئيسيه' ||
+      norm === 'الاداره' ||
+      norm === 'اداره رئيسيه' ||
+      norm.includes('الاداره الرئيسيه') ||
+      norm === 'main administration' ||
+      norm === 'head office' ||
+      norm === 'head branch'
+    ) return true;
+    return false;
+  }
+
+  function filterExcludedBranchesFromFleet(fleetArr) {
+    return (fleetArr || []).filter(c => !isExcludedBranch(c.branch || c['الفرع التابع له'] || c['الفرع'] || ''));
   }
 
   function findCarStatusInRow(row) {
@@ -6547,13 +8022,19 @@
       if (s.includes('هلاك') || s.includes('تالف') || s.includes('شطب') || s.includes('تشليح') || s.includes('سكراب') || s.includes('scrap') || s.includes('loss')) {
         return { allowed: false, isPurgeTarget: true, reason: 'هلاك كلي' };
       }
-
-      // Approved whitelist statuses
-      if (s.includes('موجر') || s.includes('ماجور') || s.includes('ايجار') || s.includes('rent')) {
-        return { allowed: true, canonical: 'مؤجرة' };
+      if (s.includes('مسروق') || s.includes('سرق') || s.includes('stolen')) {
+        return { allowed: false, isPurgeTarget: true, reason: 'مسروقة' };
       }
-      if (s.includes('متاح') || s.includes('جاهز') || s.includes('شاغر') || s.includes('avail')) {
+      if (s.includes('مفقود') || s.includes('lost')) {
+        return { allowed: false, isPurgeTarget: true, reason: 'مفقودة' };
+      }
+
+      // Approved whitelist statuses — متاحة للإيجار قبل مؤجرة (لأن "متاحة للإيجار" تحتوي كلمة "ايجار")
+      if (s.includes('متاح') || s.includes('متوفر') || s.includes('جاهز') || s.includes('شاغر') || s.includes('avail')) {
         return { allowed: true, canonical: 'متاحة للإيجار' };
+      }
+      if (s.includes('موجر') || s.includes('ماجور') || (s.includes('ايجار') && !s.includes('متاح') && !s.includes('متوفر')) || s.includes('rent')) {
+        return { allowed: true, canonical: 'مؤجرة' };
       }
       if (s.includes('صيان') || s.includes('ورشه') || s.includes('maint') || s.includes('repair')) {
         return { allowed: true, canonical: 'تحت الصيانة' };
@@ -6567,23 +8048,20 @@
       if (s.includes('خدم') || s.includes('service')) {
         return { allowed: true, canonical: 'خدمة' };
       }
-      if (s.includes('مسروق') || s.includes('سرق') || s.includes('stolen')) {
-        return { allowed: true, canonical: 'مسروقة' };
-      }
-      if (s.includes('مفقود') || s.includes('lost') || s.includes('2017')) {
-        return { allowed: true, canonical: 'مفقودة من عام 2017' };
+      if (s.includes('نشط') || s.includes('active')) {
+        return { allowed: true, canonical: 'نشطة (غير محددة)' };
       }
 
-      // Any other non-blacklisted status in the sheet is accepted with its title
+      // أي حالة أخرى غير معروفة: تُحفظ كما هي ولا تُحتسب متاحة/مؤجرة
       return { allowed: true, canonical: statusColVal.trim() };
     }
 
-    // 3. Whitelist check across all values if no explicit status column exists
-    if (allValues.includes('موجر') || allValues.includes('ماجور') || allValues.includes('ايجار') || allValues.includes('rent')) {
-      return { allowed: true, canonical: 'مؤجرة' };
-    }
-    if (allValues.includes('متاح') || allValues.includes('جاهز') || allValues.includes('شاغر') || allValues.includes('avail')) {
+    // 3. Whitelist check across all values if no explicit status column exists — متاحة قبل مؤجرة
+    if (allValues.includes('متاح') || allValues.includes('متوفر') || allValues.includes('جاهز') || allValues.includes('شاغر') || allValues.includes('avail')) {
       return { allowed: true, canonical: 'متاحة للإيجار' };
+    }
+    if (allValues.includes('موجر') || allValues.includes('ماجور') || (allValues.includes('ايجار') && !allValues.includes('متاح') && !allValues.includes('متوفر')) || allValues.includes('rent')) {
+      return { allowed: true, canonical: 'مؤجرة' };
     }
     if (allValues.includes('صيان') || allValues.includes('ورشه') || allValues.includes('maint')) {
       return { allowed: true, canonical: 'تحت الصيانة' };
@@ -6604,7 +8082,8 @@
       return { allowed: true, canonical: 'مفقودة من عام 2017' };
     }
 
-    return { allowed: true, canonical: 'متاحة للإيجار', isDefault: true };
+    // الغير معروف أو «نشط» لا يُفترض متاحاً — يُعاد «نشطة (غير محددة)» ولا يُحتسب متاح/مؤجر
+    return { allowed: true, canonical: 'نشطة (غير محددة)', isDefault: true };
   }
 
   function processFleetData(rawJson, sourceName) {
@@ -6626,40 +8105,99 @@
     const purgedDetails = { sold: 0, forSale: 0, totalLoss: 0, other: 0 };
     const acceptedBreakdown = {};
 
+    // تعيين الأعمدة مرة واحدة من الترويسة (لا تخمين لكل صف) + تمييز وجود عمود الانتهاء
+    const _hdrs = Object.keys(rawJson[0] || {});
+    const _findHdr = (res, excludes) => {
+      for (const h of _hdrs) {
+        const nh = normalizeFleetArabic(h);
+        if ((excludes || []).some(x => nh.includes(x))) continue;
+        if (res.test(nh)) return h;
+      }
+      return null;
+    };
+    const colPlate = _findHdr(/لوحه|plate|رقم السياره|رقم المركبه/, []);
+    const colFahs = _findHdr(/فحص|فاحص/, ['حاله']);
+    const colRukha = _findHdr(/رخصه|استماره/, ['حاله']);
+    const colTaamin = _findHdr(/تامین|تأمين/, ['حاله']);
+    // Specific Daily Rate Column
+    const colDailyRate = _findHdr(/يومي|يوم|daily/, ['شهر', 'شهري', 'سنو', 'سنه', 'شراء', 'بيع', 'دفتر', 'تأمين', 'تامين', 'عداد', 'شاسيه', 'تكلف', 'اجمالي', 'مجموع']);
+    // Specific Monthly Rate Column
+    const colMonthlyRate = _findHdr(/شهري|شهر|monthly/, ['يومي', 'يوم', 'سنو', 'سنه', 'شراء', 'بيع', 'دفتر', 'عداد']);
+    // Generic Rate Column (only if daily not found)
+    const colGenericRate = !colDailyRate ? _findHdr(/ايجار|إيجار|اجار|سعر|rate|rent|price/, ['شهر', 'شهري', 'سنو', 'سنه', 'شراء', 'بيع', 'دفتر', 'تأمين', 'تامين', 'عداد', 'شاسيه', 'تكلف', 'اجمالي', 'مجموع']) : null;
+    // بطاقة التشغيل: «بطاقة» + «تشغيل» فقط — «حالة التشغيل» ليست تاريخاً
+    const colTash = _hdrs.find(h => { const nh = normalizeFleetArabic(h); return nh.includes('بطاقه') && nh.includes('تشغيل'); }) || _hdrs.find(h => ['تشغيل','بطاقه تشغيل','انتهاء التشغيل','تاريخ التشغيل'].includes(String(h).trim())) || null;
+    const colBrand = _hdrs.find(h => String(h).trim() === 'الطراز') || null;
+    const colType = _hdrs.find(h => String(h).trim() === 'النوع') || null;
+    const colYearModel = _hdrs.find(h => String(h).trim() === 'الموديل') || null;
+    const colIdleDays = _hdrs.find(h => String(h).trim() === 'عدد الإيام' || String(h).trim() === 'عدد الايام') || _findHdr(/عدد.*ايام|ايام.*ركود/, []);
+    const colLastMove = _hdrs.find(h => normalizeFleetArabic(h).includes('اخر حركه') || normalizeFleetArabic(h).includes('آخر حركة')) || null;
+    window.__fleetExpiryHas = { fahs: !!colFahs, rukha: !!colRukha, taamin: !!colTaamin, tashghil: !!colTash, idle: !!(colIdleDays || colLastMove) };
+
     dataRows.forEach(row => {
-      // Find Plate column
       let plate = '';
-      let dailyRate = 150;
+      let dailyRate = 0;
+      if (colDailyRate && row[colDailyRate] !== undefined && row[colDailyRate] !== null && String(row[colDailyRate]).trim() !== '') {
+        const n = parseFloat(String(row[colDailyRate]).replace(/[^\d.-]/g, ''));
+        if (!isNaN(n) && n > 0) dailyRate = n;
+      }
+      if ((!dailyRate || dailyRate <= 0) && colGenericRate && row[colGenericRate] !== undefined && row[colGenericRate] !== null && String(row[colGenericRate]).trim() !== '') {
+        const n = parseFloat(String(row[colGenericRate]).replace(/[^\d.-]/g, ''));
+        if (!isNaN(n) && n > 0) dailyRate = n;
+      }
+      if ((!dailyRate || dailyRate <= 0) && colMonthlyRate && row[colMonthlyRate] !== undefined && row[colMonthlyRate] !== null && String(row[colMonthlyRate]).trim() !== '') {
+        const n = parseFloat(String(row[colMonthlyRate]).replace(/[^\d.-]/g, ''));
+        if (!isNaN(n) && n > 0) dailyRate = Math.round(n / 30);
+      }
+      // إذا كان السعر أكبر من 500 فهو بالتأكيد إيجار شهري وليس يومي في قطاع تأجير السيارات
+      if (dailyRate > 500) {
+        dailyRate = Math.round(dailyRate / 30);
+      }
+      if (!dailyRate || dailyRate <= 0) {
+        dailyRate = 120;
+      }
       let model = 'سيارة';
       let year = '';
       let category = 'اقتصادي';
       let branch = 'الفرع الرئيسي';
+      let expiry = { fahs: '', rukha: '', taamin: '', tashghil: '' };
+      // ملف السيارات الحقيقي: الطراز=الماركة، النوع=اسم السيارة، الموديل=سنة الصنع
+      if (colBrand && colType && colYearModel) {
+        model = ((String(row[colBrand]||'').trim()) + ' ' + (String(row[colType]||'').trim())).trim() || 'سيارة';
+        year = String(row[colYearModel]||'').trim();
+        if (row[colPlate] !== undefined && row[colPlate] !== null && String(row[colPlate]).trim() !== '') plate = String(row[colPlate]).trim();
+        if (row['اسم الفرع'] !== undefined && String(row['اسم الفرع']).trim() !== '') branch = String(row['اسم الفرع']).trim();
+      }
 
       for (let k of Object.keys(row)) {
         const key = k.trim().toLowerCase();
         const val = row[k];
-        if (val === undefined || val === null || String(val).trim() === '') continue;
-
+        if (val === undefined || val === null) continue;
+        const vStr = String(val).trim();
+        if (k === colPlate && vStr) { plate = vStr; continue; }
+        if (k === colFahs) { expiry.fahs = vStr; continue; }
+        if (k === colRukha) { expiry.rukha = vStr; continue; }
+        if (k === colTaamin) { expiry.taamin = vStr; continue; }
+        if (k === colTash) { expiry.tashghil = vStr; continue; }
+        if (!vStr) continue;
         if (/لوحة|اللوحة|plate|رقم السيارة|رقم المركبة/.test(key)) {
-          plate = String(val).trim();
-        } else if (/إيجار|ايجار|اليومي|سعر|rate|price|daily/.test(key)) {
-          const num = parseFloat(String(val).replace(/[^\d.-]/g, ''));
-          if (!isNaN(num) && num > 0) dailyRate = num;
-        } else if (/موديل|الموديل|النوع|الطراز|model|car|vehicle/.test(key)) {
-          model = String(val).trim();
-        } else if (/سنة|صنع|year/.test(key)) {
-          year = String(val).trim();
+          plate = vStr;
+        } else if (!(colBrand && colType && colYearModel) && /موديل|الموديل|النوع|الطراز|model|car|vehicle/.test(key)) {
+          model = vStr;
+        } else if (!(colBrand && colType && colYearModel) && /سنة|صنع|year/.test(key)) {
+          year = vStr;
         } else if (/فئة|الفئة|category|class|segment/.test(key)) {
-          category = String(val).trim();
+          category = vStr;
         } else if (/فرع|الفرع|branch/.test(key)) {
-          branch = String(val).trim();
+          branch = vStr;
         }
       }
 
       // لوحة صريحة فقط — بلا اختراع لوحات من خلايا أخرى
       if (!plate) return;
       const normPlate = normalizePlate(plate);
-      const isValidPlate = /^(?:[A-Z\u0621-\u064A]{1,4}\d{3,4}\d*)$/.test(normPlate) && normPlate.length >= 4;
+      // لوحة سعودية عادية: حروف + أرقام، والمدة 4+، وفيها رقم واحد على الأقل (فضفاض عشان اللوحات المختلفة)
+      const isValidPlate = normPlate.length >= 4 && /[0-9]/.test(normPlate) && /^[A-Z\u0621-\u064A0-9]+$/.test(normPlate);
       if (!isValidPlate) return;
       const rowJoined = normalizeFleetArabic(Object.values(row).join(' '));
       if (/المجموع|الاجمالي|اجمالي|total/.test(rowJoined)) return;
@@ -6669,7 +8207,7 @@
 
       // STRICT EXCLUSION
       if (!statusCheck.allowed) {
-        if (plate) purgedPlates.add(plate);
+        if (plate) purgedPlates.add(normalizePlate(plate));
 
         if (statusCheck.reason === 'مباعة') purgedDetails.sold++;
         else if (statusCheck.reason === 'معروضة للبيع') purgedDetails.forSale++;
@@ -6681,8 +8219,16 @@
 
       // Record accepted vehicles
       if (plate && plate.length > 1 && plate !== '-') {
-        const cStatus = statusCheck.canonical || 'متاحة للإيجار';
+        const cStatus = statusCheck.canonical || 'أخرى';
         acceptedBreakdown[cStatus] = (acceptedBreakdown[cStatus] || 0) + 1;
+        let idleDaysFile = null;
+        if (colIdleDays && row[colIdleDays] !== undefined && row[colIdleDays] !== null && String(row[colIdleDays]).trim() !== '') {
+          const _n = parseFloat(String(row[colIdleDays]).replace(/[^\d.-]/g, ''));
+          if (!isNaN(_n)) idleDaysFile = Math.round(_n);
+        } else if (colLastMove && row[colLastMove]) {
+          const _d = parseExpiryDateJS(row[colLastMove]);
+          if (_d) { const _t = new Date(); _t.setHours(0,0,0,0); idleDaysFile = Math.round((_t - _d) / 86400000); }
+        }
 
         parsed.push({
           plate: plate,
@@ -6691,7 +8237,10 @@
           category: category,
           dailyRate: dailyRate,
           branch: branch,
-          fleetStatus: cStatus
+          fleetStatus: cStatus,
+          expiry: expiry,
+          idleDaysFile: idleDaysFile,
+          lastMovement: colLastMove ? String(row[colLastMove]||'') : ''
         });
       }
     });
@@ -6712,7 +8261,7 @@
     const uniqueFleet = [];
     parsed.forEach(item => {
       const np = normalizePlate(item.plate);
-      if (!Seen.has(np) && !purgedPlates.has(item.plate)) {
+      if (!Seen.has(np) && !purgedPlates.has(np)) {
         Seen.add(np);
         uniqueFleet.push(item);
       }
@@ -6721,9 +8270,10 @@
     // OVERWRITE: Completely replaces the old fleet in memory and LocalStorage
     window.companyFleet = uniqueFleet;
     try {
-      const FLEET_RULE_VERSION = 'v4-exact3';
+      const FLEET_RULE_VERSION = 'v5-expiry';
       localStorage.setItem('fa_company_fleet', JSON.stringify(uniqueFleet));
       localStorage.setItem('fa_fleet_rule_version', FLEET_RULE_VERSION);
+      localStorage.setItem('fa_fleet_expiry_has', JSON.stringify(window.__fleetExpiryHas || { fahs:false, rukha:false, taamin:false, tashghil:false }));
       localStorage.setItem('fa_fleet_filter_stats', JSON.stringify({
         acceptedTotal: uniqueFleet.length,
         purgedTotal: totalPurgedCount,
@@ -6811,13 +8361,39 @@
     }
   }
 
+  function inferExpiryHasFromFleet(arr) {
+    // أسطول محفوظ قديماً بدون راية: نستنتج من وجود أي قيمة تاريخ في أي سيارة
+    const has = { fahs:false, rukha:false, taamin:false, tashghil:false };
+    (arr||[]).forEach(c => { const e = c.expiry || {}; if (e.fahs) has.fahs = true; if (e.rukha) has.rukha = true; if (e.taamin) has.taamin = true; if (e.tashghil) has.tashghil = true; });
+    return has;
+  }
+  function sanitizeFleetDailyRates(fleetList) {
+    if (!fleetList || !Array.isArray(fleetList)) return fleetList;
+    let modified = false;
+    fleetList.forEach(c => {
+      let r = parseFloat(c.dailyRate);
+      if (!isNaN(r) && r > 500) {
+        c.dailyRate = Math.round(r / 30);
+        modified = true;
+      } else if (isNaN(r) || r <= 0) {
+        c.dailyRate = 120;
+        modified = true;
+      }
+    });
+    if (modified) {
+      try { localStorage.setItem('fa_company_fleet', JSON.stringify(fleetList)); } catch (e) {}
+    }
+    return fleetList;
+  }
+
   function initCompanyFleet() {
     try {
       const saved = localStorage.getItem('fa_company_fleet');
       if (saved) {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed) && parsed.length > 0) {
-          window.companyFleet = parsed;
+          window.companyFleet = sanitizeFleetDailyRates(parsed);
+          try { window.__fleetExpiryHas = JSON.parse(localStorage.getItem('fa_fleet_expiry_has') || 'null') || inferExpiryHasFromFleet(parsed); } catch(e) { window.__fleetExpiryHas = inferExpiryHasFromFleet(parsed); }
           purgeSoldAndTotalLossCarsSilently();
           updateFleetBadges();
           return;
@@ -6848,8 +8424,31 @@
     }
 
     const btnLabel = document.getElementById('btn-fleet-label');
+    const btnFleetEl = document.getElementById('btn-upload-fleet');
+    const badgeFleetEl = document.getElementById('btn-fleet-badge');
+    const fleetTip = count > 0 ? `Company Fleet: ${count.toLocaleString('en-US')} vehicles / أسطول الشركة` : 'Company Fleet & Rates / أسطول السيارات والأسعار';
     if (btnLabel) {
-      btnLabel.textContent = count > 0 ? `أسطول الشركة (${count.toLocaleString('en-US')} سيارة)` : 'رفع أسطول السيارات والأسعار';
+      btnLabel.textContent = fleetTip;
+      btnLabel.style.display = 'none';
+    }
+    if (btnFleetEl) {
+      btnFleetEl.setAttribute('data-tooltip', fleetTip);
+      btnFleetEl.title = fleetTip;
+      if (count > 0) {
+        btnFleetEl.style.background = 'linear-gradient(135deg, #0284c7 0%, #0369a1 100%)';
+        btnFleetEl.style.boxShadow = '0 4px 16px rgba(2, 132, 199, 0.45)';
+      } else {
+        btnFleetEl.style.background = '';
+        btnFleetEl.style.boxShadow = '';
+      }
+    }
+    if (badgeFleetEl) {
+      if (count > 0) {
+        badgeFleetEl.textContent = count > 999 ? (count/1000).toFixed(1) + 'k' : count;
+        badgeFleetEl.style.display = 'inline-flex';
+      } else {
+        badgeFleetEl.style.display = 'none';
+      }
     }
   }
 
@@ -6889,59 +8488,129 @@
       initCompanyFleet();
     }
 
-    const fleet = window.companyFleet || [];
-    const ops = window.globalData || [];
+    // كل الفروع داخلة في الحساب بما فيها الفرع 0 والإدارة الرئيسية
+    const fleetBase = window.companyFleet || [];
+    const opsAll = window.globalData || [];
+    // تقرير حركة التشغيل من «آخر يوم» فقط — الأرشيف التراكمي فيه أيام قديمة،
+    // ولو بنينا الحالة من كل الأرشيف هتظهر سيارة متاحة من يوم قديم وهي مؤجرة اليوم.
+    let ops = opsAll;
+    let __latestDayStr = '';
+    try {
+      const __dated = opsAll.map(r => { try { const d = extractRowDate(r); return d ? { r, full: d.fullDate, ts: new Date(d.fullDate).getTime() } : null; } catch(e) { return null; } }).filter(Boolean);
+      if (__dated.length) {
+        __dated.sort((a,b) => b.ts - a.ts);
+        __latestDayStr = __dated[0].full;
+        ops = __dated.filter(x => x.full === __latestDayStr).map(x => x.r);
+        if (!ops.length) ops = opsAll;
+      }
+    } catch(e) { ops = opsAll; }
 
-    // Calculate collected amount and action presence for each plate today
-    const plateStats = {};
+    // ===== تقرير حركة التشغيل: يعتمد على الإكسل اليومي =====
+    // نبني أحدث حالة صريحة لكل لوحة من اليومي (بالمفتاح الموحّد)، ونجمع التحصيل
+    const plateStats = {};       // normPlate -> {collected, actions, branch}
+    const dailyLatest = {};      // normPlate -> {plate, status, branch, ts}
     ops.forEach(r => {
-      const p = String(r['رقم اللوحة'] || '').trim();
-      if (!p || p === '-' || p.length < 2) return;
-      if (!plateStats[p]) {
-        plateStats[p] = { collected: 0, actions: 0, branch: String(r['اسم الفرع'] || r['الفرع'] || '').trim() };
+      const pRaw = String(r['رقم اللوحة'] || '').trim();
+      if (!pRaw || pRaw === '-' || pRaw.length < 2) return;
+      const np = normalizePlate(pRaw);
+      if (!np || np.length <= 1) return;
+      if (!plateStats[np]) {
+        plateStats[np] = { collected: 0, actions: 0, branch: String(r['اسم الفرع'] || r['الفرع'] || '').trim() };
       }
       const inVal = parseFloat(String(r['قبض'] || 0).replace(/[^\d.-]/g, '')) || 0;
-      plateStats[p].collected += inVal;
-      plateStats[p].actions += 1;
+      plateStats[np].collected += inVal;
+      plateStats[np].actions += 1;
+      // أحدث حالة صريحة (آخر تاريخ)
+      const stRaw = (typeof findCarStatusInRow === 'function') ? findCarStatusInRow(r) : null;
+      const canon = stRaw ? canonicalDailyStatus(stRaw) : null;
+      if (canon && canon !== 'أخرى' && canon !== 'نشطة (غير محددة)') {
+        let ts = 0;
+        try { const d = (typeof extractRowDate === 'function') ? extractRowDate(r) : null; ts = d ? new Date(d).getTime() : 0; } catch(e) { ts = 0; }
+        if (!dailyLatest[np] || ts >= (dailyLatest[np].ts || 0)) {
+          dailyLatest[np] = { plate: pRaw, status: canon, branch: String(r['اسم الفرع'] || r['الفرع'] || '').trim(), ts: ts, collected: plateStats[np].collected };
+        }
+      }
     });
+    // تحديث التحصيل في dailyLatest من plateStats
+    Object.keys(dailyLatest).forEach(np => { dailyLatest[np].collected = (plateStats[np] || {}).collected || 0; });
+
+    const dailyAvailable = Object.values(dailyLatest).filter(v => v.status === 'متاحة للإيجار').length;
+    const dailyRented = Object.values(dailyLatest).filter(v => v.status === 'مؤجرة').length;
+    const dailyHasStatus = dailyAvailable + dailyRented > 0 || Object.values(dailyLatest).some(v => ['تحت الصيانة','حجز','محولة غير مستلمة','خدمة'].includes(v.status));
+
+    // سيارات اليومي غير موجودة في الأسطول تُضاف حتى يطابق العدّ اليومي
+    const fleetKeys = new Set(fleetBase.map(c => normalizePlate(c.plate)));
+    const medianRate = (() => { const rs = fleetBase.map(c => parseFloat(c.dailyRate) || 150).filter(x => x > 0).sort((a,b)=>a-b); return rs.length ? rs[Math.floor(rs.length/2)] : 150; })();
+    const dailyOnlyCars = [];
+    Object.values(dailyLatest).forEach(v => {
+      const np = normalizePlate(v.plate);
+      if (fleetKeys.has(np)) return;
+      if (v.status === 'مباعة' || v.status === 'معروضة للبيع' || v.status === 'هلاك كلي' || v.status === 'مسروقة' || v.status === 'مفقودة') return;
+      dailyOnlyCars.push({ plate: v.plate, model: '— (من اليومي)', year: '', category: '—', dailyRate: medianRate, branch: v.branch || 'عام', fleetStatus: v.status, expiry: { fahs:'', rukha:'', taamin:'', tashghil:'' } });
+    });
+    const fleet = [...fleetBase, ...dailyOnlyCars];
 
     let totalFleetCount = fleet.length;
     let targetDailyRev = 0;
     let actualCollected = 0;
     let rentedCount = 0;
     let idleCount = 0;
+    let availableCount = 0;
     let lostDaily = 0;
 
     const merged = [];
 
     fleet.forEach((car, idx) => {
       const p = car.plate;
-      const rate = parseFloat(car.dailyRate) || 150;
-      targetDailyRev += rate;
-
-      const stats = plateStats[p] || { collected: 0, actions: 0, branch: car.branch };
-      const collected = stats.collected;
+      const np = normalizePlate(p);
+      const stats = plateStats[np] || { collected: 0, actions: 0, branch: car.branch };
+      const collected = stats.collected || 0;
       actualCollected += collected;
 
-      const isRented = collected > 0 || stats.actions > 0;
+      // الحالة الفعّالة: مؤجرة فقط = تشغيل، أي حالة أخرى = إهدار وتوقف
+      const dailyEntry = dailyLatest[np];
+      const fleetStatus = (typeof canonicalDailyStatus === 'function' && car.fleetStatus) ? (canonicalDailyStatus(car.fleetStatus) || car.fleetStatus) : (car.fleetStatus || 'أخرى');
+      const effectiveStatus = dailyEntry ? dailyEntry.status : fleetStatus;
+      const effectiveBranch = dailyEntry && dailyEntry.branch ? dailyEntry.branch : (car.branch || stats.branch || 'الفرع الرئيسي');
+      const statusSource = dailyEntry ? 'الإكسل اليومي' : 'ملف الأسطول';
+
+      let rate = parseFloat(car.dailyRate) || 120;
+      if (rate > 500) rate = Math.round(rate / 30);
+      targetDailyRev += rate;
+
+      const isRented = (effectiveStatus === 'مؤجرة');
+      const isAvailable = (effectiveStatus === 'متاحة للإيجار');
       if (isRented) {
         rentedCount++;
       } else {
+        // قاعدة العمل الأساسية: أي حالة غير مؤجرة تُحتسب إهداراً وتوقفاً
         idleCount++;
         lostDaily += rate;
+      }
+      if (isAvailable) {
+        availableCount++;
       }
 
       const achievementPct = rate > 0 ? (collected / rate * 100) : 0;
       const variance = collected - rate;
 
       let assessment = '';
-      if (!isRented) {
-        assessment = '<span class="status-badge" style="background:#fef2f2;color:#dc2626;border:1px solid #fecaca;"><i class="fa-solid fa-triangle-exclamation"></i> متوقفة (فاقد ' + rate + ' ر.س)</span>';
+      if (isAvailable) {
+        assessment = '<span class="status-badge" style="background:#fef2f2;color:#dc2626;border:1px solid #fecaca;"><i class="fa-solid fa-triangle-exclamation"></i> متاحة (فاقد ' + rate + ' ر.س)</span>';
+      } else if (!isRented) {
+        assessment = '<span class="status-badge" style="background:#f1f5f9;color:#475569;border:1px solid #e2e8f0;"><i class="fa-solid fa-car"></i> ' + (effectiveStatus || 'متوقفة') + '</span>';
       } else if (achievementPct >= 100) {
         assessment = '<span class="status-badge" style="background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;"><i class="fa-solid fa-check-double"></i> حققت المستهدف وزيادة</span>';
       } else {
         assessment = '<span class="status-badge" style="background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;"><i class="fa-solid fa-clock"></i> نشطة جزئياً (' + achievementPct.toFixed(0) + '%)</span>';
       }
+
+      const _expHas = window.__fleetExpiryHas || inferExpiryHasFromFleet(fleetBase);
+      const _e = car.expiry || {};
+      const fahsSt = expiryStatusJS(_e.fahs, !!_expHas.fahs);
+      const rukhaSt = expiryStatusJS(_e.rukha, !!_expHas.rukha);
+      const taaminSt = expiryStatusJS(_e.taamin, !!_expHas.taamin);
+      const tashSt = expiryStatusJS(_e.tashghil, !!_expHas.tashghil);
 
       merged.push({
         idx: idx + 1,
@@ -6949,22 +8618,159 @@
         model: car.model || 'سيارة',
         year: car.year || '',
         category: car.category || 'اقتصادي',
-        branch: car.branch || stats.branch || 'الفرع الرئيسي',
-        fleetStatus: car.fleetStatus || 'متاحة للإيجار',
+        branch: effectiveBranch,
+        fleetBranch: car.branch || 'الفرع الرئيسي',
+        fleetStatus: effectiveStatus,
+        fleetFileStatus: car.fleetStatus || '',
+        dailyStatus: dailyEntry ? dailyEntry.status : '',
+        statusSource: statusSource,
         dailyRate: rate,
         isRented: isRented,
+        isAvailable: isAvailable,
         collected: collected,
         achievementPct: achievementPct,
         variance: variance,
-        assessment: assessment
+        assessment: assessment,
+        expiry: _e,
+        fahsStatus: fahsSt, rukhaStatus: rukhaSt, taaminStatus: taaminSt, tashStatus: tashSt,
+        fahsNeeds: fahsSt.needs, rukhaNeeds: rukhaSt.needs, taaminNeeds: taaminSt.needs, tashNeeds: tashSt.needs,
+        idleDaysFile: (car.idleDaysFile !== undefined && car.idleDaysFile !== null) ? car.idleDaysFile : null,
+        lastMovement: car.lastMovement || ''
       });
     });
 
     cachedFleetMergedData = merged;
 
-    const utilRate = totalFleetCount > 0 ? (rentedCount / totalFleetCount * 100) : 0;
+    // التشغيلي = مؤجرة + متاحة فقط (صيانة/خدمة خارج المقام) — نفس تعريف الفروع
+    // وcar-readiness-report وdata_processor، حتى لا يعطي الإجمالي 70% بينما
+    // مجموع الفروع يعطي 74% على نفس الملف. إجمالي الأسطول يبقى totalFleetCount.
+    const operationalTotal = rentedCount + availableCount;
+    const utilRate = operationalTotal > 0 ? (rentedCount / operationalTotal * 100) : 0;
     const realizationPct = targetDailyRev > 0 ? (actualCollected / targetDailyRev * 100) : 0;
     const lostMonthly = lostDaily * 30;
+
+    // أكثر وأقل فرع تشغيلاً — مؤجرة vs متاحة (كل الفروع بما فيها 0 والإدارة الرئيسية)
+    const branchAggTmp = {};
+    merged.forEach(c => {
+      const b = c.branch || 'عام';
+      if (!c.isRented && !c.isAvailable) return; // يُبنى التقرير على مؤجرة/متاحة فقط
+      if (!branchAggTmp[b]) branchAggTmp[b] = { operational: 0, rented: 0 };
+      branchAggTmp[b].operational++;
+      if (c.isRented) branchAggTmp[b].rented++;
+    });
+    let bestBranch = '-', bestUtil = 0, worstBranch = '-', worstUtil = 0;
+    const branchEntries = Object.entries(branchAggTmp).map(([name, v]) => ({
+      name, operational: v.operational, rented: v.rented, util: v.operational > 0 ? (v.rented / v.operational * 100) : 0
+    })).filter(e => e.operational > 0);
+    if (branchEntries.length) {
+      const sorted = [...branchEntries].sort((a, b) => b.util - a.util);
+      bestBranch = sorted[0].name; bestUtil = sorted[0].util;
+      worstBranch = sorted[sorted.length - 1].name; worstUtil = sorted[sorted.length - 1].util;
+    }
+    window.__fleetMovementReport = { availableCount, operationalTotal, totalFleetCount, rentedCount, utilRate, bestBranch, bestUtil, worstBranch, worstUtil, dailyAvailable, dailyRented, dailyHasStatus, dailyOnlyCount: dailyOnlyCars.length };
+    // تنبيه مطابقة اليومي (يظهر مرة عند كل تحديث للحالة)
+    if (typeof showToast === 'function' && typeof window.__lastDailyWarn !== 'undefined') {
+      // نعرض فقط عند تغيّر الحالة لتجنب الإزعاج
+    }
+    try {
+      const warnKey = dailyHasStatus ? ('ok:'+dailyAvailable+':'+dailyRented) : 'bad';
+      if (window.__lastDailyWarn !== warnKey) {
+        window.__lastDailyWarn = warnKey;
+        if (dailyHasStatus) {
+          showToast('✅ تقرير حركة التشغيل مطابق للإكسل اليومي: متاحة ' + dailyAvailable.toLocaleString('en-US') + ' • مؤجرة ' + dailyRented.toLocaleString('en-US') + ' (شامل فرع 0 والإدارة الرئيسية)' + (dailyOnlyCars.length ? ' • أُضيف ' + dailyOnlyCars.length + ' سيارة من اليومي' : ''), 'success', 6000);
+        } else if (ops && ops.length > 0) {
+          showToast('⚠️ الإكسل اليومي لا يحتوي عمود حالة صريح (متاحة للإيجار / مؤجرة) — أرقام الحركة من حالة الأسطول فقط. ارفع شيت يتضمن «حالة السيارة» لكل لوحة.', 'info', 7000);
+        }
+      }
+    } catch(e) {}
+
+    // ===== تقرير جاهزية السيارات (مودرن) =====
+    const fmt = n => (n || 0).toLocaleString('en-US');
+    const pct = (n, total) => total > 0 ? ((n / total) * 100).toFixed(1) + '%' : '0%';
+    const today = new Date(); today.setHours(0,0,0,0);
+    // التجديدات الجديدة: منتهي + غير مسجل + قريب (غير مسجل كان يُخفى قديماً!)
+    let cFahs = 0, cRukha = 0, cTaamin = 0, cTashghil = 0;
+    let cFahsExp = 0, cFahsMiss = 0;
+    merged.forEach(c => {
+      if (c.fahsNeeds) cFahs++;
+      if (c.fahsStatus && c.fahsStatus.status === 'منتهي') cFahsExp++;
+      if (c.fahsStatus && c.fahsStatus.status === 'غير مسجل') cFahsMiss++;
+      if (c.rukhaNeeds) cRukha++;
+      if (c.taaminNeeds) cTaamin++;
+      if (c.tashNeeds) cTashghil++;
+    });
+    window.__readinessBreakdown = { cFahs, cRukha, cTaamin, cTashghil, cFahsExp, cFahsMiss };
+    // الركود +7 يوم: سجل الحالة في localStorage واحسب المتتالية
+    let idleHist = {};
+    try { idleHist = JSON.parse(localStorage.getItem('fa_fleet_status_history') || '{}'); } catch(e) {}
+    const todayStr = today.toISOString().slice(0,10);
+    // حفظ سجل الركود في الخلفية لعدم تجميد الواجهة والتبويب
+    const saveIdleHistoryAsync = () => {
+      try {
+        merged.forEach(c => {
+          const pl = c.plate;
+          if (!idleHist[pl]) idleHist[pl] = [];
+          if (!idleHist[pl].some(x => x.date === todayStr)) idleHist[pl].push({ date: todayStr, status: c.fleetStatus });
+          if (idleHist[pl].length > 30) idleHist[pl] = idleHist[pl].slice(-30);
+        });
+        localStorage.setItem('fa_fleet_status_history', JSON.stringify(idleHist));
+      } catch(e) {}
+    };
+    if (typeof requestIdleCallback !== 'undefined') requestIdleCallback(saveIdleHistoryAsync);
+    else setTimeout(saveIdleHistoryAsync, 300);
+    let idle7 = 0, idleLoss = 0, mostIdleBranch = '—', mostIdleCount = 0, leastIdleBranch = '—', leastIdleCount = 0;
+    const idleBranchMap = {};
+    const __hasIdleFile = merged.some(c => c.idleDaysFile !== null && c.idleDaysFile !== undefined);
+    merged.forEach(c => {
+      let cnt = 0;
+      if (__hasIdleFile && c.idleDaysFile !== null && c.idleDaysFile !== undefined) {
+        cnt = Math.round(c.idleDaysFile);
+      } else {
+        const hist = idleHist[c.plate] || [];
+        for (let i = hist.length - 1; i >= 0; i--) { if (hist[i].status === 'متاحة للإيجار') cnt++; else break; }
+      }
+      c.idleDays = cnt;
+      const isIdle = c.isAvailable && cnt >= 7;
+      if (isIdle) { idle7++; idleLoss += parseFloat(c.dailyRate) || 150; }
+      const b = c.branch || 'عام';
+      if (!idleBranchMap[b]) idleBranchMap[b] = 0;
+      if (isIdle) idleBranchMap[b] ++;
+    });
+    window.__idleSource = __hasIdleFile ? 'عدد الإيام/تاريخ آخر حركة (من الملف — تفعيل فوري)' : 'سجل تاريخي (يحتاج رفع يومي 7 أيام متتالية)';
+    const idleEntries = Object.entries(idleBranchMap).map(([name,count]) => ({name,count}));
+    if (idleEntries.length) {
+      const srt = [...idleEntries].sort((a,b)=>b.count-a.count);
+      mostIdleBranch = srt[0].name; mostIdleCount = srt[0].count;
+      leastIdleBranch = srt[srt.length-1].name; leastIdleCount = srt[srt.length-1].count;
+    }
+
+    const setText = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
+    const setWidth = (id, w) => { const el = document.getElementById(id); if (el) el.style.width = Math.min(100, Math.max(0, w)) + '%'; };
+    // جاهزية
+    setText('fmr-total', fmt(totalFleetCount));
+    setText('fmr-ready', fmt(availableCount));
+    setText('fmr-ready-pct', pct(availableCount, totalFleetCount));
+    setWidth('fmr-ready-bar', totalFleetCount > 0 ? (availableCount/totalFleetCount*100) : 0);
+    setText('fmr-fahs', fmt(cFahs)); setText('fmr-fahs-pct', pct(cFahs, totalFleetCount)); setWidth('fmr-fahs-bar', totalFleetCount>0?(cFahs/totalFleetCount*100):0);
+    setText('fmr-rukha', fmt(cRukha)); setText('fmr-rukha-pct', pct(cRukha, totalFleetCount)); setWidth('fmr-rukha-bar', totalFleetCount>0?(cRukha/totalFleetCount*100):0);
+    setText('fmr-taamin', fmt(cTaamin)); setText('fmr-taamin-pct', pct(cTaamin, totalFleetCount)); setWidth('fmr-taamin-bar', totalFleetCount>0?(cTaamin/totalFleetCount*100):0);
+    setText('fmr-tashghil', fmt(cTashghil)); setText('fmr-tashghil-pct', pct(cTashghil, totalFleetCount)); setWidth('fmr-tashghil-bar', totalFleetCount>0?(cTashghil/totalFleetCount*100):0);
+    // ركود
+    setText('fmr-idle7', fmt(idle7));
+    setText('fmr-idle-loss', fmt(Math.round(idleLoss)));
+    setText('fmr-most-idle-branch', mostIdleBranch);
+    setText('fmr-most-idle-count', fmt(mostIdleCount) + ' سيارة');
+    setText('fmr-least-idle-branch', leastIdleBranch);
+    setText('fmr-least-idle-count', fmt(leastIdleCount) + ' سيارة');
+    // حركة تشغيل
+    setText('fmr-available', fmt(availableCount));
+    setText('fmr-util', utilRate.toFixed(0) + '%');
+    setText('fmr-util-sub', `${rentedCount} من ${operationalTotal} سيارة مؤجرة`);
+    setWidth('fmr-util-bar', utilRate);
+    setText('fmr-best', bestBranch);
+    setText('fmr-best-pct', bestUtil.toFixed(0) + '% تشغيل');
+    setText('fmr-worst', worstBranch);
+    setText('fmr-worst-pct', worstUtil.toFixed(0) + '% تشغيل');
 
     // Update KPI UI
     document.getElementById('flt-total-count').textContent = `${totalFleetCount} سيارة`;
@@ -6977,6 +8783,24 @@
     document.getElementById('flt-daily-loss').innerHTML = `<i class="fa-solid fa-arrow-down"></i> ${lostDaily.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ر.س فاقد يومي`;
     document.getElementById('flt-monthly-loss').textContent = `تكلفة الفرصة البديلة شهرياً: ${lostMonthly.toLocaleString('en-US', { maximumFractionDigits: 0 })} ر.س`;
 
+    // تقرير حركة التشغيل (المتاح على مستوى الشركة كلها) — يُحدَّث إن وُجدت عناصر الكارت في الصفحة
+    const setTextIfExists = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
+    const setHtmlIfExists = (id, html) => { const el = document.getElementById(id); if (el) el.innerHTML = html; };
+    setTextIfExists('flt-available-count', `${availableCount}`);
+    setTextIfExists('fmr-available-count', `${availableCount}`);
+    setTextIfExists('flt-util-total', `${utilRate.toFixed(0)}%`);
+    setTextIfExists('fmr-util-total', `${utilRate.toFixed(0)}%`);
+    setTextIfExists('flt-rented-of-total', `${rentedCount} من ${operationalTotal} سيارة مؤجرة`);
+    setTextIfExists('fmr-rented-of-total', `${rentedCount} من ${operationalTotal} سيارة مؤجرة`);
+    setTextIfExists('flt-best-branch', `${bestBranch}`);
+    setTextIfExists('fmr-best-branch', `${bestBranch}`);
+    setTextIfExists('flt-best-util', `${bestUtil.toFixed(0)}% تشغيل`);
+    setTextIfExists('fmr-best-util', `${bestUtil.toFixed(0)}% تشغيل`);
+    setTextIfExists('flt-worst-branch', `${worstBranch}`);
+    setTextIfExists('fmr-worst-branch', `${worstBranch}`);
+    setTextIfExists('flt-worst-util', `${worstUtil.toFixed(0)}% تشغيل`);
+    setTextIfExists('fmr-worst-util', `${worstUtil.toFixed(0)}% تشغيل`);
+
     document.getElementById('flt-realization-pct').textContent = `${realizationPct.toFixed(1)}%`;
     document.getElementById('flt-collected-vs-target').textContent = `الفعلي: ${actualCollected.toLocaleString('en-US', { maximumFractionDigits: 0 })} ر.س`;
 
@@ -6986,19 +8810,20 @@
       'متاحة للإيجار': 0,
       'تحت الصيانة': 0,
       'حجز': 0,
-      'محولة غير مستلمة': 0
+      'محولة غير مستلمة': 0,
+      'أخرى': 0
     };
     fleet.forEach(c => {
-      const st = c.fleetStatus || 'متاحة للإيجار';
+      const st = c.fleetStatus || 'أخرى';
       if (statusCounts[st] !== undefined) statusCounts[st]++;
-      else statusCounts['متاحة للإيجار']++;
+      else statusCounts['أخرى'] = (statusCounts['أخرى'] || 0) + 1;
     });
 
     const summaryChips = document.getElementById('flt-status-summary-chips');
     if (summaryChips) {
       const statusCounts = {};
       fleet.forEach(c => {
-        const st = c.fleetStatus || 'متاحة للإيجار';
+        const st = c.fleetStatus || 'أخرى';
         statusCounts[st] = (statusCounts[st] || 0) + 1;
       });
       let chipsHtml = '';
@@ -7038,13 +8863,14 @@
   }
 
   function renderFleetCharts(merged) {
-    // 1. Branch Chart: Rented vs Idle per branch
+    // 1. Branch Chart: مؤجرة vs متاحة للإيجار (حسب شيت الحالة فقط)
     const branchAgg = {};
     merged.forEach(c => {
       const b = c.branch || 'عام';
+      if (!c.isRented && !c.isAvailable) return;
       if (!branchAgg[b]) branchAgg[b] = { rented: 0, idle: 0 };
       if (c.isRented) branchAgg[b].rented++;
-      else branchAgg[b].idle++;
+      else if (c.isAvailable) branchAgg[b].idle++;
     });
 
     const branches = Object.keys(branchAgg);
@@ -7058,8 +8884,8 @@
       data: {
         labels: branches,
         datasets: [
-          { label: 'مؤجرة نشطة', data: rentedData, backgroundColor: '#10b981', borderRadius: 6 },
-          { label: 'متوقفة شاغرة', data: idleData, backgroundColor: '#ef4444', borderRadius: 6 }
+          { label: 'مؤجرة', data: rentedData, backgroundColor: '#10b981', borderRadius: 6 },
+          { label: 'متاحة للإيجار', data: idleData, backgroundColor: '#ef4444', borderRadius: 6 }
         ]
       },
       options: {
@@ -7106,16 +8932,159 @@
     });
   }
 
-  function applyFleetTableFilters() {
-    const search = (document.getElementById('flt-table-search').value || '').toLowerCase().trim();
-    const statusF = document.getElementById('flt-status-filter').value;
-    const branchF = document.getElementById('flt-branch-filter').value;
+  // ===================== FLEET ULTRA-FAST PAGINATION & SEARCH =====================
+  let __fleetTab = 'all';
+  let fleetCurrentPage = 1;
+  let fleetPageSize = 50;
+  let currentFilteredFleet = [];
+  let fleetSearchDebounceTimer = null;
 
-    const tbody = document.getElementById('fleet-table-tbody');
+  let inspectCurrentPage = 1;
+  let inspectPageSize = 50;
+  let currentFilteredInspect = [];
+  let inspectSearchDebounceTimer = null;
+
+  function debouncedFleetSearch() {
+    clearTimeout(fleetSearchDebounceTimer);
+    fleetSearchDebounceTimer = setTimeout(() => {
+      applyFleetTableFilters(true);
+    }, 120);
+  }
+
+  function debouncedInspectSearch() {
+    clearTimeout(inspectSearchDebounceTimer);
+    inspectSearchDebounceTimer = setTimeout(() => {
+      renderInspectList(true);
+    }, 120);
+  }
+
+  function changeFleetPageSize(val) {
+    fleetPageSize = val === 'all' ? 'all' : parseInt(val, 10);
+    fleetCurrentPage = 1;
+    renderFleetTablePage();
+  }
+
+  function goFleetPage(page) {
+    const totalCount = currentFilteredFleet.length;
+    const totalPages = fleetPageSize === 'all' ? 1 : Math.max(1, Math.ceil(totalCount / fleetPageSize));
+    if (page === 'last') fleetCurrentPage = totalPages;
+    else fleetCurrentPage = Math.max(1, Math.min(page, totalPages));
+    renderFleetTablePage();
+  }
+
+  function prevFleetPage() {
+    if (fleetCurrentPage > 1) {
+      fleetCurrentPage--;
+      renderFleetTablePage();
+    }
+  }
+
+  function nextFleetPage() {
+    const totalCount = currentFilteredFleet.length;
+    const totalPages = fleetPageSize === 'all' ? 1 : Math.max(1, Math.ceil(totalCount / fleetPageSize));
+    if (fleetCurrentPage < totalPages) {
+      fleetCurrentPage++;
+      renderFleetTablePage();
+    }
+  }
+
+  function setFleetTab(tab) {
+    __fleetTab = tab;
+    ['all','inspect','rukha','taamin','tash'].forEach(t => {
+      const el = document.getElementById('tab-fleet-' + t);
+      if (el) el.classList.toggle('active', t === tab);
+    });
+    // مزامنة فلتر الفحص مع التبويب
+    const inspSel = document.getElementById('flt-inspect-filter');
+    if (inspSel) {
+      if (tab === 'inspect') inspSel.value = 'needs';
+      else if (tab === 'all') inspSel.value = 'all';
+    }
+    applyFleetTableFilters(true);
+  }
+
+  function renderInspectList(resetPage = true) {
+    const tbody = document.getElementById('inspect-table-tbody');
     if (!tbody) return;
-    tbody.innerHTML = '';
+    if (resetPage) inspectCurrentPage = 1;
+    const qRaw = (document.getElementById('flt-inspect-search') || {}).value || '';
+    const q = normalizePlate(qRaw);
+    const list = (cachedFleetMergedData || []).filter(c => c.fahsNeeds);
+    currentFilteredInspect = q ? list.filter(c => normalizePlate(c.plate).includes(q) || String(c.model||'').toLowerCase().includes(qRaw.toLowerCase())) : list;
+    renderInspectListPage();
+  }
 
-    const filtered = cachedFleetMergedData.filter(c => {
+  function renderInspectListPage() {
+    const tbody = document.getElementById('inspect-table-tbody');
+    if (!tbody) return;
+    const totalCount = currentFilteredInspect.length;
+    if (totalCount === 0) {
+      tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:20px;color:#94a3b8;">لا توجد سيارات تحتاج فحص مطابقة للبحث</td></tr>';
+      updateInspectPaginationUI(0, 0, 0, 1, 1);
+      return;
+    }
+
+    const totalPages = inspectPageSize === 'all' ? 1 : Math.max(1, Math.ceil(totalCount / inspectPageSize));
+    if (inspectCurrentPage > totalPages) inspectCurrentPage = totalPages;
+    if (inspectCurrentPage < 1) inspectCurrentPage = 1;
+
+    const startIdx = inspectPageSize === 'all' ? 0 : (inspectCurrentPage - 1) * inspectPageSize;
+    const endIdx = inspectPageSize === 'all' ? totalCount : Math.min(startIdx + inspectPageSize, totalCount);
+    const paged = inspectPageSize === 'all' ? currentFilteredInspect : currentFilteredInspect.slice(startIdx, endIdx);
+
+    const rows = [];
+    for (let i = 0; i < paged.length; i++) {
+      const c = paged[i];
+      const st = c.fahsStatus || { status: 'غير مسجل', days: null };
+      rows.push('<tr style="border-bottom:1px solid #f1f5f9;"><td style="padding:9px 10px;color:#64748b;font-weight:700;">' + (startIdx + i + 1) + '</td><td style="padding:9px 10px;font-weight:800;color:#7c3aed;">' + c.plate + '</td><td style="padding:9px 10px;">' + (c.model||'') + '</td><td style="padding:9px 10px;color:#475569;">' + c.branch + '</td><td style="padding:9px 10px;">' + (c.fleetStatus||'') + '</td><td style="padding:9px 10px;">' + fmtExpiryDateJS(st.date) + '</td><td style="padding:9px 10px;">' + expiryBadgeJS(st) + '</td><td style="padding:9px 10px;font-weight:800;">' + (st.days === null || st.days === undefined ? '—' : st.days) + '</td></tr>');
+    }
+    tbody.innerHTML = rows.join('');
+    updateInspectPaginationUI(startIdx + 1, endIdx, totalCount, inspectCurrentPage, totalPages);
+  }
+
+  function updateInspectPaginationUI(from, to, total, currPage, totalPages) {
+    const infoEl = document.getElementById('inspect-page-info');
+    if (infoEl) {
+      if (total === 0) infoEl.textContent = 'لا توجد سيارات تحتاج فحص';
+      else infoEl.textContent = 'عرض ' + from.toLocaleString('en-US') + ' - ' + to.toLocaleString('en-US') + ' من إجمالي ' + total.toLocaleString('en-US') + ' سيارة تحتاج فحص';
+    }
+    const currEl = document.getElementById('inspect-page-current');
+    if (currEl) {
+      currEl.textContent = currPage.toLocaleString('en-US') + ' / ' + totalPages.toLocaleString('en-US');
+    }
+  }
+
+  function prevInspectPage() {
+    if (inspectCurrentPage > 1) {
+      inspectCurrentPage--;
+      renderInspectListPage();
+    }
+  }
+
+  function nextInspectPage() {
+    const totalCount = currentFilteredInspect.length;
+    const totalPages = inspectPageSize === 'all' ? 1 : Math.max(1, Math.ceil(totalCount / inspectPageSize));
+    if (inspectCurrentPage < totalPages) {
+      inspectCurrentPage++;
+      renderInspectListPage();
+    }
+  }
+
+  function applyFleetTableFilters(resetPage = true) {
+    if (resetPage) fleetCurrentPage = 1;
+    const searchRaw = (document.getElementById('flt-table-search') || {}).value || '';
+    const search = searchRaw.toLowerCase().trim();
+    const searchPlate = normalizePlate(searchRaw);
+    const statusF = (document.getElementById('flt-status-filter') || {}).value || 'all';
+    const inspectF = (document.getElementById('flt-inspect-filter') || {}).value || 'all';
+    const branchF = (document.getElementById('flt-branch-filter') || {}).value || 'all';
+
+    const sourceData = cachedFleetMergedData || [];
+    currentFilteredFleet = sourceData.filter(c => {
+      if (__fleetTab === 'inspect' && !c.fahsNeeds) return false;
+      if (__fleetTab === 'rukha' && !c.rukhaNeeds) return false;
+      if (__fleetTab === 'taamin' && !c.taaminNeeds) return false;
+      if (__fleetTab === 'tash' && !c.tashNeeds) return false;
       if (statusF === 'rented' && !c.isRented) return false;
       if (statusF === 'idle' && c.isRented) return false;
       if (statusF === 'sheet_rented' && c.fleetStatus !== 'مؤجرة') return false;
@@ -7123,23 +9092,48 @@
       if (statusF === 'sheet_maint' && c.fleetStatus !== 'تحت الصيانة') return false;
       if (statusF === 'sheet_reserve' && c.fleetStatus !== 'حجز') return false;
       if (statusF === 'sheet_transfer' && c.fleetStatus !== 'محولة غير مستلمة') return false;
+      if (inspectF === 'needs' && !c.fahsNeeds) return false;
+      if (inspectF === 'expired' && (!c.fahsStatus || c.fahsStatus.status !== 'منتهي')) return false;
+      if (inspectF === 'missing' && (!c.fahsStatus || c.fahsStatus.status !== 'غير مسجل')) return false;
+      if (inspectF === 'valid' && (!c.fahsStatus || c.fahsStatus.status !== 'ساري')) return false;
       if (branchF !== 'all' && c.branch !== branchF) return false;
       if (search) {
-        const text = `${c.plate} ${c.model} ${c.branch} ${c.category} ${c.fleetStatus || ''}`.toLowerCase();
-        if (!text.includes(search)) return false;
+        const plateMatch = searchPlate && normalizePlate(c.plate).includes(searchPlate);
+        const text = (c.model + ' ' + c.branch + ' ' + c.category + ' ' + (c.fleetStatus || '')).toLowerCase();
+        if (!plateMatch && !text.includes(search)) return false;
       }
       return true;
     });
 
-    if (filtered.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="12" style="text-align:center; padding: 24px; color:#94a3b8;"><i class="fa-solid fa-car-side" style="font-size:2rem; margin-bottom:8px; display:block;"></i>لا توجد سيارات مطابقة لشروط البحث</td></tr>';
+    renderFleetTablePage();
+    if (__fleetTab === 'inspect' || document.getElementById('inspect-list-card')) {
+      renderInspectList(false);
+    }
+  }
+
+  function renderFleetTablePage() {
+    const tbody = document.getElementById('fleet-table-tbody');
+    if (!tbody) return;
+
+    const totalCount = currentFilteredFleet.length;
+    if (totalCount === 0) {
+      tbody.innerHTML = '<tr><td colspan="17" style="text-align:center; padding: 24px; color:#94a3b8;"><i class="fa-solid fa-car-side" style="font-size:2rem; margin-bottom:8px; display:block;"></i>لا توجد سيارات مطابقة لشروط البحث — جرّب كتابة اللوحة بدون مسافات أو غيّر الفلتر</td></tr>';
+      updateFleetPaginationUI(0, 0, 0, 1, 1);
       return;
     }
 
-    filtered.forEach(c => {
-      const tr = document.createElement('tr');
-      tr.style.borderBottom = '1px solid #f1f5f9';
-      tr.style.background = c.isRented ? 'transparent' : '#fff7ed';
+    const totalPages = fleetPageSize === 'all' ? 1 : Math.max(1, Math.ceil(totalCount / fleetPageSize));
+    if (fleetCurrentPage > totalPages) fleetCurrentPage = totalPages;
+    if (fleetCurrentPage < 1) fleetCurrentPage = 1;
+
+    const startIdx = fleetPageSize === 'all' ? 0 : (fleetCurrentPage - 1) * fleetPageSize;
+    const endIdx = fleetPageSize === 'all' ? totalCount : Math.min(startIdx + fleetPageSize, totalCount);
+    const pagedCars = fleetPageSize === 'all' ? currentFilteredFleet : currentFilteredFleet.slice(startIdx, endIdx);
+
+    const rowsHtml = [];
+    for (let i = 0; i < pagedCars.length; i++) {
+      const c = pagedCars[i];
+      const rowBg = c.fahsNeeds ? '#fff7ed' : (c.isRented ? 'transparent' : '#fff7ed');
 
       const statusHtml = c.isRented 
         ? '<span style="background:#ecfdf5;color:#047857;padding:3px 8px;border-radius:12px;font-weight:700;font-size:0.75rem;"><i class="fa-solid fa-check"></i> مؤجرة نشطة</span>'
@@ -7157,28 +9151,53 @@
       } else if (c.fleetStatus === 'محولة غير مستلمة') {
         fleetStatusBadge = '<span class="status-badge" style="background:#f3e8ff;color:#7e22ce;font-weight:700;"><i class="fa-solid fa-arrows-rotate"></i> محولة غير مستلمة</span>';
       } else {
-        fleetStatusBadge = `<span class="status-badge" style="background:#f1f5f9;color:#475569;">${c.fleetStatus || 'تشغيلي'}</span>`;
+        fleetStatusBadge = '<span class="status-badge" style="background:#f1f5f9;color:#475569;">' + (c.fleetStatus || 'تشغيلي') + '</span>';
       }
 
       const varColor = c.variance >= 0 ? '#10b981' : '#ef4444';
       const varSign = c.variance >= 0 ? '+' : '';
+      const fahsExp = fmtExpiryDateJS(c.fahsStatus ? c.fahsStatus.date : null);
+      const rukExp = fmtExpiryDateJS(c.rukhaStatus ? c.rukhaStatus.date : null);
+      const taaExp = fmtExpiryDateJS(c.taaminStatus ? c.taaminStatus.date : null);
+      const tashExp = fmtExpiryDateJS(c.tashStatus ? c.tashStatus.date : null);
 
-      tr.innerHTML = `
-        <td style="padding: 10px; font-weight: 700; color: #64748b;">${c.idx}</td>
-        <td style="padding: 10px; font-weight: 800; color: #0284c7;">${c.plate}</td>
-        <td style="padding: 10px; font-weight: 600;">${c.model} ${c.year}</td>
-        <td style="padding: 10px;"><span style="background:#f1f5f9;padding:2px 8px;border-radius:6px;font-size:0.75rem;">${c.category}</span></td>
-        <td style="padding: 10px; color: #475569;">${c.branch}</td>
-        <td style="padding: 10px;">${fleetStatusBadge}</td>
-        <td style="padding: 10px; font-weight: 700; color: #0f172a;">${c.dailyRate.toLocaleString('en-US', { minimumFractionDigits: 2 })} ر.س</td>
-        <td style="padding: 10px;">${statusHtml}</td>
-        <td style="padding: 10px; font-weight: 700; color: #047857;">${c.collected.toLocaleString('en-US', { minimumFractionDigits: 2 })} ر.س</td>
-        <td style="padding: 10px; font-weight: 700;">${c.achievementPct.toFixed(1)}%</td>
-        <td style="padding: 10px; font-weight: 700; color: ${varColor}; direction: ltr; text-align: right;">${varSign}${c.variance.toLocaleString('en-US', { minimumFractionDigits: 2 })} ر.س</td>
-        <td style="padding: 10px;">${c.assessment}</td>
-      `;
-      tbody.appendChild(tr);
-    });
+      rowsHtml.push(
+        '<tr style="border-bottom: 1px solid #f1f5f9; background: ' + rowBg + ';">' +
+          '<td style="padding: 9px 10px; font-weight: 700; color: #64748b;">' + c.idx + '</td>' +
+          '<td style="padding: 9px 10px; font-weight: 800; color: #0284c7;">' + c.plate + '</td>' +
+          '<td style="padding: 9px 10px; font-weight: 600;">' + (c.model || '') + ' ' + (c.year || '') + '</td>' +
+          '<td style="padding: 9px 10px;"><span style="background:#f1f5f9;padding:2px 8px;border-radius:6px;font-size:0.75rem;">' + (c.category || '') + '</span></td>' +
+          '<td style="padding: 9px 10px; color: #475569;">' + (c.branch || '') + '</td>' +
+          '<td style="padding: 9px 10px;">' + fleetStatusBadge + '</td>' +
+          '<td style="padding: 9px 10px; font-weight:700;">' + fahsExp + '</td>' +
+          '<td style="padding: 9px 10px;">' + expiryBadgeJS(c.fahsStatus || {status:'لا بيانات'}) + '</td>' +
+          '<td style="padding: 9px 10px;">' + rukExp + (c.rukhaNeeds ? ' ' + expiryBadgeJS(c.rukhaStatus) : '') + '</td>' +
+          '<td style="padding: 9px 10px;">' + taaExp + (c.taaminNeeds ? ' ' + expiryBadgeJS(c.taaminStatus) : '') + '</td>' +
+          '<td style="padding: 9px 10px;">' + tashExp + (c.tashNeeds ? ' ' + expiryBadgeJS(c.tashStatus) : '') + '</td>' +
+          '<td style="padding: 9px 10px; font-weight: 700; color: #0f172a;">' + c.dailyRate.toLocaleString('en-US', { minimumFractionDigits: 2 }) + ' ر.س</td>' +
+          '<td style="padding: 9px 10px;">' + statusHtml + '</td>' +
+          '<td style="padding: 9px 10px; font-weight: 700; color: #047857;">' + c.collected.toLocaleString('en-US', { minimumFractionDigits: 2 }) + ' ر.س</td>' +
+          '<td style="padding: 9px 10px; font-weight: 700;">' + c.achievementPct.toFixed(1) + '%</td>' +
+          '<td style="padding: 9px 10px; font-weight: 700; color: ' + varColor + '; direction: ltr; text-align: right;">' + varSign + c.variance.toLocaleString('en-US', { minimumFractionDigits: 2 }) + ' ر.س</td>' +
+          '<td style="padding: 9px 10px;">' + (c.assessment || '') + '</td>' +
+        '</tr>'
+      );
+    }
+
+    tbody.innerHTML = rowsHtml.join('');
+    updateFleetPaginationUI(startIdx + 1, endIdx, totalCount, fleetCurrentPage, totalPages);
+  }
+
+  function updateFleetPaginationUI(from, to, total, currPage, totalPages) {
+    const infoEl = document.getElementById('fleet-page-info');
+    if (infoEl) {
+      if (total === 0) infoEl.textContent = 'لا توجد سيارات مطابقة';
+      else infoEl.textContent = 'عرض ' + from.toLocaleString('en-US') + ' - ' + to.toLocaleString('en-US') + ' من إجمالي ' + total.toLocaleString('en-US') + ' سيارة';
+    }
+    const currEl = document.getElementById('fleet-page-current');
+    if (currEl) {
+      currEl.textContent = currPage.toLocaleString('en-US') + ' / ' + totalPages.toLocaleString('en-US');
+    }
   }
 
   function exportFleetPerformanceToExcel() {
@@ -7193,7 +9212,15 @@
       'سنة الصنع': c.year,
       'الفئة': c.category,
       'الفرع التابع له': c.branch,
-      'حالة الأسطول بالشيت': c.fleetStatus || 'متاحة للإيجار',
+      'حالة الأسطول بالشيت': c.fleetStatus || 'أخرى',
+      'انتهاء الفحص': c.fahsStatus && c.fahsStatus.date ? fmtExpiryDateJS(c.fahsStatus.date) : '',
+      'حالة الفحص': c.fahsStatus ? c.fahsStatus.status : '',
+      'انتهاء الرخصة': c.rukhaStatus && c.rukhaStatus.date ? fmtExpiryDateJS(c.rukhaStatus.date) : '',
+      'حالة الرخصة': c.rukhaStatus ? c.rukhaStatus.status : '',
+      'انتهاء التأمين': c.taaminStatus && c.taaminStatus.date ? fmtExpiryDateJS(c.taaminStatus.date) : '',
+      'حالة التأمين': c.taaminStatus ? c.taaminStatus.status : '',
+      'انتهاء بطاقة التشغيل': c.tashStatus && c.tashStatus.date ? fmtExpiryDateJS(c.tashStatus.date) : '',
+      'حالة بطاقة التشغيل': c.tashStatus ? c.tashStatus.status : '',
       'الإيجار اليومي المستهدف (ر.س)': c.dailyRate,
       'الحالة التشغيلية اليوم': c.isRented ? 'مؤجرة نشطة' : 'متوقفة شاغرة',
       'المحصل الفعلي اليوم (ر.س)': c.collected,
@@ -7211,138 +9238,42 @@
 
 
   // ===================== ADVANCED DATE FILTERING & COMPARISONS & CONTRACTS HUB =====================
-  let masterOriginalData = null;
   let cachedLeaderboardData = [];
   let currentCompSubTab = 'periods';
   // let branchCompareChartInstance = null;
   let paymentMixCompareChartInstance = null;
 
-  // Smart Date Parser handles ISO strings, dates with timestamps, slashes, etc.
-  function extractRowDate(r) {
-    if (!r || typeof r !== 'object') return null;
-
-    // Check known date keys first
-    let dVal = null;
-    for (let k of Object.keys(r)) {
-      if (/تاريخ|وقت|date|time|created/i.test(k)) {
-        const v = r[k];
-        if (v !== undefined && v !== null && String(v).trim() !== '') {
-          dVal = v;
-          break;
-        }
-      }
-    }
-
-    // Fallback: check row values directly for Date object, Excel serial number, or date string
-    if (dVal === undefined || dVal === null || String(dVal).trim() === '') {
-      for (let k of Object.keys(r)) {
-        const v = r[k];
-        if (v instanceof Date && !isNaN(v.getTime())) {
-          dVal = v;
-          break;
-        }
-        if (typeof v === 'number' && v > 30000 && v < 70000) {
-          dVal = v;
-          break;
-        }
-        const sVal = String(v || '').trim();
-        if (/^\d{1,4}[-/]\d{1,2}[-/]\d{1,4}/.test(sVal) || /^\d{1,2}[-/]\d{1,2}$/.test(sVal) || /^\d{5}(\.\d+)?$/.test(sVal)) {
-          dVal = v;
-          break;
-        }
-      }
-    }
-
-    if (dVal === undefined || dVal === null || String(dVal).trim() === '') return null;
-
-    // Case 1: Javascript Date object
-    if (dVal instanceof Date && !isNaN(dVal.getTime())) {
-      const y = String(dVal.getFullYear());
-      const m = String(dVal.getMonth() + 1).padStart(2, '0');
-      const d = String(dVal.getDate()).padStart(2, '0');
-      return { fullDate: `${y}-${m}-${d}`, yearMonth: `${y}-${m}`, year: y, month: m, day: d };
-    }
-
-    // Case 2: Excel Serial Number (e.g. 46333)
-    if (typeof dVal === 'number' || (/^\d{5}(\.\d+)?$/.test(String(dVal).trim()))) {
-      const num = parseFloat(dVal);
-      if (!isNaN(num) && num > 30000 && num < 70000) {
-        const ms = Math.round((num - 25569) * 86400 * 1000);
-        const dt = new Date(ms);
-        if (!isNaN(dt.getTime())) {
-          const y = String(dt.getUTCFullYear());
-          const m = String(dt.getUTCMonth() + 1).padStart(2, '0');
-          const d = String(dt.getUTCDate()).padStart(2, '0');
-          return { fullDate: `${y}-${m}-${d}`, yearMonth: `${y}-${m}`, year: y, month: m, day: d };
-        }
-      }
-    }
-
-    const s = String(dVal).trim();
-
-    // Case 3: YYYY-MM-DD or YYYY/MM/DD
-    const ymd = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
-    if (ymd) {
-      const y = ymd[1];
-      const m = ymd[2].padStart(2, '0');
-      const d = ymd[3].padStart(2, '0');
-      return { fullDate: `${y}-${m}-${d}`, yearMonth: `${y}-${m}`, year: y, month: m, day: d };
-    }
-
-    // Case 4: DD-MM-YYYY or DD/MM/YYYY (Standard Regional Format e.g. 07-11-2026 or 7-11-2026)
-    const dmy = s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})/);
-    if (dmy) {
-      const d = dmy[1].padStart(2, '0');
-      const m = dmy[2].padStart(2, '0');
-      const y = dmy[3];
-      return { fullDate: `${y}-${m}-${d}`, yearMonth: `${y}-${m}`, year: y, month: m, day: d };
-    }
-
-    // Case 5: DD-MM-YY or DD/MM/YY
-    const dmyShort = s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{2})/);
-    if (dmyShort) {
-      const d = dmyShort[1].padStart(2, '0');
-      const m = dmyShort[2].padStart(2, '0');
-      let y = parseInt(dmyShort[3], 10);
-      y = y < 50 ? 2000 + y : 1900 + y;
-      return { fullDate: `${y}-${m}-${d}`, yearMonth: `${y}-${m}`, year: String(y), month: m, day: d };
-    }
-
-    // Case 6: DD-MM without year (e.g. '7-11' or '07/11')
-    const dmOnly = s.match(/^(\d{1,2})[-/](\d{1,2})$/);
-    if (dmOnly) {
-      const d = dmOnly[1].padStart(2, '0');
-      const m = dmOnly[2].padStart(2, '0');
-      const y = '2026';
-      return { fullDate: `${y}-${m}-${d}`, yearMonth: `${y}-${m}`, year: y, month: m, day: d };
-    }
-
-    return null;
-  }
+  
 
   function handleMonthFilterChange() {
     // When month changes, update available days in day dropdown to match selected month
-    const mVal = document.getElementById('gf-month').value.trim();
+    const mVal = document.getElementById('gf-month') ? document.getElementById('gf-month').value.trim() : '';
     const selDay = document.getElementById('gf-day');
-    if (selDay && masterOriginalData) {
+    const targetList = masterOriginalData || globalData || [];
+    const mNames = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+
+    if (selDay && targetList.length > 0) {
       const currD = selDay.value;
-      selDay.innerHTML = '<option value="">🗓️ كل الأيام</option>';
-      const days = new Set();
-      masterOriginalData.forEach(r => {
+      selDay.innerHTML = mVal ? '<option value="">🗓️ كل أيام الشهر</option>' : '<option value="">🗓️ كل الأيام</option>';
+      const daysMap = new Map();
+      targetList.forEach(r => {
         const dObj = extractRowDate(r);
         if (dObj) {
           if (!mVal || dObj.yearMonth === mVal) {
-            days.add(dObj.fullDate);
+            if (!daysMap.has(dObj.fullDate)) {
+              const mIdx = parseInt(dObj.month, 10) - 1;
+              daysMap.set(dObj.fullDate, `يوم ${dObj.day}-${dObj.month}-${dObj.year} (${dObj.day} ${mNames[mIdx] || ''})`);
+            }
           }
         }
       });
-      Array.from(days).sort().reverse().forEach(dKey => {
+      Array.from(daysMap.entries()).sort((a,b) => b[0].localeCompare(a[0])).forEach(([dKey, dTxt]) => {
         const opt = document.createElement('option');
         opt.value = dKey;
-        opt.innerText = dKey;
+        opt.innerText = dTxt;
         selDay.appendChild(opt);
       });
-      if (days.has(currD)) selDay.value = currD;
+      if (daysMap.has(currD)) selDay.value = currD;
       else selDay.value = '';
     }
     applyGlobalFilters();
@@ -7933,3 +9864,4 @@
 
 </body>
 </html>
+
