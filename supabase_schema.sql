@@ -1,8 +1,9 @@
 -- ========================================================
--- جدول العمليات والحركات المالية اليومية (Supabase PostgreSQL)
+-- جدول العمليات والحركات المالية اليومية وإدارة الصلاحيات (Supabase PostgreSQL)
 -- انسخ هذا الكود والصقه في SQL Editor داخل لوحة تحكم Supabase ثم اضغط Run
 -- ========================================================
 
+-- 1. جدول العمليات والحركات المالية
 CREATE TABLE IF NOT EXISTS financial_transactions (
     id BIGSERIAL PRIMARY KEY,
     voucher_no VARCHAR(50),                     -- رقم السند
@@ -35,11 +36,151 @@ CREATE INDEX IF NOT EXISTS idx_plate ON financial_transactions (plate_number);
 CREATE INDEX IF NOT EXISTS idx_contract ON financial_transactions (contract_no);
 CREATE INDEX IF NOT EXISTS idx_sheet_date ON financial_transactions (sheet_date);
 
--- تفعيل سياسة القراءة والكتابة العامة (Row Level Security)
+-- ========================================================
+-- 2. جدول ملفات المستخدمين والصلاحيات (User Profiles & Roles)
+-- ========================================================
+CREATE TABLE IF NOT EXISTS user_profiles (
+    id UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
+    email VARCHAR(255) NOT NULL,
+    full_name VARCHAR(150) NOT NULL,
+    role VARCHAR(50) NOT NULL DEFAULT 'viewer' CHECK (role IN ('admin', 'auditor', 'operations', 'viewer')),
+    allowed_branch VARCHAR(150),                -- في حال تقييد المستخدم بفرع محدد (NULL يعني جميع الفروع)
+    is_active BOOLEAN DEFAULT TRUE,
+    created_at TIMESTAMPTZ DEFAULT NOW(),
+    updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_user_role ON user_profiles (role);
+CREATE INDEX IF NOT EXISTS idx_user_branch ON user_profiles (allowed_branch);
+
+-- دالة مساعدة لجلب دور المستخدم الحالي
+CREATE OR REPLACE FUNCTION get_current_user_role()
+RETURNS VARCHAR AS $$
+DECLARE
+    v_role VARCHAR;
+BEGIN
+    SELECT role INTO v_role FROM user_profiles WHERE id = auth.uid();
+    RETURN COALESCE(v_role, 'viewer');
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER;
+
+-- دالة مساعدة لجلب الفرع المقيد به المستخدم الحالي
+CREATE OR REPLACE FUNCTION get_current_user_branch()
+RETURNS VARCHAR AS $$
+DECLARE
+    v_branch VARCHAR;
+BEGIN
+    SELECT allowed_branch INTO v_branch FROM user_profiles WHERE id = auth.uid();
+    RETURN v_branch;
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER;
+
+-- تريجر لإنشاء بروفايل مستخدم تلقائياً عند التسجيل في auth.users
+CREATE OR REPLACE FUNCTION public.handle_new_user()
+RETURNS TRIGGER AS $$
+BEGIN
+    INSERT INTO public.user_profiles (id, email, full_name, role, is_active)
+    VALUES (
+        new.id,
+        new.email,
+        COALESCE(new.raw_user_meta_data->>'full_name', split_part(new.email, '@', 1)),
+        COALESCE(new.raw_user_meta_data->>'role', 'viewer'),
+        TRUE
+    )
+    ON CONFLICT (id) DO UPDATE
+    SET email = EXCLUDED.email,
+        full_name = COALESCE(EXCLUDED.full_name, public.user_profiles.full_name);
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER;
+
+DROP TRIGGER IF EXISTS on_auth_user_created ON auth.users;
+CREATE TRIGGER on_auth_user_created
+    AFTER INSERT ON auth.users
+    FOR EACH ROW EXECUTE FUNCTION public.handle_new_user();
+
+-- ========================================================
+-- 3. تفعيل وإعداد سياسات الأمان المتقدمة (Row Level Security - RLS)
+-- ========================================================
+
+-- تفعيل RLS على جدول العمليات المالية
 ALTER TABLE financial_transactions ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY "Allow public read and insert"
+-- حذف السياسات القديمة إن وجدت
+DROP POLICY IF EXISTS "Allow public read and insert" ON financial_transactions;
+DROP POLICY IF EXISTS "Admin Full Access Transactions" ON financial_transactions;
+DROP POLICY IF EXISTS "Auditor Insert and Read Transactions" ON financial_transactions;
+DROP POLICY IF EXISTS "Operations and Viewer Read Transactions" ON financial_transactions;
+DROP POLICY IF EXISTS "Public Fallback Policy" ON financial_transactions;
+
+-- السياسة 1: وصول كامل لمدير النظام (Admin)
+CREATE POLICY "Admin Full Access Transactions"
 ON financial_transactions
 FOR ALL
+TO authenticated
+USING (
+    get_current_user_role() = 'admin'
+)
+WITH CHECK (
+    get_current_user_role() = 'admin'
+);
+
+-- السياسة 2: قراءة وإضافة الشيتات للمدير المالي (Auditor)
+CREATE POLICY "Auditor Insert and Read Transactions"
+ON financial_transactions
+FOR ALL
+TO authenticated
+USING (
+    get_current_user_role() = 'auditor'
+)
+WITH CHECK (
+    get_current_user_role() = 'auditor'
+);
+
+-- السياسة 3: قراءة لمدير التشغيل ومشرف الفرع (مقيد بالفرع إذا كان محدداً)
+CREATE POLICY "Operations and Viewer Read Transactions"
+ON financial_transactions
+FOR SELECT
+TO authenticated
+USING (
+    get_current_user_role() IN ('operations', 'viewer')
+    AND (
+        get_current_user_branch() IS NULL
+        OR branch_name = get_current_user_branch()
+    )
+);
+
+-- السياسة 4: إتاحة القراءة والإدخال للوضع التجريبي أو بدون تسجيل دخول (Public / Anon)
+-- يمكنك تعطيل هذه السياسة لاحقاً إذا رغبت بحصر النظام بالكامل على المستخدمين المسجلين فقط
+CREATE POLICY "Public Fallback Policy"
+ON financial_transactions
+FOR ALL
+TO anon
 USING (true)
 WITH CHECK (true);
+
+-- تفعيل RLS على جدول ملفات المستخدمين والصلاحيات
+ALTER TABLE user_profiles ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "Users can read own profile" ON user_profiles;
+DROP POLICY IF EXISTS "Admin can manage all profiles" ON user_profiles;
+DROP POLICY IF EXISTS "Public can read profiles" ON user_profiles;
+
+CREATE POLICY "Users can read own profile"
+ON user_profiles
+FOR SELECT
+TO authenticated
+USING (auth.uid() = id);
+
+CREATE POLICY "Admin can manage all profiles"
+ON user_profiles
+FOR ALL
+TO authenticated
+USING (get_current_user_role() = 'admin')
+WITH CHECK (get_current_user_role() = 'admin');
+
+CREATE POLICY "Public can read profiles"
+ON user_profiles
+FOR SELECT
+TO anon
+USING (true);

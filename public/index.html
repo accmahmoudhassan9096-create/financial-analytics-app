@@ -1880,6 +1880,149 @@
       letter-spacing: 0.2px;
     }
 
+
+    /* ================= RBAC & PERMISSIONS SYSTEM STYLES ================= */
+    .user-dropdown-menu {
+      position: absolute;
+      top: 56px;
+      right: 0;
+      width: 320px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.16);
+      z-index: 2000;
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+      animation: ddFadeIn 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .user-dropdown-menu.show {
+      display: flex;
+    }
+    @keyframes ddFadeIn {
+      from { opacity: 0; transform: translateY(-8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .user-dropdown-header {
+      background: linear-gradient(135deg, #07152b 0%, #0d274d 100%);
+      color: #ffffff;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .user-dropdown-header .avatar-large {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #0284c7 0%, #06b6d4 100%);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.15rem;
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      flex-shrink: 0;
+    }
+    .role-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 12px;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+    .role-badge.badge-admin { background: rgba(2, 132, 199, 0.15); color: #0284c7; border: 1px solid rgba(2, 132, 199, 0.3); }
+    .role-badge.badge-auditor { background: rgba(16, 185, 129, 0.15); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.3); }
+    .role-badge.badge-operations { background: rgba(245, 158, 11, 0.15); color: #d97706; border: 1px solid rgba(245, 158, 11, 0.3); }
+    .role-badge.badge-viewer { background: rgba(139, 92, 246, 0.15); color: #7c3aed; border: 1px solid rgba(139, 92, 246, 0.3); }
+
+    .user-dropdown-section {
+      padding: 12px 14px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+    .user-dropdown-title {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: #94a3b8;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+      letter-spacing: 0.5px;
+    }
+    .persona-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #f1f5f9;
+      border-radius: 8px;
+      background: #f8fafc;
+      color: #1e293b;
+      font-size: 0.8rem;
+      cursor: pointer;
+      margin-bottom: 6px;
+      transition: all 0.2s;
+    }
+    .persona-btn:hover {
+      background: #e2e8f0;
+      border-color: #cbd5e1;
+    }
+    .persona-btn.active {
+      border-color: #0284c7;
+      background: #e0f2fe;
+      font-weight: 800;
+      color: #0369a1;
+    }
+    .user-dropdown-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      color: #334155;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .user-dropdown-item:hover {
+      background: #f1f5f9;
+    }
+    .user-dropdown-item i {
+      width: 18px;
+      color: #64748b;
+    }
+
+    /* Users Management Cards & Tables */
+    .user-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    .perm-check-icon {
+      font-size: 0.95rem;
+    }
+    .perm-check-icon.yes {
+      color: #10b981;
+    }
+    .perm-check-icon.no {
+      color: #cbd5e1;
+    }
+    .perm-matrix-table th, .perm-matrix-table td {
+      text-align: center;
+      padding: 10px 8px;
+      font-size: 0.8rem;
+    }
+    .perm-matrix-table th:first-child, .perm-matrix-table td:first-child {
+      text-align: right;
+      font-weight: 700;
+    }
+
 </style>
 
 </head>
@@ -1908,10 +2051,10 @@
       <div class="sidebar-group">
         <div class="sidebar-heading">لوحة القيادة والذكاء</div>
         <ul class="sidebar-menu">
-          <li><a class="sidebar-item active" onclick="switchSection('dashboard', this)"><i class="fa-solid fa-house" style="color: #38bdf8;"></i><span>الرئيسية</span></a></li>
-          <li><a class="sidebar-item" onclick="switchSection('comparisons', this)"><i class="fa-solid fa-scale-balanced" style="color: #818cf8;"></i><span>المقارنات الزمنية</span></a></li>
-          <li><a class="sidebar-item" onclick="switchSection('forecast', this)"><i class="fa-solid fa-wand-magic-sparkles" style="color: #c084fc;"></i><span>التوقعات المالية</span></a></li>
-          <li><a class="sidebar-item" onclick="switchSection('opportunity', this)"><i class="fa-solid fa-lightbulb" style="color: #fbbf24;"></i><span>تكلفة الفرصة البديلة</span></a></li>
+          <li data-section-name="dashboard"><a class="sidebar-item active" onclick="switchSection('dashboard', this)"><i class="fa-solid fa-house" style="color: #38bdf8;"></i><span>الرئيسية</span></a></li>
+          <li data-section-name="comparisons"><a class="sidebar-item" onclick="switchSection('comparisons', this)"><i class="fa-solid fa-scale-balanced" style="color: #818cf8;"></i><span>المقارنات الزمنية</span></a></li>
+          <li data-section-name="forecast"><a class="sidebar-item" onclick="switchSection('forecast', this)"><i class="fa-solid fa-wand-magic-sparkles" style="color: #c084fc;"></i><span>التوقعات المالية</span></a></li>
+          <li data-section-name="opportunity"><a class="sidebar-item" onclick="switchSection('opportunity', this)"><i class="fa-solid fa-lightbulb" style="color: #fbbf24;"></i><span>تكلفة الفرصة البديلة</span></a></li>
         </ul>
       </div>
 
@@ -1919,9 +2062,9 @@
       <div class="sidebar-group">
         <div class="sidebar-heading">العمليات والأسطول</div>
         <ul class="sidebar-menu">
-          <li><a class="sidebar-item" onclick="switchSection('fleet', this)"><i class="fa-solid fa-car-side" style="color: #34d399;"></i><span>أسطول الشركة والأسعار</span><span id="badge-fleet-count" class="sidebar-badge" style="display:none;">0</span></a></li>
-          <li><a class="sidebar-item" onclick="switchSection('contracts', this)"><i class="fa-solid fa-file-contract" style="color: #60a5fa;"></i><span>تحليل العقود والتشغيل</span></a></li>
-          <li><a class="sidebar-item" onclick="switchSection('branches', this)"><i class="fa-solid fa-building" style="color: #2dd4bf;"></i><span>مقارنة الفروع</span></a></li>
+          <li data-section-name="fleet"><a class="sidebar-item" onclick="switchSection('fleet', this)"><i class="fa-solid fa-car-side" style="color: #34d399;"></i><span>أسطول الشركة والأسعار</span><span id="badge-fleet-count" class="sidebar-badge" style="display:none;">0</span></a></li>
+          <li data-section-name="contracts"><a class="sidebar-item" onclick="switchSection('contracts', this)"><i class="fa-solid fa-file-contract" style="color: #60a5fa;"></i><span>تحليل العقود والتشغيل</span></a></li>
+          <li data-section-name="branches"><a class="sidebar-item" onclick="switchSection('branches', this)"><i class="fa-solid fa-building" style="color: #2dd4bf;"></i><span>مقارنة الفروع</span></a></li>
         </ul>
       </div>
 
@@ -1929,13 +2072,13 @@
       <div class="sidebar-group">
         <div class="sidebar-heading">التقارير والتحليل المالي</div>
         <ul class="sidebar-menu">
-          <li><a class="sidebar-item" onclick="switchSection('reports', this)"><i class="fa-solid fa-chart-column" style="color: #f472b6;"></i><span>التقارير المالية</span></a></li>
-          <li><a class="sidebar-item" onclick="switchSection('revenue', this)"><i class="fa-solid fa-chart-line" style="color: #10b981;"></i><span>تحليل الإيرادات</span></a></li>
-          <li><a class="sidebar-item" onclick="switchSection('expense', this)"><i class="fa-solid fa-wallet" style="color: #f87171;"></i><span>تحليل المصروفات</span></a></li>
-          <li><a class="sidebar-item" onclick="switchSection('cashflow', this)"><i class="fa-solid fa-arrow-right-arrow-left" style="color: #38bdf8;"></i><span>التدفقات النقدية</span></a></li>
-          <li><a class="sidebar-item" onclick="switchSection('debts', this)"><i class="fa-solid fa-users-gear" style="color: #fb923c;"></i><span>تحليل المديونيات</span></a></li>
-          <li><a class="sidebar-item" onclick="switchSection('discounts', this)"><i class="fa-solid fa-tags" style="color: #a78bfa;"></i><span>تدقيق الخصومات</span></a></li>
-          <li><a class="sidebar-item" onclick="switchSection('table', this)"><i class="fa-solid fa-table-list" style="color: #94a3b8;"></i><span>سجل العمليات اليومية</span></a></li>
+          <li data-section-name="reports"><a class="sidebar-item" onclick="switchSection('reports', this)"><i class="fa-solid fa-chart-column" style="color: #f472b6;"></i><span>التقارير المالية</span></a></li>
+          <li data-section-name="revenue"><a class="sidebar-item" onclick="switchSection('revenue', this)"><i class="fa-solid fa-chart-line" style="color: #10b981;"></i><span>تحليل الإيرادات</span></a></li>
+          <li data-section-name="expense"><a class="sidebar-item" onclick="switchSection('expense', this)"><i class="fa-solid fa-wallet" style="color: #f87171;"></i><span>تحليل المصروفات</span></a></li>
+          <li data-section-name="cashflow"><a class="sidebar-item" onclick="switchSection('cashflow', this)"><i class="fa-solid fa-arrow-right-arrow-left" style="color: #38bdf8;"></i><span>التدفقات النقدية</span></a></li>
+          <li data-section-name="debts"><a class="sidebar-item" onclick="switchSection('debts', this)"><i class="fa-solid fa-users-gear" style="color: #fb923c;"></i><span>تحليل المديونيات</span></a></li>
+          <li data-section-name="discounts"><a class="sidebar-item" onclick="switchSection('discounts', this)"><i class="fa-solid fa-tags" style="color: #a78bfa;"></i><span>تدقيق الخصومات</span></a></li>
+          <li data-section-name="table"><a class="sidebar-item" onclick="switchSection('table', this)"><i class="fa-solid fa-table-list" style="color: #94a3b8;"></i><span>سجل العمليات اليومية</span></a></li>
         </ul>
       </div>
 
@@ -1943,15 +2086,16 @@
       <div class="sidebar-group">
         <div class="sidebar-heading">النظام والدعم</div>
         <ul class="sidebar-menu">
-          <li><a class="sidebar-item" onclick="switchSection('settings', this)"><i class="fa-solid fa-gear" style="color: #94a3b8;"></i><span>الإعدادات</span></a></li>
-          <li><a class="sidebar-item" onclick="switchSection('help', this)"><i class="fa-solid fa-circle-question" style="color: #38bdf8;"></i><span>المساعدة</span></a></li>
+          <li id="sidebar-item-users" data-section-name="users"><a class="sidebar-item" onclick="switchSection('users', this)"><i class="fa-solid fa-user-shield" style="color: #f59e0b;"></i><span>إدارة الصلاحيات</span></a></li>
+          <li data-section-name="settings"><a class="sidebar-item" onclick="switchSection('settings', this)"><i class="fa-solid fa-gear" style="color: #94a3b8;"></i><span>الإعدادات</span></a></li>
+          <li data-section-name="help"><a class="sidebar-item" onclick="switchSection('help', this)"><i class="fa-solid fa-circle-question" style="color: #38bdf8;"></i><span>المساعدة</span></a></li>
         </ul>
       </div>
     </div>
 
     <div class="sidebar-footer">
       <a class="sidebar-item" onclick="triggerFileUpload()" style="color: #38bdf8;"><i class="fa-solid fa-cloud-arrow-up"></i><span>رفع شيت جديد</span></a>
-      <a class="sidebar-item" style="color: #f87171;"><i class="fa-solid fa-arrow-right-from-bracket"></i><span>تسجيل الخروج</span></a>
+      <a class="sidebar-item" onclick="openAuthModal()" style="color: #f87171; cursor: pointer;"><i class="fa-solid fa-arrow-right-from-bracket"></i><span id="sidebar-logout-text">تسجيل الدخول / تبديل</span></a>
       <div class="version-row"><span>الإصدار</span><b id="app-version-sidebar">v5.0.0</b><span>Nov 2026</span></div>
     </div>
   </aside>
@@ -1963,17 +2107,91 @@
     <header class="top-navbar">
       <button class="mobile-menu-btn" onclick="toggleSidebar()" aria-label="Menu"><i class="fa-solid fa-bars"></i></button>
       
-      <!-- User Profile (Mahmoud Hassan) -->
-      <div class="profile-pill" data-tooltip="Active User: Mahmoud Hassan">
-        <div class="profile-avatar">MH</div>
-        <div class="profile-info">
-          <span class="profile-name">Mahmoud Hassan</span>
-          <span class="profile-role">System Administrator <i class="fa-solid fa-angle-down" style="font-size: 0.65rem;"></i></span>
+      <!-- User Profile & RBAC Dropdown Component -->
+      <div style="position: relative;" id="user-profile-wrapper">
+        <div class="profile-pill" id="user-profile-pill" onclick="toggleUserDropdown(event)" data-tooltip="إدارة الحساب والصلاحيات (اضغط للتبديل)">
+          <div class="profile-avatar" id="header-user-avatar">MH</div>
+          <div class="profile-info">
+            <span class="profile-name" id="header-user-name">Mahmoud Hassan</span>
+            <span class="profile-role" id="header-user-role">System Administrator <i class="fa-solid fa-angle-down" style="font-size: 0.65rem;"></i></span>
+          </div>
+        </div>
+
+        <!-- User Dropdown Menu -->
+        <div class="user-dropdown-menu" id="user-dropdown-menu" onclick="event.stopPropagation()">
+          <div class="user-dropdown-header">
+            <div class="avatar-large" id="dd-user-avatar">MH</div>
+            <div style="flex: 1; overflow: hidden;">
+              <div style="font-weight: 800; font-size: 0.95rem; white-space: nowrap; text-overflow: ellipsis; overflow: hidden;" id="dd-user-name">Mahmoud Hassan</div>
+              <div style="font-size: 0.75rem; color: #bae6fd; white-space: nowrap; text-overflow: ellipsis; overflow: hidden;" id="dd-user-email">admin@platform.com</div>
+              <div style="margin-top: 4px;">
+                <span class="role-badge badge-admin" id="dd-user-role-badge"><i class="fa-solid fa-shield-halved"></i> <span>المدير التنفيذي</span></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Persona Switcher for Instant Testing -->
+          <div class="user-dropdown-section">
+            <div class="user-dropdown-title">⚡ تجربة الصلاحيات (محاكاة فورية)</div>
+            <div style="display: flex; flex-direction: column; gap: 6px;">
+              <button class="persona-btn active" id="btn-persona-admin" onclick="switchUserPersona('admin')">
+                <span style="display: flex; align-items: center; gap: 8px;">
+                  <i class="fa-solid fa-crown" style="color: #0284c7;"></i>
+                  <span>المدير التنفيذي (كامل الصلاحيات)</span>
+                </span>
+                <i class="fa-solid fa-check check-mark" style="font-size: 0.75rem; color: #0284c7;"></i>
+              </button>
+              <button class="persona-btn" id="btn-persona-auditor" onclick="switchUserPersona('auditor')">
+                <span style="display: flex; align-items: center; gap: 8px;">
+                  <i class="fa-solid fa-file-invoice-dollar" style="color: #10b981;"></i>
+                  <span>المدير المالي والمدقق (مالي وتدقيق)</span>
+                </span>
+                <i class="fa-solid fa-check check-mark" style="font-size: 0.75rem; color: #10b981; display: none;"></i>
+              </button>
+              <button class="persona-btn" id="btn-persona-operations" onclick="switchUserPersona('operations')">
+                <span style="display: flex; align-items: center; gap: 8px;">
+                  <i class="fa-solid fa-car-side" style="color: #f59e0b;"></i>
+                  <span>مدير التشغيل والأسطول (تشغيل وعقود)</span>
+                </span>
+                <i class="fa-solid fa-check check-mark" style="font-size: 0.75rem; color: #f59e0b; display: none;"></i>
+              </button>
+              <button class="persona-btn" id="btn-persona-viewer" onclick="switchUserPersona('viewer')">
+                <span style="display: flex; align-items: center; gap: 8px;">
+                  <i class="fa-solid fa-eye" style="color: #8b5cf6;"></i>
+                  <span>مشرف فرع (عرض فقط - مقيد)</span>
+                </span>
+                <i class="fa-solid fa-check check-mark" style="font-size: 0.75rem; color: #8b5cf6; display: none;"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Allowed Branch Status -->
+          <div class="user-dropdown-section" id="dd-branch-restriction-box" style="display: none; background: #fffbeb;">
+            <div style="font-size: 0.75rem; color: #b45309; display: flex; align-items: center; gap: 6px;">
+              <i class="fa-solid fa-location-dot"></i>
+              <span>نطاق الوصول مقيد بفرع: <b id="dd-branch-name">فرع الرياض</b></span>
+            </div>
+          </div>
+
+          <!-- Dropdown Navigation Links -->
+          <div style="padding: 6px 0;">
+            <div class="user-dropdown-item" id="dd-link-users" onclick="switchSection('users'); toggleUserDropdown();">
+              <i class="fa-solid fa-user-shield" style="color: #f59e0b;"></i>
+              <span>إدارة الصلاحيات والمستخدمين</span>
+            </div>
+            <div class="user-dropdown-item" onclick="openAuthModal(); toggleUserDropdown();">
+              <i class="fa-solid fa-arrow-right-to-bracket" style="color: #0284c7;"></i>
+              <span id="dd-auth-action-text">تسجيل الدخول عبر Supabase</span>
+            </div>
+          </div>
         </div>
       </div>
 
       <!-- Quick Action Controls -->
       <div class="nav-actions">
+        <button class="icon-btn" onclick="switchSection('users')" data-tooltip="إدارة الصلاحيات والمستخدمين (RBAC)" title="إدارة الصلاحيات" style="color: #f59e0b; font-size: 1.05rem;">
+          <i class="fa-solid fa-user-shield"></i>
+        </button>
         <button class="supabase-btn icon-btn" id="supabase-pill" onclick="openSupabaseModal()" data-tooltip="Supabase Database Status" aria-label="Supabase Status" style="position:relative;">
           <span class="supabase-pulse-dot"></span>
           <i class="fa-solid fa-database"></i>
@@ -4019,6 +4237,7 @@
           <div class="card-title-row"><h3><i class="fa-solid fa-gear"></i><span>إعدادات المنصة</span></h3></div>
           <p style="font-size: 0.8rem; color: #64748b; margin-bottom: 12px;">تحكم في المظهر والبيانات والقاعدة السحابية من هنا.</p>
           <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+            <button class="btn-glow" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);" onclick="switchSection('users')"><i class="fa-solid fa-user-shield"></i><span>إدارة الصلاحيات والمستخدمين</span></button>
             <button class="btn-outline-white" style="color:#0f172a;border-color:#cbd5e1;background:#fff;" onclick="toggleDarkMode()"><i class="fa-solid fa-moon"></i><span>الوضع الليلي</span></button>
             <button class="btn-outline-white" style="color:#0f172a;border-color:#cbd5e1;background:#fff;" onclick="openSupabaseModal()"><i class="fa-solid fa-database"></i><span>ربط Supabase</span></button>
             <button class="btn-outline-white" style="color:#0f172a;border-color:#cbd5e1;background:#fff;" onclick="triggerFileUpload()"><i class="fa-solid fa-cloud-arrow-up"></i><span>رفع شيت</span></button>
@@ -4030,6 +4249,195 @@
             <span style="font-size:0.72rem;color:#64748b;">(يحفظ فورًا لو Supabase مربوط، بدون ضغط يدوي)</span>
           </label>
           <div class="settings-help-empty" style="margin-top:14px;">الإصدار الحالي: <b id="app-version-settings">v5.0.0</b> • تحديثات التوقعات والمقارنات 2026 • لا توجد إعدادات مخزنة بعد</div>
+        </div>
+      </div>
+
+      <!-- ================= USERS & PERMISSIONS MANAGEMENT SECTION ================= -->
+      <div id="section-users" style="display: none; flex-direction: column; gap: 16px;">
+        <!-- Top Hero for Permissions -->
+        <div class="dashboard-card" style="background: linear-gradient(135deg, #091931 0%, #172554 100%); color: white; border: none;">
+          <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px;">
+            <div style="display: flex; align-items: center; gap: 14px;">
+              <div style="width: 52px; height: 52px; border-radius: 14px; background: rgba(245, 158, 11, 0.2); border: 1px solid rgba(245, 158, 11, 0.4); display: flex; align-items: center; justify-content: center; font-size: 1.6rem; color: #fbbf24;">
+                <i class="fa-solid fa-shield-halved"></i>
+              </div>
+              <div>
+                <h2 style="font-size: 1.4rem; font-weight: 800; margin: 0; color: #ffffff;">إدارة المستخدمين والصلاحيات والوصول الأمني (RBAC)</h2>
+                <p style="font-size: 0.85rem; color: #93c5fd; margin-top: 4px;">حوكمة الوصول للبيانات المالية الحساسة، تعيين الأدوار الإدارية، وتقييد الصلاحيات على مستوى الفروع</p>
+              </div>
+            </div>
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <button class="btn-glow" style="background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);" onclick="openAuthModal('register')">
+                <i class="fa-solid fa-user-plus"></i>
+                <span>إضافة مستخدم جديد</span>
+              </button>
+              <button class="btn-outline-white" onclick="syncUsersFromSupabase()">
+                <i class="fa-solid fa-arrows-rotate"></i>
+                <span>مزامنة مع Supabase</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4 KPI Metrics for Roles -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px;">
+          <div class="user-card">
+            <div style="font-size: 0.8rem; font-weight: 700; color: #64748b;">إجمالي المستخدمين المسجلين</div>
+            <div style="font-size: 1.7rem; font-weight: 900; color: #0f172a; margin: 6px 0;" id="kpi-total-users">4</div>
+            <div style="font-size: 0.75rem; color: #10b981;"><i class="fa-solid fa-circle-check"></i> جميع الحسابات نشطة ومفعلة</div>
+          </div>
+          <div class="user-card" style="border-right: 4px solid #0284c7;">
+            <div style="font-size: 0.8rem; font-weight: 700; color: #64748b;">المدراء التنفيذيون (Admins)</div>
+            <div style="font-size: 1.7rem; font-weight: 900; color: #0284c7; margin: 6px 0;" id="kpi-admin-users">1</div>
+            <div style="font-size: 0.75rem; color: #64748b;">صلاحيات كاملة وغير مقيدة</div>
+          </div>
+          <div class="user-card" style="border-right: 4px solid #10b981;">
+            <div style="font-size: 0.8rem; font-weight: 700; color: #64748b;">المدققون والماليون (Auditors)</div>
+            <div style="font-size: 1.7rem; font-weight: 900; color: #10b981; margin: 6px 0;" id="kpi-auditor-users">1</div>
+            <div style="font-size: 0.75rem; color: #64748b;">تدقيق الخصومات والتقارير</div>
+          </div>
+          <div class="user-card" style="border-right: 4px solid #f59e0b;">
+            <div style="font-size: 0.8rem; font-weight: 700; color: #64748b;">مدراء التشغيل والفروع (Ops & Viewers)</div>
+            <div style="font-size: 1.7rem; font-weight: 900; color: #f59e0b; margin: 6px 0;" id="kpi-ops-users">2</div>
+            <div style="font-size: 0.75rem; color: #64748b;">متابعة الأسطول والتشغيل</div>
+          </div>
+        </div>
+
+        <!-- Add User Form & Registered Users Table Grid -->
+        <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 16px;">
+          <!-- Add User Card Form -->
+          <div class="user-card">
+            <div style="font-weight: 800; font-size: 0.95rem; color: #0f172a; margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">
+              <i class="fa-solid fa-id-card" style="color: #0284c7;"></i>
+              <span>تسجيل مستخدم / تعيين دور</span>
+            </div>
+            <form onsubmit="handleCreateUserForm(event)" style="display: flex; flex-direction: column; gap: 10px;">
+              <div>
+                <label style="font-size: 0.78rem; font-weight: 700; color: #475569;">الاسم الكامل:</label>
+                <input type="text" id="new-user-fullname" required placeholder="مثال: أحمد عبد الله" style="width: 100%; padding: 8px 12px; border-radius: 8px; border: 1px solid #cbd5e1; font-family: inherit; font-size: 0.82rem; margin-top: 4px;" />
+              </div>
+              <div>
+                <label style="font-size: 0.78rem; font-weight: 700; color: #475569;">البريد الإلكتروني:</label>
+                <input type="email" id="new-user-email" required placeholder="user@company.com" style="width: 100%; padding: 8px 12px; border-radius: 8px; border: 1px solid #cbd5e1; font-family: inherit; font-size: 0.82rem; margin-top: 4px;" />
+              </div>
+              <div>
+                <label style="font-size: 0.78rem; font-weight: 700; color: #475569;">الدور والصلاحية:</label>
+                <select id="new-user-role" onchange="toggleBranchInputOnRole(this.value)" style="width: 100%; padding: 8px 12px; border-radius: 8px; border: 1px solid #cbd5e1; font-family: inherit; font-size: 0.82rem; margin-top: 4px;">
+                  <option value="admin">المدير التنفيذي (System Administrator)</option>
+                  <option value="auditor">المدير المالي والمدقق (Financial Auditor)</option>
+                  <option value="operations">مدير التشغيل والأسطول (Operations Manager)</option>
+                  <option value="viewer" selected>مشرف فرع / مشاهد (Branch Supervisor)</option>
+                </select>
+              </div>
+              <div id="new-user-branch-group">
+                <label style="font-size: 0.78rem; font-weight: 700; color: #475569;">الفرع المخصص (اختياري - يترك فارغاً للكل):</label>
+                <input type="text" id="new-user-branch" placeholder="مثال: فرع الرياض أو فرع المطار" style="width: 100%; padding: 8px 12px; border-radius: 8px; border: 1px solid #cbd5e1; font-family: inherit; font-size: 0.82rem; margin-top: 4px;" />
+              </div>
+              <button type="submit" class="btn-glow" style="margin-top: 6px; width: 100%;">
+                <i class="fa-solid fa-plus"></i>
+                <span>حفظ وإضافة المستخدم</span>
+              </button>
+            </form>
+          </div>
+
+          <!-- Active Users Table -->
+          <div class="user-card" style="display: flex; flex-direction: column;">
+            <div style="font-weight: 800; font-size: 0.95rem; color: #0f172a; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between;">
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <i class="fa-solid fa-users" style="color: #10b981;"></i>
+                <span>قائمة المستخدمين المعتمدين بالمنظومة</span>
+              </div>
+              <span style="font-size: 0.75rem; color: #64748b;">(اضغط على المستخدم للتبديل الفوري)</span>
+            </div>
+            <div style="overflow-x: auto; flex: 1;">
+              <table style="width: 100%; border-collapse: collapse; font-size: 0.82rem;">
+                <thead>
+                  <tr style="background: #f8fafc; border-bottom: 2px solid #e2e8f0; color: #475569;">
+                    <th style="padding: 10px; text-align: right;">المستخدم</th>
+                    <th style="padding: 10px; text-align: right;">البريد الإلكتروني</th>
+                    <th style="padding: 10px; text-align: center;">الدور</th>
+                    <th style="padding: 10px; text-align: center;">نطاق الفرع</th>
+                    <th style="padding: 10px; text-align: center;">الإجراءات</th>
+                  </tr>
+                </thead>
+                <tbody id="users-management-tbody">
+                  <!-- Populated via JavaScript -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Permissions Matrix Card (مصفوفة الصلاحيات المعتمدة) -->
+        <div class="user-card">
+          <div style="font-weight: 800; font-size: 0.95rem; color: #0f172a; margin-bottom: 14px; display: flex; align-items: center; gap: 8px;">
+            <i class="fa-solid fa-table-cells" style="color: #8b5cf6;"></i>
+            <span>مصفوفة الصلاحيات والمزايا لكل دور (Permissions Matrix)</span>
+          </div>
+          <div style="overflow-x: auto;">
+            <table class="perm-matrix-table" style="width: 100%; border-collapse: collapse;">
+              <thead>
+                <tr style="background: #f1f5f9; color: #334155;">
+                  <th style="text-align: right; width: 30%;">الوظيفة / القسم</th>
+                  <th style="width: 17%; color: #0284c7;"><i class="fa-solid fa-crown"></i> المدير التنفيذي</th>
+                  <th style="width: 17%; color: #10b981;"><i class="fa-solid fa-file-invoice-dollar"></i> المدير المالي</th>
+                  <th style="width: 17%; color: #f59e0b;"><i class="fa-solid fa-car-side"></i> مدير التشغيل</th>
+                  <th style="width: 17%; color: #8b5cf6;"><i class="fa-solid fa-eye"></i> مشرف الفرع</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr style="border-bottom: 1px solid #f1f5f9;">
+                  <td>لوحة القيادة والمؤشرات العامة</td>
+                  <td><i class="fa-solid fa-circle-check perm-check-icon yes"></i> كاملة</td>
+                  <td><i class="fa-solid fa-circle-check perm-check-icon yes"></i> كاملة</td>
+                  <td><i class="fa-solid fa-circle-check perm-check-icon yes"></i> تشغيلية</td>
+                  <td><i class="fa-solid fa-circle-check perm-check-icon yes"></i> فرعه فقط</td>
+                </tr>
+                <tr style="border-bottom: 1px solid #f1f5f9;">
+                  <td>التقارير المالية والربحية وقائمة الدخل</td>
+                  <td><i class="fa-solid fa-circle-check perm-check-icon yes"></i> متاح</td>
+                  <td><i class="fa-solid fa-circle-check perm-check-icon yes"></i> متاح</td>
+                  <td><i class="fa-solid fa-circle-xmark perm-check-icon no"></i> محجوب</td>
+                  <td><i class="fa-solid fa-circle-xmark perm-check-icon no"></i> محجوب</td>
+                </tr>
+                <tr style="border-bottom: 1px solid #f1f5f9;">
+                  <td>تدقيق الخصومات والفاقد المالي والمديونيات</td>
+                  <td><i class="fa-solid fa-circle-check perm-check-icon yes"></i> متاح</td>
+                  <td><i class="fa-solid fa-circle-check perm-check-icon yes"></i> متاح</td>
+                  <td><i class="fa-solid fa-circle-xmark perm-check-icon no"></i> محجوب</td>
+                  <td><i class="fa-solid fa-circle-xmark perm-check-icon no"></i> محجوب</td>
+                </tr>
+                <tr style="border-bottom: 1px solid #f1f5f9;">
+                  <td>أسطول الشركة والسيارات والعقود</td>
+                  <td><i class="fa-solid fa-circle-check perm-check-icon yes"></i> متاح</td>
+                  <td><i class="fa-solid fa-circle-check perm-check-icon yes"></i> متاح</td>
+                  <td><i class="fa-solid fa-circle-check perm-check-icon yes"></i> كامل مع الرفع</td>
+                  <td><i class="fa-solid fa-circle-xmark perm-check-icon no"></i> محجوب</td>
+                </tr>
+                <tr style="border-bottom: 1px solid #f1f5f9;">
+                  <td>رفع الشيت اليومي للعمليات وحفظه سحابياً</td>
+                  <td><i class="fa-solid fa-circle-check perm-check-icon yes"></i> متاح</td>
+                  <td><i class="fa-solid fa-circle-check perm-check-icon yes"></i> متاح</td>
+                  <td><i class="fa-solid fa-circle-xmark perm-check-icon no"></i> محجوب</td>
+                  <td><i class="fa-solid fa-circle-xmark perm-check-icon no"></i> محجوب</td>
+                </tr>
+                <tr style="border-bottom: 1px solid #f1f5f9;">
+                  <td>تصدير كشوف الحسابات والإقفال اليومي (PDF/Excel)</td>
+                  <td><i class="fa-solid fa-circle-check perm-check-icon yes"></i> متاح</td>
+                  <td><i class="fa-solid fa-circle-check perm-check-icon yes"></i> متاح</td>
+                  <td><i class="fa-solid fa-circle-check perm-check-icon yes"></i> متاح</td>
+                  <td><i class="fa-solid fa-circle-check perm-check-icon yes"></i> فرعه فقط</td>
+                </tr>
+                <tr style="border-bottom: 1px solid #f1f5f9;">
+                  <td>إدارة الصلاحيات وقواعد بيانات Supabase</td>
+                  <td><i class="fa-solid fa-circle-check perm-check-icon yes"></i> كاملة</td>
+                  <td><i class="fa-solid fa-circle-xmark perm-check-icon no"></i> محجوب</td>
+                  <td><i class="fa-solid fa-circle-xmark perm-check-icon no"></i> محجوب</td>
+                  <td><i class="fa-solid fa-circle-xmark perm-check-icon no"></i> محجوب</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
 
@@ -4134,7 +4542,602 @@
   // Switch Sections — كل تبويب يعرض شاشة ومحتوى مختلف بالكامل دون تكرار
   let currentActiveTab = 'dashboard';
 
+  
+  // =========================================================================
+  // RBAC & ROLE-BASED ACCESS CONTROL (نظام الصلاحيات وإدارة المستخدمين)
+  // =========================================================================
+  const ROLES_CONFIG = {
+    admin: {
+      name: 'المدير التنفيذي / المسؤول',
+      nameEn: 'System Administrator',
+      badgeClass: 'badge-admin',
+      badgeLabel: '👑 مدير النظام',
+      color: '#0284c7',
+      icon: 'fa-shield-halved',
+      allowedSections: [
+        'dashboard', 'comparisons', 'forecast', 'opportunity',
+        'fleet', 'contracts', 'branches',
+        'reports', 'revenue', 'expense', 'cashflow', 'debts', 'discounts',
+        'table', 'users', 'settings', 'help'
+      ],
+      canUploadDaily: true,
+      canUploadFleet: true,
+      canSaveCloud: true,
+      canSyncCloud: true,
+      canExportExcel: true,
+      canExportPDF: true,
+      canManageSupabase: true,
+      canManageUsers: true,
+      canViewSensitiveFinancials: true
+    },
+    auditor: {
+      name: 'المدير المالي والمدقق',
+      nameEn: 'Financial Auditor',
+      badgeClass: 'badge-auditor',
+      badgeLabel: '📊 مدقق مالي',
+      color: '#10b981',
+      icon: 'fa-file-invoice-dollar',
+      allowedSections: [
+        'dashboard', 'comparisons', 'forecast',
+        'reports', 'revenue', 'expense', 'cashflow', 'debts', 'discounts',
+        'table', 'help'
+      ],
+      canUploadDaily: true,
+      canUploadFleet: false,
+      canSaveCloud: true,
+      canSyncCloud: true,
+      canExportExcel: true,
+      canExportPDF: true,
+      canManageSupabase: false,
+      canManageUsers: false,
+      canViewSensitiveFinancials: true
+    },
+    operations: {
+      name: 'مدير التشغيل والأسطول',
+      nameEn: 'Operations & Fleet Manager',
+      badgeClass: 'badge-operations',
+      badgeLabel: '🚗 مدير تشغيل',
+      color: '#f59e0b',
+      icon: 'fa-car-side',
+      allowedSections: [
+        'dashboard', 'fleet', 'contracts', 'branches', 'table', 'help'
+      ],
+      canUploadDaily: false,
+      canUploadFleet: true,
+      canSaveCloud: false,
+      canSyncCloud: true,
+      canExportExcel: true,
+      canExportPDF: false,
+      canManageSupabase: false,
+      canManageUsers: false,
+      canViewSensitiveFinancials: false
+    },
+    viewer: {
+      name: 'مشرف فرع / مشاهد',
+      nameEn: 'Branch Supervisor',
+      badgeClass: 'badge-viewer',
+      badgeLabel: '👁️ مشاهد فرع',
+      color: '#8b5cf6',
+      icon: 'fa-eye',
+      allowedSections: [
+        'dashboard', 'branches', 'table', 'help'
+      ],
+      canUploadDaily: false,
+      canUploadFleet: false,
+      canSaveCloud: false,
+      canSyncCloud: true,
+      canExportExcel: true,
+      canExportPDF: false,
+      canManageSupabase: false,
+      canManageUsers: false,
+      canViewSensitiveFinancials: false
+    }
+  };
+
+  // Default initial users
+  const DEFAULT_USERS = [
+    {
+      id: 'usr-1',
+      name: 'Mahmoud Hassan',
+      email: 'admin@platform.com',
+      role: 'admin',
+      allowedBranch: null,
+      isActive: true
+    },
+    {
+      id: 'usr-2',
+      name: 'سارة الغامدي',
+      email: 'sarah.auditor@platform.com',
+      role: 'auditor',
+      allowedBranch: null,
+      isActive: true
+    },
+    {
+      id: 'usr-3',
+      name: 'خالد العتيبي',
+      email: 'khalid.ops@platform.com',
+      role: 'operations',
+      allowedBranch: null,
+      isActive: true
+    },
+    {
+      id: 'usr-4',
+      name: 'فهد الشمري (مشرف فرع)',
+      email: 'fahad.branch@platform.com',
+      role: 'viewer',
+      allowedBranch: 'فرع الرياض',
+      isActive: true
+    }
+  ];
+
+  let currentUsersList = JSON.parse(localStorage.getItem('fa_users_list') || 'null') || DEFAULT_USERS;
+  let currentUser = JSON.parse(localStorage.getItem('fa_active_user') || 'null') || currentUsersList[0];
+
+  function toggleUserDropdown(e) {
+    if (e) e.stopPropagation();
+    const dd = document.getElementById('user-dropdown-menu');
+    if (!dd) return;
+    dd.classList.toggle('show');
+  }
+
+  // Close dropdown when clicking outside
+  document.addEventListener('click', (e) => {
+    const dd = document.getElementById('user-dropdown-menu');
+    if (dd && dd.classList.contains('show')) {
+      if (!e.target.closest('#user-profile-wrapper')) {
+        dd.classList.remove('show');
+      }
+    }
+  });
+
+  function applyUserPermissions(user) {
+    if (!user) user = currentUsersList[0];
+    currentUser = user;
+    localStorage.setItem('fa_active_user', JSON.stringify(user));
+
+    const roleInfo = ROLES_CONFIG[user.role] || ROLES_CONFIG.viewer;
+
+    // 1. Update Header UI
+    const nameEl = document.getElementById('header-user-name');
+    const roleEl = document.getElementById('header-user-role');
+    const avatarEl = document.getElementById('header-user-avatar');
+
+    if (nameEl) nameEl.innerText = user.name;
+    if (roleEl) {
+      roleEl.innerHTML = `${roleInfo.badgeLabel} <i class="fa-solid fa-angle-down" style="font-size: 0.65rem;"></i>`;
+      roleEl.style.color = roleInfo.color;
+    }
+    if (avatarEl) {
+      const parts = (user.name || 'User').split(' ');
+      const initials = parts.length > 1 ? (parts[0][0] + parts[1][0]).toUpperCase() : parts[0].slice(0, 2).toUpperCase();
+      avatarEl.innerText = initials;
+    }
+
+    // 2. Update Dropdown Header UI
+    const ddName = document.getElementById('dd-user-name');
+    const ddEmail = document.getElementById('dd-user-email');
+    const ddAvatar = document.getElementById('dd-user-avatar');
+    const ddBadge = document.getElementById('dd-user-role-badge');
+    const ddBranchBox = document.getElementById('dd-branch-restriction-box');
+    const ddBranchName = document.getElementById('dd-branch-name');
+
+    if (ddName) ddName.innerText = user.name;
+    if (ddEmail) ddEmail.innerText = user.email;
+    if (ddAvatar && avatarEl) ddAvatar.innerText = avatarEl.innerText;
+    if (ddBadge) {
+      ddBadge.className = `role-badge ${roleInfo.badgeClass}`;
+      ddBadge.innerHTML = `<i class="fa-solid ${roleInfo.icon}"></i> <span>${roleInfo.name}</span>`;
+    }
+
+    if (user.allowedBranch) {
+      if (ddBranchBox) ddBranchBox.style.display = 'block';
+      if (ddBranchName) ddBranchName.innerText = user.allowedBranch;
+    } else {
+      if (ddBranchBox) ddBranchBox.style.display = 'none';
+    }
+
+    // Update Persona Switcher Buttons Highlight
+    ['admin', 'auditor', 'operations', 'viewer'].forEach(r => {
+      const b = document.getElementById(`btn-persona-${r}`);
+      if (b) {
+        const isCurrent = user.role === r;
+        b.classList.toggle('active', isCurrent);
+        const check = b.querySelector('.check-mark');
+        if (check) check.style.display = isCurrent ? 'inline-block' : 'none';
+      }
+    });
+
+    // 3. Control Sidebar Navigation Visibility
+    document.querySelectorAll('[data-section-name]').forEach(li => {
+      const sName = li.getAttribute('data-section-name');
+      const isAllowed = roleInfo.allowedSections.includes(sName);
+      li.style.display = isAllowed ? 'block' : 'none';
+    });
+
+    // Control User Management Sidebar Link (only admin)
+    const usersSideLink = document.getElementById('sidebar-item-users');
+    if (usersSideLink) {
+      usersSideLink.style.display = (user.role === 'admin') ? 'block' : 'none';
+    }
+    const ddLinkUsers = document.getElementById('dd-link-users');
+    if (ddLinkUsers) {
+      ddLinkUsers.style.display = (user.role === 'admin') ? 'flex' : 'none';
+    }
+
+    // 4. Control Toolbar & Quick Action Buttons
+    const btnUploadDaily = document.getElementById('btn-upload-daily');
+    if (btnUploadDaily) btnUploadDaily.style.display = roleInfo.canUploadDaily ? 'inline-flex' : 'none';
+
+    const btnUploadFleet = document.getElementById('btn-upload-fleet');
+    if (btnUploadFleet) btnUploadFleet.style.display = roleInfo.canUploadFleet ? 'inline-flex' : 'none';
+
+    const btnSaveSb = document.getElementById('btn-save-supabase');
+    if (btnSaveSb) btnSaveSb.style.display = roleInfo.canSaveCloud ? 'inline-flex' : 'none';
+
+    const btnPdf = document.getElementById('btn-pdf-closing');
+    if (btnPdf) btnPdf.style.display = roleInfo.canExportPDF ? 'inline-flex' : 'none';
+
+    const sbPill = document.getElementById('supabase-pill');
+    if (sbPill) sbPill.style.display = (user.role === 'admin') ? 'inline-flex' : 'none';
+
+    // 5. Branch Restriction Handling
+    const branchFilter = document.getElementById('filter-branch');
+    if (branchFilter && user.allowedBranch) {
+      branchFilter.value = user.allowedBranch;
+      branchFilter.disabled = true;
+      if (typeof applyGlobalFilters === 'function') {
+        applyGlobalFilters();
+      }
+    } else if (branchFilter) {
+      branchFilter.disabled = false;
+    }
+
+    // 6. Check Active Section Validity
+    if (typeof currentActiveTab !== 'undefined' && !roleInfo.allowedSections.includes(currentActiveTab)) {
+      const fallback = (user.role === 'operations') ? 'fleet' : 'dashboard';
+      switchSection(fallback);
+    }
+
+    // Refresh Users Management Table if section is open
+    renderUsersManagementView();
+  }
+
+  function canUserAccessSection(section) {
+    if (!currentUser) return true;
+    const roleInfo = ROLES_CONFIG[currentUser.role] || ROLES_CONFIG.viewer;
+    return roleInfo.allowedSections.includes(section);
+  }
+
+  function switchUserPersona(roleKey, branch) {
+    const roleMatch = currentUsersList.find(u => u.role === roleKey && (!branch || u.allowedBranch === branch));
+    let targetUser = roleMatch;
+
+    if (!targetUser) {
+      targetUser = {
+        id: 'usr-' + Date.now(),
+        name: roleKey === 'admin' ? 'Mahmoud Hassan' :
+              roleKey === 'auditor' ? 'سارة الغامدي' :
+              roleKey === 'operations' ? 'خالد العتيبي' : 'فهد الشمري',
+        email: `${roleKey}@platform.com`,
+        role: roleKey,
+        allowedBranch: branch || (roleKey === 'viewer' ? 'فرع الرياض' : null),
+        isActive: true
+      };
+      currentUsersList.push(targetUser);
+      localStorage.setItem('fa_users_list', JSON.stringify(currentUsersList));
+    }
+
+    applyUserPermissions(targetUser);
+    const roleInfo = ROLES_CONFIG[roleKey];
+    showToast(`تم التبديل بنجاح إلى: ${roleInfo.name} ${targetUser.allowedBranch ? '(' + targetUser.allowedBranch + ')' : ''}`, 'success');
+    toggleUserDropdown();
+  }
+
+  function renderUsersManagementView() {
+    const tbody = document.getElementById('users-management-tbody');
+    if (!tbody) return;
+    tbody.innerHTML = '';
+
+    // Update KPI counts
+    const kTotal = document.getElementById('kpi-total-users');
+    const kAdmin = document.getElementById('kpi-admin-users');
+    const kAuditor = document.getElementById('kpi-auditor-users');
+    const kOps = document.getElementById('kpi-ops-users');
+
+    if (kTotal) kTotal.innerText = currentUsersList.length;
+    if (kAdmin) kAdmin.innerText = currentUsersList.filter(u => u.role === 'admin').length;
+    if (kAuditor) kAuditor.innerText = currentUsersList.filter(u => u.role === 'auditor').length;
+    if (kOps) kOps.innerText = currentUsersList.filter(u => u.role === 'operations' || u.role === 'viewer').length;
+
+    currentUsersList.forEach(u => {
+      const rInfo = ROLES_CONFIG[u.role] || ROLES_CONFIG.viewer;
+      const isCurrent = currentUser && currentUser.id === u.id;
+      const tr = document.createElement('tr');
+      tr.style.borderBottom = '1px solid #f1f5f9';
+      tr.style.background = isCurrent ? '#f0fdf4' : 'transparent';
+
+      tr.innerHTML = `
+        <td style="padding: 10px; font-weight: 700; color: #0f172a;">
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <div style="width: 28px; height: 28px; border-radius: 50%; background: ${rInfo.color}; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 800;">
+              ${(u.name || 'U').slice(0, 1)}
+            </div>
+            <span>${u.name}</span>
+            ${isCurrent ? '<span style="font-size: 0.68rem; background: #10b981; color: #fff; padding: 2px 6px; border-radius: 10px;">نشط حالياً</span>' : ''}
+          </div>
+        </td>
+        <td style="padding: 10px; color: #64748b; direction: ltr; text-align: right;">${u.email}</td>
+        <td style="padding: 10px; text-align: center;">
+          <span class="role-badge ${rInfo.badgeClass}">
+            <i class="fa-solid ${rInfo.icon}"></i> ${rInfo.name}
+          </span>
+        </td>
+        <td style="padding: 10px; text-align: center;">
+          ${u.allowedBranch ? `<span style="background: #fef3c7; color: #92400e; padding: 3px 8px; border-radius: 12px; font-size: 0.75rem; font-weight: 700;"><i class="fa-solid fa-location-dot"></i> ${u.allowedBranch}</span>` : '<span style="color: #94a3b8; font-size: 0.75rem;">جميع الفروع</span>'}
+        </td>
+        <td style="padding: 10px; text-align: center;">
+          <div style="display: flex; align-items: center; justify-content: center; gap: 6px;">
+            <button class="btn-outline-white" style="padding: 4px 8px; font-size: 0.72rem; color: #0284c7; border-color: #cbd5e1;" onclick="applyUserPermissions(currentUsersList.find(x => x.id === '${u.id}')); showToast('تم التبديل إلى المستخدم: ${u.name}', 'info');">
+              <i class="fa-solid fa-user-check"></i> دخول به
+            </button>
+            ${!isCurrent ? `
+            <button class="btn-outline-white" style="padding: 4px 8px; font-size: 0.72rem; color: #ef4444; border-color: #fee2e2;" onclick="deleteUser('${u.id}')">
+              <i class="fa-solid fa-trash"></i>
+            </button>` : ''}
+          </div>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function toggleBranchInputOnRole(roleVal) {
+    const grp = document.getElementById('new-user-branch-group');
+    if (!grp) return;
+    grp.style.display = (roleVal === 'viewer') ? 'block' : 'none';
+  }
+
+  function handleCreateUserForm(e) {
+    e.preventDefault();
+    const name = document.getElementById('new-user-fullname').value.trim();
+    const email = document.getElementById('new-user-email').value.trim();
+    const role = document.getElementById('new-user-role').value;
+    const branch = document.getElementById('new-user-branch').value.trim() || null;
+
+    if (!name || !email) {
+      showToast('الرجاء إدخال الاسم والبريد الإلكتروني بشكل صحيح.', 'error');
+      return;
+    }
+
+    const newUser = {
+      id: 'usr-' + Date.now(),
+      name,
+      email,
+      role,
+      allowedBranch: branch,
+      isActive: true
+    };
+
+    currentUsersList.push(newUser);
+    localStorage.setItem('fa_users_list', JSON.stringify(currentUsersList));
+    renderUsersManagementView();
+    showToast(`تم بنجاح إضافة المستخدم: ${name} وتعيين صلاحية ${ROLES_CONFIG[role].name}`, 'success');
+
+    // Reset form
+    document.getElementById('new-user-fullname').value = '';
+    document.getElementById('new-user-email').value = '';
+    document.getElementById('new-user-branch').value = '';
+  }
+
+  function deleteUser(userId) {
+    if (currentUser && currentUser.id === userId) {
+      showToast('لا يمكنك حذف المستخدم النشط حالياً.', 'error');
+      return;
+    }
+    if (!confirm('هل أنت متأكد من حذف هذا المستخدم؟')) return;
+
+    currentUsersList = currentUsersList.filter(u => u.id !== userId);
+    localStorage.setItem('fa_users_list', JSON.stringify(currentUsersList));
+    renderUsersManagementView();
+    showToast('تم حذف المستخدم بنجاح.', 'success');
+  }
+
+  async function syncUsersFromSupabase() {
+    if (!supabaseClient) {
+      showToast('قم بربط Supabase أولاً لجلب المستخدمين المسجلين في السحابة.', 'info');
+      openSupabaseModal();
+      return;
+    }
+
+    try {
+      showToast('جاري مزامنة المستخدمين من جدول user_profiles في Supabase...', 'info');
+      const { data, error } = await supabaseClient.from('user_profiles').select('*');
+      if (error) throw error;
+
+      if (data && data.length > 0) {
+        data.forEach(sbUser => {
+          const existing = currentUsersList.find(u => u.email === sbUser.email);
+          if (existing) {
+            existing.role = sbUser.role || existing.role;
+            existing.allowedBranch = sbUser.allowed_branch;
+          } else {
+            currentUsersList.push({
+              id: sbUser.id,
+              name: sbUser.full_name || sbUser.email,
+              email: sbUser.email,
+              role: sbUser.role || 'viewer',
+              allowedBranch: sbUser.allowed_branch,
+              isActive: sbUser.is_active !== false
+            });
+          }
+        });
+        localStorage.setItem('fa_users_list', JSON.stringify(currentUsersList));
+        renderUsersManagementView();
+        showToast(`تمت المزامنة بنجاح! تم تحديث ${data.length} مستخدم من السحابة.`, 'success');
+      } else {
+        showToast('جدول user_profiles متصل ولكن لا يحتوي على مستخدمين مسجلين بعد.', 'info');
+      }
+    } catch (err) {
+      console.error(err);
+      showToast(`فشلت المزامنة مع Supabase: ${err.message}`, 'error');
+    }
+  }
+
+  // Auth Modal Handlers
+  function openAuthModal(tab = 'login') {
+    const modal = document.getElementById('auth-modal');
+    if (!modal) return;
+    switchAuthTab(tab);
+    modal.style.display = 'flex';
+  }
+
+  function closeAuthModal() {
+    const modal = document.getElementById('auth-modal');
+    if (modal) modal.style.display = 'none';
+  }
+
+  function closeAuthModalOnOverlay(e) {
+    if (e.target.id === 'auth-modal') closeAuthModal();
+  }
+
+  function switchAuthTab(tab) {
+    const btnL = document.getElementById('auth-tab-login');
+    const btnR = document.getElementById('auth-tab-register');
+    const formL = document.getElementById('auth-login-form');
+    const formR = document.getElementById('auth-register-form');
+    const title = document.getElementById('auth-modal-title');
+
+    if (tab === 'login') {
+      if (btnL) { btnL.className = 'btn-glow'; }
+      if (btnR) { btnR.className = 'btn-outline-white'; btnR.style.color = '#475569'; }
+      if (formL) formL.style.display = 'flex';
+      if (formR) formR.style.display = 'none';
+      if (title) title.innerText = 'تسجيل الدخول إلى المنظومة';
+    } else {
+      if (btnR) { btnR.className = 'btn-glow'; btnR.style.background = 'linear-gradient(135deg, #10b981 0%, #059669 100%)'; }
+      if (btnL) { btnL.className = 'btn-outline-white'; btnL.style.color = '#475569'; }
+      if (formL) formL.style.display = 'none';
+      if (formR) formR.style.display = 'flex';
+      if (title) title.innerText = 'إنشاء حساب جديد في المنظومة';
+    }
+  }
+
+  async function handleAuthLogin(e) {
+    e.preventDefault();
+    const email = document.getElementById('auth-login-email').value.trim();
+    const password = document.getElementById('auth-login-password').value.trim();
+    const status = document.getElementById('auth-login-status');
+
+    status.style.display = 'block';
+    status.style.color = '#0284c7';
+    status.innerText = '⏳ جاري تسجيل الدخول...';
+
+    // 1. If Supabase is connected, try real Supabase Auth
+    if (supabaseClient) {
+      try {
+        const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+
+        // Fetch user profile from database
+        const { data: profile } = await supabaseClient.from('user_profiles').select('*').eq('id', data.user.id).single();
+        const role = (profile && profile.role) ? profile.role : (data.user.user_metadata?.role || 'admin');
+        const allowedBranch = profile ? profile.allowed_branch : null;
+
+        const authenticatedUser = {
+          id: data.user.id,
+          name: profile?.full_name || data.user.user_metadata?.full_name || email.split('@')[0],
+          email: data.user.email,
+          role: role,
+          allowedBranch: allowedBranch,
+          isSupabaseAuth: true
+        };
+
+        currentUsersList.push(authenticatedUser);
+        applyUserPermissions(authenticatedUser);
+        status.style.color = '#10b981';
+        status.innerText = '✅ تم تسجيل الدخول بنجاح عبر Supabase!';
+        setTimeout(() => closeAuthModal(), 1000);
+        return;
+      } catch (sbErr) {
+        console.warn('Supabase auth failed or user not on cloud, trying local accounts:', sbErr);
+      }
+    }
+
+    // 2. Fallback to local accounts match
+    const found = currentUsersList.find(u => u.email.toLowerCase() === email.toLowerCase());
+    if (found) {
+      applyUserPermissions(found);
+      status.style.color = '#10b981';
+      status.innerText = '✅ تم تسجيل الدخول بنجاح!';
+      setTimeout(() => closeAuthModal(), 900);
+    } else {
+      status.style.color = '#ef4444';
+      status.innerText = '⚠️ لم يتم العثور على هذا الحساب. يمكنك إنشاؤه من تبويب "إنشاء حساب جديد".';
+    }
+  }
+
+  async function handleAuthRegister(e) {
+    e.preventDefault();
+    const name = document.getElementById('auth-reg-name').value.trim();
+    const email = document.getElementById('auth-reg-email').value.trim();
+    const password = document.getElementById('auth-reg-password').value.trim();
+    const role = document.getElementById('auth-reg-role').value;
+    const status = document.getElementById('auth-reg-status');
+
+    status.style.display = 'block';
+    status.style.color = '#0284c7';
+    status.innerText = '⏳ جاري إنشاء الحساب...';
+
+    // 1. If Supabase is connected, register with Supabase Auth
+    if (supabaseClient) {
+      try {
+        const { data, error } = await supabaseClient.auth.signUp({
+          email,
+          password,
+          options: {
+            data: { full_name: name, role: role }
+          }
+        });
+        if (error) throw error;
+
+        // Try creating profile row
+        if (data.user) {
+          await supabaseClient.from('user_profiles').upsert({
+            id: data.user.id,
+            email: email,
+            full_name: name,
+            role: role
+          });
+        }
+      } catch (err) {
+        console.warn('Supabase register error:', err);
+      }
+    }
+
+    // Local profile registration
+    const newUser = {
+      id: 'usr-' + Date.now(),
+      name,
+      email,
+      role,
+      allowedBranch: null,
+      isActive: true
+    };
+    currentUsersList.push(newUser);
+    localStorage.setItem('fa_users_list', JSON.stringify(currentUsersList));
+    applyUserPermissions(newUser);
+
+    status.style.color = '#10b981';
+    status.innerText = '✅ تم إنشاء الحساب بنجاح وتفعيله!';
+    setTimeout(() => closeAuthModal(), 1000);
+  }
+
+
   function switchSection(section, element) {
+    if (!canUserAccessSection(section)) {
+      showToast('⛔ عذراً، حسابك لا يملك صلاحية الوصول إلى هذا القسم.', 'error');
+      return;
+    }
     if (element) {
       document.querySelectorAll('.sidebar-item').forEach(el => el.classList.remove('active'));
       element.classList.add('active');
@@ -4159,7 +5162,8 @@
       'section-discounts',
       'section-table',
       'section-settings',
-      'section-help'
+      'section-help',
+      'section-users'
     ];
 
     // إخفاء كافة الأقسام تماماً لضمان عدم التكرار
@@ -4173,7 +5177,13 @@
       document.getElementById('hero-subtitle').innerText = s;
     };
 
-    if (section === 'fleet') {
+    if (section === 'users') {
+      const uEl = document.getElementById('section-users');
+      if (uEl) uEl.style.display = 'flex';
+      setHero('إدارة المستخدمين والصلاحيات والوصول الأمني', 'التحكم في أدوار الفريق، تقييد صلاحيات الفروع، وحوكمة العمليات المالية');
+      renderUsersManagementView();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else if (section === 'fleet') {
       const fltEl = document.getElementById('section-fleet');
       if (fltEl) fltEl.style.display = 'flex';
       setHero('منظومة أسطول سيارات الشركة والأسعار اليومية', 'متابعة كفاءة التشغيل، الفارق بين الإيجار المستهدف والمحصل الفعلي، والسيارات المتوقفة (Idle Fleet)');
@@ -4248,7 +5258,8 @@
       setHero('إعدادات المنصة وقاعدة البيانات', 'إدارة المظهر والوضع الليلي، والربط السحابي مع Supabase');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } else if (section === 'help') {
-      document.getElementById('section-help').style.display = 'flex';
+      document.getElementById('section-help',
+      'section-users').style.display = 'flex';
       setHero('دليل ومساعدة المنصة', 'شرح سريع لكيفية استخدام التحليلات المالية ورفع الشيت اليومي');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } else {
@@ -5872,6 +6883,75 @@
   </div>
 </div>
 
+
+<!-- Supabase Auth & Role Login Modal -->
+<div class="modal-overlay" id="auth-modal" onclick="closeAuthModalOnOverlay(event)">
+  <div class="modal-box" style="max-width: 480px; border-radius: 20px;">
+    <div class="modal-header">
+      <div class="modal-title">
+        <i class="fa-solid fa-user-lock"></i>
+        <span id="auth-modal-title">تسجيل الدخول إلى المنظومة</span>
+      </div>
+      <button style="background: none; border: none; font-size: 1.25rem; color: #94a3b8; cursor: pointer;" onclick="closeAuthModal()">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+
+    <!-- Tabs: Login vs Register -->
+    <div style="display: flex; gap: 8px; margin-bottom: 16px; border-bottom: 1px solid #e2e8f0; padding-bottom: 10px;">
+      <button id="auth-tab-login" class="btn-glow" style="padding: 6px 14px; font-size: 0.82rem;" onclick="switchAuthTab('login')">تسجيل الدخول</button>
+      <button id="auth-tab-register" class="btn-outline-white" style="color: #475569; border-color: #cbd5e1; padding: 6px 14px; font-size: 0.82rem;" onclick="switchAuthTab('register')">إنشاء حساب جديد</button>
+    </div>
+
+    <!-- Login Form -->
+    <form id="auth-login-form" onsubmit="handleAuthLogin(event)" style="display: flex; flex-direction: column; gap: 12px;">
+      <div class="form-group">
+        <label>البريد الإلكتروني:</label>
+        <input type="email" id="auth-login-email" required placeholder="admin@platform.com" />
+      </div>
+      <div class="form-group">
+        <label>كلمة المرور:</label>
+        <input type="password" id="auth-login-password" required placeholder="••••••••" />
+      </div>
+      <div id="auth-login-status" style="display: none; font-size: 0.8rem; font-weight: 700;"></div>
+      <button type="submit" class="btn-glow" style="width: 100%; margin-top: 6px;">
+        <i class="fa-solid fa-arrow-right-to-bracket"></i>
+        <span>دخول إلى المنظومة</span>
+      </button>
+    </form>
+
+    <!-- Register Form -->
+    <form id="auth-register-form" onsubmit="handleAuthRegister(event)" style="display: none; flex-direction: column; gap: 12px;">
+      <div class="form-group">
+        <label>الاسم الكامل:</label>
+        <input type="text" id="auth-reg-name" required placeholder="مثال: سارة الغامدي" />
+      </div>
+      <div class="form-group">
+        <label>البريد الإلكتروني:</label>
+        <input type="email" id="auth-reg-email" required placeholder="sarah@company.com" />
+      </div>
+      <div class="form-group">
+        <label>كلمة المرور:</label>
+        <input type="password" id="auth-reg-password" required placeholder="••••••••" minlength="6" />
+      </div>
+      <div class="form-group">
+        <label>الدور الوظيفي:</label>
+        <select id="auth-reg-role" style="width: 100%; padding: 8px 12px; border-radius: 8px; border: 1px solid #cbd5e1; font-family: inherit;">
+          <option value="viewer">مشرف فرع / مشاهد (Viewer)</option>
+          <option value="operations">مدير التشغيل والأسطول (Operations)</option>
+          <option value="auditor">المدير المالي والمدقق (Auditor)</option>
+          <option value="admin">المدير التنفيذي (Admin)</option>
+        </select>
+      </div>
+      <div id="auth-reg-status" style="display: none; font-size: 0.8rem; font-weight: 700;"></div>
+      <button type="submit" class="btn-glow" style="width: 100%; margin-top: 6px; background: linear-gradient(135deg, #10b981 0%, #059669 100%);">
+        <i class="fa-solid fa-user-plus"></i>
+        <span>إنشاء الحساب وتفعيله</span>
+      </button>
+    </form>
+  </div>
+</div>
+
 </body>
       </html>
     `);
@@ -6014,9 +7094,12 @@
       if (res.ok) {
         const text = await res.text();
         parseSpreadsheetMLText(text, false);
+      } else {
+        if (typeof updateAIExecutiveBriefing === 'function') updateAIExecutiveBriefing([], {}, 0, 0, 0, 0);
       }
     } catch (e) {
       console.log('Using default state:', e);
+      if (typeof updateAIExecutiveBriefing === 'function') updateAIExecutiveBriefing([], {}, 0, 0, 0, 0);
     }
   }
 
@@ -6267,16 +7350,18 @@
     const fmt = n => (Math.round(n) || 0).toLocaleString('en-US');
 
     // Date header
-    const selDay = (document.getElementById('filter-day') || {}).value || '';
-    const selMonth = (document.getElementById('filter-month') || {}).value || '';
+    const selDay = (document.getElementById('gf-day') || document.getElementById('filter-day') || {}).value || '';
+    const selMonth = (document.getElementById('gf-month') || document.getElementById('filter-month') || {}).value || '';
     const elDate = document.getElementById('ai-briefing-date');
     if (elDate) {
       if (selDay) elDate.innerText = 'تحليل تنفيذي شامل لأداء يوم (' + selDay + ') مقارنة بكفاءة الأسطول';
       else if (selMonth) elDate.innerText = 'تحليل تنفيذي تراكمي لأداء شهر (' + selMonth + ')';
-      else elDate.innerText = 'تحليل تنفيذي شامل لكافة البيانات والعمليات المحفوظة بالمنصة';
+      else if (data.length > 0) elDate.innerText = 'تحليل تنفيذي شامل لكافة البيانات والعمليات المحفوظة بالمنصة';
+      else elDate.innerText = 'قراءة تنفيذية ذكية وموجزة للأداء المالي، تشغيل الأسطول، وتوصيات اتخاذ القرار';
     }
 
     // 1. Financial Narrative
+    const elFin = document.getElementById('ai-briefing-financial');
     const netCash = totalInflow - totalOutflow - totalHandovers;
     const txCount = data.length;
     let electronicInflow = 0;
@@ -6289,9 +7374,12 @@
       }
     });
     const digitalPct = totalInflow > 0 ? Math.min(100, Math.round((electronicInflow / totalInflow) * 100)) : 0;
-    const elFin = document.getElementById('ai-briefing-financial');
     if (elFin) {
-      elFin.innerHTML = 'بلغ إجمالي التحصيل <b>' + fmt(totalInflow) + ' ر.س</b> عبر <b>' + txCount.toLocaleString('en-US') + ' حركة</b>، بصافي تدفق نقدي <b>' + fmt(netCash) + ' ر.س</b> (بعد مصروفات ' + fmt(totalOutflow) + ' وتوريدات ' + fmt(totalHandovers) + '). نسبة التحصيل الرقمي (مدى/شبكة) سجلت <b>' + digitalPct + '%</b> مما يضمن تدفقاً بنكياً منضبطاً.';
+      if (txCount > 0) {
+        elFin.innerHTML = 'بلغ إجمالي التحصيل <b>' + fmt(totalInflow) + ' ر.س</b> عبر <b>' + txCount.toLocaleString('en-US') + ' حركة</b>، بصافي تدفق نقدي <b>' + fmt(netCash) + ' ر.س</b> (بعد مصروفات ' + fmt(totalOutflow) + ' وتوريدات ' + fmt(totalHandovers) + '). نسبة التحصيل الرقمي (مدى/شبكة) سجلت <b>' + digitalPct + '%</b> مما يضمن تدفقاً بنكياً منضبطاً.';
+      } else {
+        elFin.innerHTML = 'بانتظار تحميل أو رفع ملف العمليات اليومية لاستخراج مؤشرات التحصيل والسيولة.';
+      }
     }
 
     // 2. Fleet & Utilization Narrative (Strictly based on مؤجرة)
@@ -6304,10 +7392,11 @@
       if (fleet && fleet.length > 0) {
         const fleetSize = fleet.length;
         fleet.forEach(c => {
-          const st = c.fleetStatus || '';
+          const rawSt = c.fleetStatus || '';
+          const st = (typeof canonicalDailyStatus === 'function') ? (canonicalDailyStatus(rawSt) || rawSt) : rawSt;
           let r = parseFloat(c.dailyRate) || 80;
           if (r > 500) r = Math.round(r / 30);
-          if (st === 'مؤجرة') {
+          if (st === 'مؤجرة' || /مؤجر|مستأجر|مستاجر|rent/i.test(st)) {
             rentedCars++;
           } else {
             idleCars++;
@@ -6338,7 +7427,9 @@
     // 4. Actionable AI Recommendation Narrative
     const elRec = document.getElementById('ai-briefing-recommendation');
     if (elRec) {
-      if (fleet && fleet.length > 0 && parseFloat(utilRate) < 70) {
+      if (txCount === 0) {
+        elRec.innerHTML = '💡 يرجى رفع ملف العمليات أو تحديد التاريخ لعرض التوصيات التشغيلية الذكية.';
+      } else if (fleet && fleet.length > 0 && parseFloat(utilRate) < 70) {
         elRec.innerHTML = '⚠️ <b>تنبيه تشغيلي:</b> نسبة تشغيل الأسطول (' + utilRate + '%) أقل من المستهدف (85%). يُنصح بتكثيف عروض التأجير على السيارات الراكدة للحد من الفاقد اليومي البالغ <b>' + fmt(lostDaily) + ' ر.س</b>.';
       } else if (branchEntries.length >= 2 && (branchEntries[0][1] / (totalInflow || 1)) > 0.40) {
         elRec.innerHTML = '💡 <b>توصية إعادة توازن:</b> فرع (' + branchEntries[0][0] + ') يستحوذ على الحصة الأكبر من الطلب؛ يُقترح دعمه بسيارات إضافية من الفروع الأقل إشغالاً لتعظيم العائد اليومي.';
@@ -6365,14 +7456,31 @@
       '💡 *توصية القرار التنفيذي:*\n' + rec + '\n\n' +
       '---\nتم إنشاؤه آلياً عبر منصة التحليلات المالية لشركة تأجير السيارات';
 
+    const fallbackCopy = () => {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast('تم نسخ الموجز التنفيذي بنجاح لمشاركته مع الإدارة العليا ✓', 'success');
+      } catch (e) {
+        showToast('المتصفح لا يدعم النسخ التلقائي المباشر.', 'info');
+      }
+    };
+
     if (navigator && navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(() => {
         showToast('تم نسخ الموجز التنفيذي بنجاح لمشاركته مع الإدارة العليا ✓', 'success');
       }).catch(() => {
-        showToast('تم نسخ التقرير.', 'info');
+        fallbackCopy();
       });
     } else {
-      showToast('المتصفح لا يدعم النسخ التلقائي المباشر.', 'info');
+      fallbackCopy();
     }
   }
 
@@ -6583,6 +7691,11 @@
     if (elSafe && barSafe) {
       elSafe.innerText = safetyPct.toFixed(1) + '% أمان مالي';
       barSafe.style.width = Math.min(100, safetyPct) + '%';
+    }
+
+    // Update AI Executive Briefing
+    if (typeof updateAIExecutiveBriefing === 'function') {
+      updateAIExecutiveBriefing(data, branchInflow, totalInflow, totalOutflow, totalDiscounts, totalHandovers);
     }
   }
 
@@ -7569,6 +8682,9 @@
       if (tbody) tbody.innerHTML = '<tr><td colspan="10" style="text-align:center; padding:2rem; color:#64748b;">لا توجد حركات مطابقة للفلاتر المحددة</td></tr>';
       const cntEl = document.getElementById('record-count-badge'); if (cntEl) cntEl.innerText = '0 حركة مسجلة';
       updateArchiveBadge();
+      if (typeof updateAIExecutiveBriefing === 'function') {
+        updateAIExecutiveBriefing([], {}, 0, 0, 0, 0);
+      }
       return;
     }
 
@@ -7697,6 +8813,9 @@
     // Call Home Dashboard Power Analytics Engine
     if (typeof renderHomeDashboardPowerAnalytics === 'function') {
       renderHomeDashboardPowerAnalytics(data, branchInflow, totalInflow, totalOutflow, totalDiscounts, totalHandovers);
+    }
+    if (typeof updateAIExecutiveBriefing === 'function') {
+      updateAIExecutiveBriefing(data, branchInflow, totalInflow, totalOutflow, totalDiscounts, totalHandovers);
     }
 
     // Render Table
@@ -8025,6 +9144,7 @@
   // Init on ready
   window.addEventListener('DOMContentLoaded', () => {
     initSupabase();
+    applyUserPermissions(currentUser);
   });
 
   // ===================== COMPANY FLEET & DAILY RATES ENGINE =====================
@@ -8532,6 +9652,11 @@
     renderFleetView();
     if (typeof runOpportunityCalculation === 'function') {
       runOpportunityCalculation();
+    }
+    if (typeof applyGlobalFilters === 'function' && typeof masterOriginalData !== 'undefined' && masterOriginalData.length > 0) {
+      applyGlobalFilters();
+    } else if (typeof updateAIExecutiveBriefing === 'function') {
+      updateAIExecutiveBriefing(currentFilteredData || [], {}, 0, 0, 0, 0);
     }
   }
 
@@ -10089,6 +11214,75 @@
         </button>
       </div>
     </div>
+  </div>
+</div>
+
+
+<!-- Supabase Auth & Role Login Modal -->
+<div class="modal-overlay" id="auth-modal" onclick="closeAuthModalOnOverlay(event)">
+  <div class="modal-box" style="max-width: 480px; border-radius: 20px;">
+    <div class="modal-header">
+      <div class="modal-title">
+        <i class="fa-solid fa-user-lock"></i>
+        <span id="auth-modal-title">تسجيل الدخول إلى المنظومة</span>
+      </div>
+      <button style="background: none; border: none; font-size: 1.25rem; color: #94a3b8; cursor: pointer;" onclick="closeAuthModal()">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+
+    <!-- Tabs: Login vs Register -->
+    <div style="display: flex; gap: 8px; margin-bottom: 16px; border-bottom: 1px solid #e2e8f0; padding-bottom: 10px;">
+      <button id="auth-tab-login" class="btn-glow" style="padding: 6px 14px; font-size: 0.82rem;" onclick="switchAuthTab('login')">تسجيل الدخول</button>
+      <button id="auth-tab-register" class="btn-outline-white" style="color: #475569; border-color: #cbd5e1; padding: 6px 14px; font-size: 0.82rem;" onclick="switchAuthTab('register')">إنشاء حساب جديد</button>
+    </div>
+
+    <!-- Login Form -->
+    <form id="auth-login-form" onsubmit="handleAuthLogin(event)" style="display: flex; flex-direction: column; gap: 12px;">
+      <div class="form-group">
+        <label>البريد الإلكتروني:</label>
+        <input type="email" id="auth-login-email" required placeholder="admin@platform.com" />
+      </div>
+      <div class="form-group">
+        <label>كلمة المرور:</label>
+        <input type="password" id="auth-login-password" required placeholder="••••••••" />
+      </div>
+      <div id="auth-login-status" style="display: none; font-size: 0.8rem; font-weight: 700;"></div>
+      <button type="submit" class="btn-glow" style="width: 100%; margin-top: 6px;">
+        <i class="fa-solid fa-arrow-right-to-bracket"></i>
+        <span>دخول إلى المنظومة</span>
+      </button>
+    </form>
+
+    <!-- Register Form -->
+    <form id="auth-register-form" onsubmit="handleAuthRegister(event)" style="display: none; flex-direction: column; gap: 12px;">
+      <div class="form-group">
+        <label>الاسم الكامل:</label>
+        <input type="text" id="auth-reg-name" required placeholder="مثال: سارة الغامدي" />
+      </div>
+      <div class="form-group">
+        <label>البريد الإلكتروني:</label>
+        <input type="email" id="auth-reg-email" required placeholder="sarah@company.com" />
+      </div>
+      <div class="form-group">
+        <label>كلمة المرور:</label>
+        <input type="password" id="auth-reg-password" required placeholder="••••••••" minlength="6" />
+      </div>
+      <div class="form-group">
+        <label>الدور الوظيفي:</label>
+        <select id="auth-reg-role" style="width: 100%; padding: 8px 12px; border-radius: 8px; border: 1px solid #cbd5e1; font-family: inherit;">
+          <option value="viewer">مشرف فرع / مشاهد (Viewer)</option>
+          <option value="operations">مدير التشغيل والأسطول (Operations)</option>
+          <option value="auditor">المدير المالي والمدقق (Auditor)</option>
+          <option value="admin">المدير التنفيذي (Admin)</option>
+        </select>
+      </div>
+      <div id="auth-reg-status" style="display: none; font-size: 0.8rem; font-weight: 700;"></div>
+      <button type="submit" class="btn-glow" style="width: 100%; margin-top: 6px; background: linear-gradient(135deg, #10b981 0%, #059669 100%);">
+        <i class="fa-solid fa-user-plus"></i>
+        <span>إنشاء الحساب وتفعيله</span>
+      </button>
+    </form>
   </div>
 </div>
 
