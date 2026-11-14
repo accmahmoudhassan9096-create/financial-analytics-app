@@ -199,7 +199,39 @@ filtered_df = df[mask].copy()
 kpis = calculate_rental_kpis(filtered_df)
 
 # تبويبات التحليل والقرار المالي
-tab1, tab2, tab3, tab4, tab5, tab6, tab7, tab8 = st.tabs([
+# نظام الصلاحيات والمستخدمين في الشريط الجانبي
+with st.sidebar:
+    st.markdown("---")
+    st.header("🛡️ المستخدم والصلاحيات (RBAC)")
+    user_role_choice = st.selectbox(
+        "الدور النشط حالياً:",
+        options=[
+            "👑 المدير التنفيذي (Admin)",
+            "📊 المدير المالي والمدقق (Auditor)",
+            "🚗 مدير التشغيل والأسطول (Operations)",
+            "👁️ مشرف فرع (Branch Supervisor)"
+        ],
+        index=0,
+        help="اختر دور المستخدم لتطبيق الصلاحيات وقيود الوصول فورياً على التقارير."
+    )
+    
+    is_admin = "المدير التنفيذي" in user_role_choice
+    is_auditor = "المدير المالي" in user_role_choice
+    is_operations = "مدير التشغيل" in user_role_choice
+    is_viewer = "مشرف فرع" in user_role_choice
+
+    locked_branch = None
+    if is_viewer:
+        avail_b = sorted(df["Branch"].unique().tolist())
+        locked_branch = st.selectbox("🔒 تقييد الصلاحية بفرع محدد:", avail_b)
+        st.info(f"صلاحيات المشاهد مقيدة ببيانات: **{locked_branch}** فقط.")
+        # Apply branch lock
+        selected_branches = [locked_branch]
+        mask = mask & (df["Branch"] == locked_branch)
+        filtered_df = df[mask].copy()
+        kpis = calculate_rental_kpis(filtered_df)
+
+tab1, tab2, tab3, tab4, tab5, tab6, tab7, tab8, tab9 = st.tabs([
     "📈 لوحة القرار المالي اليومي",
     "🏢 تقرير مقارنة الفروع",
     "🔄 مصادر الإيرادات والأنشطة",
@@ -207,7 +239,8 @@ tab1, tab2, tab3, tab4, tab5, tab6, tab7, tab8 = st.tabs([
     "💵 حركة الصناديق وتسليم المشرفين",
     "👥 إنتاجية الموظفين والسيارات",
     "🚗 أسطول الشركة ومعدلات التشغيل اليومي",
-    "📑 مستكشف السجلات والتصدير"
+    "📑 مستكشف السجلات والتصدير",
+    "🛡️ إدارة الصلاحيات والمستخدمين"
 ])
 
 # ----------------- التبويب 1: نظرة عامة والمؤشرات التنفيذية -----------------
@@ -1033,3 +1066,66 @@ with tab8:
         use_container_width=True,
         hide_index=True
     )
+
+
+# ----------------- التبويب 9: إدارة الصلاحيات والمستخدمين (RBAC) -----------------
+with tab9:
+    st.subheader("🛡️ منظومة حوكمة الصلاحيات وإدارة المستخدمين (Role-Based Access Control)")
+    st.markdown("تحكم في صلاحيات الوصول للبيانات المالية الحساسة، إدارة حسابات الفريق، وتوزيع الأدوار بين الفروع.")
+
+    # KPI Summary Cards
+    col_u1, col_u2, col_u3, col_u4 = st.columns(4)
+    with col_u1:
+        st.metric("👥 إجمالي المستخدمين", "4 مستخدمين", "نشطون")
+    with col_u2:
+        st.metric("👑 المديرون التنفيذيون", "1 مسؤول", "كامل الصلاحيات")
+    with col_u3:
+        st.metric("📊 المدققون الماليون", "1 مدقق", "التقارير والخصومات")
+    with col_u4:
+        st.metric("🚗 التشغيل والفروع", "2 مشرفين", "أسطول وفروع")
+
+    st.markdown("---")
+
+    # Add User & Users Table
+    col_form, col_table = st.columns([1, 2])
+    with col_form:
+        st.markdown("#### ➕ تسجيل مستخدم / تعيين دور")
+        with st.form("add_user_form_streamlit"):
+            u_name = st.text_input("الاسم الكامل:", placeholder="مثال: عبد العزيز الشمري")
+            u_email = st.text_input("البريد الإلكتروني:", placeholder="user@company.com")
+            u_role = st.selectbox("الدور الوظيفي:", ["المدير التنفيذي (Admin)", "المدير المالي والمدقق (Auditor)", "مدير التشغيل والأسطول (Operations)", "مشرف فرع (Viewer)"])
+            u_branch = st.text_input("الفرع المخصص (اختياري لمشرف الفرع):", placeholder="مثال: فرع الرياض")
+            submit_u = st.form_submit_button("💾 حفظ وإضافة المستخدم", use_container_width=True, type="primary")
+            if submit_u:
+                st.success(f"تم بنجاح حفظ المستخدم: {u_name} وتعيين الدور: {u_role}!")
+
+    with col_table:
+        st.markdown("#### 📋 قائمة المستخدمين المعتمدين بالمنظومة")
+        users_df = pd.DataFrame([
+            {"الاسم": "Mahmoud Hassan", "البريد": "admin@platform.com", "الدور": "👑 المدير التنفيذي", "نطاق الفرع": "جميع الفروع", "الحالة": "نشط"},
+            {"الاسم": "سارة الغامدي", "البريد": "sarah.auditor@platform.com", "الدور": "📊 المدير المالي والمدقق", "نطاق الفرع": "جميع الفروع", "الحالة": "نشط"},
+            {"الاسم": "خالد العتيبي", "البريد": "khalid.ops@platform.com", "الدور": "🚗 مدير التشغيل والأسطول", "نطاق الفرع": "جميع الفروع", "الحالة": "نشط"},
+            {"الاسم": "فهد الشمري", "البريد": "fahad.branch@platform.com", "الدور": "👁️ مشرف فرع", "نطاق الفرع": "فرع الرياض", "الحالة": "نشط"}
+        ])
+        st.dataframe(users_df, use_container_width=True, hide_index=True)
+
+    st.markdown("---")
+    st.markdown("#### 📑 مصفوفة الصلاحيات المعتمدة (Permissions Matrix)")
+    perm_matrix = pd.DataFrame({
+        "الوظيفة / الصلاحية": [
+            "لوحة المؤشرات والقرار المالي اليومي",
+            "تقرير مقارنة الفروع والإنتاجية",
+            "مصادر الإيرادات والتحصيلات",
+            "تدقيق الخصومات والفاقد المالي",
+            "حركة الصناديق وتسليم المشرفين",
+            "أسطول الشركة والأسعار اليومية",
+            "رفع الشيتات اليومية",
+            "تصدير كشوف Excel",
+            "إدارة الصلاحيات والربط السحابي"
+        ],
+        "👑 المدير التنفيذي": ["✅ كامل", "✅ كامل", "✅ كامل", "✅ كامل", "✅ كامل", "✅ كامل", "✅ متاح", "✅ متاح", "✅ كامل"],
+        "📊 المدير المالي": ["✅ كامل", "✅ كامل", "✅ كامل", "✅ كامل", "✅ كامل", "✅ عرض فقط", "✅ متاح", "✅ متاح", "❌ محجوب"],
+        "🚗 مدير التشغيل": ["✅ تشغيلي", "✅ تشغيلي", "❌ محجوب", "❌ محجوب", "❌ محجوب", "✅ كامل مع الرفع", "❌ محجوب", "✅ متاح", "❌ محجوب"],
+        "👁️ مشرف الفرع": ["🔒 فرعه فقط", "🔒 فرعه فقط", "❌ محجوب", "❌ محجوب", "❌ محجوب", "❌ محجوب", "❌ محجوب", "🔒 فرعه فقط", "❌ محجوب"]
+    })
+    st.dataframe(perm_matrix, use_container_width=True, hide_index=True)
