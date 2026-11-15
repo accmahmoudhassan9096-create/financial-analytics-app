@@ -1,0 +1,1314 @@
+<?xml version="1.0" encoding="utf-8"?>
+<?mso-application progid='Excel.Sheet'?>
+<Workbook xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet" xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns:html="http://www.w3.org/TR/REC-html40" xmlns="urn:schemas-microsoft-com:office:spreadsheet">
+ <o:OfficeDocumentSettings>
+  <Colors>
+   <Color><Index>1</Index><RGB>#ffffff</RGB></Color>
+   <Color><Index>2</Index><RGB>#e1edfa</RGB></Color>
+   <Color><Index>3</Index><RGB>#000000</RGB></Color>
+   <Color><Index>4</Index><RGB>#e6eff8</RGB></Color>
+  </Colors>
+ </o:OfficeDocumentSettings>
+ <Styles>
+  <Style ss:ID="s1">
+   <ss:Alignment ss:Horizontal="Center" />
+   <ss:Interior ss:Color="#e1edfa" ss:Pattern="Solid" />
+   <ss:Font ss:FontName="Tahoma" ss:Size="9" ss:Color="#000000" />
+  </Style>
+  <Style ss:ID="s2">
+   <ss:Interior ss:Color="#e6eff8" ss:Pattern="Solid" />
+   <ss:Font ss:FontName="Tahoma" ss:Size="9" ss:Color="#000000" />
+  </Style>
+  <Style ss:ID="s3">
+   <ss:Interior ss:Color="#e6eff8" ss:Pattern="Solid" />
+   <ss:Font ss:FontName="Tahoma" ss:Size="9" ss:Color="#000000" />
+  </Style>
+  <Style ss:ID="s4">
+   <ss:Font ss:FontName="Tahoma" ss:Size="9" ss:Color="#000000" />
+  </Style>
+  <Style ss:ID="s5">
+   <ss:NumberFormat ss:Format="Standard" />
+   <ss:Font ss:FontName="Tahoma" ss:Size="9" ss:Color="#000000" />
+  </Style>
+ </Styles>
+ <ss:Worksheet ss:Name="Trial Balance">
+  <Table>
+   <Column ss:AutoFit="0" ss:Width="12" />
+   <Column ss:AutoFit="0" ss:Width="75" />
+   <Column ss:AutoFit="0" ss:Width="75" />
+   <Column ss:AutoFit="0" ss:Width="150" />
+   <Column ss:AutoFit="0" ss:Width="75" />
+   <Column ss:AutoFit="0" ss:Width="75" />
+   <Column ss:AutoFit="0" ss:Width="75" />
+   <Column ss:AutoFit="0" ss:Width="75" />
+   <Column ss:AutoFit="0" ss:Width="75" />
+   <Column ss:AutoFit="0" ss:Width="75" />
+   <Column ss:AutoFit="0" ss:Width="75" />
+   <Column ss:AutoFit="0" ss:Width="75" />
+   <Column ss:AutoFit="0" ss:Width="75" />
+   <Column ss:AutoFit="0" ss:Width="75" />
+   <Row>
+    <Cell ss:StyleID="s1" />
+    <Cell ss:StyleID="s1"><Data ss:Type="String" /></Cell>
+    <Cell ss:StyleID="s1"><Data ss:Type="String" /></Cell>
+    <Cell ss:StyleID="s1"><Data ss:Type="String" /></Cell>
+    <Cell ss:StyleID="s1" ss:MergeAcross="1"><Data ss:Type="String">رصيد ماقبل</Data></Cell>
+    <Cell ss:StyleID="s1" ss:MergeAcross="1"><Data ss:Type="String">رصيد الحركات خلال الفترة</Data></Cell>
+    <Cell ss:StyleID="s1" ss:MergeAcross="1"><Data ss:Type="String">إجمالي الحركات</Data></Cell>
+    <Cell ss:StyleID="s1" ss:MergeAcross="1"><Data ss:Type="String">الرصيد الختامي</Data></Cell>
+    <Cell ss:StyleID="s1" ss:MergeAcross="1"><Data ss:Type="String">رصيد نهاية الفترة</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="s1" />
+    <Cell ss:StyleID="s1"><Data ss:Type="String">كود الحساب</Data></Cell>
+    <Cell ss:StyleID="s1"><Data ss:Type="String">رقم الحساب</Data></Cell>
+    <Cell ss:StyleID="s1"><Data ss:Type="String">اسم الحساب</Data></Cell>
+    <Cell ss:StyleID="s1"><Data ss:Type="String">مدين</Data></Cell>
+    <Cell ss:StyleID="s1"><Data ss:Type="String">دائن</Data></Cell>
+    <Cell ss:StyleID="s1"><Data ss:Type="String">مدين</Data></Cell>
+    <Cell ss:StyleID="s1"><Data ss:Type="String">دائن</Data></Cell>
+    <Cell ss:StyleID="s1"><Data ss:Type="String">مدين</Data></Cell>
+    <Cell ss:StyleID="s1"><Data ss:Type="String">دائن</Data></Cell>
+    <Cell ss:StyleID="s1"><Data ss:Type="String">مدين</Data></Cell>
+    <Cell ss:StyleID="s1"><Data ss:Type="String">دائن</Data></Cell>
+    <Cell ss:StyleID="s1"><Data ss:Type="String">مدين</Data></Cell>
+    <Cell ss:StyleID="s1"><Data ss:Type="String">دائن</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="s2" ss:MergeAcross="13"><Data ss:Type="String">الفرع: (none)</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="s3" />
+    <Cell ss:StyleID="s4"><Data ss:Type="Number">1</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">01</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">أصول</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">252158415.9159</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">352319860.1914</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">349177828.1512</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">604478276.1073</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">349177828.1512</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">255300447.9561</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">260439784.7251</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">5139336.7690</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="s3" />
+    <Cell ss:StyleID="s4"><Data ss:Type="Number">6</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">0101</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">الاصول الثابتة</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">213374006.1100</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">33383482.2600</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">47415958.6500</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">246757488.3700</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">47415958.6500</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">199341529.7200</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">201360390.5900</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">2018860.8700</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="s3" />
+    <Cell ss:StyleID="s4"><Data ss:Type="Number">7</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">010101</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">السيارات</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">213107673.9600</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">33377682.2600</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">47415958.6500</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">246485356.2200</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">47415958.6500</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">199069397.5700</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">201088258.4400</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">2018860.8700</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="s3" />
+    <Cell ss:StyleID="s4"><Data ss:Type="Number">10</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">01010101</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">انواع السيارات</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">213107673.9600</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">33377682.2600</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">47415958.6500</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">246485356.2200</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">47415958.6500</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">199069397.5700</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">201088258.4400</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">2018860.8700</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="s3" />
+    <Cell ss:StyleID="s4"><Data ss:Type="Number">8</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">010102</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">الالات والمعدات</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">10948.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">10948.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">10948.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">10948.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="s3" />
+    <Cell ss:StyleID="s4"><Data ss:Type="Number">11</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">01010201</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">اجهزة ومعدات</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">10948.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">10948.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">10948.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">10948.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="s3" />
+    <Cell ss:StyleID="s4"><Data ss:Type="Number">9</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">010103</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">الاصول الغير ملموسة</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">196700.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">5800.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">202500.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">202500.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">202500.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="s3" />
+    <Cell ss:StyleID="s4"><Data ss:Type="Number">12</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">01010301</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">برامج التشغيل</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">166700.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">5800.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">172500.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">172500.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">172500.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="s3" />
+    <Cell ss:StyleID="s4"><Data ss:Type="Number">13</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">01010302</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">برامج الحسابات</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">30000.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">30000.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">30000.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">30000.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="s3" />
+    <Cell ss:StyleID="s4"><Data ss:Type="Number">21582</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">010104</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">اثاث ومفروشات</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">58684.1500</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">58684.1500</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">58684.1500</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">58684.1500</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="s3" />
+    <Cell ss:StyleID="s4"><Data ss:Type="Number">21583</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">01010401</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">اثاث ومفروشات مكاتب </Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">58684.1500</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">58684.1500</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">58684.1500</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">58684.1500</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="s3" />
+    <Cell ss:StyleID="s4"><Data ss:Type="Number">17</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">0102</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">الاصول المتدوالة</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">38784409.8059</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">318936377.9314</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">301761869.5012</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">357720787.7373</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">301761869.5012</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">55958918.2361</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">59079394.1351</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">3120475.8990</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="s3" />
+    <Cell ss:StyleID="s4"><Data ss:Type="Number">18</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">010201</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">النقدية والاموال السائلة</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">239288.2904</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">162667910.3300</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">160650551.2785</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">162907198.6204</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">160650551.2785</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">2256647.3419</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">2407495.9719</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">150848.6300</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="s3" />
+    <Cell ss:StyleID="s4"><Data ss:Type="Number">23</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">01020101</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">الصناديق</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0010</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">19594577.5800</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">19458860.5700</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">19594577.5800</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">19458860.5710</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">135717.0090</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">182490.1490</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">46773.1400</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="s3" />
+    <Cell ss:StyleID="s4"><Data ss:Type="Number">24</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">01020102</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">البنوك</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">239288.2914</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">143073332.7500</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">141191690.7085</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">143312621.0414</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">141191690.7085</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">2120930.3329</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">2225005.8229</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">104075.4900</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="s3" />
+    <Cell ss:StyleID="s4"><Data ss:Type="Number">19</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">010202</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">المدبنون</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">9926451.2480</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">127277505.5845</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">124241831.2870</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">137203956.8325</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">124241831.2870</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">12962125.5455</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">15789932.5100</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">2827806.9645</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="s3" />
+    <Cell ss:StyleID="s4"><Data ss:Type="Number">30</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">01020201</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">العملاء</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">9926451.2480</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">127277505.5845</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">124241831.2870</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">137203956.8325</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">124241831.2870</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">12962125.5455</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">15789932.5100</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">2827806.9645</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="s3" />
+    <Cell ss:StyleID="s4"><Data ss:Type="Number">20</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">010203</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">ارصدة مدينة اخرى</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">5292359.4940</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">7362971.3600</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">5261905.7050</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">12655330.8540</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">5261905.7050</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">7393425.1490</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">7535244.3735</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">141819.2245</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="s3" />
+    <Cell ss:StyleID="s4"><Data ss:Type="Number">33</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">01020301</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">سلف العاملين</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">79113.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">254413.3200</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">247948.6500</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">333526.3200</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">247948.6500</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">85577.6700</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">93561.6700</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">7984.0000</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="s3" />
+    <Cell ss:StyleID="s4"><Data ss:Type="Number">34</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">01020302</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">العهد المؤقتة</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">5177176.4140</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">7108558.0400</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">5013957.0550</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">12285734.4540</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">5013957.0550</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">7271777.3990</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">7405612.6235</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">133835.2245</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="s3" />
+    <Cell ss:StyleID="s4"><Data ss:Type="Number">35</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">01020303</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">ارصدة مدينة اخرى غير تجارية </Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">36070.0800</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">36070.0800</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">36070.0800</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">36070.0800</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="s3" />
+    <Cell ss:StyleID="s4"><Data ss:Type="Number">21</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">010204</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">مصروفات مقدمة</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">23326310.7735</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">21627990.6569</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">11607581.2307</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">44954301.4304</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">11607581.2307</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">33346720.1997</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">33346721.2797</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">1.0800</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="s3" />
+    <Cell ss:StyleID="s4"><Data ss:Type="Number">36</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">01020401</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">ايجارات مقدمة</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">1904546.2800</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">4976167.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">5098083.0900</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">6880713.2800</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">5098083.0900</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">1782630.1900</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">1782630.1900</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="s3" />
+    <Cell ss:StyleID="s4"><Data ss:Type="Number">37</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">01020402</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">تامين سيارات مقدم</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">2730140.4963</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">5523139.1069</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">5910738.9367</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">8253279.6032</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">5910738.9367</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">2342540.6665</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">2342541.7465</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">1.0800</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="s3" />
+    <Cell ss:StyleID="s4"><Data ss:Type="Number">38</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">01020403</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">تتبع سيارات مقدم</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">211591.5800</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">832800.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">576891.2600</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">1044391.5800</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">576891.2600</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">467500.3200</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">467500.3200</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="s3" />
+    <Cell ss:StyleID="s4"><Data ss:Type="Number">8810</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">01020404</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">مصروف فوائد تمويل مقدم</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">18418510.1572</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">10292884.5500</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">28711394.7072</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">28711394.7072</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">28711394.7072</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="s3" />
+    <Cell ss:StyleID="s4"><Data ss:Type="Number">44884</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">01020405</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">ضرائب مؤجلة</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">61522.2600</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">3000.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">21867.9440</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">64522.2600</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">21867.9440</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">42654.3160</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">42654.3160</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="s3" />
+    <Cell ss:StyleID="s4"><Data ss:Type="Number">2</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">02</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">خصوم</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">229865666.3494</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">134439666.2562</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">116834859.2346</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">134439666.2562</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">346700525.5840</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">212260859.3278</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">3168129.9930</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">215428989.3208</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="s3" />
+    <Cell ss:StyleID="s4"><Data ss:Type="Number">45</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">0201</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">الخصوم الغير متداولة </Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">86687750.6951</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">31372237.7201</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">27921798.5828</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">31372237.7201</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">114609549.2779</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">83237311.5578</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">2707439.3215</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">85944750.8793</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="s3" />
+    <Cell ss:StyleID="s4"><Data ss:Type="Number">50</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">020102</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">مخصصات واحتياطيات</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">86687750.6951</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">31372237.7201</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">27921798.5828</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">31372237.7201</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">114609549.2779</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">83237311.5578</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">2707439.3215</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">85944750.8793</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="s3" />
+    <Cell ss:StyleID="s4"><Data ss:Type="Number">51</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">02010201</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">مجمع اهلاك سيارات</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">84760695.9934</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">31305579.1281</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">27911745.2538</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">31305579.1281</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">112672441.2472</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">81366862.1191</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">2707439.1915</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">84074301.3106</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="s3" />
+    <Cell ss:StyleID="s4"><Data ss:Type="Number">52</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">02010202</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">مجمع اهلاك الات ومعدات</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">8250.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">8250.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">8250.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">8250.0000</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="s3" />
+    <Cell ss:StyleID="s4"><Data ss:Type="Number">53</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">02010203</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">مجمع اهلاك اصول غير ملموسة</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">127354.3217</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">3093.3320</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">10053.3290</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">3093.3320</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">137407.6507</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">134314.3187</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">134314.3187</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="s3" />
+    <Cell ss:StyleID="s4"><Data ss:Type="Number">54</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">02010204</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">مخصص ديون مشكوك فى تحصيلها</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.1300</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.1300</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.1300</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.1300</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="s3" />
+    <Cell ss:StyleID="s4"><Data ss:Type="Number">14305</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">02010205</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">مخصص الزكاة</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.9100</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.9100</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.9100</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.9100</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="s3" />
+    <Cell ss:StyleID="s4"><Data ss:Type="Number">17817</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">02010206</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">مخصص نهاية الخدمة</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">1739979.9800</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">63565.2600</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">63565.2600</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">1739979.9800</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">1676414.7200</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">1676414.7200</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="s3" />
+    <Cell ss:StyleID="s4"><Data ss:Type="Number">21586</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">02010207</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">مجمع اهلاك اثاث ومفروشات مكاتب التشغيل</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">51469.6200</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">51469.6200</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">51469.6200</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">51469.6200</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="s3" />
+    <Cell ss:StyleID="s4"><Data ss:Type="Number">46</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">0202</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">الخصوم المتداولة</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">143177915.6543</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">103067428.5361</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">88913060.6518</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">103067428.5361</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">232090976.3061</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">129023547.7700</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">460690.6715</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">129484238.4415</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="s3" />
+    <Cell ss:StyleID="s4"><Data ss:Type="Number">55</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">020201</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">الدائنون</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">142084542.0940</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">71557177.6290</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">57799435.3100</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">71557177.6290</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">199883977.4040</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">128326799.7750</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">345098.5915</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">128671898.3665</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="s3" />
+    <Cell ss:StyleID="s4"><Data ss:Type="Number">56</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">02020101</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">الموردين</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">142084542.0940</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">71557177.6290</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">57799435.3100</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">71557177.6290</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">199883977.4040</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">128326799.7750</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">345098.5915</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">128671898.3665</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="s3" />
+    <Cell ss:StyleID="s4"><Data ss:Type="Number">67</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">020202</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">ارصدة دائنة اخرى</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">490055.7103</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">21934751.9071</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">22077113.2618</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">21934751.9071</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">22567168.9721</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">632417.0650</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">632417.0650</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="s3" />
+    <Cell ss:StyleID="s4"><Data ss:Type="Number">68</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">02020201</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">هيئة الزكاة والدخل</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">490055.7103</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">21934751.9071</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">22077113.2618</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">21934751.9071</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">22567168.9721</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">632417.0650</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">632417.0650</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="s3" />
+    <Cell ss:StyleID="s4"><Data ss:Type="Number">72</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">020203</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">مصروفات مستحقة</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">603627.9300</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">9575499.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">9036512.0800</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">9575499.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">9640140.0100</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">64641.0100</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">115282.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">179923.0100</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="s3" />
+    <Cell ss:StyleID="s4"><Data ss:Type="Number">75</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">02020302</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">رواتب وعمولات مستحقة</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">583627.9300</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">9555499.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">9036512.0800</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">9555499.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">9620140.0100</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">64641.0100</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">115282.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">179923.0100</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="s3" />
+    <Cell ss:StyleID="s4"><Data ss:Type="Number">27499</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">02020303</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">مصروفات مستحقة اخرى</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">20000.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">20000.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">20000.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">20000.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="s3" />
+    <Cell ss:StyleID="s4"><Data ss:Type="Number">9683</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">020205</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">اطراف ذات علاقة</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">310.0800</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">310.0800</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">310.0800</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">310.0800</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="s3" />
+    <Cell ss:StyleID="s4"><Data ss:Type="Number">27500</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">02020501</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">اطارف ذات علاقة</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">310.0800</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">310.0800</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">310.0800</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">310.0800</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="s3" />
+    <Cell ss:StyleID="s4"><Data ss:Type="Number">3</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">03</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">حقوق الملكية</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">22292749.9355</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">3687015.2200</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">2994909.0500</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">3687015.2200</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">25287658.9855</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">21600643.7655</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">7268970.6495</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">28869614.4150</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="s3" />
+    <Cell ss:StyleID="s4"><Data ss:Type="Number">84</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">0301</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">حقوق ملكية الشركاء</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">1000000.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">1000000.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">1000000.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">1000000.0000</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="s3" />
+    <Cell ss:StyleID="s4"><Data ss:Type="Number">85</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">030101</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">راس مال الشركة</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">1000000.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">1000000.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">1000000.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">1000000.0000</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="s3" />
+    <Cell ss:StyleID="s4"><Data ss:Type="Number">86</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">03010101</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">راس مال الشركاء</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">1000000.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">1000000.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">1000000.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">1000000.0000</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="s3" />
+    <Cell ss:StyleID="s4"><Data ss:Type="Number">89</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">0302</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">الارباح المبقاة</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">25142888.8050</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">107999.0500</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">25250887.8550</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">25250887.8550</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">25250887.8550</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="s3" />
+    <Cell ss:StyleID="s4"><Data ss:Type="Number">90</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">030201</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">ارباح وخسائر السنوات السابقة</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">25142888.8050</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">107999.0500</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">25250887.8550</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">25250887.8550</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">25250887.8550</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="s3" />
+    <Cell ss:StyleID="s4"><Data ss:Type="Number">91</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">03020101</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">ارباح وخسائر مرحلة من سنوات سابقة</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">25142888.8050</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">107999.0500</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">25250887.8550</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">25250887.8550</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">25250887.8550</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="s3" />
+    <Cell ss:StyleID="s4"><Data ss:Type="Number">93</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">0303</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">الاحتياطيات</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">15000.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">15000.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">15000.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">15000.0000</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="s3" />
+    <Cell ss:StyleID="s4"><Data ss:Type="Number">94</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">030301</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">احتياطى نظامى</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">15000.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">15000.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">15000.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">15000.0000</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="s3" />
+    <Cell ss:StyleID="s4"><Data ss:Type="Number">17815</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">03030101</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">احتياطى نظامى</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">15000.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">15000.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">15000.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">15000.0000</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="s3" />
+    <Cell ss:StyleID="s4"><Data ss:Type="Number">95</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">0304</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">جارى الشركاء</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">3865138.8695</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">3687015.2200</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">2886910.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">7552154.0895</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">2886910.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">4665244.0895</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">7268970.6495</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">2603726.5600</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="s3" />
+    <Cell ss:StyleID="s4"><Data ss:Type="Number">96</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">030401</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">جارى الشركاء</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">3865138.8695</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">3687015.2200</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">2886910.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">7552154.0895</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">2886910.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">4665244.0895</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">7268970.6495</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">2603726.5600</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="s3" />
+    <Cell ss:StyleID="s4"><Data ss:Type="Number">97</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">03040101</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">جارى الشريك عبد العزيز سعود</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">2600266.5600</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">3460.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">2603726.5600</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">2603726.5600</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">2603726.5600</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="s3" />
+    <Cell ss:StyleID="s4"><Data ss:Type="Number">98</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">03040102</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">جارى الشريك سعود خليف</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">6465405.4295</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">3687015.2200</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">2883450.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">10152420.6495</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">2883450.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">7268970.6495</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">7268970.6495</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="s3" />
+    <Cell ss:StyleID="s4"><Data ss:Type="Number">4</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">04</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">إيرادات</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">12043682.7000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">106526578.4150</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">12043682.7000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">106526578.4150</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">94482895.7150</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">94482895.7150</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="s3" />
+    <Cell ss:StyleID="s4"><Data ss:Type="Number">101</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">0401</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">اجمالى المبيعات</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">12043682.7000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">106526578.4150</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">12043682.7000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">106526578.4150</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">94482895.7150</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">94482895.7150</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="s3" />
+    <Cell ss:StyleID="s4"><Data ss:Type="Number">102</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">040101</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">اجمالى مبيعات عقود تاجير السيارات</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">12043682.7000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">106526578.4150</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">12043682.7000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">106526578.4150</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">94482895.7150</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">94482895.7150</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="s3" />
+    <Cell ss:StyleID="s4"><Data ss:Type="Number">103</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">04010101</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">مبيعات عقود التاجير والتعويضات</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">12043682.7000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">106526578.4150</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">12043682.7000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">106526578.4150</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">94482895.7150</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">94482895.7150</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="s3" />
+    <Cell ss:StyleID="s4"><Data ss:Type="Number">5</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">05</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">المصروفات</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">72874300.2597</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">844912.2800</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">72874300.2597</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">844912.2800</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">72029387.9797</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">72029387.9797</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="s3" />
+    <Cell ss:StyleID="s4"><Data ss:Type="Number">110</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">0501</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">مصروفات التشغيل</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">57327536.0408</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">157484.3300</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">57327536.0408</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">157484.3300</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">57170051.7108</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">57170051.7108</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="s3" />
+    <Cell ss:StyleID="s4"><Data ss:Type="Number">113</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">050101</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">تكلفة الايرادت</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">57327536.0408</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">157484.3300</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">57327536.0408</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">157484.3300</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">57170051.7108</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">57170051.7108</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="s3" />
+    <Cell ss:StyleID="s4"><Data ss:Type="Number">114</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">05010101</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">المصروفات التشغيلية</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">29415790.7870</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">157484.3300</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">29415790.7870</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">157484.3300</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">29258306.4570</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">29258306.4570</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="s3" />
+    <Cell ss:StyleID="s4"><Data ss:Type="Number">117</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">05010102</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">اهلاك سيارات</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">27911745.2538</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">27911745.2538</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">27911745.2538</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">27911745.2538</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="s3" />
+    <Cell ss:StyleID="s4"><Data ss:Type="Number">111</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">0502</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">مصروفات البيع والتسويق</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">100241.7300</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">2400.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">100241.7300</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">2400.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">97841.7300</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">97841.7300</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="s3" />
+    <Cell ss:StyleID="s4"><Data ss:Type="Number">136</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">050201</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">مصروفات بيع وتسويق</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">100241.7300</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">2400.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">100241.7300</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">2400.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">97841.7300</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">97841.7300</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="s3" />
+    <Cell ss:StyleID="s4"><Data ss:Type="Number">137</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">05020101</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">مصروفات بيع وتسويق</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">100241.7300</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">2400.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">100241.7300</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">2400.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">97841.7300</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">97841.7300</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="s3" />
+    <Cell ss:StyleID="s4"><Data ss:Type="Number">112</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">0503</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">مصروفات عمومبة وادارية</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">15446522.4889</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">685027.9500</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">15446522.4889</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">685027.9500</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">14761494.5389</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">14761494.5389</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="s3" />
+    <Cell ss:StyleID="s4"><Data ss:Type="Number">139</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">050301</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">مصروفات ادارية وعمومية</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">15446522.4889</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">685027.9500</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">15446522.4889</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">685027.9500</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">14761494.5389</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">14761494.5389</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="s3" />
+    <Cell ss:StyleID="s4"><Data ss:Type="Number">140</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">05030101</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">مصروفات ادارية وعمومية</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">15446522.4889</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">685027.9500</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">15446522.4889</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">685027.9500</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">14761494.5389</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">14761494.5389</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">0.0000</Data></Cell>
+   </Row>
+   <Row>
+    <Cell ss:StyleID="s3" />
+    <Cell ss:StyleID="s4"><Data ss:Type="Number">0</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String">الإجمالى</Data></Cell>
+    <Cell ss:StyleID="s4"><Data ss:Type="String" /></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">252158415.9159</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">252158416.2849</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">575364524.6273</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">576379087.1308</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">827522940.5432</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">828537503.4157</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">327329835.9358</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">328344398.8083</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">342906273.3473</Data></Cell>
+    <Cell ss:StyleID="s5"><Data ss:Type="Number">343920836.2198</Data></Cell>
+   </Row>
+  </Table>
+ </ss:Worksheet>
+</Workbook>

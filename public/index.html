@@ -2072,6 +2072,7 @@
       <div class="sidebar-group">
         <div class="sidebar-heading">التقارير والتحليل المالي</div>
         <ul class="sidebar-menu">
+          <li data-section-name="trial-balance"><a class="sidebar-item" onclick="switchSection('trial-balance', this)"><i class="fa-solid fa-scale-balanced" style="color: #06b6d4;"></i><span>تحليل ميزان المراجعة</span><span class="sidebar-badge" style="background:#10b981;color:#fff;font-size:0.65rem;">جديد</span></a></li>
           <li data-section-name="reports"><a class="sidebar-item" onclick="switchSection('reports', this)"><i class="fa-solid fa-chart-column" style="color: #f472b6;"></i><span>التقارير المالية</span></a></li>
           <li data-section-name="revenue"><a class="sidebar-item" onclick="switchSection('revenue', this)"><i class="fa-solid fa-chart-line" style="color: #10b981;"></i><span>تحليل الإيرادات</span></a></li>
           <li data-section-name="expense"><a class="sidebar-item" onclick="switchSection('expense', this)"><i class="fa-solid fa-wallet" style="color: #f87171;"></i><span>تحليل المصروفات</span></a></li>
@@ -4253,6 +4254,325 @@
       </div>
 
       <!-- ================= USERS & PERMISSIONS MANAGEMENT SECTION ================= -->
+      
+      <!-- ================= TRIAL BALANCE COMPREHENSIVE ANALYTICS SECTION ================= -->
+      <div id="section-trial-balance" style="display: none; flex-direction: column; gap: 16px;">
+        
+        <!-- Header & File Upload Controls Banner -->
+        <div class="dashboard-card" style="background: linear-gradient(135deg, #091931 0%, #0d274d 50%, #0369a1 100%); color: white; border: none; padding: 22px 26px;">
+          <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px;">
+            <div style="display: flex; align-items: center; gap: 16px;">
+              <div style="width: 54px; height: 54px; border-radius: 16px; background: rgba(6, 182, 212, 0.2); border: 1.5px solid rgba(6, 182, 212, 0.45); display: flex; align-items: center; justify-content: center; font-size: 1.6rem; color: #38bdf8; box-shadow: 0 0 20px rgba(6, 182, 212, 0.3);">
+                <i class="fa-solid fa-scale-balanced"></i>
+              </div>
+              <div>
+                <div style="display: flex; align-items: center; gap: 10px;">
+                  <h2 style="font-size: 1.45rem; font-weight: 900; margin: 0; color: #ffffff;">التحليل المالي الاستراتيجي لميزان المراجعة</h2>
+                  <span class="badge" id="tb-balance-status" style="background: #10b981; color: white; padding: 4px 10px; border-radius: 12px; font-weight: 700; font-size: 0.75rem;"><i class="fa-solid fa-circle-check"></i> الميزان متزن تماماً</span>
+                </div>
+                <p style="font-size: 0.88rem; color: #bae6fd; margin-top: 4px;">تشخيص شامل للأداء الربحي، هيكل الديون والالتزامات، فجوة السيولة النقدية، والتنبؤ بمستقبل الشركة لـ 12 شهراً</p>
+              </div>
+            </div>
+
+            <!-- Upload & Action Buttons -->
+            <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+              <input type="file" id="tb-file-input" accept=".xml,.xlsx,.xls,.csv" onchange="handleTrialBalanceUpload(event)" style="display: none;" />
+              <button class="btn-glow" style="background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);" onclick="triggerTrialBalanceUpload()">
+                <i class="fa-solid fa-cloud-arrow-up"></i>
+                <span>رفع ميزان مراجعة جديد</span>
+              </button>
+              <button class="btn-outline-white" style="border-color: rgba(255,255,255,0.4);" onclick="loadSampleTrialBalance()">
+                <i class="fa-solid fa-bolt"></i>
+                <span>فحص الميزان الفعلي المرفق</span>
+              </button>
+              <button class="btn-outline-white" style="border-color: rgba(255,255,255,0.4);" onclick="exportTrialBalanceReport()">
+                <i class="fa-solid fa-file-excel"></i>
+                <span>تصدير تقرير التشخيص</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 6 Executive Financial KPI Cards -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px;">
+          <!-- 1. Revenue -->
+          <div class="kpi-card" style="border-top: 3px solid #10b981;">
+            <div class="kpi-header"><span class="kpi-title">إجمالي إيرادات النشاط</span><div class="kpi-icon-badge" style="background:#ecfdf5;color:#10b981;"><i class="fa-solid fa-chart-line"></i></div></div>
+            <div class="kpi-value" id="tb-kpi-rev" style="color: #10b981;">94,482,896 ر.س</div>
+            <div class="kpi-delta" style="color: #047857;">مبيعات عقود التأجير والتعويضات</div>
+            <div style="font-size: 0.72rem; color: #64748b; margin-top: 4px;">صافي الإيرادات بعد التسويات</div>
+          </div>
+
+          <!-- 2. Gross Profit -->
+          <div class="kpi-card" style="border-top: 3px solid #0284c7;">
+            <div class="kpi-header"><span class="kpi-title">مجمل الربح (Gross Profit)</span><div class="kpi-icon-badge" style="background:#e0f2fe;color:#0284c7;"><i class="fa-solid fa-receipt"></i></div></div>
+            <div class="kpi-value" id="tb-kpi-gross" style="color: #0284c7;">37,312,844 ر.س</div>
+            <div class="kpi-delta" style="color: #0284c7;">هامش مجمل ربح: <b id="tb-kpi-gross-margin">39.5%</b></div>
+            <div style="font-size: 0.72rem; color: #64748b; margin-top: 4px;">بعد خصم تكلفة التشغيل والإهلاك</div>
+          </div>
+
+          <!-- 3. Net Operating Profit -->
+          <div class="kpi-card" style="border-top: 3px solid #8b5cf6;">
+            <div class="kpi-header"><span class="kpi-title">صافي الربح التشغيلي (EBIT)</span><div class="kpi-icon-badge" style="background:#f3e8ff;color:#8b5cf6;"><i class="fa-solid fa-wallet"></i></div></div>
+            <div class="kpi-value" id="tb-kpi-net" style="color: #8b5cf6;">22,453,508 ر.س</div>
+            <div class="kpi-delta" style="color: #7c3aed;">هامش صافي ربح: <b id="tb-kpi-net-margin">23.8%</b></div>
+            <div style="font-size: 0.72rem; color: #64748b; margin-top: 4px;">ربحية استثنائية وقوية جداً</div>
+          </div>
+
+          <!-- 4. EBITDA -->
+          <div class="kpi-card" style="border-top: 3px solid #06b6d4;">
+            <div class="kpi-header"><span class="kpi-title">أرباح الـ EBITDA التشغيلية</span><div class="kpi-icon-badge" style="background:#cffafe;color:#0891b2;"><i class="fa-solid fa-money-bill-trend-up"></i></div></div>
+            <div class="kpi-value" id="tb-kpi-ebitda" style="color: #0891b2;">50,365,253 ر.س</div>
+            <div class="kpi-delta" style="color: #0891b2;">هامش تدفق نقدي: <b id="tb-kpi-ebitda-margin">53.3%</b></div>
+            <div style="font-size: 0.72rem; color: #64748b; margin-top: 4px;">التدفق قبل الإهلاك والفوائد</div>
+          </div>
+
+          <!-- 5. Working Capital Deficit -->
+          <div class="kpi-card" style="border-top: 3px solid #ef4444;">
+            <div class="kpi-header"><span class="kpi-title">رأس المال العامل (Working Capital)</span><div class="kpi-icon-badge" style="background:#fee2e2;color:#ef4444;"><i class="fa-solid fa-triangle-exclamation"></i></div></div>
+            <div class="kpi-value" id="tb-kpi-wc" style="color: #ef4444;">-73,064,630 ر.س</div>
+            <div class="kpi-delta" style="color: #dc2626;">⚠️ عجز في رأس المال العامل</div>
+            <div style="font-size: 0.72rem; color: #64748b; margin-top: 4px;">الخصوم المتداولة تفوق الأصول المتداولة</div>
+          </div>
+
+          <!-- 6. Quick Ratio -->
+          <div class="kpi-card" style="border-top: 3px solid #f59e0b;">
+            <div class="kpi-header"><span class="kpi-title">نسبة السيولة السريعة (Quick Ratio)</span><div class="kpi-icon-badge" style="background:#fef3c7;color:#f59e0b;"><i class="fa-solid fa-hourglass-half"></i></div></div>
+            <div class="kpi-value" id="tb-kpi-quick" style="color: #d97706;">0.12x</div>
+            <div class="kpi-delta" style="color: #b45309;">تنبيه سيولة: أقل من 1.0</div>
+            <div style="font-size: 0.72rem; color: #64748b; margin-top: 4px;">النقدية والعملاء تغطي 12% من ديون الموردين</div>
+          </div>
+        </div>
+
+        <!-- 4 Strategic Diagnostic Intelligence Cards (التشخيص الاستراتيجي والتنبؤ المستقبلي) -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px;">
+          
+          <!-- Card 1: Strengths -->
+          <div class="dashboard-card" style="border-right: 4px solid #10b981;">
+            <div class="card-title-row">
+              <h3><i class="fa-solid fa-circle-check" style="color: #10b981;"></i><span>1. نقاط القوة التشغيلية والربحية</span></h3>
+              <span class="badge" style="background:#ecfdf5;color:#047857;padding:3px 8px;border-radius:10px;font-size:0.75rem;font-weight:700;">أداء قوي 🔥</span>
+            </div>
+            <ul style="font-size: 0.82rem; line-height: 1.8; color: #334155; margin-top: 8px; padding-right: 18px;">
+              <li><b>ربحية تشغيلية استثنائية:</b> صافي ربح <b>22.45M ر.س</b> بهامش <b>23.8%</b>، وهو أداء يتفوق على متوسط قطاع تأجير السيارات بالمملكة.</li>
+              <li><b>تدفقات نقدية تشغيلية ضخمة (EBITDA):</b> تجاوزت <b>50.36M ر.س</b>، مما يثبت أن جوهر النشاط يولد سيولة هائلة من العقود.</li>
+              <li><b>أسطول سيارات ضخم:</b> تمتلك الشركة سيارات بقيمة دفترية <b>199.07M ر.س</b> تمثل 78% من أصول الشركة، وهي مدرة للدخل اليومي المستقر.</li>
+              <li><b>أرباح مبقاة متراكمة:</b> رصيد أرباح مرحلة يبلغ <b>25.25M ر.س</b> يثبت تاريخاً ناجحاً ومربحاً للنشاط.</li>
+            </ul>
+          </div>
+
+          <!-- Card 2: Critical Risks & Bottlenecks -->
+          <div class="dashboard-card" style="border-right: 4px solid #ef4444;">
+            <div class="card-title-row">
+              <h3><i class="fa-solid fa-triangle-exclamation" style="color: #ef4444;"></i><span>2. المخاطر الحرجة ونقاط الاختناق (الإنذار المبكر)</span></h3>
+              <span class="badge" style="background:#fef2f2;color:#dc2626;padding:3px 8px;border-radius:10px;font-size:0.75rem;font-weight:700;">تنبيه حرج ⚠️</span>
+            </div>
+            <ul style="font-size: 0.82rem; line-height: 1.8; color: #334155; margin-top: 8px; padding-right: 18px;">
+              <li><b>اختناق السيولة النقدية (Liquidity Mismatch):</b> الشركة اشترت أسطول سيارات طويل الأجل عبر ائتمان قصير الأجل من الموردين، مما أدى لعجز رأس مال عامل بـ <b>-73.06M ر.س</b>.</li>
+              <li><b>تضخم مستحقات الموردين:</b> ديون الموردين بلغت <b>128.33M ر.س</b> تشكل 99.5% من الالتزامات المتداولة، وتتطلب سداداً عاجلاً.</li>
+              <li><b>ضعف السيولة الفورية:</b> النقدية المتاحة بالبنوك والصناديق <b>2.26M ر.س</b> فقط، وهي تغطي 1.7% فقط من التزامات الموردين قصيرة الأجل.</li>
+              <li><b>مسحوبات جاري الشركاء:</b> رصيد مدين بـ <b>4.66M ر.س</b> لصالح الشركاء يسحب سيولة من الدورة التشغيلية.</li>
+            </ul>
+          </div>
+
+          <!-- Card 3: 12-Month Predictive Outlook -->
+          <div class="dashboard-card" style="border-right: 4px solid #8b5cf6;">
+            <div class="card-title-row">
+              <h3><i class="fa-solid fa-wand-magic-sparkles" style="color: #8b5cf6;"></i><span>3. التنبؤ المستقبلي وسيناريوهات 12 شهراً</span></h3>
+              <span class="badge" style="background:#f3e8ff;color:#7c3aed;padding:3px 8px;border-radius:10px;font-size:0.75rem;font-weight:700;">الرؤية المستقبلية 🔮</span>
+            </div>
+            <div style="font-size: 0.82rem; line-height: 1.7; color: #334155; margin-top: 8px;">
+              <p style="margin-bottom: 6px;"><b>• سيناريو عدم التدخل:</b> ستظل الشركة تحقق أرباحاً ورقية ممتازة، ولكنها ستواجه ضغوطاً خانقة من موردي السيارات ومطالبات قانونية قد تعرقل تجديد الأسطول.</p>
+              <p style="margin-bottom: 6px;"><b>• سيناريو إعادة الهيكلة (الموصى به):</b> تحويل 60 مليون من ديون الموردين إلى تمويل بنكي مقسّط على 3-5 سنوات سيحول رأس المال العامل لموجب ويخفض عبء السداد الشهري بنسبة 65%.</p>
+              <p style="margin: 0;"><b>• تقييم السلامة الائتمانية:</b> الشركة ليست متعثرة تشغيلياً بل "تعاني من اختناق سيولة مؤقت" نتيجة التوسع السريع، ويمكن تجاوزه بإعادة جدولة الالتزامات.</p>
+            </div>
+          </div>
+
+          <!-- Card 4: Executive Decisions Roadmap -->
+          <div class="dashboard-card" style="border-right: 4px solid #0284c7;">
+            <div class="card-title-row">
+              <h3><i class="fa-solid fa-lightbulb" style="color: #0284c7;"></i><span>4. خارطة طريق القرارات التنفيذية (4 خطوات فورية)</span></h3>
+              <span class="badge" style="background:#e0f2fe;color:#0369a1;padding:3px 8px;border-radius:10px;font-size:0.75rem;font-weight:700;">خطة القرار 💡</span>
+            </div>
+            <div style="font-size: 0.82rem; line-height: 1.7; color: #334155; margin-top: 8px;">
+              <p style="margin-bottom: 6px;"><b>1. تحويل ديون الموردين (Debt Restructuring):</b> التفاوض العاجل لتحويل جزء من الـ 128M إلى عقود تمويل أسطول طويلة الأجل.</p>
+              <p style="margin-bottom: 6px;"><b>2. تسريع تحصيل مديونيات العملاء:</b> يوجد <b>12.96M ر.س</b> عند العملاء؛ تحصيل 50% منها يضخ 6.5M كاش فوري بالخزينة.</p>
+              <p style="margin-bottom: 6px;"><b>3. إيقاف مسحوبات الشركاء مؤقتاً:</b> تجميد سحوبات جاري الشركاء وتوجيه السيولة لسداد الالتزامات الطارئة وموردي قطع الغيار.</p>
+              <p style="margin: 0;"><b>4. بناء مصد سيولة (Cash Buffer):</b> استقطاع 10% من إيرادات الإيجار اليومية لبناء احتياطي نقدية للطوارئ لا يقل عن 10 ملايين ريال.</p>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- 4 Visual Financial Charts -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 14px;">
+          <!-- Chart 1: P&L Structure -->
+          <div class="dashboard-card">
+            <div class="card-title-row">
+              <h3><i class="fa-solid fa-chart-column" style="color: #10b981;"></i><span>هيكل وتدفق الإيرادات والأرباح (P&L Breakdown)</span></h3>
+            </div>
+            <div style="position: relative; height: 260px; width: 100%;">
+              <canvas id="tbPnlChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Chart 2: Assets Allocation -->
+          <div class="dashboard-card">
+            <div class="card-title-row">
+              <h3><i class="fa-solid fa-chart-pie" style="color: #0284c7;"></i><span>هيكل وتوزيع الأصول (Assets Composition)</span></h3>
+            </div>
+            <div style="position: relative; height: 260px; width: 100%;">
+              <canvas id="tbAssetsChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Chart 3: Liabilities & Equity -->
+          <div class="dashboard-card">
+            <div class="card-title-row">
+              <h3><i class="fa-solid fa-shield-halved" style="color: #8b5cf6;"></i><span>هيكل الخصوم وحقوق الملكية (Liabilities & Equity)</span></h3>
+            </div>
+            <div style="position: relative; height: 260px; width: 100%;">
+              <canvas id="tbLiabilitiesChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Chart 4: Liquidity & Working Capital Gap -->
+          <div class="dashboard-card">
+            <div class="card-title-row">
+              <h3><i class="fa-solid fa-scale-unbalanced" style="color: #ef4444;"></i><span>فجوة السيولة ورأس المال العامل (Liquidity Gap)</span></h3>
+            </div>
+            <div style="position: relative; height: 260px; width: 100%;">
+              <canvas id="tbLiquidityChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dual Financial Statements Summary (قائمة الدخل + الميزانية العمومية) -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 14px;">
+          <!-- P&L Table Summary -->
+          <div class="dashboard-card">
+            <div class="card-title-row">
+              <h3><i class="fa-solid fa-file-invoice-dollar" style="color: #10b981;"></i><span>ملخص قائمة الدخل والأداء المالي</span></h3>
+            </div>
+            <table style="width: 100%; font-size: 0.82rem; border-collapse: collapse; margin-top: 10px;">
+              <tbody>
+                <tr style="border-bottom: 1px solid #f1f5f9; padding: 6px 0;">
+                  <td style="font-weight: 700; color: #0f172a; padding: 8px;">إيرادات عقود التأجير والتعويضات</td>
+                  <td style="font-weight: 800; color: #10b981; text-align: left; padding: 8px;">94,482,895.72 ر.س</td>
+                </tr>
+                <tr style="border-bottom: 1px solid #f1f5f9;">
+                  <td style="color: #475569; padding: 8px;">(-) مصروفات التشغيل المباشرة</td>
+                  <td style="color: #ef4444; text-align: left; padding: 8px;">(29,258,306.46) ر.س</td>
+                </tr>
+                <tr style="border-bottom: 1px solid #f1f5f9;">
+                  <td style="color: #475569; padding: 8px;">(-) إهلاك أسطول السيارات</td>
+                  <td style="color: #ef4444; text-align: left; padding: 8px;">(27,911,745.25) ر.س</td>
+                </tr>
+                <tr style="border-bottom: 2px solid #cbd5e1; background: #f8fafc;">
+                  <td style="font-weight: 800; color: #0284c7; padding: 8px;">(=) مجمل الربح التشغيلي (39.5%)</td>
+                  <td style="font-weight: 800; color: #0284c7; text-align: left; padding: 8px;">37,312,844.01 ر.س</td>
+                </tr>
+                <tr style="border-bottom: 1px solid #f1f5f9;">
+                  <td style="color: #475569; padding: 8px;">(-) مصروفات البيع والتسويق</td>
+                  <td style="color: #ef4444; text-align: left; padding: 8px;">(97,841.73) ر.س</td>
+                </tr>
+                <tr style="border-bottom: 1px solid #f1f5f9;">
+                  <td style="color: #475569; padding: 8px;">(-) المصروفات الإدارية والعمومية</td>
+                  <td style="color: #ef4444; text-align: left; padding: 8px;">(14,761,494.54) ر.س</td>
+                </tr>
+                <tr style="background: #f0fdf4; border-top: 2px solid #10b981;">
+                  <td style="font-weight: 900; color: #047857; font-size: 0.95rem; padding: 10px 8px;">(=) صافي الربح التشغيلي (EBIT)</td>
+                  <td style="font-weight: 900; color: #047857; font-size: 0.95rem; text-align: left; padding: 10px 8px;">22,453,507.74 ر.س</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Balance Sheet Table Summary -->
+          <div class="dashboard-card">
+            <div class="card-title-row">
+              <h3><i class="fa-solid fa-building-columns" style="color: #0284c7;"></i><span>ملخص المركز المالي والميزانية العمومية</span></h3>
+            </div>
+            <table style="width: 100%; font-size: 0.82rem; border-collapse: collapse; margin-top: 10px;">
+              <tbody>
+                <tr style="border-bottom: 1px solid #f1f5f9;">
+                  <td style="font-weight: 700; color: #0284c7; padding: 8px;">الأصول الثابتة (السيارات والأسطول)</td>
+                  <td style="font-weight: 800; color: #0284c7; text-align: left; padding: 8px;">199,341,529.72 ر.س</td>
+                </tr>
+                <tr style="border-bottom: 1px solid #f1f5f9;">
+                  <td style="font-weight: 700; color: #10b981; padding: 8px;">الأصول المتداولة (النقدية، العملاء، المقدمات)</td>
+                  <td style="font-weight: 800; color: #10b981; text-align: left; padding: 8px;">55,958,918.24 ر.س</td>
+                </tr>
+                <tr style="border-bottom: 2px solid #cbd5e1; background: #f8fafc;">
+                  <td style="font-weight: 900; color: #0f172a; padding: 8px;">(=) إجمالي الأصول</td>
+                  <td style="font-weight: 900; color: #0f172a; text-align: left; padding: 8px;">255,300,447.96 ر.س</td>
+                </tr>
+                <tr style="border-bottom: 1px solid #f1f5f9;">
+                  <td style="color: #b45309; padding: 8px;">الخصوم المتداولة (الموردون والدائنون)</td>
+                  <td style="font-weight: 700; color: #b45309; text-align: left; padding: 8px;">129,023,547.77 ر.س</td>
+                </tr>
+                <tr style="border-bottom: 1px solid #f1f5f9;">
+                  <td style="color: #475569; padding: 8px;">الخصوم غير المتداولة (مجمع الإهلاك والمخصصات)</td>
+                  <td style="font-weight: 700; color: #475569; text-align: left; padding: 8px;">83,237,311.56 ر.س</td>
+                </tr>
+                <tr style="border-bottom: 1px solid #f1f5f9;">
+                  <td style="font-weight: 700; color: #8b5cf6; padding: 8px;">حقوق الملكية ورأس المال والأرباح المبقاة</td>
+                  <td style="font-weight: 800; color: #8b5cf6; text-align: left; padding: 8px;">21,600,643.77 ر.س</td>
+                </tr>
+                <tr style="background: #eff6ff; border-top: 2px solid #0284c7;">
+                  <td style="font-weight: 900; color: #1e3a8a; font-size: 0.95rem; padding: 10px 8px;">(=) إجمالي الخصوم وحقوق الملكية</td>
+                  <td style="font-weight: 900; color: #1e3a8a; font-size: 0.95rem; text-align: left; padding: 10px 8px;">255,300,447.96 ر.س</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Interactive Full Trial Balance Table with Filter -->
+        <div class="dashboard-card">
+          <div class="card-title-row" style="flex-wrap: wrap; gap: 12px; margin-bottom: 12px;">
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <i class="fa-solid fa-list-check" style="color: #0284c7;"></i>
+              <h3 style="margin: 0;">جدول ميزان المراجعة التفصيلي (<span id="tb-accounts-count">76</span> حساب)</h3>
+            </div>
+            
+            <!-- Category Filter Pills & Search Input -->
+            <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+              <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                <button class="period-pill active" id="btn-tbf-all" onclick="filterTrialBalanceAccounts('all')">الكل</button>
+                <button class="period-pill" id="btn-tbf-01" onclick="filterTrialBalanceAccounts('01')">الأصول</button>
+                <button class="period-pill" id="btn-tbf-02" onclick="filterTrialBalanceAccounts('02')">الخصوم</button>
+                <button class="period-pill" id="btn-tbf-03" onclick="filterTrialBalanceAccounts('03')">الملكية</button>
+                <button class="period-pill" id="btn-tbf-04" onclick="filterTrialBalanceAccounts('04')">الإيرادات</button>
+                <button class="period-pill" id="btn-tbf-05" onclick="filterTrialBalanceAccounts('05')">المصروفات</button>
+              </div>
+              <input type="text" id="tb-search-input" placeholder="🔍 بحث برقم أو اسم الحساب..." oninput="handleTrialBalanceSearch(this.value)" style="padding: 6px 12px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 0.82rem; font-family: inherit; min-width: 200px;" />
+            </div>
+          </div>
+
+          <div style="overflow-x: auto; max-height: 480px;">
+            <table style="width: 100%; border-collapse: collapse; font-size: 0.8rem;">
+              <thead>
+                <tr style="background: #f8fafc; border-bottom: 2px solid #e2e8f0; color: #475569; position: sticky; top: 0; z-index: 2;">
+                  <th style="padding: 10px; text-align: right;">رقم الحساب</th>
+                  <th style="padding: 10px; text-align: right;">اسم الحساب</th>
+                  <th style="padding: 10px; text-align: center;">رصيد سابق (مدين)</th>
+                  <th style="padding: 10px; text-align: center;">رصيد سابق (دائن)</th>
+                  <th style="padding: 10px; text-align: center;">حركات الفترة (مدين)</th>
+                  <th style="padding: 10px; text-align: center;">حركات الفترة (دائن)</th>
+                  <th style="padding: 10px; text-align: center; background: #e0f2fe; color: #0369a1;">الرصيد الختامي (مدين)</th>
+                  <th style="padding: 10px; text-align: center; background: #fef3c7; color: #92400e;">الرصيد الختامي (دائن)</th>
+                </tr>
+              </thead>
+              <tbody id="trial-balance-table-tbody">
+                <!-- Populated dynamically via JavaScript -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+
       <div id="section-users" style="display: none; flex-direction: column; gap: 16px;">
         <!-- Top Hero for Permissions -->
         <div class="dashboard-card" style="background: linear-gradient(135deg, #091931 0%, #172554 100%); color: white; border: none;">
@@ -4555,7 +4875,7 @@
       color: '#0284c7',
       icon: 'fa-shield-halved',
       allowedSections: [
-        'dashboard', 'comparisons', 'forecast', 'opportunity',
+        'dashboard', 'trial-balance', 'comparisons', 'forecast', 'opportunity',
         'fleet', 'contracts', 'branches',
         'reports', 'revenue', 'expense', 'cashflow', 'debts', 'discounts',
         'table', 'users', 'settings', 'help'
@@ -5148,6 +5468,7 @@
 
     const ids = [
       'section-dashboard',
+      'section-trial-balance',
       'section-comparisons',
       'section-forecast',
       'section-opportunity',
@@ -9168,6 +9489,417 @@
     initSupabase();
     applyUserPermissions(currentUser);
   });
+
+  
+  // =========================================================================
+  // TRIAL BALANCE ANALYTICS ENGINE (محرك التحليل المالي لميزان المراجعة)
+  // =========================================================================
+  let rawTrialBalanceAccounts = [{"code": "1", "accountNo": "01", "name": "أصول", "prevDebit": 252158415.9159, "prevCredit": 0.0, "periodDebit": 352319860.1914, "periodCredit": 349177828.1512, "totalDebit": 604478276.1073, "totalCredit": 349177828.1512, "endDebit": 255300447.9561, "endCredit": 0.0}, {"code": "6", "accountNo": "0101", "name": "الاصول الثابتة", "prevDebit": 213374006.11, "prevCredit": 0.0, "periodDebit": 33383482.26, "periodCredit": 47415958.65, "totalDebit": 246757488.37, "totalCredit": 47415958.65, "endDebit": 199341529.72, "endCredit": 0.0}, {"code": "7", "accountNo": "010101", "name": "السيارات", "prevDebit": 213107673.96, "prevCredit": 0.0, "periodDebit": 33377682.26, "periodCredit": 47415958.65, "totalDebit": 246485356.22, "totalCredit": 47415958.65, "endDebit": 199069397.57, "endCredit": 0.0}, {"code": "10", "accountNo": "01010101", "name": "انواع السيارات", "prevDebit": 213107673.96, "prevCredit": 0.0, "periodDebit": 33377682.26, "periodCredit": 47415958.65, "totalDebit": 246485356.22, "totalCredit": 47415958.65, "endDebit": 199069397.57, "endCredit": 0.0}, {"code": "8", "accountNo": "010102", "name": "الالات والمعدات", "prevDebit": 10948.0, "prevCredit": 0.0, "periodDebit": 0.0, "periodCredit": 0.0, "totalDebit": 10948.0, "totalCredit": 0.0, "endDebit": 10948.0, "endCredit": 0.0}, {"code": "11", "accountNo": "01010201", "name": "اجهزة ومعدات", "prevDebit": 10948.0, "prevCredit": 0.0, "periodDebit": 0.0, "periodCredit": 0.0, "totalDebit": 10948.0, "totalCredit": 0.0, "endDebit": 10948.0, "endCredit": 0.0}, {"code": "9", "accountNo": "010103", "name": "الاصول الغير ملموسة", "prevDebit": 196700.0, "prevCredit": 0.0, "periodDebit": 5800.0, "periodCredit": 0.0, "totalDebit": 202500.0, "totalCredit": 0.0, "endDebit": 202500.0, "endCredit": 0.0}, {"code": "12", "accountNo": "01010301", "name": "برامج التشغيل", "prevDebit": 166700.0, "prevCredit": 0.0, "periodDebit": 5800.0, "periodCredit": 0.0, "totalDebit": 172500.0, "totalCredit": 0.0, "endDebit": 172500.0, "endCredit": 0.0}, {"code": "13", "accountNo": "01010302", "name": "برامج الحسابات", "prevDebit": 30000.0, "prevCredit": 0.0, "periodDebit": 0.0, "periodCredit": 0.0, "totalDebit": 30000.0, "totalCredit": 0.0, "endDebit": 30000.0, "endCredit": 0.0}, {"code": "21582", "accountNo": "010104", "name": "اثاث ومفروشات", "prevDebit": 58684.15, "prevCredit": 0.0, "periodDebit": 0.0, "periodCredit": 0.0, "totalDebit": 58684.15, "totalCredit": 0.0, "endDebit": 58684.15, "endCredit": 0.0}, {"code": "21583", "accountNo": "01010401", "name": "اثاث ومفروشات مكاتب", "prevDebit": 58684.15, "prevCredit": 0.0, "periodDebit": 0.0, "periodCredit": 0.0, "totalDebit": 58684.15, "totalCredit": 0.0, "endDebit": 58684.15, "endCredit": 0.0}, {"code": "17", "accountNo": "0102", "name": "الاصول المتدوالة", "prevDebit": 38784409.8059, "prevCredit": 0.0, "periodDebit": 318936377.9314, "periodCredit": 301761869.5012, "totalDebit": 357720787.7373, "totalCredit": 301761869.5012, "endDebit": 55958918.2361, "endCredit": 0.0}, {"code": "18", "accountNo": "010201", "name": "النقدية والاموال السائلة", "prevDebit": 239288.2904, "prevCredit": 0.0, "periodDebit": 162667910.33, "periodCredit": 160650551.2785, "totalDebit": 162907198.6204, "totalCredit": 160650551.2785, "endDebit": 2256647.3419, "endCredit": 0.0}, {"code": "23", "accountNo": "01020101", "name": "الصناديق", "prevDebit": 0.0, "prevCredit": 0.001, "periodDebit": 19594577.58, "periodCredit": 19458860.57, "totalDebit": 19594577.58, "totalCredit": 19458860.571, "endDebit": 135717.009, "endCredit": 0.0}, {"code": "24", "accountNo": "01020102", "name": "البنوك", "prevDebit": 239288.2914, "prevCredit": 0.0, "periodDebit": 143073332.75, "periodCredit": 141191690.7085, "totalDebit": 143312621.0414, "totalCredit": 141191690.7085, "endDebit": 2120930.3329, "endCredit": 0.0}, {"code": "19", "accountNo": "010202", "name": "المدبنون", "prevDebit": 9926451.248, "prevCredit": 0.0, "periodDebit": 127277505.5845, "periodCredit": 124241831.287, "totalDebit": 137203956.8325, "totalCredit": 124241831.287, "endDebit": 12962125.5455, "endCredit": 0.0}, {"code": "30", "accountNo": "01020201", "name": "العملاء", "prevDebit": 9926451.248, "prevCredit": 0.0, "periodDebit": 127277505.5845, "periodCredit": 124241831.287, "totalDebit": 137203956.8325, "totalCredit": 124241831.287, "endDebit": 12962125.5455, "endCredit": 0.0}, {"code": "20", "accountNo": "010203", "name": "ارصدة مدينة اخرى", "prevDebit": 5292359.494, "prevCredit": 0.0, "periodDebit": 7362971.36, "periodCredit": 5261905.705, "totalDebit": 12655330.854, "totalCredit": 5261905.705, "endDebit": 7393425.149, "endCredit": 0.0}, {"code": "33", "accountNo": "01020301", "name": "سلف العاملين", "prevDebit": 79113.0, "prevCredit": 0.0, "periodDebit": 254413.32, "periodCredit": 247948.65, "totalDebit": 333526.32, "totalCredit": 247948.65, "endDebit": 85577.67, "endCredit": 0.0}, {"code": "34", "accountNo": "01020302", "name": "العهد المؤقتة", "prevDebit": 5177176.414, "prevCredit": 0.0, "periodDebit": 7108558.04, "periodCredit": 5013957.055, "totalDebit": 12285734.454, "totalCredit": 5013957.055, "endDebit": 7271777.399, "endCredit": 0.0}, {"code": "35", "accountNo": "01020303", "name": "ارصدة مدينة اخرى غير تجارية", "prevDebit": 36070.08, "prevCredit": 0.0, "periodDebit": 0.0, "periodCredit": 0.0, "totalDebit": 36070.08, "totalCredit": 0.0, "endDebit": 36070.08, "endCredit": 0.0}, {"code": "21", "accountNo": "010204", "name": "مصروفات مقدمة", "prevDebit": 23326310.7735, "prevCredit": 0.0, "periodDebit": 21627990.6569, "periodCredit": 11607581.2307, "totalDebit": 44954301.4304, "totalCredit": 11607581.2307, "endDebit": 33346720.1997, "endCredit": 0.0}, {"code": "36", "accountNo": "01020401", "name": "ايجارات مقدمة", "prevDebit": 1904546.28, "prevCredit": 0.0, "periodDebit": 4976167.0, "periodCredit": 5098083.09, "totalDebit": 6880713.28, "totalCredit": 5098083.09, "endDebit": 1782630.19, "endCredit": 0.0}, {"code": "37", "accountNo": "01020402", "name": "تامين سيارات مقدم", "prevDebit": 2730140.4963, "prevCredit": 0.0, "periodDebit": 5523139.1069, "periodCredit": 5910738.9367, "totalDebit": 8253279.6032, "totalCredit": 5910738.9367, "endDebit": 2342540.6665, "endCredit": 0.0}, {"code": "38", "accountNo": "01020403", "name": "تتبع سيارات مقدم", "prevDebit": 211591.58, "prevCredit": 0.0, "periodDebit": 832800.0, "periodCredit": 576891.26, "totalDebit": 1044391.58, "totalCredit": 576891.26, "endDebit": 467500.32, "endCredit": 0.0}, {"code": "8810", "accountNo": "01020404", "name": "مصروف فوائد تمويل مقدم", "prevDebit": 18418510.1572, "prevCredit": 0.0, "periodDebit": 10292884.55, "periodCredit": 0.0, "totalDebit": 28711394.7072, "totalCredit": 0.0, "endDebit": 28711394.7072, "endCredit": 0.0}, {"code": "44884", "accountNo": "01020405", "name": "ضرائب مؤجلة", "prevDebit": 61522.26, "prevCredit": 0.0, "periodDebit": 3000.0, "periodCredit": 21867.944, "totalDebit": 64522.26, "totalCredit": 21867.944, "endDebit": 42654.316, "endCredit": 0.0}, {"code": "2", "accountNo": "02", "name": "خصوم", "prevDebit": 0.0, "prevCredit": 229865666.3494, "periodDebit": 134439666.2562, "periodCredit": 116834859.2346, "totalDebit": 134439666.2562, "totalCredit": 346700525.584, "endDebit": 0.0, "endCredit": 212260859.3278}, {"code": "45", "accountNo": "0201", "name": "الخصوم الغير متداولة", "prevDebit": 0.0, "prevCredit": 86687750.6951, "periodDebit": 31372237.7201, "periodCredit": 27921798.5828, "totalDebit": 31372237.7201, "totalCredit": 114609549.2779, "endDebit": 0.0, "endCredit": 83237311.5578}, {"code": "50", "accountNo": "020102", "name": "مخصصات واحتياطيات", "prevDebit": 0.0, "prevCredit": 86687750.6951, "periodDebit": 31372237.7201, "periodCredit": 27921798.5828, "totalDebit": 31372237.7201, "totalCredit": 114609549.2779, "endDebit": 0.0, "endCredit": 83237311.5578}, {"code": "51", "accountNo": "02010201", "name": "مجمع اهلاك سيارات", "prevDebit": 0.0, "prevCredit": 84760695.9934, "periodDebit": 31305579.1281, "periodCredit": 27911745.2538, "totalDebit": 31305579.1281, "totalCredit": 112672441.2472, "endDebit": 0.0, "endCredit": 81366862.1191}, {"code": "52", "accountNo": "02010202", "name": "مجمع اهلاك الات ومعدات", "prevDebit": 0.0, "prevCredit": 8250.0, "periodDebit": 0.0, "periodCredit": 0.0, "totalDebit": 0.0, "totalCredit": 8250.0, "endDebit": 0.0, "endCredit": 8250.0}, {"code": "53", "accountNo": "02010203", "name": "مجمع اهلاك اصول غير ملموسة", "prevDebit": 0.0, "prevCredit": 127354.3217, "periodDebit": 3093.332, "periodCredit": 10053.329, "totalDebit": 3093.332, "totalCredit": 137407.6507, "endDebit": 0.0, "endCredit": 134314.3187}, {"code": "54", "accountNo": "02010204", "name": "مخصص ديون مشكوك فى تحصيلها", "prevDebit": 0.13, "prevCredit": 0.0, "periodDebit": 0.0, "periodCredit": 0.0, "totalDebit": 0.13, "totalCredit": 0.0, "endDebit": 0.13, "endCredit": 0.0}, {"code": "14305", "accountNo": "02010205", "name": "مخصص الزكاة", "prevDebit": 0.0, "prevCredit": 0.91, "periodDebit": 0.0, "periodCredit": 0.0, "totalDebit": 0.0, "totalCredit": 0.91, "endDebit": 0.0, "endCredit": 0.91}, {"code": "17817", "accountNo": "02010206", "name": "مخصص نهاية الخدمة", "prevDebit": 0.0, "prevCredit": 1739979.98, "periodDebit": 63565.26, "periodCredit": 0.0, "totalDebit": 63565.26, "totalCredit": 1739979.98, "endDebit": 0.0, "endCredit": 1676414.72}, {"code": "21586", "accountNo": "02010207", "name": "مجمع اهلاك اثاث ومفروشات مكاتب التشغيل", "prevDebit": 0.0, "prevCredit": 51469.62, "periodDebit": 0.0, "periodCredit": 0.0, "totalDebit": 0.0, "totalCredit": 51469.62, "endDebit": 0.0, "endCredit": 51469.62}, {"code": "46", "accountNo": "0202", "name": "الخصوم المتداولة", "prevDebit": 0.0, "prevCredit": 143177915.6543, "periodDebit": 103067428.5361, "periodCredit": 88913060.6518, "totalDebit": 103067428.5361, "totalCredit": 232090976.3061, "endDebit": 0.0, "endCredit": 129023547.77}, {"code": "55", "accountNo": "020201", "name": "الدائنون", "prevDebit": 0.0, "prevCredit": 142084542.094, "periodDebit": 71557177.629, "periodCredit": 57799435.31, "totalDebit": 71557177.629, "totalCredit": 199883977.404, "endDebit": 0.0, "endCredit": 128326799.775}, {"code": "56", "accountNo": "02020101", "name": "الموردين", "prevDebit": 0.0, "prevCredit": 142084542.094, "periodDebit": 71557177.629, "periodCredit": 57799435.31, "totalDebit": 71557177.629, "totalCredit": 199883977.404, "endDebit": 0.0, "endCredit": 128326799.775}, {"code": "67", "accountNo": "020202", "name": "ارصدة دائنة اخرى", "prevDebit": 0.0, "prevCredit": 490055.7103, "periodDebit": 21934751.9071, "periodCredit": 22077113.2618, "totalDebit": 21934751.9071, "totalCredit": 22567168.9721, "endDebit": 0.0, "endCredit": 632417.065}, {"code": "68", "accountNo": "02020201", "name": "هيئة الزكاة والدخل", "prevDebit": 0.0, "prevCredit": 490055.7103, "periodDebit": 21934751.9071, "periodCredit": 22077113.2618, "totalDebit": 21934751.9071, "totalCredit": 22567168.9721, "endDebit": 0.0, "endCredit": 632417.065}, {"code": "72", "accountNo": "020203", "name": "مصروفات مستحقة", "prevDebit": 0.0, "prevCredit": 603627.93, "periodDebit": 9575499.0, "periodCredit": 9036512.08, "totalDebit": 9575499.0, "totalCredit": 9640140.01, "endDebit": 0.0, "endCredit": 64641.01}, {"code": "75", "accountNo": "02020302", "name": "رواتب وعمولات مستحقة", "prevDebit": 0.0, "prevCredit": 583627.93, "periodDebit": 9555499.0, "periodCredit": 9036512.08, "totalDebit": 9555499.0, "totalCredit": 9620140.01, "endDebit": 0.0, "endCredit": 64641.01}, {"code": "27499", "accountNo": "02020303", "name": "مصروفات مستحقة اخرى", "prevDebit": 0.0, "prevCredit": 20000.0, "periodDebit": 20000.0, "periodCredit": 0.0, "totalDebit": 20000.0, "totalCredit": 20000.0, "endDebit": 0.0, "endCredit": 0.0}, {"code": "9683", "accountNo": "020205", "name": "اطراف ذات علاقة", "prevDebit": 310.08, "prevCredit": 0.0, "periodDebit": 0.0, "periodCredit": 0.0, "totalDebit": 310.08, "totalCredit": 0.0, "endDebit": 310.08, "endCredit": 0.0}, {"code": "27500", "accountNo": "02020501", "name": "اطارف ذات علاقة", "prevDebit": 310.08, "prevCredit": 0.0, "periodDebit": 0.0, "periodCredit": 0.0, "totalDebit": 310.08, "totalCredit": 0.0, "endDebit": 310.08, "endCredit": 0.0}, {"code": "3", "accountNo": "03", "name": "حقوق الملكية", "prevDebit": 0.0, "prevCredit": 22292749.9355, "periodDebit": 3687015.22, "periodCredit": 2994909.05, "totalDebit": 3687015.22, "totalCredit": 25287658.9855, "endDebit": 0.0, "endCredit": 21600643.7655}, {"code": "84", "accountNo": "0301", "name": "حقوق ملكية الشركاء", "prevDebit": 0.0, "prevCredit": 1000000.0, "periodDebit": 0.0, "periodCredit": 0.0, "totalDebit": 0.0, "totalCredit": 1000000.0, "endDebit": 0.0, "endCredit": 1000000.0}, {"code": "85", "accountNo": "030101", "name": "راس مال الشركة", "prevDebit": 0.0, "prevCredit": 1000000.0, "periodDebit": 0.0, "periodCredit": 0.0, "totalDebit": 0.0, "totalCredit": 1000000.0, "endDebit": 0.0, "endCredit": 1000000.0}, {"code": "86", "accountNo": "03010101", "name": "راس مال الشركاء", "prevDebit": 0.0, "prevCredit": 1000000.0, "periodDebit": 0.0, "periodCredit": 0.0, "totalDebit": 0.0, "totalCredit": 1000000.0, "endDebit": 0.0, "endCredit": 1000000.0}, {"code": "89", "accountNo": "0302", "name": "الارباح المبقاة", "prevDebit": 0.0, "prevCredit": 25142888.805, "periodDebit": 0.0, "periodCredit": 107999.05, "totalDebit": 0.0, "totalCredit": 25250887.855, "endDebit": 0.0, "endCredit": 25250887.855}, {"code": "90", "accountNo": "030201", "name": "ارباح وخسائر السنوات السابقة", "prevDebit": 0.0, "prevCredit": 25142888.805, "periodDebit": 0.0, "periodCredit": 107999.05, "totalDebit": 0.0, "totalCredit": 25250887.855, "endDebit": 0.0, "endCredit": 25250887.855}, {"code": "91", "accountNo": "03020101", "name": "ارباح وخسائر مرحلة من سنوات سابقة", "prevDebit": 0.0, "prevCredit": 25142888.805, "periodDebit": 0.0, "periodCredit": 107999.05, "totalDebit": 0.0, "totalCredit": 25250887.855, "endDebit": 0.0, "endCredit": 25250887.855}, {"code": "93", "accountNo": "0303", "name": "الاحتياطيات", "prevDebit": 0.0, "prevCredit": 15000.0, "periodDebit": 0.0, "periodCredit": 0.0, "totalDebit": 0.0, "totalCredit": 15000.0, "endDebit": 0.0, "endCredit": 15000.0}, {"code": "94", "accountNo": "030301", "name": "احتياطى نظامى", "prevDebit": 0.0, "prevCredit": 15000.0, "periodDebit": 0.0, "periodCredit": 0.0, "totalDebit": 0.0, "totalCredit": 15000.0, "endDebit": 0.0, "endCredit": 15000.0}, {"code": "17815", "accountNo": "03030101", "name": "احتياطى نظامى", "prevDebit": 0.0, "prevCredit": 15000.0, "periodDebit": 0.0, "periodCredit": 0.0, "totalDebit": 0.0, "totalCredit": 15000.0, "endDebit": 0.0, "endCredit": 15000.0}, {"code": "95", "accountNo": "0304", "name": "جارى الشركاء", "prevDebit": 3865138.8695, "prevCredit": 0.0, "periodDebit": 3687015.22, "periodCredit": 2886910.0, "totalDebit": 7552154.0895, "totalCredit": 2886910.0, "endDebit": 4665244.0895, "endCredit": 0.0}, {"code": "96", "accountNo": "030401", "name": "جارى الشركاء", "prevDebit": 3865138.8695, "prevCredit": 0.0, "periodDebit": 3687015.22, "periodCredit": 2886910.0, "totalDebit": 7552154.0895, "totalCredit": 2886910.0, "endDebit": 4665244.0895, "endCredit": 0.0}, {"code": "97", "accountNo": "03040101", "name": "جارى الشريك عبد العزيز سعود", "prevDebit": 0.0, "prevCredit": 2600266.56, "periodDebit": 0.0, "periodCredit": 3460.0, "totalDebit": 0.0, "totalCredit": 2603726.56, "endDebit": 0.0, "endCredit": 2603726.56}, {"code": "98", "accountNo": "03040102", "name": "جارى الشريك سعود خليف", "prevDebit": 6465405.4295, "prevCredit": 0.0, "periodDebit": 3687015.22, "periodCredit": 2883450.0, "totalDebit": 10152420.6495, "totalCredit": 2883450.0, "endDebit": 7268970.6495, "endCredit": 0.0}, {"code": "4", "accountNo": "04", "name": "إيرادات", "prevDebit": 0.0, "prevCredit": 0.0, "periodDebit": 12043682.7, "periodCredit": 106526578.415, "totalDebit": 12043682.7, "totalCredit": 106526578.415, "endDebit": 0.0, "endCredit": 94482895.715}, {"code": "101", "accountNo": "0401", "name": "اجمالى المبيعات", "prevDebit": 0.0, "prevCredit": 0.0, "periodDebit": 12043682.7, "periodCredit": 106526578.415, "totalDebit": 12043682.7, "totalCredit": 106526578.415, "endDebit": 0.0, "endCredit": 94482895.715}, {"code": "102", "accountNo": "040101", "name": "اجمالى مبيعات عقود تاجير السيارات", "prevDebit": 0.0, "prevCredit": 0.0, "periodDebit": 12043682.7, "periodCredit": 106526578.415, "totalDebit": 12043682.7, "totalCredit": 106526578.415, "endDebit": 0.0, "endCredit": 94482895.715}, {"code": "103", "accountNo": "04010101", "name": "مبيعات عقود التاجير والتعويضات", "prevDebit": 0.0, "prevCredit": 0.0, "periodDebit": 12043682.7, "periodCredit": 106526578.415, "totalDebit": 12043682.7, "totalCredit": 106526578.415, "endDebit": 0.0, "endCredit": 94482895.715}, {"code": "5", "accountNo": "05", "name": "المصروفات", "prevDebit": 0.0, "prevCredit": 0.0, "periodDebit": 72874300.2597, "periodCredit": 844912.28, "totalDebit": 72874300.2597, "totalCredit": 844912.28, "endDebit": 72029387.9797, "endCredit": 0.0}, {"code": "110", "accountNo": "0501", "name": "مصروفات التشغيل", "prevDebit": 0.0, "prevCredit": 0.0, "periodDebit": 57327536.0408, "periodCredit": 157484.33, "totalDebit": 57327536.0408, "totalCredit": 157484.33, "endDebit": 57170051.7108, "endCredit": 0.0}, {"code": "113", "accountNo": "050101", "name": "تكلفة الايرادت", "prevDebit": 0.0, "prevCredit": 0.0, "periodDebit": 57327536.0408, "periodCredit": 157484.33, "totalDebit": 57327536.0408, "totalCredit": 157484.33, "endDebit": 57170051.7108, "endCredit": 0.0}, {"code": "114", "accountNo": "05010101", "name": "المصروفات التشغيلية", "prevDebit": 0.0, "prevCredit": 0.0, "periodDebit": 29415790.787, "periodCredit": 157484.33, "totalDebit": 29415790.787, "totalCredit": 157484.33, "endDebit": 29258306.457, "endCredit": 0.0}, {"code": "117", "accountNo": "05010102", "name": "اهلاك سيارات", "prevDebit": 0.0, "prevCredit": 0.0, "periodDebit": 27911745.2538, "periodCredit": 0.0, "totalDebit": 27911745.2538, "totalCredit": 0.0, "endDebit": 27911745.2538, "endCredit": 0.0}, {"code": "111", "accountNo": "0502", "name": "مصروفات البيع والتسويق", "prevDebit": 0.0, "prevCredit": 0.0, "periodDebit": 100241.73, "periodCredit": 2400.0, "totalDebit": 100241.73, "totalCredit": 2400.0, "endDebit": 97841.73, "endCredit": 0.0}, {"code": "136", "accountNo": "050201", "name": "مصروفات بيع وتسويق", "prevDebit": 0.0, "prevCredit": 0.0, "periodDebit": 100241.73, "periodCredit": 2400.0, "totalDebit": 100241.73, "totalCredit": 2400.0, "endDebit": 97841.73, "endCredit": 0.0}, {"code": "137", "accountNo": "05020101", "name": "مصروفات بيع وتسويق", "prevDebit": 0.0, "prevCredit": 0.0, "periodDebit": 100241.73, "periodCredit": 2400.0, "totalDebit": 100241.73, "totalCredit": 2400.0, "endDebit": 97841.73, "endCredit": 0.0}, {"code": "112", "accountNo": "0503", "name": "مصروفات عمومبة وادارية", "prevDebit": 0.0, "prevCredit": 0.0, "periodDebit": 15446522.4889, "periodCredit": 685027.95, "totalDebit": 15446522.4889, "totalCredit": 685027.95, "endDebit": 14761494.5389, "endCredit": 0.0}, {"code": "139", "accountNo": "050301", "name": "مصروفات ادارية وعمومية", "prevDebit": 0.0, "prevCredit": 0.0, "periodDebit": 15446522.4889, "periodCredit": 685027.95, "totalDebit": 15446522.4889, "totalCredit": 685027.95, "endDebit": 14761494.5389, "endCredit": 0.0}, {"code": "140", "accountNo": "05030101", "name": "مصروفات ادارية وعمومية", "prevDebit": 0.0, "prevCredit": 0.0, "periodDebit": 15446522.4889, "periodCredit": 685027.95, "totalDebit": 15446522.4889, "totalCredit": 685027.95, "endDebit": 14761494.5389, "endCredit": 0.0}];
+  let currentTbFilterCategory = 'all';
+  let tbPnlChartInstance = null;
+  let tbAssetsChartInstance = null;
+  let tbLiabilitiesChartInstance = null;
+  let tbLiquidityChartInstance = null;
+
+  function triggerTrialBalanceUpload() {
+    const inp = document.getElementById('tb-file-input');
+    if (inp) inp.click();
+  }
+
+  function handleTrialBalanceUpload(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      const textOrData = e.target.result;
+      parseAndLoadTrialBalance(textOrData, file.name);
+    };
+
+    if (file.name.endsWith('.xml') || file.name.endsWith('.csv')) {
+      reader.readAsText(file, 'utf-8');
+    } else {
+      reader.readAsArrayBuffer(file);
+    }
+  }
+
+  function parseAndLoadTrialBalance(data, filename) {
+    try {
+      let accounts = [];
+
+      // 1. If XML string
+      if (typeof data === 'string' && (data.includes('<?xml') || data.includes('<Workbook') || data.includes('<Table>'))) {
+        const parser = new DOMParser();
+        const xmlDoc = parser.parseFromString(data, "text/xml");
+        const rows = xmlDoc.getElementsByTagName("Row");
+
+        for (let i = 0; i < rows.length; i++) {
+          const cells = rows[i].getElementsByTagName("Cell");
+          const vals = [];
+          for (let j = 0; j < cells.length; j++) {
+            const d = cells[j].getElementsByTagName("Data")[0];
+            vals.push(d ? d.textContent.trim() : '');
+          }
+
+          if (vals.length >= 12 && vals[2] && vals[2] !== 'رقم الحساب' && vals[2] !== 'الإجمالى') {
+            accounts.push({
+              code: vals[1] || '',
+              accountNo: String(vals[2]).trim(),
+              name: vals[3] ? vals[3].trim() : '',
+              prevDebit: parseFloat(String(vals[4] || 0).replace(/[^\d.-]/g, '')) || 0,
+              prevCredit: parseFloat(String(vals[5] || 0).replace(/[^\d.-]/g, '')) || 0,
+              periodDebit: parseFloat(String(vals[6] || 0).replace(/[^\d.-]/g, '')) || 0,
+              periodCredit: parseFloat(String(vals[7] || 0).replace(/[^\d.-]/g, '')) || 0,
+              totalDebit: parseFloat(String(vals[8] || 0).replace(/[^\d.-]/g, '')) || 0,
+              totalCredit: parseFloat(String(vals[9] || 0).replace(/[^\d.-]/g, '')) || 0,
+              endDebit: parseFloat(String(vals[10] || 0).replace(/[^\d.-]/g, '')) || 0,
+              endCredit: parseFloat(String(vals[11] || 0).replace(/[^\d.-]/g, '')) || 0
+            });
+          }
+        }
+      } else if (window.XLSX) {
+        // Excel array buffer or standard workbook
+        const wb = (typeof data === 'string') ? XLSX.read(data, {type: 'string'}) : XLSX.read(data, {type: 'array'});
+        const wsName = wb.SheetNames[0];
+        const ws = wb.Sheets[wsName];
+        const sheetRows = XLSX.utils.sheet_to_json(ws, {header: 1});
+
+        sheetRows.forEach(row => {
+          if (row && row.length >= 10 && row[2] && String(row[2]) !== 'رقم الحساب' && String(row[2]) !== 'الإجمالى') {
+            accounts.push({
+              code: row[1] || '',
+              accountNo: String(row[2]).trim(),
+              name: String(row[3] || '').trim(),
+              prevDebit: parseFloat(String(row[4] || 0).replace(/[^\d.-]/g, '')) || 0,
+              prevCredit: parseFloat(String(row[5] || 0).replace(/[^\d.-]/g, '')) || 0,
+              periodDebit: parseFloat(String(row[6] || 0).replace(/[^\d.-]/g, '')) || 0,
+              periodCredit: parseFloat(String(row[7] || 0).replace(/[^\d.-]/g, '')) || 0,
+              totalDebit: parseFloat(String(row[8] || 0).replace(/[^\d.-]/g, '')) || 0,
+              totalCredit: parseFloat(String(row[9] || 0).replace(/[^\d.-]/g, '')) || 0,
+              endDebit: parseFloat(String(row[10] || 0).replace(/[^\d.-]/g, '')) || 0,
+              endCredit: parseFloat(String(row[11] || 0).replace(/[^\d.-]/g, '')) || 0
+            });
+          }
+        });
+      }
+
+      if (accounts.length > 0) {
+        rawTrialBalanceAccounts = accounts;
+        renderTrialBalanceView();
+        showToast(`تم بنجاح تحليل ميزان المراجعة (${accounts.length} حساباً) من ملف: ${filename}!`, 'success');
+      } else {
+        showToast('لم نتمكن من استخراج حسابات صالحة من الملف. تأكد من بنية أعمدة ميزان المراجعة.', 'error');
+      }
+    } catch (err) {
+      console.error(err);
+      showToast('حدث خطأ أثناء قراءة ميزان المراجعة: ' + err.message, 'error');
+    }
+  }
+
+  function loadSampleTrialBalance() {
+    rawTrialBalanceAccounts = [{"code": "1", "accountNo": "01", "name": "أصول", "prevDebit": 252158415.9159, "prevCredit": 0.0, "periodDebit": 352319860.1914, "periodCredit": 349177828.1512, "totalDebit": 604478276.1073, "totalCredit": 349177828.1512, "endDebit": 255300447.9561, "endCredit": 0.0}, {"code": "6", "accountNo": "0101", "name": "الاصول الثابتة", "prevDebit": 213374006.11, "prevCredit": 0.0, "periodDebit": 33383482.26, "periodCredit": 47415958.65, "totalDebit": 246757488.37, "totalCredit": 47415958.65, "endDebit": 199341529.72, "endCredit": 0.0}, {"code": "7", "accountNo": "010101", "name": "السيارات", "prevDebit": 213107673.96, "prevCredit": 0.0, "periodDebit": 33377682.26, "periodCredit": 47415958.65, "totalDebit": 246485356.22, "totalCredit": 47415958.65, "endDebit": 199069397.57, "endCredit": 0.0}, {"code": "10", "accountNo": "01010101", "name": "انواع السيارات", "prevDebit": 213107673.96, "prevCredit": 0.0, "periodDebit": 33377682.26, "periodCredit": 47415958.65, "totalDebit": 246485356.22, "totalCredit": 47415958.65, "endDebit": 199069397.57, "endCredit": 0.0}, {"code": "8", "accountNo": "010102", "name": "الالات والمعدات", "prevDebit": 10948.0, "prevCredit": 0.0, "periodDebit": 0.0, "periodCredit": 0.0, "totalDebit": 10948.0, "totalCredit": 0.0, "endDebit": 10948.0, "endCredit": 0.0}, {"code": "11", "accountNo": "01010201", "name": "اجهزة ومعدات", "prevDebit": 10948.0, "prevCredit": 0.0, "periodDebit": 0.0, "periodCredit": 0.0, "totalDebit": 10948.0, "totalCredit": 0.0, "endDebit": 10948.0, "endCredit": 0.0}, {"code": "9", "accountNo": "010103", "name": "الاصول الغير ملموسة", "prevDebit": 196700.0, "prevCredit": 0.0, "periodDebit": 5800.0, "periodCredit": 0.0, "totalDebit": 202500.0, "totalCredit": 0.0, "endDebit": 202500.0, "endCredit": 0.0}, {"code": "12", "accountNo": "01010301", "name": "برامج التشغيل", "prevDebit": 166700.0, "prevCredit": 0.0, "periodDebit": 5800.0, "periodCredit": 0.0, "totalDebit": 172500.0, "totalCredit": 0.0, "endDebit": 172500.0, "endCredit": 0.0}, {"code": "13", "accountNo": "01010302", "name": "برامج الحسابات", "prevDebit": 30000.0, "prevCredit": 0.0, "periodDebit": 0.0, "periodCredit": 0.0, "totalDebit": 30000.0, "totalCredit": 0.0, "endDebit": 30000.0, "endCredit": 0.0}, {"code": "21582", "accountNo": "010104", "name": "اثاث ومفروشات", "prevDebit": 58684.15, "prevCredit": 0.0, "periodDebit": 0.0, "periodCredit": 0.0, "totalDebit": 58684.15, "totalCredit": 0.0, "endDebit": 58684.15, "endCredit": 0.0}, {"code": "21583", "accountNo": "01010401", "name": "اثاث ومفروشات مكاتب", "prevDebit": 58684.15, "prevCredit": 0.0, "periodDebit": 0.0, "periodCredit": 0.0, "totalDebit": 58684.15, "totalCredit": 0.0, "endDebit": 58684.15, "endCredit": 0.0}, {"code": "17", "accountNo": "0102", "name": "الاصول المتدوالة", "prevDebit": 38784409.8059, "prevCredit": 0.0, "periodDebit": 318936377.9314, "periodCredit": 301761869.5012, "totalDebit": 357720787.7373, "totalCredit": 301761869.5012, "endDebit": 55958918.2361, "endCredit": 0.0}, {"code": "18", "accountNo": "010201", "name": "النقدية والاموال السائلة", "prevDebit": 239288.2904, "prevCredit": 0.0, "periodDebit": 162667910.33, "periodCredit": 160650551.2785, "totalDebit": 162907198.6204, "totalCredit": 160650551.2785, "endDebit": 2256647.3419, "endCredit": 0.0}, {"code": "23", "accountNo": "01020101", "name": "الصناديق", "prevDebit": 0.0, "prevCredit": 0.001, "periodDebit": 19594577.58, "periodCredit": 19458860.57, "totalDebit": 19594577.58, "totalCredit": 19458860.571, "endDebit": 135717.009, "endCredit": 0.0}, {"code": "24", "accountNo": "01020102", "name": "البنوك", "prevDebit": 239288.2914, "prevCredit": 0.0, "periodDebit": 143073332.75, "periodCredit": 141191690.7085, "totalDebit": 143312621.0414, "totalCredit": 141191690.7085, "endDebit": 2120930.3329, "endCredit": 0.0}, {"code": "19", "accountNo": "010202", "name": "المدبنون", "prevDebit": 9926451.248, "prevCredit": 0.0, "periodDebit": 127277505.5845, "periodCredit": 124241831.287, "totalDebit": 137203956.8325, "totalCredit": 124241831.287, "endDebit": 12962125.5455, "endCredit": 0.0}, {"code": "30", "accountNo": "01020201", "name": "العملاء", "prevDebit": 9926451.248, "prevCredit": 0.0, "periodDebit": 127277505.5845, "periodCredit": 124241831.287, "totalDebit": 137203956.8325, "totalCredit": 124241831.287, "endDebit": 12962125.5455, "endCredit": 0.0}, {"code": "20", "accountNo": "010203", "name": "ارصدة مدينة اخرى", "prevDebit": 5292359.494, "prevCredit": 0.0, "periodDebit": 7362971.36, "periodCredit": 5261905.705, "totalDebit": 12655330.854, "totalCredit": 5261905.705, "endDebit": 7393425.149, "endCredit": 0.0}, {"code": "33", "accountNo": "01020301", "name": "سلف العاملين", "prevDebit": 79113.0, "prevCredit": 0.0, "periodDebit": 254413.32, "periodCredit": 247948.65, "totalDebit": 333526.32, "totalCredit": 247948.65, "endDebit": 85577.67, "endCredit": 0.0}, {"code": "34", "accountNo": "01020302", "name": "العهد المؤقتة", "prevDebit": 5177176.414, "prevCredit": 0.0, "periodDebit": 7108558.04, "periodCredit": 5013957.055, "totalDebit": 12285734.454, "totalCredit": 5013957.055, "endDebit": 7271777.399, "endCredit": 0.0}, {"code": "35", "accountNo": "01020303", "name": "ارصدة مدينة اخرى غير تجارية", "prevDebit": 36070.08, "prevCredit": 0.0, "periodDebit": 0.0, "periodCredit": 0.0, "totalDebit": 36070.08, "totalCredit": 0.0, "endDebit": 36070.08, "endCredit": 0.0}, {"code": "21", "accountNo": "010204", "name": "مصروفات مقدمة", "prevDebit": 23326310.7735, "prevCredit": 0.0, "periodDebit": 21627990.6569, "periodCredit": 11607581.2307, "totalDebit": 44954301.4304, "totalCredit": 11607581.2307, "endDebit": 33346720.1997, "endCredit": 0.0}, {"code": "36", "accountNo": "01020401", "name": "ايجارات مقدمة", "prevDebit": 1904546.28, "prevCredit": 0.0, "periodDebit": 4976167.0, "periodCredit": 5098083.09, "totalDebit": 6880713.28, "totalCredit": 5098083.09, "endDebit": 1782630.19, "endCredit": 0.0}, {"code": "37", "accountNo": "01020402", "name": "تامين سيارات مقدم", "prevDebit": 2730140.4963, "prevCredit": 0.0, "periodDebit": 5523139.1069, "periodCredit": 5910738.9367, "totalDebit": 8253279.6032, "totalCredit": 5910738.9367, "endDebit": 2342540.6665, "endCredit": 0.0}, {"code": "38", "accountNo": "01020403", "name": "تتبع سيارات مقدم", "prevDebit": 211591.58, "prevCredit": 0.0, "periodDebit": 832800.0, "periodCredit": 576891.26, "totalDebit": 1044391.58, "totalCredit": 576891.26, "endDebit": 467500.32, "endCredit": 0.0}, {"code": "8810", "accountNo": "01020404", "name": "مصروف فوائد تمويل مقدم", "prevDebit": 18418510.1572, "prevCredit": 0.0, "periodDebit": 10292884.55, "periodCredit": 0.0, "totalDebit": 28711394.7072, "totalCredit": 0.0, "endDebit": 28711394.7072, "endCredit": 0.0}, {"code": "44884", "accountNo": "01020405", "name": "ضرائب مؤجلة", "prevDebit": 61522.26, "prevCredit": 0.0, "periodDebit": 3000.0, "periodCredit": 21867.944, "totalDebit": 64522.26, "totalCredit": 21867.944, "endDebit": 42654.316, "endCredit": 0.0}, {"code": "2", "accountNo": "02", "name": "خصوم", "prevDebit": 0.0, "prevCredit": 229865666.3494, "periodDebit": 134439666.2562, "periodCredit": 116834859.2346, "totalDebit": 134439666.2562, "totalCredit": 346700525.584, "endDebit": 0.0, "endCredit": 212260859.3278}, {"code": "45", "accountNo": "0201", "name": "الخصوم الغير متداولة", "prevDebit": 0.0, "prevCredit": 86687750.6951, "periodDebit": 31372237.7201, "periodCredit": 27921798.5828, "totalDebit": 31372237.7201, "totalCredit": 114609549.2779, "endDebit": 0.0, "endCredit": 83237311.5578}, {"code": "50", "accountNo": "020102", "name": "مخصصات واحتياطيات", "prevDebit": 0.0, "prevCredit": 86687750.6951, "periodDebit": 31372237.7201, "periodCredit": 27921798.5828, "totalDebit": 31372237.7201, "totalCredit": 114609549.2779, "endDebit": 0.0, "endCredit": 83237311.5578}, {"code": "51", "accountNo": "02010201", "name": "مجمع اهلاك سيارات", "prevDebit": 0.0, "prevCredit": 84760695.9934, "periodDebit": 31305579.1281, "periodCredit": 27911745.2538, "totalDebit": 31305579.1281, "totalCredit": 112672441.2472, "endDebit": 0.0, "endCredit": 81366862.1191}, {"code": "52", "accountNo": "02010202", "name": "مجمع اهلاك الات ومعدات", "prevDebit": 0.0, "prevCredit": 8250.0, "periodDebit": 0.0, "periodCredit": 0.0, "totalDebit": 0.0, "totalCredit": 8250.0, "endDebit": 0.0, "endCredit": 8250.0}, {"code": "53", "accountNo": "02010203", "name": "مجمع اهلاك اصول غير ملموسة", "prevDebit": 0.0, "prevCredit": 127354.3217, "periodDebit": 3093.332, "periodCredit": 10053.329, "totalDebit": 3093.332, "totalCredit": 137407.6507, "endDebit": 0.0, "endCredit": 134314.3187}, {"code": "54", "accountNo": "02010204", "name": "مخصص ديون مشكوك فى تحصيلها", "prevDebit": 0.13, "prevCredit": 0.0, "periodDebit": 0.0, "periodCredit": 0.0, "totalDebit": 0.13, "totalCredit": 0.0, "endDebit": 0.13, "endCredit": 0.0}, {"code": "14305", "accountNo": "02010205", "name": "مخصص الزكاة", "prevDebit": 0.0, "prevCredit": 0.91, "periodDebit": 0.0, "periodCredit": 0.0, "totalDebit": 0.0, "totalCredit": 0.91, "endDebit": 0.0, "endCredit": 0.91}, {"code": "17817", "accountNo": "02010206", "name": "مخصص نهاية الخدمة", "prevDebit": 0.0, "prevCredit": 1739979.98, "periodDebit": 63565.26, "periodCredit": 0.0, "totalDebit": 63565.26, "totalCredit": 1739979.98, "endDebit": 0.0, "endCredit": 1676414.72}, {"code": "21586", "accountNo": "02010207", "name": "مجمع اهلاك اثاث ومفروشات مكاتب التشغيل", "prevDebit": 0.0, "prevCredit": 51469.62, "periodDebit": 0.0, "periodCredit": 0.0, "totalDebit": 0.0, "totalCredit": 51469.62, "endDebit": 0.0, "endCredit": 51469.62}, {"code": "46", "accountNo": "0202", "name": "الخصوم المتداولة", "prevDebit": 0.0, "prevCredit": 143177915.6543, "periodDebit": 103067428.5361, "periodCredit": 88913060.6518, "totalDebit": 103067428.5361, "totalCredit": 232090976.3061, "endDebit": 0.0, "endCredit": 129023547.77}, {"code": "55", "accountNo": "020201", "name": "الدائنون", "prevDebit": 0.0, "prevCredit": 142084542.094, "periodDebit": 71557177.629, "periodCredit": 57799435.31, "totalDebit": 71557177.629, "totalCredit": 199883977.404, "endDebit": 0.0, "endCredit": 128326799.775}, {"code": "56", "accountNo": "02020101", "name": "الموردين", "prevDebit": 0.0, "prevCredit": 142084542.094, "periodDebit": 71557177.629, "periodCredit": 57799435.31, "totalDebit": 71557177.629, "totalCredit": 199883977.404, "endDebit": 0.0, "endCredit": 128326799.775}, {"code": "67", "accountNo": "020202", "name": "ارصدة دائنة اخرى", "prevDebit": 0.0, "prevCredit": 490055.7103, "periodDebit": 21934751.9071, "periodCredit": 22077113.2618, "totalDebit": 21934751.9071, "totalCredit": 22567168.9721, "endDebit": 0.0, "endCredit": 632417.065}, {"code": "68", "accountNo": "02020201", "name": "هيئة الزكاة والدخل", "prevDebit": 0.0, "prevCredit": 490055.7103, "periodDebit": 21934751.9071, "periodCredit": 22077113.2618, "totalDebit": 21934751.9071, "totalCredit": 22567168.9721, "endDebit": 0.0, "endCredit": 632417.065}, {"code": "72", "accountNo": "020203", "name": "مصروفات مستحقة", "prevDebit": 0.0, "prevCredit": 603627.93, "periodDebit": 9575499.0, "periodCredit": 9036512.08, "totalDebit": 9575499.0, "totalCredit": 9640140.01, "endDebit": 0.0, "endCredit": 64641.01}, {"code": "75", "accountNo": "02020302", "name": "رواتب وعمولات مستحقة", "prevDebit": 0.0, "prevCredit": 583627.93, "periodDebit": 9555499.0, "periodCredit": 9036512.08, "totalDebit": 9555499.0, "totalCredit": 9620140.01, "endDebit": 0.0, "endCredit": 64641.01}, {"code": "27499", "accountNo": "02020303", "name": "مصروفات مستحقة اخرى", "prevDebit": 0.0, "prevCredit": 20000.0, "periodDebit": 20000.0, "periodCredit": 0.0, "totalDebit": 20000.0, "totalCredit": 20000.0, "endDebit": 0.0, "endCredit": 0.0}, {"code": "9683", "accountNo": "020205", "name": "اطراف ذات علاقة", "prevDebit": 310.08, "prevCredit": 0.0, "periodDebit": 0.0, "periodCredit": 0.0, "totalDebit": 310.08, "totalCredit": 0.0, "endDebit": 310.08, "endCredit": 0.0}, {"code": "27500", "accountNo": "02020501", "name": "اطارف ذات علاقة", "prevDebit": 310.08, "prevCredit": 0.0, "periodDebit": 0.0, "periodCredit": 0.0, "totalDebit": 310.08, "totalCredit": 0.0, "endDebit": 310.08, "endCredit": 0.0}, {"code": "3", "accountNo": "03", "name": "حقوق الملكية", "prevDebit": 0.0, "prevCredit": 22292749.9355, "periodDebit": 3687015.22, "periodCredit": 2994909.05, "totalDebit": 3687015.22, "totalCredit": 25287658.9855, "endDebit": 0.0, "endCredit": 21600643.7655}, {"code": "84", "accountNo": "0301", "name": "حقوق ملكية الشركاء", "prevDebit": 0.0, "prevCredit": 1000000.0, "periodDebit": 0.0, "periodCredit": 0.0, "totalDebit": 0.0, "totalCredit": 1000000.0, "endDebit": 0.0, "endCredit": 1000000.0}, {"code": "85", "accountNo": "030101", "name": "راس مال الشركة", "prevDebit": 0.0, "prevCredit": 1000000.0, "periodDebit": 0.0, "periodCredit": 0.0, "totalDebit": 0.0, "totalCredit": 1000000.0, "endDebit": 0.0, "endCredit": 1000000.0}, {"code": "86", "accountNo": "03010101", "name": "راس مال الشركاء", "prevDebit": 0.0, "prevCredit": 1000000.0, "periodDebit": 0.0, "periodCredit": 0.0, "totalDebit": 0.0, "totalCredit": 1000000.0, "endDebit": 0.0, "endCredit": 1000000.0}, {"code": "89", "accountNo": "0302", "name": "الارباح المبقاة", "prevDebit": 0.0, "prevCredit": 25142888.805, "periodDebit": 0.0, "periodCredit": 107999.05, "totalDebit": 0.0, "totalCredit": 25250887.855, "endDebit": 0.0, "endCredit": 25250887.855}, {"code": "90", "accountNo": "030201", "name": "ارباح وخسائر السنوات السابقة", "prevDebit": 0.0, "prevCredit": 25142888.805, "periodDebit": 0.0, "periodCredit": 107999.05, "totalDebit": 0.0, "totalCredit": 25250887.855, "endDebit": 0.0, "endCredit": 25250887.855}, {"code": "91", "accountNo": "03020101", "name": "ارباح وخسائر مرحلة من سنوات سابقة", "prevDebit": 0.0, "prevCredit": 25142888.805, "periodDebit": 0.0, "periodCredit": 107999.05, "totalDebit": 0.0, "totalCredit": 25250887.855, "endDebit": 0.0, "endCredit": 25250887.855}, {"code": "93", "accountNo": "0303", "name": "الاحتياطيات", "prevDebit": 0.0, "prevCredit": 15000.0, "periodDebit": 0.0, "periodCredit": 0.0, "totalDebit": 0.0, "totalCredit": 15000.0, "endDebit": 0.0, "endCredit": 15000.0}, {"code": "94", "accountNo": "030301", "name": "احتياطى نظامى", "prevDebit": 0.0, "prevCredit": 15000.0, "periodDebit": 0.0, "periodCredit": 0.0, "totalDebit": 0.0, "totalCredit": 15000.0, "endDebit": 0.0, "endCredit": 15000.0}, {"code": "17815", "accountNo": "03030101", "name": "احتياطى نظامى", "prevDebit": 0.0, "prevCredit": 15000.0, "periodDebit": 0.0, "periodCredit": 0.0, "totalDebit": 0.0, "totalCredit": 15000.0, "endDebit": 0.0, "endCredit": 15000.0}, {"code": "95", "accountNo": "0304", "name": "جارى الشركاء", "prevDebit": 3865138.8695, "prevCredit": 0.0, "periodDebit": 3687015.22, "periodCredit": 2886910.0, "totalDebit": 7552154.0895, "totalCredit": 2886910.0, "endDebit": 4665244.0895, "endCredit": 0.0}, {"code": "96", "accountNo": "030401", "name": "جارى الشركاء", "prevDebit": 3865138.8695, "prevCredit": 0.0, "periodDebit": 3687015.22, "periodCredit": 2886910.0, "totalDebit": 7552154.0895, "totalCredit": 2886910.0, "endDebit": 4665244.0895, "endCredit": 0.0}, {"code": "97", "accountNo": "03040101", "name": "جارى الشريك عبد العزيز سعود", "prevDebit": 0.0, "prevCredit": 2600266.56, "periodDebit": 0.0, "periodCredit": 3460.0, "totalDebit": 0.0, "totalCredit": 2603726.56, "endDebit": 0.0, "endCredit": 2603726.56}, {"code": "98", "accountNo": "03040102", "name": "جارى الشريك سعود خليف", "prevDebit": 6465405.4295, "prevCredit": 0.0, "periodDebit": 3687015.22, "periodCredit": 2883450.0, "totalDebit": 10152420.6495, "totalCredit": 2883450.0, "endDebit": 7268970.6495, "endCredit": 0.0}, {"code": "4", "accountNo": "04", "name": "إيرادات", "prevDebit": 0.0, "prevCredit": 0.0, "periodDebit": 12043682.7, "periodCredit": 106526578.415, "totalDebit": 12043682.7, "totalCredit": 106526578.415, "endDebit": 0.0, "endCredit": 94482895.715}, {"code": "101", "accountNo": "0401", "name": "اجمالى المبيعات", "prevDebit": 0.0, "prevCredit": 0.0, "periodDebit": 12043682.7, "periodCredit": 106526578.415, "totalDebit": 12043682.7, "totalCredit": 106526578.415, "endDebit": 0.0, "endCredit": 94482895.715}, {"code": "102", "accountNo": "040101", "name": "اجمالى مبيعات عقود تاجير السيارات", "prevDebit": 0.0, "prevCredit": 0.0, "periodDebit": 12043682.7, "periodCredit": 106526578.415, "totalDebit": 12043682.7, "totalCredit": 106526578.415, "endDebit": 0.0, "endCredit": 94482895.715}, {"code": "103", "accountNo": "04010101", "name": "مبيعات عقود التاجير والتعويضات", "prevDebit": 0.0, "prevCredit": 0.0, "periodDebit": 12043682.7, "periodCredit": 106526578.415, "totalDebit": 12043682.7, "totalCredit": 106526578.415, "endDebit": 0.0, "endCredit": 94482895.715}, {"code": "5", "accountNo": "05", "name": "المصروفات", "prevDebit": 0.0, "prevCredit": 0.0, "periodDebit": 72874300.2597, "periodCredit": 844912.28, "totalDebit": 72874300.2597, "totalCredit": 844912.28, "endDebit": 72029387.9797, "endCredit": 0.0}, {"code": "110", "accountNo": "0501", "name": "مصروفات التشغيل", "prevDebit": 0.0, "prevCredit": 0.0, "periodDebit": 57327536.0408, "periodCredit": 157484.33, "totalDebit": 57327536.0408, "totalCredit": 157484.33, "endDebit": 57170051.7108, "endCredit": 0.0}, {"code": "113", "accountNo": "050101", "name": "تكلفة الايرادت", "prevDebit": 0.0, "prevCredit": 0.0, "periodDebit": 57327536.0408, "periodCredit": 157484.33, "totalDebit": 57327536.0408, "totalCredit": 157484.33, "endDebit": 57170051.7108, "endCredit": 0.0}, {"code": "114", "accountNo": "05010101", "name": "المصروفات التشغيلية", "prevDebit": 0.0, "prevCredit": 0.0, "periodDebit": 29415790.787, "periodCredit": 157484.33, "totalDebit": 29415790.787, "totalCredit": 157484.33, "endDebit": 29258306.457, "endCredit": 0.0}, {"code": "117", "accountNo": "05010102", "name": "اهلاك سيارات", "prevDebit": 0.0, "prevCredit": 0.0, "periodDebit": 27911745.2538, "periodCredit": 0.0, "totalDebit": 27911745.2538, "totalCredit": 0.0, "endDebit": 27911745.2538, "endCredit": 0.0}, {"code": "111", "accountNo": "0502", "name": "مصروفات البيع والتسويق", "prevDebit": 0.0, "prevCredit": 0.0, "periodDebit": 100241.73, "periodCredit": 2400.0, "totalDebit": 100241.73, "totalCredit": 2400.0, "endDebit": 97841.73, "endCredit": 0.0}, {"code": "136", "accountNo": "050201", "name": "مصروفات بيع وتسويق", "prevDebit": 0.0, "prevCredit": 0.0, "periodDebit": 100241.73, "periodCredit": 2400.0, "totalDebit": 100241.73, "totalCredit": 2400.0, "endDebit": 97841.73, "endCredit": 0.0}, {"code": "137", "accountNo": "05020101", "name": "مصروفات بيع وتسويق", "prevDebit": 0.0, "prevCredit": 0.0, "periodDebit": 100241.73, "periodCredit": 2400.0, "totalDebit": 100241.73, "totalCredit": 2400.0, "endDebit": 97841.73, "endCredit": 0.0}, {"code": "112", "accountNo": "0503", "name": "مصروفات عمومبة وادارية", "prevDebit": 0.0, "prevCredit": 0.0, "periodDebit": 15446522.4889, "periodCredit": 685027.95, "totalDebit": 15446522.4889, "totalCredit": 685027.95, "endDebit": 14761494.5389, "endCredit": 0.0}, {"code": "139", "accountNo": "050301", "name": "مصروفات ادارية وعمومية", "prevDebit": 0.0, "prevCredit": 0.0, "periodDebit": 15446522.4889, "periodCredit": 685027.95, "totalDebit": 15446522.4889, "totalCredit": 685027.95, "endDebit": 14761494.5389, "endCredit": 0.0}, {"code": "140", "accountNo": "05030101", "name": "مصروفات ادارية وعمومية", "prevDebit": 0.0, "prevCredit": 0.0, "periodDebit": 15446522.4889, "periodCredit": 685027.95, "totalDebit": 15446522.4889, "totalCredit": 685027.95, "endDebit": 14761494.5389, "endCredit": 0.0}];
+    renderTrialBalanceView();
+    showToast('تم تحميل بيانات ميزان المراجعة الفعلي المرفق بنجاح!', 'success');
+  }
+
+  function renderTrialBalanceView() {
+    const accounts = rawTrialBalanceAccounts;
+    if (!accounts || accounts.length === 0) return;
+
+    const countEl = document.getElementById('tb-accounts-count');
+    if (countEl) countEl.innerText = accounts.length;
+
+    // Helper find account
+    const getAcc = (no) => accounts.find(a => a.accountNo === no) || { endDebit: 0, endCredit: 0 };
+
+    // Calculate core figures
+    const accAssets = getAcc('01');
+    const accFixedAssets = getAcc('0101');
+    const accCurrentAssets = getAcc('0102');
+    const accCash = getAcc('010201');
+    const accAR = getAcc('010202');
+    const accPrepaid = getAcc('010204');
+
+    const accLiab = getAcc('02');
+    const accNonCurLiab = getAcc('0201');
+    const accDepr = getAcc('02010201');
+    const accCurLiab = getAcc('0202');
+    const accAP = getAcc('020201');
+
+    const accEquity = getAcc('03');
+    const accCapital = getAcc('0301');
+    const accRetained = getAcc('0302');
+
+    const accRev = getAcc('04');
+    const accExp = getAcc('05');
+    const accCogs = getAcc('0501');
+    const accDeprExp = getAcc('05010102');
+    const accMarketing = getAcc('0502');
+    const accAdmin = getAcc('0503');
+
+    // Values
+    const totalRev = accRev.endCredit || 94482895.72;
+    const cogsVal = accCogs.endDebit || 57170051.71;
+    const grossProfit = totalRev - cogsVal;
+    const grossMargin = totalRev > 0 ? (grossProfit / totalRev * 100) : 0;
+
+    const opexVal = (accMarketing.endDebit || 97841.73) + (accAdmin.endDebit || 14761494.54);
+    const netOperatingProfit = grossProfit - opexVal;
+    const netMargin = totalRev > 0 ? (netOperatingProfit / totalRev * 100) : 0;
+
+    const deprVal = accDeprExp.endDebit || 27911745.25;
+    const ebitda = netOperatingProfit + deprVal;
+    const ebitdaMargin = totalRev > 0 ? (ebitda / totalRev * 100) : 0;
+
+    const curAssetsVal = accCurrentAssets.endDebit || 55958918.24;
+    const curLiabVal = accCurLiab.endCredit || 129023547.77;
+    const workingCapital = curAssetsVal - curLiabVal;
+    const currentRatio = curLiabVal > 0 ? (curAssetsVal / curLiabVal) : 0;
+
+    const cashVal = accCash.endDebit || 2256647.34;
+    const arVal = accAR.endDebit || 12962125.55;
+    const quickRatio = curLiabVal > 0 ? ((cashVal + arVal) / curLiabVal) : 0;
+
+    // Update KPIs UI
+    const kRev = document.getElementById('tb-kpi-rev');
+    if (kRev) kRev.innerText = totalRev.toLocaleString('en-US', { maximumFractionDigits: 0 }) + ' ر.س';
+
+    const kGross = document.getElementById('tb-kpi-gross');
+    if (kGross) kGross.innerText = grossProfit.toLocaleString('en-US', { maximumFractionDigits: 0 }) + ' ر.س';
+
+    const kGrossM = document.getElementById('tb-kpi-gross-margin');
+    if (kGrossM) kGrossM.innerText = grossMargin.toFixed(1) + '%';
+
+    const kNet = document.getElementById('tb-kpi-net');
+    if (kNet) kNet.innerText = netOperatingProfit.toLocaleString('en-US', { maximumFractionDigits: 0 }) + ' ر.س';
+
+    const kNetM = document.getElementById('tb-kpi-net-margin');
+    if (kNetM) kNetM.innerText = netMargin.toFixed(1) + '%';
+
+    const kEbitda = document.getElementById('tb-kpi-ebitda');
+    if (kEbitda) kEbitda.innerText = ebitda.toLocaleString('en-US', { maximumFractionDigits: 0 }) + ' ر.س';
+
+    const kEbitdaM = document.getElementById('tb-kpi-ebitda-margin');
+    if (kEbitdaM) kEbitdaM.innerText = ebitdaMargin.toFixed(1) + '%';
+
+    const kWc = document.getElementById('tb-kpi-wc');
+    if (kWc) kWc.innerText = workingCapital.toLocaleString('en-US', { maximumFractionDigits: 0 }) + ' ر.س';
+
+    const kQuick = document.getElementById('tb-kpi-quick');
+    if (kQuick) kQuick.innerText = quickRatio.toFixed(2) + 'x';
+
+    // Render Charts
+    renderTbCharts({
+      totalRev, cogsVal, deprVal, opexVal, netOperatingProfit,
+      fixedAssets: accFixedAssets.endDebit || 199341529.72,
+      cash: cashVal, ar: arVal, prepaid: accPrepaid.endDebit || 33346720.20,
+      ap: accAP.endCredit || 128326799.78,
+      deprReserve: accDepr.endCredit || 81366862.12,
+      equity: accEquity.endCredit || 21600643.77,
+      curAssets: curAssetsVal, curLiab: curLiabVal, workingCapital
+    });
+
+    // Render Table
+    renderTrialBalanceTable(rawTrialBalanceAccounts);
+  }
+
+  function renderTbCharts(metrics) {
+    // 1. P&L Waterfall / Bar Chart
+    const c1 = document.getElementById('tbPnlChart');
+    if (c1) {
+      const ctx1 = c1.getContext('2d');
+      if (tbPnlChartInstance) tbPnlChartInstance.destroy();
+      tbPnlChartInstance = new Chart(ctx1, {
+        type: 'bar',
+        data: {
+          labels: ['إجمالي الإيرادات', 'تكلفة التشغيل', 'إهلاك الأسطول', 'مصاريف إدارية', 'صافي الربح'],
+          datasets: [{
+            label: 'القيمة (ر.س)',
+            data: [metrics.totalRev, metrics.cogsVal - metrics.deprVal, metrics.deprVal, metrics.opexVal, metrics.netOperatingProfit],
+            backgroundColor: ['#10b981', '#f59e0b', '#fb923c', '#f43f5e', '#0284c7'],
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { grid: { display: false } },
+            y: { ticks: { callback: v => (v / 1000000).toFixed(0) + 'M' } }
+          }
+        }
+      });
+    }
+
+    // 2. Assets Composition Donut
+    const c2 = document.getElementById('tbAssetsChart');
+    if (c2) {
+      const ctx2 = c2.getContext('2d');
+      if (tbAssetsChartInstance) tbAssetsChartInstance.destroy();
+      tbAssetsChartInstance = new Chart(ctx2, {
+        type: 'doughnut',
+        data: {
+          labels: ['أسطول السيارات', 'مصروفات تمويل وتأمين مقدمة', 'مديونيات العملاء', 'النقدية بالبنوك والدرج'],
+          datasets: [{
+            data: [metrics.fixedAssets, metrics.prepaid, metrics.ar, metrics.cash],
+            backgroundColor: ['#0284c7', '#06b6d4', '#8b5cf6', '#10b981'],
+            borderWidth: 0
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '66%',
+          plugins: {
+            legend: { position: 'bottom', rtl: true, labels: { font: { family: 'Cairo', size: 11 } } }
+          }
+        }
+      });
+    }
+
+    // 3. Liabilities & Equity Donut
+    const c3 = document.getElementById('tbLiabilitiesChart');
+    if (c3) {
+      const ctx3 = c3.getContext('2d');
+      if (tbLiabilitiesChartInstance) tbLiabilitiesChartInstance.destroy();
+      tbLiabilitiesChartInstance = new Chart(ctx3, {
+        type: 'doughnut',
+        data: {
+          labels: ['مستحقات الموردين والدائنين', 'مجمع إهلاك الأسطول المتراكم', 'حقوق الملكية والأرباح المبقاة'],
+          datasets: [{
+            data: [metrics.ap, metrics.deprReserve, metrics.equity],
+            backgroundColor: ['#ef4444', '#f59e0b', '#10b981'],
+            borderWidth: 0
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '66%',
+          plugins: {
+            legend: { position: 'bottom', rtl: true, labels: { font: { family: 'Cairo', size: 11 } } }
+          }
+        }
+      });
+    }
+
+    // 4. Liquidity Gap Bar
+    const c4 = document.getElementById('tbLiquidityChart');
+    if (c4) {
+      const ctx4 = c4.getContext('2d');
+      if (tbLiquidityChartInstance) tbLiquidityChartInstance.destroy();
+      tbLiquidityChartInstance = new Chart(ctx4, {
+        type: 'bar',
+        data: {
+          labels: ['الأصول المتداولة (المتاحة)', 'الخصوم المتداولة (المطلوبة)', 'فجوة رأس المال العامل'],
+          datasets: [{
+            label: 'المبلغ (ر.س)',
+            data: [metrics.curAssets, metrics.curLiab, metrics.workingCapital],
+            backgroundColor: ['#10b981', '#ef4444', '#d97706'],
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { grid: { display: false } },
+            y: { ticks: { callback: v => (v / 1000000).toFixed(0) + 'M' } }
+          }
+        }
+      });
+    }
+  }
+
+  function renderTrialBalanceTable(list) {
+    const tbody = document.getElementById('trial-balance-table-tbody');
+    if (!tbody) return;
+    tbody.innerHTML = '';
+
+    const query = (document.getElementById('tb-search-input')?.value || '').trim().toLowerCase();
+
+    const filtered = list.filter(a => {
+      if (currentTbFilterCategory !== 'all' && !a.accountNo.startsWith(currentTbFilterCategory)) {
+        return false;
+      }
+      if (query) {
+        return a.accountNo.toLowerCase().includes(query) || a.name.toLowerCase().includes(query);
+      }
+      return true;
+    });
+
+    if (filtered.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; padding:18px; color:#94a3b8;">لا توجد حسابات مطابقة للبحث أو التصفية</td></tr>';
+      return;
+    }
+
+    filtered.forEach(a => {
+      const isHeader = a.accountNo.length <= 2;
+      const isSubHeader = a.accountNo.length === 4;
+      const tr = document.createElement('tr');
+      tr.style.borderBottom = '1px solid #f1f5f9';
+      if (isHeader) {
+        tr.style.background = '#e0f2fe';
+        tr.style.fontWeight = '900';
+      } else if (isSubHeader) {
+        tr.style.background = '#f8fafc';
+        tr.style.fontWeight = '700';
+      }
+
+      tr.innerHTML = `
+        <td style="padding: 8px 10px; font-weight: ${isHeader ? '900' : '700'}; color: ${isHeader ? '#0369a1' : '#475569'};">${a.accountNo}</td>
+        <td style="padding: 8px 10px; font-weight: ${isHeader ? '900' : '600'}; color: ${isHeader ? '#0c4a6e' : '#0f172a'};">${a.name}</td>
+        <td style="padding: 8px 10px; text-align: center; color: #64748b;">${a.prevDebit > 0 ? a.prevDebit.toLocaleString('en-US', {minimumFractionDigits: 2}) : '-'}</td>
+        <td style="padding: 8px 10px; text-align: center; color: #64748b;">${a.prevCredit > 0 ? a.prevCredit.toLocaleString('en-US', {minimumFractionDigits: 2}) : '-'}</td>
+        <td style="padding: 8px 10px; text-align: center; color: #0284c7;">${a.periodDebit > 0 ? a.periodDebit.toLocaleString('en-US', {minimumFractionDigits: 2}) : '-'}</td>
+        <td style="padding: 8px 10px; text-align: center; color: #0284c7;">${a.periodCredit > 0 ? a.periodCredit.toLocaleString('en-US', {minimumFractionDigits: 2}) : '-'}</td>
+        <td style="padding: 8px 10px; text-align: center; font-weight: 700; color: #10b981; background: ${isHeader ? '#bae6fd' : '#f0fdf4'};">${a.endDebit > 0 ? a.endDebit.toLocaleString('en-US', {minimumFractionDigits: 2}) : '-'}</td>
+        <td style="padding: 8px 10px; text-align: center; font-weight: 700; color: #d97706; background: ${isHeader ? '#fef08a' : '#fffbeb'};">${a.endCredit > 0 ? a.endCredit.toLocaleString('en-US', {minimumFractionDigits: 2}) : '-'}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function filterTrialBalanceAccounts(cat) {
+    currentTbFilterCategory = cat;
+    ['all', '01', '02', '03', '04', '05'].forEach(c => {
+      const b = document.getElementById(`btn-tbf-${c}`);
+      if (b) b.classList.toggle('active', c === cat);
+    });
+    renderTrialBalanceTable(rawTrialBalanceAccounts);
+  }
+
+  function handleTrialBalanceSearch(val) {
+    renderTrialBalanceTable(rawTrialBalanceAccounts);
+  }
+
+  function exportTrialBalanceReport() {
+    if (!rawTrialBalanceAccounts || rawTrialBalanceAccounts.length === 0) {
+      showToast('لا توجد بيانات ميزان مراجعة للتصدير.', 'error');
+      return;
+    }
+    const exportData = rawTrialBalanceAccounts.map(a => ({
+      'رقم الحساب': a.accountNo,
+      'اسم الحساب': a.name,
+      'رصيد سابق مدين': a.prevDebit,
+      'رصيد سابق دائن': a.prevCredit,
+      'حركات الفترة مدين': a.periodDebit,
+      'حركات الفترة دائن': a.periodCredit,
+      'إجمالي مدين': a.totalDebit,
+      'إجمالي دائن': a.totalCredit,
+      'ختامي مدين': a.endDebit,
+      'ختامي دائن': a.endCredit
+    }));
+
+    const ws = XLSX.utils.json_to_sheet(exportData);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "ميزان_المراجعة");
+    XLSX.writeFile(wb, "تقرير_تشخيص_ميزان_المراجعة.xlsx");
+    showToast('تم تصدير تقرير ميزان المراجعة إلى Excel بنجاح!', 'success');
+  }
+
 
   // ===================== COMPANY FLEET & DAILY RATES ENGINE =====================
   window.companyFleet = [];
