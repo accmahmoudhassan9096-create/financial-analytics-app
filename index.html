@@ -2256,6 +2256,11 @@
           <i class="fa-solid fa-file-pdf"></i>
         </button>
 
+        <!-- Upload & Analyze Trial Balance -->
+        <button class="hero-icon-btn" onclick="switchSection('trial-balance')" id="btn-tb-hero-link" data-tooltip="Trial Balance Analytics / تحليل ميزان المراجعة" aria-label="Trial Balance" style="background: rgba(6, 182, 212, 0.15); border: 1.5px solid rgba(6, 182, 212, 0.45); color: #0284c7; font-size: 1.05rem;">
+          <i class="fa-solid fa-scale-balanced"></i>
+        </button>
+
         <!-- Upload Daily Sheet -->
         <button class="hero-icon-btn btn-upload" onclick="triggerFileUpload()" id="btn-upload-daily" data-tooltip="Upload Daily Sheet / رفع الشيت اليومي" aria-label="Upload Daily Sheet">
           <i class="fa-solid fa-file-excel" id="btn-daily-icon"></i>
@@ -4290,6 +4295,19 @@
                 <span>تصدير تقرير التشخيص</span>
               </button>
             </div>
+          </div>
+        </div>
+
+                <!-- Prominent Upload Drop Zone for Trial Balance -->
+        <div style="background: #ffffff; border: 2px dashed #0284c7; border-radius: 16px; padding: 24px; text-align: center; cursor: pointer; transition: all 0.25s; box-shadow: 0 4px 15px rgba(2, 132, 199, 0.06);" onclick="triggerTrialBalanceUpload()" ondragover="event.preventDefault(); this.style.borderColor='#10b981'; this.style.background='#f0fdf4';" ondragleave="this.style.borderColor='#0284c7'; this.style.background='#ffffff';" ondrop="handleTbFileDrop(event)">
+          <div style="width: 56px; height: 56px; margin: 0 auto 12px; border-radius: 50%; background: #e0f2fe; color: #0284c7; display: flex; align-items: center; justify-content: center; font-size: 1.6rem;">
+            <i class="fa-solid fa-cloud-arrow-up"></i>
+          </div>
+          <h3 style="font-size: 1.15rem; font-weight: 800; color: #0f172a; margin: 0 0 6px;">📂 اضغط هنا لاختيار أو إسقاط ملف ميزان المراجعة (Excel أو XML أو CSV)</h3>
+          <p style="font-size: 0.85rem; color: #64748b; margin: 0 0 14px;">يقوم النظام فوراً بقراءة وتصنيف شجرة الحسابات واستخراج كافة التقارير التشخيصية والتنبؤ المستقبلي</p>
+          <div style="display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap;">
+            <button class="btn-glow" style="padding: 6px 16px; font-size: 0.82rem;" onclick="event.stopPropagation(); triggerTrialBalanceUpload();"><i class="fa-solid fa-file-circle-plus"></i> اختر ملف من جهازك</button>
+            <button class="btn-outline-white" style="color: #0284c7; border-color: #cbd5e1; background: #f8fafc; padding: 6px 16px; font-size: 0.82rem;" onclick="event.stopPropagation(); loadSampleTrialBalance();"><i class="fa-solid fa-bolt"></i> فحص الميزان الفعلي المرفق مباشرة</button>
           </div>
         </div>
 
