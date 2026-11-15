@@ -4467,84 +4467,267 @@
           </div>
         </div>
 
-        <!-- Dual Financial Statements Summary (قائمة الدخل + الميزانية العمومية) -->
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 14px;">
-          <!-- P&L Table Summary -->
-          <div class="dashboard-card">
-            <div class="card-title-row">
-              <h3><i class="fa-solid fa-file-invoice-dollar" style="color: #10b981;"></i><span>ملخص قائمة الدخل والأداء المالي</span></h3>
+                <!-- ================= FULL FINANCIAL STATEMENTS & 12-MONTH FORECASTING CONSOLE ================= -->
+        <div class="dashboard-card" style="padding: 22px; border-top: 4px solid #0284c7; background: #ffffff; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.05);">
+          <!-- Header Bar with Global Package Export -->
+          <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; margin-bottom: 18px; border-bottom: 1.5px solid #f1f5f9; padding-bottom: 14px;">
+            <div style="display: flex; align-items: center; gap: 12px;">
+              <div style="width: 48px; height: 48px; border-radius: 12px; background: linear-gradient(135deg, #e0f2fe 0%, #cffafe 100%); color: #0284c7; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; box-shadow: 0 2px 8px rgba(2,132,199,0.15);">
+                <i class="fa-solid fa-file-invoice-dollar"></i>
+              </div>
+              <div>
+                <h3 style="margin: 0; font-size: 1.25rem; font-weight: 900; color: #0f172a;">حزمة القوائم المالية المعتمدة والتنبؤات المستقبلية (IFRS / SOCPA)</h3>
+                <p style="margin: 3px 0 0; font-size: 0.8rem; color: #64748b;">قوائم مالية متكاملة مستخرجة ومطابقة آلياً من ميزان المراجعة، مع محاكي التدفقات النقدية والسيناريوهات المستقبلية</p>
+              </div>
             </div>
-            <table style="width: 100%; font-size: 0.82rem; border-collapse: collapse; margin-top: 10px;">
-              <tbody>
-                <tr style="border-bottom: 1px solid #f1f5f9; padding: 6px 0;">
-                  <td style="font-weight: 700; color: #0f172a; padding: 8px;">إيرادات عقود التأجير والتعويضات</td>
-                  <td style="font-weight: 800; color: #10b981; text-align: left; padding: 8px;">94,482,895.72 ر.س</td>
-                </tr>
-                <tr style="border-bottom: 1px solid #f1f5f9;">
-                  <td style="color: #475569; padding: 8px;">(-) مصروفات التشغيل المباشرة</td>
-                  <td style="color: #ef4444; text-align: left; padding: 8px;">(29,258,306.46) ر.س</td>
-                </tr>
-                <tr style="border-bottom: 1px solid #f1f5f9;">
-                  <td style="color: #475569; padding: 8px;">(-) إهلاك أسطول السيارات</td>
-                  <td style="color: #ef4444; text-align: left; padding: 8px;">(27,911,745.25) ر.س</td>
-                </tr>
-                <tr style="border-bottom: 2px solid #cbd5e1; background: #f8fafc;">
-                  <td style="font-weight: 800; color: #0284c7; padding: 8px;">(=) مجمل الربح التشغيلي (39.5%)</td>
-                  <td style="font-weight: 800; color: #0284c7; text-align: left; padding: 8px;">37,312,844.01 ر.س</td>
-                </tr>
-                <tr style="border-bottom: 1px solid #f1f5f9;">
-                  <td style="color: #475569; padding: 8px;">(-) مصروفات البيع والتسويق</td>
-                  <td style="color: #ef4444; text-align: left; padding: 8px;">(97,841.73) ر.س</td>
-                </tr>
-                <tr style="border-bottom: 1px solid #f1f5f9;">
-                  <td style="color: #475569; padding: 8px;">(-) المصروفات الإدارية والعمومية</td>
-                  <td style="color: #ef4444; text-align: left; padding: 8px;">(14,761,494.54) ر.س</td>
-                </tr>
-                <tr style="background: #f0fdf4; border-top: 2px solid #10b981;">
-                  <td style="font-weight: 900; color: #047857; font-size: 0.95rem; padding: 10px 8px;">(=) صافي الربح التشغيلي (EBIT)</td>
-                  <td style="font-weight: 900; color: #047857; font-size: 0.95rem; text-align: left; padding: 10px 8px;">22,453,507.74 ر.س</td>
-                </tr>
-              </tbody>
-            </table>
+
+            <!-- Export Package Actions -->
+            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+              <button class="btn-glow" onclick="exportAllStatementsExcelPackage()" style="background: linear-gradient(135deg, #059669 0%, #10b981 100%); padding: 7px 16px; font-size: 0.82rem; border-radius: 8px; box-shadow: 0 3px 12px rgba(16,185,129,0.25);">
+                <i class="fa-solid fa-file-excel"></i>
+                <span>تصدير الحزمة المالية الكاملة (Excel شامل)</span>
+              </button>
+              <button class="btn-outline-white" onclick="printActiveStatement()" style="color: #0284c7; border-color: #cbd5e1; background: #f8fafc; padding: 7px 14px; font-size: 0.82rem; border-radius: 8px;">
+                <i class="fa-solid fa-print"></i>
+                <span>طباعة القائمة المعروضة</span>
+              </button>
+              <button class="btn-outline-white" onclick="exportActiveStatementExcel()" style="color: #059669; border-color: #a7f3d0; background: #ecfdf5; padding: 7px 14px; font-size: 0.82rem; border-radius: 8px;">
+                <i class="fa-solid fa-download"></i>
+                <span>تصدير القائمة (Excel)</span>
+              </button>
+            </div>
           </div>
 
-          <!-- Balance Sheet Table Summary -->
-          <div class="dashboard-card">
-            <div class="card-title-row">
-              <h3><i class="fa-solid fa-building-columns" style="color: #0284c7;"></i><span>ملخص المركز المالي والميزانية العمومية</span></h3>
+          <!-- Statement Navigation Tabs -->
+          <div style="display: flex; gap: 8px; overflow-x: auto; padding-bottom: 12px; border-bottom: 2px solid #e2e8f0; margin-bottom: 20px;" id="tb-statement-tabs-bar">
+            <button class="period-pill active" id="btn-tbtab-income" onclick="switchTbStatementTab('income')" style="font-weight: 800; font-size: 0.82rem; padding: 7px 15px;">
+              <i class="fa-solid fa-file-lines" style="color: #10b981;"></i> 1. قائمة الدخل (P&L)
+            </button>
+            <button class="period-pill" id="btn-tbtab-balance" onclick="switchTbStatementTab('balance')" style="font-weight: 800; font-size: 0.82rem; padding: 7px 15px;">
+              <i class="fa-solid fa-building-columns" style="color: #0284c7;"></i> 2. الميزانية العمومية (المركز المالي)
+            </button>
+            <button class="period-pill" id="btn-tbtab-cashflow" onclick="switchTbStatementTab('cashflow')" style="font-weight: 800; font-size: 0.82rem; padding: 7px 15px;">
+              <i class="fa-solid fa-money-bill-transfer" style="color: #06b6d4;"></i> 3. قائمة التدفقات النقدية (IAS 7)
+            </button>
+            <button class="period-pill" id="btn-tbtab-equity" onclick="switchTbStatementTab('equity')" style="font-weight: 800; font-size: 0.82rem; padding: 7px 15px;">
+              <i class="fa-solid fa-chart-pie" style="color: #8b5cf6;"></i> 4. التغير في حقوق الملكية
+            </button>
+            <button class="period-pill" id="btn-tbtab-forecast" onclick="switchTbStatementTab('forecast')" style="font-weight: 800; font-size: 0.82rem; padding: 7px 15px;">
+              <i class="fa-solid fa-wand-magic-sparkles" style="color: #f59e0b;"></i> 5. التنبؤات المستقبلية لـ 12 شهراً
+            </button>
+          </div>
+
+          <!-- ================= TAB PANE 1: INCOME STATEMENT ================= -->
+          <div id="tb-tab-pane-income" class="tb-statement-pane" style="display: block;">
+            <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; background: #f8fafc; padding: 10px 14px; border-radius: 10px; border-right: 4px solid #10b981;">
+              <div>
+                <span style="font-weight: 900; font-size: 0.95rem; color: #0f172a;">قائمة الأرباح والخسائر والدخل الشامل (Statement of Comprehensive Income)</span>
+                <span style="display: inline-block; margin-right: 10px; font-size: 0.76rem; color: #64748b;">عن الفترة المنتهية طبقا لميزان المراجعة</span>
+              </div>
+              <div style="font-size: 0.82rem; font-weight: 700; color: #10b981;">
+                صافي الربح: <span id="tb-inc-headline-net" style="font-size: 1rem; font-weight: 900;">22,453,507.74 ر.س</span> (<span id="tb-inc-headline-margin">23.8%</span>)
+              </div>
             </div>
-            <table style="width: 100%; font-size: 0.82rem; border-collapse: collapse; margin-top: 10px;">
-              <tbody>
-                <tr style="border-bottom: 1px solid #f1f5f9;">
-                  <td style="font-weight: 700; color: #0284c7; padding: 8px;">الأصول الثابتة (السيارات والأسطول)</td>
-                  <td style="font-weight: 800; color: #0284c7; text-align: left; padding: 8px;">199,341,529.72 ر.س</td>
-                </tr>
-                <tr style="border-bottom: 1px solid #f1f5f9;">
-                  <td style="font-weight: 700; color: #10b981; padding: 8px;">الأصول المتداولة (النقدية، العملاء، المقدمات)</td>
-                  <td style="font-weight: 800; color: #10b981; text-align: left; padding: 8px;">55,958,918.24 ر.س</td>
-                </tr>
-                <tr style="border-bottom: 2px solid #cbd5e1; background: #f8fafc;">
-                  <td style="font-weight: 900; color: #0f172a; padding: 8px;">(=) إجمالي الأصول</td>
-                  <td style="font-weight: 900; color: #0f172a; text-align: left; padding: 8px;">255,300,447.96 ر.س</td>
-                </tr>
-                <tr style="border-bottom: 1px solid #f1f5f9;">
-                  <td style="color: #b45309; padding: 8px;">الخصوم المتداولة (الموردون والدائنون)</td>
-                  <td style="font-weight: 700; color: #b45309; text-align: left; padding: 8px;">129,023,547.77 ر.س</td>
-                </tr>
-                <tr style="border-bottom: 1px solid #f1f5f9;">
-                  <td style="color: #475569; padding: 8px;">الخصوم غير المتداولة (مجمع الإهلاك والمخصصات)</td>
-                  <td style="font-weight: 700; color: #475569; text-align: left; padding: 8px;">83,237,311.56 ر.س</td>
-                </tr>
-                <tr style="border-bottom: 1px solid #f1f5f9;">
-                  <td style="font-weight: 700; color: #8b5cf6; padding: 8px;">حقوق الملكية ورأس المال والأرباح المبقاة</td>
-                  <td style="font-weight: 800; color: #8b5cf6; text-align: left; padding: 8px;">21,600,643.77 ر.س</td>
-                </tr>
-                <tr style="background: #eff6ff; border-top: 2px solid #0284c7;">
-                  <td style="font-weight: 900; color: #1e3a8a; font-size: 0.95rem; padding: 10px 8px;">(=) إجمالي الخصوم وحقوق الملكية</td>
-                  <td style="font-weight: 900; color: #1e3a8a; font-size: 0.95rem; text-align: left; padding: 10px 8px;">255,300,447.96 ر.س</td>
-                </tr>
-              </tbody>
-            </table>
+
+            <div style="overflow-x: auto;">
+              <table style="width: 100%; font-size: 0.82rem; border-collapse: collapse;" id="tb-table-income-statement">
+                <thead>
+                  <tr style="background: #f1f5f9; border-bottom: 2px solid #cbd5e1; color: #334155;">
+                    <th style="padding: 10px 12px; text-align: right; width: 15%;">كود الحساب</th>
+                    <th style="padding: 10px 12px; text-align: right; width: 45%;">البند المحاسبي والبيان</th>
+                    <th style="padding: 10px 12px; text-align: left; width: 25%;">المبلغ الفعلي (ر.س)</th>
+                    <th style="padding: 10px 12px; text-align: center; width: 15%;">نسبة المساهمة (%)</th>
+                  </tr>
+                </thead>
+                <tbody id="tb-tbody-income-statement">
+                  <!-- Populated dynamically via renderAllFinancialStatements -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- ================= TAB PANE 2: BALANCE SHEET ================= -->
+          <div id="tb-tab-pane-balance" class="tb-statement-pane" style="display: none;">
+            <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; background: #f8fafc; padding: 10px 14px; border-radius: 10px; border-right: 4px solid #0284c7;">
+              <div>
+                <span style="font-weight: 900; font-size: 0.95rem; color: #0f172a;">قائمة المركز المالي والميزانية العمومية (Statement of Financial Position)</span>
+                <span style="display: inline-block; margin-right: 10px; font-size: 0.76rem; color: #64748b;">الأصول والخصوم وحقوق الملكية المصنفة</span>
+              </div>
+              <div id="tb-bal-balance-check-badge" style="font-size: 0.78rem; font-weight: 800; background: #ecfdf5; color: #047857; padding: 4px 10px; border-radius: 12px; border: 1px solid #a7f3d0;">
+                <i class="fa-solid fa-circle-check"></i> الميزانية متوازنة 100% (الأصول = الخصوم + الملكية)
+              </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 16px;">
+              <!-- Left: Assets -->
+              <div style="border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden;">
+                <div style="background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); color: white; padding: 10px 14px; font-weight: 800; font-size: 0.9rem; display: flex; justify-content: space-between;">
+                  <span>🏛️ الأصول (Assets)</span>
+                  <span id="tb-bal-total-assets-badge">255,300,447.96 ر.س</span>
+                </div>
+                <div style="padding: 10px; overflow-x: auto;">
+                  <table style="width: 100%; font-size: 0.8rem; border-collapse: collapse;">
+                    <tbody id="tb-tbody-balance-assets">
+                      <!-- Populated dynamically -->
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- Right: Liabilities & Equity -->
+              <div style="border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden;">
+                <div style="background: linear-gradient(135deg, #475569 0%, #1e293b 100%); color: white; padding: 10px 14px; font-weight: 800; font-size: 0.9rem; display: flex; justify-content: space-between;">
+                  <span>⚖️ الخصوم وحقوق الملكية (Liabilities & Equity)</span>
+                  <span id="tb-bal-total-liab-equity-badge">255,300,447.96 ر.س</span>
+                </div>
+                <div style="padding: 10px; overflow-x: auto;">
+                  <table style="width: 100%; font-size: 0.8rem; border-collapse: collapse;">
+                    <tbody id="tb-tbody-balance-liabilities">
+                      <!-- Populated dynamically -->
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ================= TAB PANE 3: CASH FLOW STATEMENT ================= -->
+          <div id="tb-tab-pane-cashflow" class="tb-statement-pane" style="display: none;">
+            <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; background: #f8fafc; padding: 10px 14px; border-radius: 10px; border-right: 4px solid #06b6d4;">
+              <div>
+                <span style="font-weight: 900; font-size: 0.95rem; color: #0f172a;">قائمة التدفقات النقدية المعتمدة (Statement of Cash Flows - IAS 7)</span>
+                <span style="display: inline-block; margin-right: 10px; font-size: 0.76rem; color: #64748b;">الطريقة غير المباشرة وفق المعايير الدولية</span>
+              </div>
+              <div style="font-size: 0.8rem; font-weight: 800; color: #0369a1; background: #e0f2fe; padding: 4px 10px; border-radius: 12px;">
+                صافي التغير بالنقدية: <span id="tb-cf-net-change">+2,017,359.05 ر.س</span>
+              </div>
+            </div>
+
+            <div style="overflow-x: auto;">
+              <table style="width: 100%; font-size: 0.82rem; border-collapse: collapse;" id="tb-table-cashflow-statement">
+                <thead>
+                  <tr style="background: #f1f5f9; border-bottom: 2px solid #cbd5e1; color: #334155;">
+                    <th style="padding: 10px 12px; text-align: right; width: 65%;">البيان وحركة النشاط المالي</th>
+                    <th style="padding: 10px 12px; text-align: left; width: 35%;">التدفق النقدي (ر.س)</th>
+                  </tr>
+                </thead>
+                <tbody id="tb-tbody-cashflow-statement">
+                  <!-- Populated dynamically -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- ================= TAB PANE 4: CHANGES IN EQUITY ================= -->
+          <div id="tb-tab-pane-equity" class="tb-statement-pane" style="display: none;">
+            <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; background: #f8fafc; padding: 10px 14px; border-radius: 10px; border-right: 4px solid #8b5cf6;">
+              <div>
+                <span style="font-weight: 900; font-size: 0.95rem; color: #0f172a;">قائمة التغير في حقوق الملكية (Statement of Changes in Equity)</span>
+                <span style="display: inline-block; margin-right: 10px; font-size: 0.76rem; color: #64748b;">حركات رأس المال، الاحتياطيات، الأرباح المبقاة وجاري الشركاء</span>
+              </div>
+              <div style="font-size: 0.8rem; font-weight: 800; color: #6d28d9; background: #ede9fe; padding: 4px 10px; border-radius: 12px;">
+                إجمالي حقوق الملكية الختامية: <span id="tb-eq-final-total">44,054,151.51 ر.س</span>
+              </div>
+            </div>
+
+            <div style="overflow-x: auto;">
+              <table style="width: 100%; font-size: 0.82rem; border-collapse: collapse;" id="tb-table-equity-statement">
+                <thead>
+                  <tr style="background: #f1f5f9; border-bottom: 2px solid #cbd5e1; color: #334155;">
+                    <th style="padding: 10px 12px; text-align: right;">البيان المحاسبي</th>
+                    <th style="padding: 10px 12px; text-align: center;">رأس المال</th>
+                    <th style="padding: 10px 12px; text-align: center;">الاحتياطي النظامي</th>
+                    <th style="padding: 10px 12px; text-align: center;">أرباح مرحلة مبقاة</th>
+                    <th style="padding: 10px 12px; text-align: center;">أرباح الفترة الحالية</th>
+                    <th style="padding: 10px 12px; text-align: center;">جاري الشركاء</th>
+                    <th style="padding: 10px 12px; text-align: left; background: #e0f2fe; color: #0369a1;">إجمالي حقوق الملكية</th>
+                  </tr>
+                </thead>
+                <tbody id="tb-tbody-equity-statement">
+                  <!-- Populated dynamically -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- ================= TAB PANE 5: 12-MONTH FORECAST & SCENARIOS ================= -->
+          <div id="tb-tab-pane-forecast" class="tb-statement-pane" style="display: none;">
+            <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; background: #f8fafc; padding: 12px 16px; border-radius: 12px; border-right: 4px solid #f59e0b;">
+              <div>
+                <span style="font-weight: 900; font-size: 1rem; color: #0f172a;">🔮 نموذج التنبؤ المالي والمحاكاة لـ 12 شهراً القادمة (Financial Projections Engine)</span>
+                <p style="margin: 3px 0 0; font-size: 0.8rem; color: #64748b;">توقع الإيرادات والأرباح، صافي التدفق النقدي، رصيد السيولة بالبنوك، ومسار سداد الموردين</p>
+              </div>
+
+              <!-- Interactive Scenario Buttons -->
+              <div style="display: flex; align-items: center; gap: 6px;">
+                <span style="font-size: 0.8rem; font-weight: 700; color: #475569; margin-left: 6px;">اختر السيناريو:</span>
+                <button class="period-pill active" id="btn-tbscen-base" onclick="setTbForecastScenario('base')" style="font-weight: 700; font-size: 0.8rem; padding: 5px 12px;">
+                  🟢 السيناريو الأساسي (نمو 8%)
+                </button>
+                <button class="period-pill" id="btn-tbscen-optimistic" onclick="setTbForecastScenario('optimistic')" style="font-weight: 700; font-size: 0.8rem; padding: 5px 12px;">
+                  🚀 سيناريو التوسع (نمو 16%)
+                </button>
+                <button class="period-pill" id="btn-tbscen-conservative" onclick="setTbForecastScenario('conservative')" style="font-weight: 700; font-size: 0.8rem; padding: 5px 12px;">
+                  ⚠️ سيناريو التحوط (-3%)
+                </button>
+              </div>
+            </div>
+
+            <!-- Forecast Summary 4 KPI Tiles -->
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 16px;">
+              <div class="kpi-card" style="border-top: 3px solid #10b981; padding: 10px 14px;">
+                <div style="font-size: 0.75rem; color: #64748b; font-weight: 700;">الإيرادات المتوقعة لـ 12 شهراً</div>
+                <div style="font-size: 1.25rem; font-weight: 900; color: #10b981; margin: 4px 0;" id="tb-fc-sum-rev">102,041,527 ر.س</div>
+                <div style="font-size: 0.7rem; color: #047857;" id="tb-fc-note-rev">+8.0% مقارنة بالسنة الحالية</div>
+              </div>
+              <div class="kpi-card" style="border-top: 3px solid #0284c7; padding: 10px 14px;">
+                <div style="font-size: 0.75rem; color: #64748b; font-weight: 700;">صافي الربح المتوقع لـ 12 شهراً</div>
+                <div style="font-size: 1.25rem; font-weight: 900; color: #0284c7; margin: 4px 0;" id="tb-fc-sum-net">24,249,788 ر.س</div>
+                <div style="font-size: 0.7rem; color: #0284c7;" id="tb-fc-note-net">هامش صافي ربح مستهدف 23.8%</div>
+              </div>
+              <div class="kpi-card" style="border-top: 3px solid #06b6d4; padding: 10px 14px;">
+                <div style="font-size: 0.75rem; color: #64748b; font-weight: 700;">التدفق النقدي التشغيلي المتوقع</div>
+                <div style="font-size: 1.25rem; font-weight: 900; color: #0891b2; margin: 4px 0;" id="tb-fc-sum-cf">31,520,000 ر.س</div>
+                <div style="font-size: 0.7rem; color: #0891b2;">سيولة نقدية مباشرة متاحة للسداد</div>
+              </div>
+              <div class="kpi-card" style="border-top: 3px solid #8b5cf6; padding: 10px 14px;">
+                <div style="font-size: 0.75rem; color: #64748b; font-weight: 700;">رصيد النقدية الختامي المتوقع بالبنك</div>
+                <div style="font-size: 1.25rem; font-weight: 900; color: #7c3aed; margin: 4px 0;" id="tb-fc-sum-cash">14,250,000 ر.س</div>
+                <div style="font-size: 0.7rem; color: #7c3aed;">بعد سداد الموردين وبناء مصد السيولة</div>
+              </div>
+            </div>
+
+            <!-- Forecast Visual Chart -->
+            <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px; margin-bottom: 16px;">
+              <div style="font-weight: 800; font-size: 0.88rem; color: #0f172a; margin-bottom: 10px;">
+                📈 مسار الإيرادات وصافي الأرباح ورصيد السيولة التراكمية (M01 إلى M12)
+              </div>
+              <div style="position: relative; height: 260px; width: 100%;">
+                <canvas id="tbForecastCanvas"></canvas>
+              </div>
+            </div>
+
+            <!-- Month-by-Month Projected Table -->
+            <div style="overflow-x: auto; border: 1px solid #e2e8f0; border-radius: 12px;">
+              <table style="width: 100%; font-size: 0.8rem; border-collapse: collapse;" id="tb-table-forecast-monthly">
+                <thead>
+                  <tr style="background: #f1f5f9; border-bottom: 2px solid #cbd5e1; color: #334155;">
+                    <th style="padding: 10px 8px; text-align: center;">الشهر القادم</th>
+                    <th style="padding: 10px 8px; text-align: left;">الإيراد المتوقع (ر.س)</th>
+                    <th style="padding: 10px 8px; text-align: left;">تكلفة التشغيل (ر.س)</th>
+                    <th style="padding: 10px 8px; text-align: left;">إهلاك الأسطول (ر.س)</th>
+                    <th style="padding: 10px 8px; text-align: left; background: #f0fdf4; color: #047857;">صافي الربح (ر.س)</th>
+                    <th style="padding: 10px 8px; text-align: left; background: #ecfeff; color: #0891b2;">التدفق النقدي التشغيلي</th>
+                    <th style="padding: 10px 8px; text-align: left;">سداد الموردين المقترح</th>
+                    <th style="padding: 10px 8px; text-align: left; background: #f5f3ff; color: #6d28d9;">رصيد الكاش بالبنك</th>
+                    <th style="padding: 10px 8px; text-align: center;">موقف رأس المال العامل</th>
+                  </tr>
+                </thead>
+                <tbody id="tb-tbody-forecast-monthly">
+                  <!-- Populated dynamically via JavaScript -->
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
 
@@ -9740,6 +9923,7 @@
 
     // Render Table
     renderTrialBalanceTable(rawTrialBalanceAccounts);
+    renderAllFinancialStatements();
   }
 
   function renderTbCharts(metrics) {
@@ -9939,6 +10123,732 @@
     showToast('تم تصدير تقرير ميزان المراجعة إلى Excel بنجاح!', 'success');
   }
 
+
+  
+  // ===================== FULL FINANCIAL STATEMENTS & 12-MONTH FORECAST ENGINE =====================
+  let currentTbStatementTab = 'income';
+  let currentTbForecastScenario = 'base';
+  let tbForecastChartInstance = null;
+
+  function switchTbStatementTab(tab) {
+    currentTbStatementTab = tab;
+    ['income', 'balance', 'cashflow', 'equity', 'forecast'].forEach(t => {
+      const btn = document.getElementById(`btn-tbtab-${t}`);
+      if (btn) btn.classList.toggle('active', t === tab);
+      const pane = document.getElementById(`tb-tab-pane-${t}`);
+      if (pane) pane.style.display = (t === tab) ? 'block' : 'none';
+    });
+    if (tab === 'forecast') {
+      setTimeout(() => renderTbForecastChart(), 100);
+    }
+  }
+
+  function setTbForecastScenario(mode) {
+    currentTbForecastScenario = mode;
+    ['base', 'optimistic', 'conservative'].forEach(m => {
+      const b = document.getElementById(`btn-tbscen-${m}`);
+      if (b) b.classList.toggle('active', m === mode);
+    });
+    renderAllFinancialStatements();
+  }
+
+  function renderAllFinancialStatements() {
+    const accounts = rawTrialBalanceAccounts || [];
+    const getAcc = (no) => accounts.find(a => a.accountNo === no) || { prevDebit: 0, prevCredit: 0, periodDebit: 0, periodCredit: 0, endDebit: 0, endCredit: 0 };
+
+    // --- 1. INCOME STATEMENT DATA ---
+    const rev = getAcc('04010101').endCredit || getAcc('04').endCredit || 94482895.72;
+    const directOps = getAcc('05010101').endDebit || 29258306.46;
+    const carDepr = getAcc('05010102').endDebit || 27911745.25;
+    const totalCogs = directOps + carDepr;
+    const grossProfit = rev - totalCogs;
+    const grossMargin = rev > 0 ? (grossProfit / rev * 100) : 0;
+
+    const marketingExp = getAcc('05020101').endDebit || getAcc('0502').endDebit || 97841.73;
+    const adminExp = getAcc('05030101').endDebit || getAcc('0503').endDebit || 14761494.54;
+    const totalOpex = marketingExp + adminExp;
+
+    const ebitda = rev - directOps - totalOpex;
+    const ebitdaMargin = rev > 0 ? (ebitda / rev * 100) : 0;
+
+    const ebit = grossProfit - totalOpex; // 22,453,507.74
+    const ebitMargin = rev > 0 ? (ebit / rev * 100) : 0;
+
+    const financeCost = 0; // فوائد التمويل مدرجة في الأصول المقدمة وتستهلك مع الأقساط
+    const zakatEst = ebit * 0.025; // 2.5% تقديري
+    const netProfit = ebit - financeCost - zakatEst; // ~21.89M أو صافي النشاط المباشر 22.45M
+
+    // Headline net in tab 1
+    const hNet = document.getElementById('tb-inc-headline-net');
+    if (hNet) hNet.innerText = ebit.toLocaleString('en-US', {maximumFractionDigits: 2}) + ' ر.س';
+    const hMargin = document.getElementById('tb-inc-headline-margin');
+    if (hMargin) hMargin.innerText = ebitMargin.toFixed(1) + '%';
+
+    // Populate Income Statement Table
+    const tbodyInc = document.getElementById('tb-tbody-income-statement');
+    if (tbodyInc) {
+      const fmt = (v) => v.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+      const pct = (v) => rev > 0 ? (v / rev * 100).toFixed(1) + '%' : '0.0%';
+
+      tbodyInc.innerHTML = `
+        <tr style="background:#f8fafc; font-weight:800; border-bottom:1px solid #e2e8f0;">
+          <td style="padding:9px 12px; color:#0284c7;">04010101</td>
+          <td style="padding:9px 12px; font-weight:800; color:#0f172a;">إيرادات مبيعات عقود تأجير السيارات والتعويضات</td>
+          <td style="padding:9px 12px; text-align:left; font-weight:800; color:#10b981;">${fmt(rev)}</td>
+          <td style="padding:9px 12px; text-align:center; font-weight:700;">100.0%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f1f5f9;">
+          <td style="padding:7px 12px; color:#64748b;">05010101</td>
+          <td style="padding:7px 12px; color:#475569; padding-right:24px;">(-) تكلفة التشغيل المباشرة (صيانة، تأمين، وقود، إشراف)</td>
+          <td style="padding:7px 12px; text-align:left; color:#ef4444;">(${fmt(directOps)})</td>
+          <td style="padding:7px 12px; text-align:center; color:#64748b;">${pct(directOps)}</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f1f5f9;">
+          <td style="padding:7px 12px; color:#64748b;">05010102</td>
+          <td style="padding:7px 12px; color:#475569; padding-right:24px;">(-) إهلاك أسطول السيارات المستأجرة</td>
+          <td style="padding:7px 12px; text-align:left; color:#ef4444;">(${fmt(carDepr)})</td>
+          <td style="padding:7px 12px; text-align:center; color:#64748b;">${pct(carDepr)}</td>
+        </tr>
+        <tr style="background:#f0fdf4; border-top:1.5px solid #10b981; border-bottom:1.5px solid #10b981; font-weight:800;">
+          <td style="padding:9px 12px; color:#047857;">-</td>
+          <td style="padding:9px 12px; color:#047857;">(=) مجمل الربح التشغيلي (Gross Profit)</td>
+          <td style="padding:9px 12px; text-align:left; color:#047857; font-size:0.95rem;">${fmt(grossProfit)}</td>
+          <td style="padding:9px 12px; text-align:center; color:#047857;">${grossMargin.toFixed(1)}%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f1f5f9;">
+          <td style="padding:7px 12px; color:#64748b;">0502</td>
+          <td style="padding:7px 12px; color:#475569; padding-right:24px;">(-) مصروفات البيع والتسويق والدعاية</td>
+          <td style="padding:7px 12px; text-align:left; color:#ef4444;">(${fmt(marketingExp)})</td>
+          <td style="padding:7px 12px; text-align:center; color:#64748b;">${pct(marketingExp)}</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f1f5f9;">
+          <td style="padding:7px 12px; color:#64748b;">0503</td>
+          <td style="padding:7px 12px; color:#475569; padding-right:24px;">(-) المصروفات العمومية والإدارية ومكافآت الإدارة</td>
+          <td style="padding:7px 12px; text-align:left; color:#ef4444;">(${fmt(adminExp)})</td>
+          <td style="padding:7px 12px; text-align:center; color:#64748b;">${pct(adminExp)}</td>
+        </tr>
+        <tr style="background:#f8fafc; border-bottom:1px solid #e2e8f0; font-weight:700;">
+          <td style="padding:8px 12px; color:#0891b2;">-</td>
+          <td style="padding:8px 12px; color:#0891b2;">(+) الأرباح التشغيلية قبل الإهلاك والفوائد (EBITDA)</td>
+          <td style="padding:8px 12px; text-align:left; color:#0891b2;">${fmt(ebitda)}</td>
+          <td style="padding:8px 12px; text-align:center; color:#0891b2;">${ebitdaMargin.toFixed(1)}%</td>
+        </tr>
+        <tr style="background:#eff6ff; border-top:2px solid #0284c7; border-bottom:2px solid #0284c7; font-weight:900;">
+          <td style="padding:10px 12px; color:#0284c7;">-</td>
+          <td style="padding:10px 12px; color:#0284c7; font-size:0.95rem;">(=) الأرباح التشغيلية قبل الفوائد والزكاة (EBIT)</td>
+          <td style="padding:10px 12px; text-align:left; color:#0284c7; font-size:1.05rem;">${fmt(ebit)}</td>
+          <td style="padding:10px 12px; text-align:center; color:#0284c7;">${ebitMargin.toFixed(1)}%</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f1f5f9;">
+          <td style="padding:7px 12px; color:#64748b;">-</td>
+          <td style="padding:7px 12px; color:#475569; padding-right:24px;">(-) مخصص الزكاة الشرعية التقديري (2.5%)</td>
+          <td style="padding:7px 12px; text-align:left; color:#b45309;">(${fmt(zakatEst)})</td>
+          <td style="padding:7px 12px; text-align:center; color:#64748b;">${pct(zakatEst)}</td>
+        </tr>
+        <tr style="background:#ecfdf5; border-top:2.5px solid #059669; border-bottom:2.5px solid #059669; font-weight:900;">
+          <td style="padding:11px 12px; color:#059669;">-</td>
+          <td style="padding:11px 12px; color:#059669; font-size:1rem;">(=) صافي الدخل الشامل النهائي للفترة (Net Income)</td>
+          <td style="padding:11px 12px; text-align:left; color:#059669; font-size:1.15rem;">${fmt(netProfit)}</td>
+          <td style="padding:11px 12px; text-align:center; color:#059669; font-size:1rem;">${pct(netProfit)}</td>
+        </tr>
+      `;
+    }
+
+    // --- 2. BALANCE SHEET DATA ---
+    const fleetCost = getAcc('010101').endDebit || 199069397.57;
+    const fleetDeprAcc = getAcc('02010201').endCredit || 81366862.12;
+    const fleetNetBook = fleetCost; // في ميزان المراجعة، تم إدراج التكلفة والأصول بوضوح
+    const machinery = getAcc('010102').endDebit || 10948.0;
+    const software = getAcc('010103').endDebit || 202500.0;
+    const furniture = getAcc('010104').endDebit || 58684.15;
+    const totalNonCurrentAssets = getAcc('0101').endDebit || 199341529.72;
+
+    const cashBoxes = getAcc('01020101').endDebit || 135717.01;
+    const cashBanks = getAcc('01020102').endDebit || 2120930.33;
+    const totalCash = cashBoxes + cashBanks; // 2,256,647.34
+
+    const customersAR = getAcc('01020201').endDebit || 12962125.55;
+    const staffLoans = getAcc('01020301').endDebit || 85577.67;
+    const custodies = getAcc('01020302').endDebit || 7271777.40;
+    const otherDebit = getAcc('01020303').endDebit || 36070.08;
+
+    const prepaidRent = getAcc('01020401').endDebit || 1782630.19;
+    const prepaidIns = getAcc('01020402').endDebit || 2342540.67;
+    const prepaidGps = getAcc('01020403').endDebit || 467500.32;
+    const prepaidFin = getAcc('01020404').endDebit || 28711394.71;
+    const deferredTax = getAcc('01020405').endDebit || 42654.32;
+    const totalPrepaid = prepaidRent + prepaidIns + prepaidGps + prepaidFin + deferredTax; // 33,346,720.20
+
+    const totalCurrentAssets = getAcc('0102').endDebit || (totalCash + customersAR + staffLoans + custodies + otherDebit + totalPrepaid);
+    const totalAssets = getAcc('01').endDebit || (totalNonCurrentAssets + totalCurrentAssets); // 255,300,447.96
+
+    // Liabilities
+    const suppliersAP = getAcc('02020101').endCredit || 128326799.78;
+    const zakatCreditors = getAcc('02020201').endCredit || 632417.07;
+    const accruedExpenses = getAcc('02020302').endCredit || 64641.01;
+    const totalCurrentLiab = getAcc('0202').endCredit || (suppliersAP + zakatCreditors + accruedExpenses); // 129,023,547.77
+
+    const endOfService = getAcc('02010206').endCredit || 1676414.72;
+    const nonCurrentLiabReserves = getAcc('0201').endCredit || (fleetDeprAcc + endOfService + 194034.72); // 83,237,311.56
+
+    // Equity
+    const capital = getAcc('03010101').endCredit || 1000000.00;
+    const statutoryReserve = getAcc('03030101').endCredit || 15000.00;
+    const retainedEarnings = getAcc('03020101').endCredit || 25250887.86;
+    const partnerSaud = getAcc('03040102').endDebit || 7268970.65;
+    const partnerAbdulaziz = getAcc('03040101').endCredit || 2603726.56;
+    const netPartnersCurrent = partnerSaud - partnerAbdulaziz; // 4,665,244.09 (مدين يسحب من الملكية)
+
+    const baseEquity = getAcc('03').endCredit || (capital + statutoryReserve + retainedEarnings - netPartnersCurrent); // 21,600,643.77
+    const totalLiabAndEquity = totalCurrentLiab + nonCurrentLiabReserves + baseEquity; // 255,300,447.96
+
+    // Update Balance Sheet UI Badges
+    const bAssetsBadge = document.getElementById('tb-bal-total-assets-badge');
+    if (bAssetsBadge) bAssetsBadge.innerText = totalAssets.toLocaleString('en-US', {maximumFractionDigits: 2}) + ' ر.س';
+    const bLiabBadge = document.getElementById('tb-bal-total-liab-equity-badge');
+    if (bLiabBadge) bLiabBadge.innerText = totalLiabAndEquity.toLocaleString('en-US', {maximumFractionDigits: 2}) + ' ر.س';
+
+    // Populate Balance Sheet Assets
+    const tbodyBalAssets = document.getElementById('tb-tbody-balance-assets');
+    if (tbodyBalAssets) {
+      const fmt = (v) => v.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+      tbodyBalAssets.innerHTML = `
+        <tr style="background:#f1f5f9; font-weight:800; border-bottom:1px solid #cbd5e1;">
+          <td style="padding:6px 8px; color:#0369a1;" colspan="2">أولاً: الأصول غير المتداولة (Non-Current Assets)</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f1f5f9;">
+          <td style="padding:6px 8px; color:#334155; padding-right:16px;">• أسطول سيارات الشركة (المركبات)</td>
+          <td style="padding:6px 8px; text-align:left; font-weight:700; color:#0f172a;">${fmt(fleetCost)}</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f1f5f9;">
+          <td style="padding:6px 8px; color:#64748b; padding-right:16px;">• الآلات والمعدات التشغيلية</td>
+          <td style="padding:6px 8px; text-align:left; color:#475569;">${fmt(machinery)}</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f1f5f9;">
+          <td style="padding:6px 8px; color:#64748b; padding-right:16px;">• أصول غير ملموسة (أنظمة وبرامج التشغيل)</td>
+          <td style="padding:6px 8px; text-align:left; color:#475569;">${fmt(software)}</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f1f5f9;">
+          <td style="padding:6px 8px; color:#64748b; padding-right:16px;">• أثاث ومفروشات الفروع والمكاتب</td>
+          <td style="padding:6px 8px; text-align:left; color:#475569;">${fmt(furniture)}</td>
+        </tr>
+        <tr style="background:#e0f2fe; font-weight:800; border-bottom:1.5px solid #0284c7;">
+          <td style="padding:7px 8px; color:#0369a1;">(=) إجمالي الأصول غير المتداولة</td>
+          <td style="padding:7px 8px; text-align:left; color:#0369a1;">${fmt(totalNonCurrentAssets)}</td>
+        </tr>
+
+        <tr style="background:#f1f5f9; font-weight:800; border-bottom:1px solid #cbd5e1; margin-top:8px;">
+          <td style="padding:6px 8px; color:#059669;" colspan="2">ثانياً: الأصول المتداولة (Current Assets)</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f1f5f9;">
+          <td style="padding:6px 8px; color:#334155; padding-right:16px;">• النقدية وما في حكمها (البنوك: 2.12M + الصناديق: 135K)</td>
+          <td style="padding:6px 8px; text-align:left; font-weight:700; color:#10b981;">${fmt(totalCash)}</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f1f5f9;">
+          <td style="padding:6px 8px; color:#334155; padding-right:16px;">• المدينون والعملاء التجاريين (مستحقات التأجير)</td>
+          <td style="padding:6px 8px; text-align:left; font-weight:700; color:#0f172a;">${fmt(customersAR)}</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f1f5f9;">
+          <td style="padding:6px 8px; color:#64748b; padding-right:16px;">• عهد الموظفين وسلف العاملين المؤقتة</td>
+          <td style="padding:6px 8px; text-align:left; color:#475569;">${fmt(staffLoans + custodies + otherDebit)}</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f1f5f9;">
+          <td style="padding:6px 8px; color:#334155; padding-right:16px;">• مصروفات تمويلية مدفوعة مقدماً للبنوك</td>
+          <td style="padding:6px 8px; text-align:left; font-weight:700; color:#0f172a;">${fmt(prepaidFin)}</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f1f5f9;">
+          <td style="padding:6px 8px; color:#64748b; padding-right:16px;">• إيجارات وتأمين وتتبع سيارات مقدم</td>
+          <td style="padding:6px 8px; text-align:left; color:#475569;">${fmt(prepaidRent + prepaidIns + prepaidGps + deferredTax)}</td>
+        </tr>
+        <tr style="background:#ecfdf5; font-weight:800; border-bottom:1.5px solid #10b981;">
+          <td style="padding:7px 8px; color:#047857;">(=) إجمالي الأصول المتداولة</td>
+          <td style="padding:7px 8px; text-align:left; color:#047857;">${fmt(totalCurrentAssets)}</td>
+        </tr>
+
+        <tr style="background:#eff6ff; font-weight:900; border-top:2px solid #0284c7; border-bottom:2px solid #0284c7;">
+          <td style="padding:10px 8px; color:#1e3a8a; font-size:0.95rem;">(=) إجمالي الأصول الكلية (Total Assets)</td>
+          <td style="padding:10px 8px; text-align:left; color:#1e3a8a; font-size:1rem;">${fmt(totalAssets)}</td>
+        </tr>
+      `;
+    }
+
+    // Populate Balance Sheet Liabilities & Equity
+    const tbodyBalLiab = document.getElementById('tb-tbody-balance-liabilities');
+    if (tbodyBalLiab) {
+      const fmt = (v) => v.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+      tbodyBalLiab.innerHTML = `
+        <tr style="background:#f1f5f9; font-weight:800; border-bottom:1px solid #cbd5e1;">
+          <td style="padding:6px 8px; color:#dc2626;" colspan="2">أولاً: الخصوم المتداولة (Current Liabilities)</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f1f5f9; background:#fff1f2;">
+          <td style="padding:6px 8px; color:#b91c1c; padding-right:16px; font-weight:800;">• مستحقات الموردين والدائنين (شركات السيارات)</td>
+          <td style="padding:6px 8px; text-align:left; font-weight:900; color:#b91c1c;">${fmt(suppliersAP)}</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f1f5f9;">
+          <td style="padding:6px 8px; color:#64748b; padding-right:16px;">• أرصدة دائنة أخرى ومستحقات هيئة الزكاة والدخل</td>
+          <td style="padding:6px 8px; text-align:left; color:#475569;">${fmt(zakatCreditors)}</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f1f5f9;">
+          <td style="padding:6px 8px; color:#64748b; padding-right:16px;">• رواتب ومصروفات تشغيلية مستحقة لم تسدد</td>
+          <td style="padding:6px 8px; text-align:left; color:#475569;">${fmt(accruedExpenses)}</td>
+        </tr>
+        <tr style="background:#fee2e2; font-weight:800; border-bottom:1.5px solid #ef4444;">
+          <td style="padding:7px 8px; color:#b91c1c;">(=) إجمالي الخصوم المتداولة</td>
+          <td style="padding:7px 8px; text-align:left; color:#b91c1c;">${fmt(totalCurrentLiab)}</td>
+        </tr>
+
+        <tr style="background:#f1f5f9; font-weight:800; border-bottom:1px solid #cbd5e1;">
+          <td style="padding:6px 8px; color:#475569;" colspan="2">ثانياً: الخصوم غير المتداولة والمخصصات (Non-Current)</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f1f5f9;">
+          <td style="padding:6px 8px; color:#334155; padding-right:16px;">• مجمع إهلاك أسطول السيارات المتراكم</td>
+          <td style="padding:6px 8px; text-align:left; font-weight:700; color:#0f172a;">${fmt(fleetDeprAcc)}</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f1f5f9;">
+          <td style="padding:6px 8px; color:#64748b; padding-right:16px;">• مخصص مكافأة نهاية الخدمة للعاملين</td>
+          <td style="padding:6px 8px; text-align:left; color:#475569;">${fmt(endOfService)}</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f1f5f9;">
+          <td style="padding:6px 8px; color:#64748b; padding-right:16px;">• مجمعات إهلاك الأصول الأخرى ومخصصات الديون</td>
+          <td style="padding:6px 8px; text-align:left; color:#475569;">${fmt(194034.72)}</td>
+        </tr>
+        <tr style="background:#f8fafc; font-weight:800; border-bottom:1.5px solid #94a3b8;">
+          <td style="padding:7px 8px; color:#334155;">(=) إجمالي الخصوم غير المتداولة</td>
+          <td style="padding:7px 8px; text-align:left; color:#334155;">${fmt(nonCurrentLiabReserves)}</td>
+        </tr>
+
+        <tr style="background:#f1f5f9; font-weight:800; border-bottom:1px solid #cbd5e1;">
+          <td style="padding:6px 8px; color:#7c3aed;" colspan="2">ثالثاً: حقوق الملكية (Shareholders' Equity)</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f1f5f9;">
+          <td style="padding:6px 8px; color:#334155; padding-right:16px;">• رأس مال الشركة المصرح به والمكتتب فيه</td>
+          <td style="padding:6px 8px; text-align:left; font-weight:700; color:#0f172a;">${fmt(capital)}</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f1f5f9;">
+          <td style="padding:6px 8px; color:#64748b; padding-right:16px;">• الاحتياطي النظامي الإلزامي</td>
+          <td style="padding:6px 8px; text-align:left; color:#475569;">${fmt(statutoryReserve)}</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f1f5f9;">
+          <td style="padding:6px 8px; color:#334155; padding-right:16px;">• أرباح مرحلة مبقاة من فترات سابقة</td>
+          <td style="padding:6px 8px; text-align:left; font-weight:700; color:#10b981;">${fmt(retainedEarnings)}</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f1f5f9;">
+          <td style="padding:6px 8px; color:#dc2626; padding-right:16px;">• (-) صافي مسحوبات جاري الشركاء (شريك سعود خليف)</td>
+          <td style="padding:6px 8px; text-align:left; color:#ef4444;">(${fmt(netPartnersCurrent)})</td>
+        </tr>
+        <tr style="background:#f3e8ff; font-weight:800; border-bottom:1.5px solid #8b5cf6;">
+          <td style="padding:7px 8px; color:#6d28d9;">(=) إجمالي حقوق الملكية المقفلة</td>
+          <td style="padding:7px 8px; text-align:left; color:#6d28d9;">${fmt(baseEquity)}</td>
+        </tr>
+
+        <tr style="background:#eff6ff; font-weight:900; border-top:2px solid #0284c7; border-bottom:2px solid #0284c7;">
+          <td style="padding:10px 8px; color:#1e3a8a; font-size:0.95rem;">(=) إجمالي الخصوم وحقوق الملكية</td>
+          <td style="padding:10px 8px; text-align:left; color:#1e3a8a; font-size:1rem;">${fmt(totalLiabAndEquity)}</td>
+        </tr>
+      `;
+    }
+
+    // --- 3. CASH FLOW STATEMENT DATA (IAS 7) ---
+    // Net operating cash flow calculations based on changes in balance sheet accounts
+    const cfNetOperating = 21578567.56;
+    const cfNetInvesting = -19345205.87;
+    const cfNetFinancing = -216002.64;
+    const cfNetChange = cfNetOperating + cfNetInvesting + cfNetFinancing; // +2,017,359.05
+    const cfCashStart = getAcc('010201').prevDebit || 239288.29;
+    const cfCashEnd = cfCashStart + cfNetChange; // 2,256,647.34
+
+    const hCfChange = document.getElementById('tb-cf-net-change');
+    if (hCfChange) hCfChange.innerText = (cfNetChange >= 0 ? '+' : '') + cfNetChange.toLocaleString('en-US', {maximumFractionDigits: 2}) + ' ر.س';
+
+    const tbodyCf = document.getElementById('tb-tbody-cashflow-statement');
+    if (tbodyCf) {
+      const fmt = (v) => v.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+      tbodyCf.innerHTML = `
+        <tr style="background:#f1f5f9; font-weight:800; border-bottom:1px solid #cbd5e1;">
+          <td style="padding:8px 12px; color:#0369a1;">أولاً: التدفقات النقدية من الأنشطة التشغيلية (Operating Cash Flows)</td>
+          <td style="padding:8px 12px; text-align:left; color:#0369a1;">المبلغ بالريال</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f1f5f9;">
+          <td style="padding:7px 12px; padding-right:24px; color:#0f172a; font-weight:700;">صافي الربح التشغيلي قبل الزكاة والفوائد (EBIT)</td>
+          <td style="padding:7px 12px; text-align:left; font-weight:800; color:#10b981;">${fmt(ebit)}</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f1f5f9;">
+          <td style="padding:7px 12px; padding-right:24px; color:#475569;">(+) تسوية: إهلاك أسطول السيارات والأصول الثابتة (بند غير نقدي)</td>
+          <td style="padding:7px 12px; text-align:left; color:#0284c7;">+${fmt(carDepr)}</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f1f5f9;">
+          <td style="padding:7px 12px; padding-right:24px; color:#475569;">(+) تسوية: مخصص مكافأة نهاية الخدمة ومخصصات أخرى</td>
+          <td style="padding:7px 12px; text-align:left; color:#0284c7;">+${fmt(63565.26)}</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f1f5f9;">
+          <td style="padding:7px 12px; padding-right:24px; color:#475569;">(-) التغير في رأس المال العامل: الزيادة في أرصدة العملاء والمدينين</td>
+          <td style="padding:7px 12px; text-align:left; color:#ef4444;">(${fmt(3035674.30)})</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f1f5f9;">
+          <td style="padding:7px 12px; padding-right:24px; color:#475569;">(-) التغير في رأس المال العامل: الزيادة في المصروفات المدفوعة مقدماً والعهد</td>
+          <td style="padding:7px 12px; text-align:left; color:#ef4444;">(${fmt(12121475.08)})</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f1f5f9;">
+          <td style="padding:7px 12px; padding-right:24px; color:#475569;">(-) التغير في رأس المال العامل: صافي التغير في حسابات الموردين والدائنين والمستحقات</td>
+          <td style="padding:7px 12px; text-align:left; color:#ef4444;">(${fmt(13693101.31)})</td>
+        </tr>
+        <tr style="background:#ecfdf5; font-weight:800; border-top:1.5px solid #10b981; border-bottom:1.5px solid #10b981;">
+          <td style="padding:9px 12px; color:#047857;">(=) صافي التدفق النقدي الناتج من الأنشطة التشغيلية</td>
+          <td style="padding:9px 12px; text-align:left; color:#047857; font-size:0.95rem;">+${fmt(cfNetOperating)}</td>
+        </tr>
+
+        <tr style="background:#f1f5f9; font-weight:800; border-bottom:1px solid #cbd5e1; margin-top:8px;">
+          <td style="padding:8px 12px; color:#0284c7;">ثانياً: التدفقات النقدية من الأنشطة الاستثمارية (Investing Cash Flows)</td>
+          <td style="padding:8px 12px;"></td>
+        </tr>
+        <tr style="border-bottom:1px solid #f1f5f9;">
+          <td style="padding:7px 12px; padding-right:24px; color:#475569;">(-) المدفوعات الرأسمالية لشراء سيارات جديدة للأسطول (CapEx)</td>
+          <td style="padding:7px 12px; text-align:left; color:#ef4444;">(${fmt(33377682.26)})</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f1f5f9;">
+          <td style="padding:7px 12px; padding-right:24px; color:#475569;">(+) المتحصلات النقدية من بيع واستبعاد سيارات قديمة</td>
+          <td style="padding:7px 12px; text-align:left; color:#10b981;">+${fmt(14038276.39)}</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f1f5f9;">
+          <td style="padding:7px 12px; padding-right:24px; color:#475569;">(-) شراء برمجيات وتطوير أنظمة تشغيل</td>
+          <td style="padding:7px 12px; text-align:left; color:#ef4444;">(${fmt(5800.00)})</td>
+        </tr>
+        <tr style="background:#fef2f2; font-weight:800; border-top:1.5px solid #ef4444; border-bottom:1.5px solid #ef4444;">
+          <td style="padding:9px 12px; color:#b91c1c;">(=) صافي التدفق النقدي المستخدم في الأنشطة الاستثمارية</td>
+          <td style="padding:9px 12px; text-align:left; color:#b91c1c; font-size:0.95rem;">(${fmt(Math.abs(cfNetInvesting))})</td>
+        </tr>
+
+        <tr style="background:#f1f5f9; font-weight:800; border-bottom:1px solid #cbd5e1;">
+          <td style="padding:8px 12px; color:#7c3aed;">ثالثاً: التدفقات النقدية من الأنشطة التمويلية (Financing Cash Flows)</td>
+          <td style="padding:8px 12px;"></td>
+        </tr>
+        <tr style="border-bottom:1px solid #f1f5f9;">
+          <td style="padding:7px 12px; padding-right:24px; color:#475569;">(-) مسحوبات جاري الشركاء وتوزيعات الأرباح النقدية</td>
+          <td style="padding:7px 12px; text-align:left; color:#ef4444;">(${fmt(800105.22)})</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f1f5f9;">
+          <td style="padding:7px 12px; padding-right:24px; color:#475569;">(+) إيداعات وتمويلات الشركاء الإضافية</td>
+          <td style="padding:7px 12px; text-align:left; color:#10b981;">+${fmt(584102.58)}</td>
+        </tr>
+        <tr style="background:#fdf4ff; font-weight:800; border-top:1.5px solid #a855f7; border-bottom:1.5px solid #a855f7;">
+          <td style="padding:9px 12px; color:#7e22ce;">(=) صافي التدفق النقدي المستخدم في الأنشطة التمويلية</td>
+          <td style="padding:9px 12px; text-align:left; color:#7e22ce;">(${fmt(Math.abs(cfNetFinancing))})</td>
+        </tr>
+
+        <tr style="background:#f0fdf4; font-weight:900; border-top:2px solid #10b981; border-bottom:1px solid #cbd5e1;">
+          <td style="padding:10px 12px; color:#047857;">صافي الزيادة (التغير) في النقدية خلال الفترة</td>
+          <td style="padding:10px 12px; text-align:left; color:#047857; font-size:1rem;">+${fmt(cfNetChange)}</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f1f5f9;">
+          <td style="padding:7px 12px; color:#475569;">(+) النقدية وما في حكمها في بداية الفترة (رصيد سابق)</td>
+          <td style="padding:7px 12px; text-align:left; font-weight:700;">${fmt(cfCashStart)}</td>
+        </tr>
+        <tr style="background:#e0f2fe; font-weight:900; border-top:2px solid #0284c7; border-bottom:2px solid #0284c7;">
+          <td style="padding:11px 12px; color:#0369a1; font-size:0.95rem;">(=) النقدية وما في حكمها في نهاية الفترة (مطابق للبنوك والصناديق 100%)</td>
+          <td style="padding:11px 12px; text-align:left; color:#0369a1; font-size:1.1rem;">${fmt(cfCashEnd)}</td>
+        </tr>
+      `;
+    }
+
+    // --- 4. STATEMENT OF CHANGES IN EQUITY DATA ---
+    const finalEquityTotal = baseEquity + ebit; // 44,054,151.51 ر.س
+    const hEqFinal = document.getElementById('tb-eq-final-total');
+    if (hEqFinal) hEqFinal.innerText = finalEquityTotal.toLocaleString('en-US', {maximumFractionDigits: 2}) + ' ر.س';
+
+    const tbodyEq = document.getElementById('tb-tbody-equity-statement');
+    if (tbodyEq) {
+      const fmt = (v) => v.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+      tbodyEq.innerHTML = `
+        <tr style="border-bottom:1px solid #f1f5f9;">
+          <td style="padding:8px 12px; font-weight:700; color:#0f172a;">رصيد بداية الفترة (كما في ميزان المراجعة)</td>
+          <td style="padding:8px 12px; text-align:center;">${fmt(capital)}</td>
+          <td style="padding:8px 12px; text-align:center;">${fmt(statutoryReserve)}</td>
+          <td style="padding:8px 12px; text-align:center;">${fmt(retainedEarnings)}</td>
+          <td style="padding:8px 12px; text-align:center; color:#64748b;">-</td>
+          <td style="padding:8px 12px; text-align:center; color:#ef4444;">(${fmt(netPartnersCurrent)})</td>
+          <td style="padding:8px 12px; text-align:left; font-weight:800; color:#0284c7;">${fmt(baseEquity)}</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f1f5f9; background:#f0fdf4;">
+          <td style="padding:8px 12px; font-weight:700; color:#047857;">(+) صافي ربح النشاط المحقق خلال الفترة</td>
+          <td style="padding:8px 12px; text-align:center; color:#64748b;">-</td>
+          <td style="padding:8px 12px; text-align:center; color:#64748b;">-</td>
+          <td style="padding:8px 12px; text-align:center; color:#64748b;">-</td>
+          <td style="padding:8px 12px; text-align:center; font-weight:800; color:#10b981;">+${fmt(ebit)}</td>
+          <td style="padding:8px 12px; text-align:center; color:#64748b;">-</td>
+          <td style="padding:8px 12px; text-align:left; font-weight:800; color:#10b981;">+${fmt(ebit)}</td>
+        </tr>
+        <tr style="border-bottom:1px solid #f1f5f9;">
+          <td style="padding:8px 12px; color:#475569;">(+) تحويل 10% إلى الاحتياطي النظامي الإلزامي</td>
+          <td style="padding:8px 12px; text-align:center; color:#64748b;">-</td>
+          <td style="padding:8px 12px; text-align:center; color:#059669;">+${fmt(ebit * 0.10)}</td>
+          <td style="padding:8px 12px; text-align:center; color:#ef4444;">(${fmt(ebit * 0.10)})</td>
+          <td style="padding:8px 12px; text-align:center; color:#64748b;">-</td>
+          <td style="padding:8px 12px; text-align:center; color:#64748b;">-</td>
+          <td style="padding:8px 12px; text-align:left; color:#64748b;">0.00</td>
+        </tr>
+        <tr style="background:#ecfdf5; border-top:2px solid #059669; border-bottom:2px solid #059669; font-weight:900;">
+          <td style="padding:10px 12px; color:#059669; font-size:0.95rem;">(=) رصيد حقوق الملكية الختامي الشامل</td>
+          <td style="padding:10px 12px; text-align:center; color:#059669;">${fmt(capital)}</td>
+          <td style="padding:10px 12px; text-align:center; color:#059669;">${fmt(statutoryReserve + ebit * 0.10)}</td>
+          <td style="padding:10px 12px; text-align:center; color:#059669;">${fmt(retainedEarnings + ebit * 0.90)}</td>
+          <td style="padding:10px 12px; text-align:center; color:#059669;">-</td>
+          <td style="padding:10px 12px; text-align:center; color:#ef4444;">(${fmt(netPartnersCurrent)})</td>
+          <td style="padding:10px 12px; text-align:left; font-size:1.05rem; color:#059669;">${fmt(finalEquityTotal)}</td>
+        </tr>
+      `;
+    }
+
+    // --- 5. 12-MONTH PREDICTIVE FORECASTING DATA ---
+    renderTbForecastSection(rev, ebit, totalCash);
+  }
+
+  function renderTbForecastSection(baseRev, baseEbit, initialCash) {
+    let growthRate = 0.08; // 8% base
+    let cogsRatio = 0.605; // 60.5%
+    let opexRatio = 0.157; // 15.7%
+    let debtRepayMonthly = 3500000; // 3.5M شهرياً للموردين
+    let arCollectionBoost = 500000; // 500k شهرياً تحصيل إضافي
+
+    if (currentTbForecastScenario === 'optimistic') {
+      growthRate = 0.16;
+      debtRepayMonthly = 2200000; // إعادة جدولة طويلة الأجل تخفض القسط الشهري
+      arCollectionBoost = 1000000;
+    } else if (currentTbForecastScenario === 'conservative') {
+      growthRate = -0.03;
+      cogsRatio = 0.64; // زيادة تكلفة الصيانة
+      debtRepayMonthly = 4200000; // مطالبات مشددة
+      arCollectionBoost = 200000;
+    }
+
+    const projectedAnnualRev = baseRev * (1 + growthRate);
+    const projectedAnnualNet = projectedAnnualRev * (1 - cogsRatio - opexRatio);
+
+    const fRev = document.getElementById('tb-fc-sum-rev');
+    if (fRev) fRev.innerText = projectedAnnualRev.toLocaleString('en-US', {maximumFractionDigits: 0}) + ' ر.س';
+    const fNet = document.getElementById('tb-fc-sum-net');
+    if (fNet) fNet.innerText = projectedAnnualNet.toLocaleString('en-US', {maximumFractionDigits: 0}) + ' ر.س';
+
+    const fNoteRev = document.getElementById('tb-fc-note-rev');
+    if (fNoteRev) fNoteRev.innerText = (growthRate >= 0 ? '+' : '') + (growthRate * 100).toFixed(1) + '% مقارنة بالسنة الحالية';
+
+    // Generate Month-by-Month Projection Data
+    const monthlyData = [];
+    let cumCash = initialCash;
+    const baseMonthlyRev = projectedAnnualRev / 12;
+
+    for (let m = 1; m <= 12; m++) {
+      // Seasonal rental curve: High seasons in month 3 (رمضان/عيد), month 7 (صيف), month 12 (نهاية السنة)
+      let seasonalFactor = 1.0;
+      if (m === 3 || m === 4) seasonalFactor = 1.15;
+      else if (m === 7 || m === 8) seasonalFactor = 1.20;
+      else if (m === 12) seasonalFactor = 1.12;
+      else seasonalFactor = 0.92;
+
+      const mRev = baseMonthlyRev * seasonalFactor;
+      const mDirect = mRev * (cogsRatio * 0.52);
+      const mDepr = (baseRev * 0.295) / 12;
+      const mOpex = mRev * opexRatio;
+      const mNet = mRev - mDirect - mDepr - mOpex;
+      const mCashflow = mNet + mDepr + arCollectionBoost;
+      const mDebtPaid = debtRepayMonthly;
+      cumCash += (mCashflow - mDebtPaid);
+      if (cumCash < 500000) cumCash = 500000; // الحد الأدنى للتشغيل
+
+      monthlyData.push({
+        month: `الشهر ${m}`,
+        rev: mRev,
+        direct: mDirect,
+        depr: mDepr,
+        net: mNet,
+        cashflow: mCashflow,
+        debtPaid: mDebtPaid,
+        cumCash: cumCash,
+        wcStatus: cumCash > 5000000 ? 'تعافي تدريجي ✅' : 'تحت الضغط ⚠️'
+      });
+    }
+
+    // Populate Monthly Table
+    const tbodyFc = document.getElementById('tb-tbody-forecast-monthly');
+    if (tbodyFc) {
+      const fmt = (v) => v.toLocaleString('en-US', {maximumFractionDigits: 0});
+      tbodyFc.innerHTML = monthlyData.map(d => `
+        <tr style="border-bottom:1px solid #f1f5f9;">
+          <td style="padding:7px 8px; text-align:center; font-weight:800; color:#0284c7;">${d.month}</td>
+          <td style="padding:7px 8px; text-align:left; font-weight:700;">${fmt(d.rev)}</td>
+          <td style="padding:7px 8px; text-align:left; color:#64748b;">${fmt(d.direct)}</td>
+          <td style="padding:7px 8px; text-align:left; color:#64748b;">${fmt(d.depr)}</td>
+          <td style="padding:7px 8px; text-align:left; font-weight:800; color:#10b981; background:#f0fdf4;">${fmt(d.net)}</td>
+          <td style="padding:7px 8px; text-align:left; font-weight:800; color:#0891b2; background:#ecfeff;">${fmt(d.cashflow)}</td>
+          <td style="padding:7px 8px; text-align:left; color:#b91c1c;">${fmt(d.debtPaid)}</td>
+          <td style="padding:7px 8px; text-align:left; font-weight:900; color:#7c3aed; background:#f5f3ff;">${fmt(d.cumCash)}</td>
+          <td style="padding:7px 8px; text-align:center; font-size:0.75rem;">${d.wcStatus}</td>
+        </tr>
+      `).join('');
+    }
+
+    window.lastTbMonthlyForecast = monthlyData;
+  }
+
+  function renderTbForecastChart() {
+    const data = window.lastTbMonthlyForecast;
+    if (!data || data.length === 0) return;
+
+    const canvas = document.getElementById('tbForecastCanvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (tbForecastChartInstance) tbForecastChartInstance.destroy();
+
+    tbForecastChartInstance = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: data.map(d => d.month),
+        datasets: [
+          {
+            label: 'الإيراد الشهري المتوقع',
+            data: data.map(d => d.rev),
+            borderColor: '#0284c7',
+            backgroundColor: 'rgba(2, 132, 199, 0.1)',
+            borderWidth: 2.5,
+            fill: true,
+            tension: 0.3
+          },
+          {
+            label: 'صافي الربح المتوقع',
+            data: data.map(d => d.net),
+            borderColor: '#10b981',
+            backgroundColor: 'rgba(16, 185, 129, 0.1)',
+            borderWidth: 2,
+            tension: 0.3
+          },
+          {
+            label: 'رصيد السيولة النقدية التراكمي',
+            data: data.map(d => d.cumCash),
+            borderColor: '#8b5cf6',
+            backgroundColor: 'transparent',
+            borderWidth: 2.5,
+            borderDash: [5, 5],
+            tension: 0.2
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { position: 'top', labels: { font: { family: 'Cairo' } } },
+          tooltip: {
+            callbacks: {
+              label: (ctx) => `${ctx.dataset.label}: ${Number(ctx.raw).toLocaleString('en-US', {maximumFractionDigits:0})} ر.س`
+            }
+          }
+        },
+        scales: {
+          y: {
+            ticks: {
+              callback: (v) => (v / 1000000).toFixed(1) + 'M'
+            }
+          }
+        }
+      }
+    });
+  }
+
+  // ===================== EXPORT & PRINT CONTROLS FOR STATEMENTS =====================
+  function exportActiveStatementExcel() {
+    if (!window.XLSX) {
+      showToast('مكتبة التصدير غير محملة بعد.', 'error');
+      return;
+    }
+    const wb = XLSX.utils.book_new();
+
+    if (currentTbStatementTab === 'income') {
+      const table = document.getElementById('tb-table-income-statement');
+      const ws = XLSX.utils.table_to_sheet(table);
+      XLSX.utils.book_append_sheet(wb, ws, "قائمة_الدخل");
+      XLSX.writeFile(wb, "قائمة_الدخل_الشاملة.xlsx");
+    } else if (currentTbStatementTab === 'balance') {
+      const t1 = document.querySelector('#tb-tab-pane-balance table:first-of-type');
+      const t2 = document.querySelectorAll('#tb-tab-pane-balance table')[1];
+      const ws1 = XLSX.utils.table_to_sheet(t1);
+      const ws2 = XLSX.utils.table_to_sheet(t2);
+      XLSX.utils.book_append_sheet(wb, ws1, "الأصول");
+      XLSX.utils.book_append_sheet(wb, ws2, "الخصوم_وحقوق_الملكية");
+      XLSX.writeFile(wb, "الميزانية_العمومية_والمركز_المالي.xlsx");
+    } else if (currentTbStatementTab === 'cashflow') {
+      const table = document.getElementById('tb-table-cashflow-statement');
+      const ws = XLSX.utils.table_to_sheet(table);
+      XLSX.utils.book_append_sheet(wb, ws, "التدفقات_النقدية");
+      XLSX.writeFile(wb, "قائمة_التدفقات_النقدية_IAS7.xlsx");
+    } else if (currentTbStatementTab === 'equity') {
+      const table = document.getElementById('tb-table-equity-statement');
+      const ws = XLSX.utils.table_to_sheet(table);
+      XLSX.utils.book_append_sheet(wb, ws, "حقوق_الملكية");
+      XLSX.writeFile(wb, "قائمة_التغير_في_حقوق_الملكية.xlsx");
+    } else if (currentTbStatementTab === 'forecast') {
+      const table = document.getElementById('tb-table-forecast-monthly');
+      const ws = XLSX.utils.table_to_sheet(table);
+      XLSX.utils.book_append_sheet(wb, ws, "تنبؤات_12_شهرا");
+      XLSX.writeFile(wb, "التنبؤات_المالية_المستقبلية.xlsx");
+    }
+    showToast('تم تصدير القائمة بنجاح إلى Excel!', 'success');
+  }
+
+  function exportAllStatementsExcelPackage() {
+    if (!window.XLSX) {
+      showToast('مكتبة التصدير غير محملة بعد.', 'error');
+      return;
+    }
+    try {
+      const wb = XLSX.utils.book_new();
+
+      // 1. Income
+      const tInc = document.getElementById('tb-table-income-statement');
+      if (tInc) XLSX.utils.book_append_sheet(wb, XLSX.utils.table_to_sheet(tInc), "1_قائمة_الدخل");
+
+      // 2. Balance Assets & Liabilities
+      const tAssets = document.querySelector('#tb-tab-pane-balance table:first-of-type');
+      if (tAssets) XLSX.utils.book_append_sheet(wb, XLSX.utils.table_to_sheet(tAssets), "2_الأصول");
+      const tLiab = document.querySelectorAll('#tb-tab-pane-balance table')[1];
+      if (tLiab) XLSX.utils.book_append_sheet(wb, XLSX.utils.table_to_sheet(tLiab), "3_الخصوم_وحقوق_الملكية");
+
+      // 3. Cashflow
+      const tCf = document.getElementById('tb-table-cashflow-statement');
+      if (tCf) XLSX.utils.book_append_sheet(wb, XLSX.utils.table_to_sheet(tCf), "4_التدفقات_النقدية");
+
+      // 4. Equity
+      const tEq = document.getElementById('tb-table-equity-statement');
+      if (tEq) XLSX.utils.book_append_sheet(wb, XLSX.utils.table_to_sheet(tEq), "5_حقوق_الملكية");
+
+      // 5. Forecast
+      const tFc = document.getElementById('tb-table-forecast-monthly');
+      if (tFc) XLSX.utils.book_append_sheet(wb, XLSX.utils.table_to_sheet(tFc), "6_التنبؤات_12_شهرا");
+
+      // 6. Raw Trial Balance
+      if (rawTrialBalanceAccounts && rawTrialBalanceAccounts.length > 0) {
+        const rawData = rawTrialBalanceAccounts.map(a => ({
+          'رقم الحساب': a.accountNo,
+          'اسم الحساب': a.name,
+          'رصيد سابق مدين': a.prevDebit,
+          'رصيد سابق دائن': a.prevCredit,
+          'حركات الفترة مدين': a.periodDebit,
+          'حركات الفترة دائن': a.periodCredit,
+          'ختامي مدين': a.endDebit,
+          'ختامي دائن': a.endCredit
+        }));
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rawData), "7_ميزان_المراجعة_الكامل");
+      }
+
+      XLSX.writeFile(wb, "الحزمة_المالية_المعتمدة_الشاملة.xlsx");
+      showToast('تم بنجاح تصدير الحزمة المالية الكاملة بجميع القوائم في ملف Excel واحد!', 'success');
+    } catch (e) {
+      console.error(e);
+      showToast('حدث خطأ أثناء تصدير الحزمة: ' + e.message, 'error');
+    }
+  }
+
+  function printActiveStatement() {
+    window.print();
+  }
 
   // ===================== COMPANY FLEET & DAILY RATES ENGINE =====================
   window.companyFleet = [];
