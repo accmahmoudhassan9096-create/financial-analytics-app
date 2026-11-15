@@ -5974,7 +5974,8 @@
   let cachedContractGroups = { new: [], ext: [], closed: [] };
 
   function renderContractsView() {
-    if (!globalData || globalData.length === 0) return;
+    const dataset = (currentFilteredData && currentFilteredData.length > 0) ? currentFilteredData : globalData;
+    if (!dataset || dataset.length === 0) return;
 
     let newCount = 0, newInflow = 0;
     let extCount = 0, extInflow = 0;
@@ -5983,7 +5984,7 @@
 
     cachedContractGroups = { new: [], ext: [], closed: [] };
 
-    globalData.forEach(r => {
+    dataset.forEach(r => {
       const inVal = parseFloat(String(r['قبض'] || 0).replace(/[^\d.-]/g, '')) || 0;
       const outVal = parseFloat(String(r['صرف'] || 0).replace(/[^\d.-]/g, '')) || 0;
       totalInflow += inVal;
@@ -6003,7 +6004,7 @@
         note: note
       };
 
-      if (action.includes('مقدم') || note.includes('مقدم')) {
+      if (action.includes('مقدم') || note.includes('مقدم') || action.includes('جديد') || note.includes('جديد')) {
         newCount++;
         newInflow += inVal;
         cachedContractGroups.new.push(item);
@@ -6011,7 +6012,7 @@
         extCount++;
         extInflow += inVal;
         cachedContractGroups.ext.push(item);
-      } else if (action.includes('تصفية') || note.includes('تصفية')) {
+      } else if (action.includes('تصفية') || note.includes('تصفية') || action.includes('إغلاق') || note.includes('إغلاق')) {
         closedCount++;
         closedInflow += inVal;
         cachedContractGroups.closed.push(item);
@@ -6022,70 +6023,87 @@
     const retentionRate = (extCount + closedCount) > 0 ? (extCount / (extCount + closedCount) * 100) : 0;
     const avgContractVal = totalOps > 0 ? ((newInflow + extInflow + closedInflow) / totalOps) : 0;
 
-    document.getElementById('contracts-retention-rate').innerText = retentionRate.toFixed(1) + '%';
-    document.getElementById('cnt-new-count').innerText = `${newCount} عقد جديد`;
-    document.getElementById('cnt-new-val').innerText = newInflow.toLocaleString('en-US') + ' ر.س مقبوضات';
+    const retEl = document.getElementById('contracts-retention-rate');
+    if (retEl) retEl.innerText = retentionRate.toFixed(1) + '%';
+    const newCntEl = document.getElementById('cnt-new-count');
+    if (newCntEl) newCntEl.innerText = `${newCount} عقد جديد`;
+    const newValEl = document.getElementById('cnt-new-val');
+    if (newValEl) newValEl.innerText = newInflow.toLocaleString('en-US') + ' ر.س مقبوضات';
 
-    document.getElementById('cnt-ext-count').innerText = `${extCount} تمديد عقد`;
-    document.getElementById('cnt-ext-val').innerText = extInflow.toLocaleString('en-US') + ' ر.س إيراد';
+    const extCntEl = document.getElementById('cnt-ext-count');
+    if (extCntEl) extCntEl.innerText = `${extCount} تمديد عقد`;
+    const extValEl = document.getElementById('cnt-ext-val');
+    if (extValEl) extValEl.innerText = extInflow.toLocaleString('en-US') + ' ر.س إيراد';
 
-    document.getElementById('cnt-closed-count').innerText = `${closedCount} عقد مصفى`;
-    document.getElementById('cnt-closed-val').innerText = closedInflow.toLocaleString('en-US') + ' ر.س تسويات';
+    const clCntEl = document.getElementById('cnt-closed-count');
+    if (clCntEl) clCntEl.innerText = `${closedCount} عقد مصفى`;
+    const clValEl = document.getElementById('cnt-closed-val');
+    if (clValEl) clValEl.innerText = closedInflow.toLocaleString('en-US') + ' ر.س تسويات';
 
-    document.getElementById('cnt-avg-val').innerText = avgContractVal.toLocaleString('en-US', { maximumFractionDigits: 0 }) + ' ر.س';
+    const avgValEl = document.getElementById('cnt-avg-val');
+    if (avgValEl) avgValEl.innerText = avgContractVal.toLocaleString('en-US', { maximumFractionDigits: 0 }) + ' ر.س';
 
-    document.getElementById('badge-cnt-new').innerText = newCount;
-    document.getElementById('badge-cnt-ext').innerText = extCount;
-    document.getElementById('badge-cnt-closed').innerText = closedCount;
+    const bNew = document.getElementById('badge-cnt-new');
+    if (bNew) bNew.innerText = newCount;
+    const bExt = document.getElementById('badge-cnt-ext');
+    if (bExt) bExt.innerText = extCount;
+    const bClosed = document.getElementById('badge-cnt-closed');
+    if (bClosed) bClosed.innerText = closedCount;
 
     // 1. Chart: Contract Operations Mix (Donut)
-    const ctxMix = document.getElementById('contractMixChart').getContext('2d');
-    if (contractMixChartInstance) contractMixChartInstance.destroy();
-    contractMixChartInstance = new Chart(ctxMix, {
-      type: 'doughnut',
-      data: {
-        labels: ['عقود جديدة مفتوحة', 'تمديدات العقود', 'تصفيات وإغلاقات'],
-        datasets: [{
-          data: [newCount, extCount, closedCount],
-          backgroundColor: ['#10b981', '#0284c7', '#f59e0b'],
-          borderWidth: 0
-        }]
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        cutout: '68%',
-        plugins: { legend: { position: 'bottom', rtl: true, labels: { font: { family: 'Cairo' } } } }
-      }
-    });
+    const canvasMix = document.getElementById('contractMixChart');
+    if (canvasMix) {
+      const ctxMix = canvasMix.getContext('2d');
+      if (contractMixChartInstance) contractMixChartInstance.destroy();
+      contractMixChartInstance = new Chart(ctxMix, {
+        type: 'doughnut',
+        data: {
+          labels: ['عقود جديدة مفتوحة', 'تمديدات العقود', 'تصفيات وإغلاقات'],
+          datasets: [{
+            data: [newCount, extCount, closedCount],
+            backgroundColor: ['#10b981', '#0284c7', '#f59e0b'],
+            borderWidth: 0
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '68%',
+          plugins: { legend: { position: 'bottom', rtl: true, labels: { font: { family: 'Cairo' } } } }
+        }
+      });
+    }
 
     // 2. Chart: Contract Revenue by Category (Bar)
-    const ctxRev = document.getElementById('contractRevenueChart').getContext('2d');
-    if (contractRevenueChartInstance) contractRevenueChartInstance.destroy();
-    contractRevenueChartInstance = new Chart(ctxRev, {
-      type: 'bar',
-      data: {
-        labels: ['مقدمات العقود الجديدة', 'إيرادات التمديد', 'تسويات الإغلاق'],
-        datasets: [{
-          label: 'الإيراد المحصل (ر.س)',
-          data: [newInflow, extInflow, closedInflow],
-          backgroundColor: ['#10b981', '#0284c7', '#f59e0b'],
-          borderRadius: 6
-        }]
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: { legend: { display: false } },
-        scales: {
-          x: { grid: { display: false } },
-          y: { grid: { color: '#f1f5f9' }, ticks: { callback: v => v.toLocaleString() } }
+    const canvasRev = document.getElementById('contractRevenueChart');
+    if (canvasRev) {
+      const ctxRev = canvasRev.getContext('2d');
+      if (contractRevenueChartInstance) contractRevenueChartInstance.destroy();
+      contractRevenueChartInstance = new Chart(ctxRev, {
+        type: 'bar',
+        data: {
+          labels: ['مقدمات العقود الجديدة', 'إيرادات التمديد', 'تسويات الإغلاق'],
+          datasets: [{
+            label: 'الإيراد المحصل (ر.س)',
+            data: [newInflow, extInflow, closedInflow],
+            backgroundColor: ['#10b981', '#0284c7', '#f59e0b'],
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { grid: { display: false } },
+            y: { grid: { color: '#f1f5f9' }, ticks: { callback: v => v.toLocaleString() } }
+          }
         }
-      }
-    });
+      });
+    }
 
     // Update Top Branches Leaderboard in New Contracts
-    updateBranchContractsLeaderboard(globalData);
+    updateBranchContractsLeaderboard(dataset);
 
     // Render active contracts tab table
     setContractTableTab(currentContractTableTab);
@@ -6098,18 +6116,23 @@
     const list = cachedContractGroups[tab] || [];
     const subhead = document.getElementById('contracts-table-subhead');
 
+    const btnNew = document.getElementById('btn-cnt-tab-new');
+    const btnExt = document.getElementById('btn-cnt-tab-ext');
+    const btnClosed = document.getElementById('btn-cnt-tab-closed');
+
     if (tab === 'new') {
-      document.getElementById('btn-cnt-tab-new').classList.add('active');
-      subhead.innerText = 'عرض كافة العقود الجديدة المفتوحة ومقدمات التأجير';
+      if (btnNew) btnNew.classList.add('active');
+      if (subhead) subhead.innerText = 'عرض كافة العقود الجديدة المفتوحة ومقدمات التأجير';
     } else if (tab === 'ext') {
-      document.getElementById('btn-cnt-tab-ext').classList.add('active');
-      subhead.innerText = 'عرض تمديدات العقود وفترات التجديد';
+      if (btnExt) btnExt.classList.add('active');
+      if (subhead) subhead.innerText = 'عرض تمديدات العقود وفترات التجديد';
     } else if (tab === 'closed') {
-      document.getElementById('btn-cnt-tab-closed').classList.add('active');
-      subhead.innerText = 'عرض العقود المغلقة والمصفاة والتسويات الختامية';
+      if (btnClosed) btnClosed.classList.add('active');
+      if (subhead) subhead.innerText = 'عرض العقود المغلقة والمصفاة والتسويات الختامية';
     }
 
     const tbody = document.getElementById('contracts-table-tbody');
+    if (!tbody) return;
     tbody.innerHTML = '';
 
     if (list.length === 0) {
@@ -6125,17 +6148,16 @@
         <td style="font-weight:700; color:#0f172a;">${item.client}</td>
         <td style="font-weight:700;">${item.plate}</td>
         <td><span style="background:#f1f5f9; padding:2px 8px; border-radius:6px; font-weight:700;">${item.branch}</span></td>
-        <td style="font-weight:800; color:#10b981;">${item.amount.toLocaleString('en-US')} ر.س</td>
+        <td style="font-weight:800; color:#10b981;">${item.amount.toLocaleString('en-US', { minimumFractionDigits: 2 })} ر.س</td>
         <td style="color:#64748b;">${item.user}</td>
         <td style="color:#94a3b8; font-size:0.75rem;">${item.date}</td>
-        <td style="font-size:0.75rem; color:#64748b; max-width:220px;">${item.note}</td>
+        <td style="font-size:0.75rem; color:#64748b; max-width:220px;" title="${item.note}">${item.note}</td>
       `;
       tbody.appendChild(tr);
     });
   }
 
-
-  // ===================== REVENUE ANALYSIS ENGINE =====================
+    // ===================== REVENUE ANALYSIS ENGINE =====================
   function renderRevenueView() {
     if (!globalData || globalData.length === 0) return;
 
@@ -10927,13 +10949,18 @@
     cachedLeaderboardData = sorted;
 
     // Update Top Branch Card in KPI
+    const vEl = document.getElementById('cnt-top-branch-val');
+    const sEl = document.getElementById('cnt-top-branch-sub');
+    const dEl = document.getElementById('cnt-top-branch-detail');
+
     if (sorted.length > 0 && sorted[0].newCount > 0) {
-      document.getElementById('cnt-top-branch-val').textContent = sorted[0].branch;
-      document.getElementById('cnt-top-branch-sub').textContent = `${sorted[0].newCount} عقود جديدة مفتوحة`;
-      document.getElementById('cnt-top-branch-detail').textContent = `تحصيل مقدمات: ${sorted[0].newInflow.toLocaleString('en-US')} ر.س`;
+      if (vEl) vEl.textContent = sorted[0].branch;
+      if (sEl) sEl.textContent = `${sorted[0].newCount} عقود جديدة مفتوحة`;
+      if (dEl) dEl.textContent = `تحصيل مقدمات: ${sorted[0].newInflow.toLocaleString('en-US')} ر.س`;
     } else {
-      document.getElementById('cnt-top-branch-val').textContent = sorted.length > 0 ? sorted[0].branch : 'لا توجد بيانات';
-      document.getElementById('cnt-top-branch-sub').textContent = 'لا توجد عقود جديدة مسجلة بالفترة';
+      if (vEl) vEl.textContent = sorted.length > 0 ? sorted[0].branch : 'لا توجد بيانات';
+      if (sEl) sEl.textContent = 'لا توجد عقود جديدة مسجلة بالفترة';
+      if (dEl) dEl.textContent = 'إجمالي العقود والمبالغ';
     }
 
     const tbody = document.getElementById('branch-contracts-leaderboard-tbody');
