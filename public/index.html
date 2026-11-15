@@ -2068,11 +2068,18 @@
         </ul>
       </div>
 
-      <!-- 3. التقارير والتحليل المالي -->
+      <!-- 3. ميزان المراجعة (قطاع مستقل ومنفصل تماماً) -->
+      <div class="sidebar-group" style="background: rgba(6, 182, 212, 0.08); border-radius: 10px; padding: 6px 8px; margin: 8px 4px; border: 1px solid rgba(6, 182, 212, 0.25);">
+        <div class="sidebar-heading" style="color: #38bdf8; font-weight: 800;"><i class="fa-solid fa-scale-balanced"></i> ميزان المراجعة (منفصل)</div>
+        <ul class="sidebar-menu">
+          <li data-section-name="trial-balance"><a class="sidebar-item" onclick="switchSection('trial-balance', this)" style="font-weight: 800;"><i class="fa-solid fa-scale-balanced" style="color: #38bdf8;"></i><span>تحليل ميزان المراجعة</span><span class="sidebar-badge" style="background:#0284c7;color:#fff;font-size:0.65rem;">منفصل</span></a></li>
+        </ul>
+      </div>
+
+      <!-- 4. التقارير والتحليل المالي -->
       <div class="sidebar-group">
         <div class="sidebar-heading">التقارير والتحليل المالي</div>
         <ul class="sidebar-menu">
-          <li data-section-name="trial-balance"><a class="sidebar-item" onclick="switchSection('trial-balance', this)"><i class="fa-solid fa-scale-balanced" style="color: #06b6d4;"></i><span>تحليل ميزان المراجعة</span><span class="sidebar-badge" style="background:#10b981;color:#fff;font-size:0.65rem;">جديد</span></a></li>
           <li data-section-name="reports"><a class="sidebar-item" onclick="switchSection('reports', this)"><i class="fa-solid fa-chart-column" style="color: #f472b6;"></i><span>التقارير المالية</span></a></li>
           <li data-section-name="revenue"><a class="sidebar-item" onclick="switchSection('revenue', this)"><i class="fa-solid fa-chart-line" style="color: #10b981;"></i><span>تحليل الإيرادات</span></a></li>
           <li data-section-name="expense"><a class="sidebar-item" onclick="switchSection('expense', this)"><i class="fa-solid fa-wallet" style="color: #f87171;"></i><span>تحليل المصروفات</span></a></li>
@@ -2190,12 +2197,6 @@
 
       <!-- Quick Action Controls -->
       <div class="nav-actions">
-        <!-- Direct Trial Balance Button in Top Navbar -->
-        <button class="top-nav-tb-btn" onclick="switchSection('trial-balance')" id="btn-top-tb-nav" title="تحليل ميزان المراجعة" style="background: linear-gradient(135deg, #0284c7 0%, #06b6d4 100%); color: #ffffff; border: none; padding: 6px 14px; border-radius: 20px; font-weight: 800; font-size: 0.82rem; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; box-shadow: 0 2px 10px rgba(6,182,212,0.35); white-space: nowrap;">
-          <i class="fa-solid fa-scale-balanced" style="color: #fff;"></i>
-          <span>تحليل ميزان المراجعة ⚖️</span>
-        </button>
-
         <button class="icon-btn" onclick="switchSection('users')" data-tooltip="إدارة الصلاحيات والمستخدمين (RBAC)" title="إدارة الصلاحيات" style="color: #f59e0b; font-size: 1.05rem;">
           <i class="fa-solid fa-user-shield"></i>
         </button>
@@ -2260,12 +2261,6 @@
         <!-- Daily Closing PDF -->
         <button class="hero-icon-btn btn-pdf" onclick="generateDailyClosingPDF()" id="btn-pdf-closing" data-tooltip="Export Closing PDF / تقرير الإقفال PDF" aria-label="Closing PDF">
           <i class="fa-solid fa-file-pdf"></i>
-        </button>
-
-        <!-- Upload & Analyze Trial Balance -->
-        <button class="btn-glow" onclick="switchSection('trial-balance')" id="btn-tb-hero-link" data-tooltip="Trial Balance Analytics / تحليل ميزان المراجعة" aria-label="Trial Balance" style="background: linear-gradient(135deg, #0284c7 0%, #06b6d4 100%); color: #ffffff; border: none; padding: 6px 14px; border-radius: 9px; font-weight: 800; font-size: 0.8rem; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; box-shadow: 0 4px 14px rgba(6,182,212,0.35);">
-          <i class="fa-solid fa-scale-balanced"></i>
-          <span>تحليل ميزان المراجعة</span>
         </button>
 
         <!-- Upload Daily Sheet -->
@@ -4923,7 +4918,7 @@
       color: '#10b981',
       icon: 'fa-file-invoice-dollar',
       allowedSections: [
-        'dashboard', 'comparisons', 'forecast',
+        'dashboard', 'trial-balance', 'comparisons', 'forecast',
         'reports', 'revenue', 'expense', 'cashflow', 'debts', 'discounts',
         'table', 'help'
       ],
@@ -5483,9 +5478,12 @@
       showToast('⛔ عذراً، حسابك لا يملك صلاحية الوصول إلى هذا القسم.', 'error');
       return;
     }
+    document.querySelectorAll('.sidebar-item').forEach(el => el.classList.remove('active'));
     if (element) {
-      document.querySelectorAll('.sidebar-item').forEach(el => el.classList.remove('active'));
       element.classList.add('active');
+    } else {
+      const targetSideItem = document.querySelector(`.sidebar-item[onclick*="'${section}'"]`) || document.querySelector(`.sidebar-item[onclick*='"${section}"']`);
+      if (targetSideItem) targetSideItem.classList.add('active');
     }
     document.body.classList.remove('sidebar-open');
     try { history.replaceState(null, '', '#/' + section); } catch (e) { try { location.hash = '/' + section; } catch (err) {} }
@@ -5523,7 +5521,23 @@
       document.getElementById('hero-subtitle').innerText = s;
     };
 
-    if (section === 'users') {
+    // Hero Banner visibility: Trial Balance is completely independent
+    const heroBanner = document.querySelector('.hero-banner');
+    if (section === 'trial-balance') {
+      if (heroBanner) heroBanner.style.display = 'none';
+    } else {
+      if (heroBanner) heroBanner.style.display = 'flex';
+    }
+
+    if (section === 'trial-balance') {
+      const tbEl = document.getElementById('section-trial-balance');
+      if (tbEl) tbEl.style.display = 'flex';
+      setHero('التحليل المالي الاستراتيجي لميزان المراجعة', 'تشخيص شامل للوضع المالي وهيكل الديون والسيولة والتنبؤ المستقبلي');
+      if (typeof renderTrialBalanceView === 'function') {
+        renderTrialBalanceView();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else if (section === 'users') {
       const uEl = document.getElementById('section-users');
       if (uEl) uEl.style.display = 'flex';
       setHero('إدارة المستخدمين والصلاحيات والوصول الأمني', 'التحكم في أدوار الفريق، تقييد صلاحيات الفروع، وحوكمة العمليات المالية');
