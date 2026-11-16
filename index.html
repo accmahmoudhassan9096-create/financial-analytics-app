@@ -7653,6 +7653,20 @@
       console.warn('Could not load stored archive:', e);
     }
 
+    // حماية الأرشيف: إذا سبق للمستخدم رفع ملفات، لا نرجع بصمت للـ 46 حركة القديمة!
+    const hadPreviousArchive = localStorage.getItem('fa_has_stored_archive') === '1' || localStorage.getItem('fa_last_daily_sheet');
+    if (hadPreviousArchive) {
+      console.warn('User had previous archive, avoiding silent sample data fallback.');
+      masterOriginalData = [];
+      globalData = [];
+      window.isUsingSampleTransactions = false;
+      populateGlobalFilterOptions(false);
+      applyGlobalFilters();
+      updateArchiveBadge();
+      showToast('تنبيه: لم يتم العثور على الأرشيف المخزن بالمتصفح. يمكنك مزامنة بياناتك من Supabase أو إعادة رفع الشيتات.', 'warning', 10000);
+      return;
+    }
+
     try {
       window.isUsingSampleTransactions = true;
       const res = await fetch('sample_car_rental.xml');
@@ -8875,7 +8889,7 @@
   }
 
   // ===================== PERSISTENT CUMULATIVE TRANSACTIONS ARCHIVE =====================
-  const TRANSACTIONS_DB_NAME = 'FinancialAnalyticsDB';
+  const TRANSACTIONS_DB_NAME = 'FinancialAnalyticsDB_v3';
   const TRANSACTIONS_DB_VERSION = 1;
   const TRANSACTIONS_STORE_NAME = 'cumulative_transactions';
 
@@ -8905,16 +8919,60 @@
     });
   }
 
-  async function persistCumulativeTransactions(records) {
-    if (!records || !Array.isArray(records)) return;
+  // Safe chunked localStorage helpers
+  function saveChunkedLocalStorage(prefix, dataString, chunkSize = 1000000) {
+    try {
+      clearChunkedLocalStorage(prefix);
+      const total = Math.ceil(dataString.length / chunkSize);
+      localStorage.setItem(prefix + 'count', String(total));
+      for (let i = 0; i < total; i++) {
+        localStorage.setItem(prefix + i, dataString.slice(i * chunkSize, (i + 1) * chunkSize));
+      }
+    } catch (e) {
+      console.warn('Chunked localStorage save error:', e);
+    }
+  }
 
-    // 1. IndexedDB (primary, virtually unlimited storage)
+  function readChunkedLocalStorage(prefix) {
+    try {
+      const countStr = localStorage.getItem(prefix + 'count');
+      if (!countStr) return null;
+      const total = parseInt(countStr, 10);
+      if (isNaN(total) || total <= 0) return null;
+      let combined = '';
+      for (let i = 0; i < total; i++) {
+        const chunk = localStorage.getItem(prefix + i);
+        if (chunk === null) return null;
+        combined += chunk;
+      }
+      return combined;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function clearChunkedLocalStorage(prefix) {
+    try {
+      const countStr = localStorage.getItem(prefix + 'count');
+      const total = parseInt(countStr, 10) || 20;
+      for (let i = 0; i < total; i++) {
+        localStorage.removeItem(prefix + i);
+      }
+      localStorage.removeItem(prefix + 'count');
+    } catch (e) {}
+  }
+
+  async function persistCumulativeTransactions(records) {
+    if (!records || !Array.isArray(records)) return false;
+
+    let savedIndexedDB = false;
+    // 1. Primary storage: IndexedDB (FinancialAnalyticsDB_v3)
     try {
       const db = await openTransactionsDB();
-      if (db) {
-        const tx = db.transaction(TRANSACTIONS_STORE_NAME, 'readwrite');
-        const store = tx.objectStore(TRANSACTIONS_STORE_NAME);
+      if (db && db.objectStoreNames.contains(TRANSACTIONS_STORE_NAME)) {
         await new Promise((resolve, reject) => {
+          const tx = db.transaction(TRANSACTIONS_STORE_NAME, 'readwrite');
+          const store = tx.objectStore(TRANSACTIONS_STORE_NAME);
           const putReq = store.put({
             id: 'archive_master',
             records: records,
@@ -8923,51 +8981,100 @@
           });
           putReq.onsuccess = () => resolve();
           putReq.onerror = (err) => reject(err);
+          tx.oncomplete = () => resolve();
+          tx.onerror = (err) => reject(err);
         });
+        savedIndexedDB = true;
       }
     } catch (err) {
       console.warn('IndexedDB persist error:', err);
     }
 
-    // 2. localStorage (fast fallback cache, safe size guard)
+    // 2. Safe localStorage cache & chunking fallback
     try {
       localStorage.setItem('fa_has_stored_archive', '1');
       localStorage.setItem('fa_archive_records_count', String(records.length));
+      localStorage.setItem('fa_archive_saved_at', new Date().toISOString());
+
       const serialized = JSON.stringify(records);
-      if (serialized.length < 4500000) {
+      if (serialized.length < 2500000) {
         localStorage.setItem('fa_cumulative_transactions', serialized);
+        clearChunkedLocalStorage('fa_cumulative_part_');
+      } else {
+        saveChunkedLocalStorage('fa_cumulative_part_', serialized, 1000000);
+        localStorage.removeItem('fa_cumulative_transactions');
       }
     } catch (err) {
-      console.warn('localStorage quota exceeded, preserved in IndexedDB:', err);
+      console.warn('localStorage backup error:', err);
     }
+
+    return savedIndexedDB;
   }
 
   async function retrieveCumulativeTransactions() {
-    // 1. IndexedDB
+    // 1. Primary: IndexedDB (FinancialAnalyticsDB_v3)
     try {
       const db = await openTransactionsDB();
-      if (db) {
-        const tx = db.transaction(TRANSACTIONS_STORE_NAME, 'readonly');
-        const store = tx.objectStore(TRANSACTIONS_STORE_NAME);
-        const res = await new Promise((resolve) => {
+      if (db && db.objectStoreNames.contains(TRANSACTIONS_STORE_NAME)) {
+        const records = await new Promise((resolve) => {
+          const tx = db.transaction(TRANSACTIONS_STORE_NAME, 'readonly');
+          const store = tx.objectStore(TRANSACTIONS_STORE_NAME);
           const req = store.get('archive_master');
           req.onsuccess = () => resolve(req.result ? req.result.records : null);
           req.onerror = () => resolve(null);
         });
-        if (res && Array.isArray(res) && res.length > 0) {
-          return res;
+        if (records && Array.isArray(records) && records.length > 0) {
+          return records;
         }
       }
     } catch (err) {
       console.warn('IndexedDB read error:', err);
     }
 
-    // 2. localStorage fallback
+    // 2. Secondary: Check legacy IndexedDB (FinancialAnalyticsDB)
+    try {
+      const legacyDB = await new Promise((resolve) => {
+        if (!window.indexedDB) return resolve(null);
+        const req = indexedDB.open('FinancialAnalyticsDB');
+        req.onsuccess = (e) => resolve(e.target.result);
+        req.onerror = () => resolve(null);
+      });
+      if (legacyDB && legacyDB.objectStoreNames.contains('cumulative_transactions')) {
+        const legRecords = await new Promise((resolve) => {
+          const tx = legacyDB.transaction('cumulative_transactions', 'readonly');
+          const store = tx.objectStore('cumulative_transactions');
+          const req = store.get('archive_master');
+          req.onsuccess = () => resolve(req.result ? req.result.records : null);
+          req.onerror = () => resolve(null);
+        });
+        if (legRecords && Array.isArray(legRecords) && legRecords.length > 0) {
+          persistCumulativeTransactions(legRecords);
+          return legRecords;
+        }
+      }
+    } catch (e) {}
+
+    // 3. Fallback: localStorage single key
     try {
       const raw = localStorage.getItem('fa_cumulative_transactions');
       if (raw) {
         const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          persistCumulativeTransactions(parsed);
+          return parsed;
+        }
+      }
+    } catch (e) {}
+
+    // 4. Fallback: chunked localStorage
+    try {
+      const chunked = readChunkedLocalStorage('fa_cumulative_part_');
+      if (chunked) {
+        const parsed = JSON.parse(chunked);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          persistCumulativeTransactions(parsed);
+          return parsed;
+        }
       }
     } catch (e) {}
 
@@ -8987,11 +9094,12 @@
     const plate = String(r['رقم اللوحة'] || r['اللوحة'] || '').trim();
     const desc = String(r['البــيـان'] || r['البيان'] || '').trim();
 
+    // نضمن دائماً تضمين التاريخ في المفتاح حتى لا يتكرر السند ذو نفس الرقم بين أيام مختلفة فيمسح اليوم السابق!
     if (voucher && voucher !== '-' && voucher !== '0') {
-      return 'V_' + voucher + '_' + branch;
+      return 'V_' + dateKey + '_' + voucher + '_' + branch;
     }
     if (branchSeq && branchSeq !== '-' && branchSeq !== '0') {
-      return 'B_' + branch + '_' + branchSeq + '_' + dateKey;
+      return 'B_' + dateKey + '_' + branch + '_' + branchSeq;
     }
     return 'C_' + dateKey + '_' + branch + '_' + contract + '_' + plate + '_' + debit + '_' + credit + '_' + desc.slice(0, 35);
   }
@@ -9156,6 +9264,8 @@
       localStorage.removeItem('fa_cumulative_transactions');
       localStorage.removeItem('fa_has_stored_archive');
       localStorage.removeItem('fa_archive_records_count');
+      localStorage.removeItem('fa_archive_saved_at');
+      clearChunkedLocalStorage('fa_cumulative_part_');
     } catch (e) {}
 
     masterOriginalData = [];
@@ -9477,15 +9587,17 @@
   }
 
   // ===================== SUPABASE INTEGRATION =====================
+  const DEFAULT_SUPABASE_URL = 'https://dzildqysxdlnfsmjttjg.supabase.co';
+  const DEFAULT_SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR6aWxkcXlzeGRsbmZzbWp0dGpnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTAwNTU3NTMsImV4cCI6MjEwNTYzMTc1M30.UdcML-28I0ndel65IMBxfG7wMOZjRK9ZlrjTj_JFyVc';
   let supabaseClient = null;
 
-  function initSupabase() {
-    const savedUrl = localStorage.getItem('sb_project_url');
-    const savedKey = localStorage.getItem('sb_anon_key');
+  async function initSupabase() {
+    const savedUrl = localStorage.getItem('sb_project_url') || DEFAULT_SUPABASE_URL;
+    const savedKey = localStorage.getItem('sb_anon_key') || DEFAULT_SUPABASE_ANON_KEY;
     if (savedUrl && savedKey && window.supabase) {
       try {
         supabaseClient = window.supabase.createClient(savedUrl, savedKey);
-        updateSupabasePill(true);
+        checkSupabaseTableStatus(savedUrl, savedKey);
       } catch (err) {
         console.error('Supabase init error:', err);
         updateSupabasePill(false);
@@ -9495,22 +9607,54 @@
     }
   }
 
-  function updateSupabasePill(connected) {
+  async function checkSupabaseTableStatus(url, key) {
+    if (!supabaseClient) return;
+    try {
+      const { data, error } = await supabaseClient.from('financial_transactions').select('id').limit(1);
+      if (!error) {
+        updateSupabasePill(true, '🟢 متصل بـ Supabase');
+      } else if (error.code === '42P01' || error.message?.includes('relation "public.financial_transactions" does not exist')) {
+        updateSupabasePill(true, '⚠️ Supabase: مطلوب إنشاء الجدول', true);
+      } else {
+        updateSupabasePill(true, '🟢 متصل بـ Supabase');
+      }
+    } catch (e) {
+      updateSupabasePill(false);
+    }
+  }
+
+  function updateSupabasePill(connected, text, hasWarning = false) {
     const pill = document.getElementById('supabase-pill');
     const txt = document.getElementById('supabase-status-text');
+    if (!pill || !txt) return;
     if (connected) {
       pill.classList.add('connected');
-      txt.innerText = '🟢 متصل بـ Supabase';
+      if (hasWarning) {
+        pill.style.background = '#fef3c7';
+        pill.style.borderColor = '#f59e0b';
+        pill.style.color = '#b45309';
+      } else {
+        pill.style.background = '';
+        pill.style.borderColor = '';
+        pill.style.color = '';
+      }
+      txt.innerText = text || '🟢 متصل بـ Supabase';
     } else {
       pill.classList.remove('connected');
-      txt.innerText = '⚡ ربط Supabase';
+      pill.style.background = '';
+      pill.style.borderColor = '';
+      pill.style.color = '';
+      txt.innerText = text || '⚡ ربط Supabase';
     }
   }
 
   function openSupabaseModal() {
-    document.getElementById('sb-url').value = localStorage.getItem('sb_project_url') || '';
-    document.getElementById('sb-key').value = localStorage.getItem('sb_anon_key') || '';
-    document.getElementById('supabase-modal').style.display = 'flex';
+    const urlInput = document.getElementById('sb-url');
+    const keyInput = document.getElementById('sb-key');
+    if (urlInput) urlInput.value = localStorage.getItem('sb_project_url') || DEFAULT_SUPABASE_URL;
+    if (keyInput) keyInput.value = localStorage.getItem('sb_anon_key') || DEFAULT_SUPABASE_ANON_KEY;
+    const modal = document.getElementById('supabase-modal');
+    if (modal) modal.style.display = 'flex';
   }
 
   function closeSupabaseModal() {
@@ -9523,12 +9667,56 @@
     }
   }
 
+  function copySupabaseSQLCode() {
+    const sql = `-- جدول العمليات والحركات المالية في Supabase
+CREATE TABLE IF NOT EXISTS financial_transactions (
+    id BIGSERIAL PRIMARY KEY,
+    voucher_no VARCHAR(50),
+    branch_name VARCHAR(150),
+    branch_seq VARCHAR(50),
+    txn_date TIMESTAMPTZ,
+    customer_id VARCHAR(50),
+    customer_name VARCHAR(255),
+    plate_number VARCHAR(50),
+    action_type VARCHAR(100),
+    operation_type VARCHAR(100),
+    financial_type VARCHAR(50),
+    inflow NUMERIC(15, 2) DEFAULT 0.00,
+    outflow NUMERIC(15, 2) DEFAULT 0.00,
+    discount_amount NUMERIC(15, 2) DEFAULT 0.00,
+    handover_amount NUMERIC(15, 2) DEFAULT 0.00,
+    contract_no VARCHAR(50),
+    payment_method VARCHAR(100),
+    from_account VARCHAR(100),
+    created_by VARCHAR(100),
+    notes TEXT,
+    sheet_date DATE DEFAULT CURRENT_DATE,
+    uploaded_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_txn_date ON financial_transactions (txn_date);
+CREATE INDEX IF NOT EXISTS idx_branch ON financial_transactions (branch_name);
+CREATE INDEX IF NOT EXISTS idx_plate ON financial_transactions (plate_number);
+
+ALTER TABLE financial_transactions ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Allow public select transactions" ON financial_transactions FOR SELECT TO anon, authenticated USING (true);
+CREATE POLICY "Allow public insert transactions" ON financial_transactions FOR INSERT TO anon, authenticated WITH CHECK (true);
+CREATE POLICY "Allow public update transactions" ON financial_transactions FOR UPDATE TO anon, authenticated USING (true);
+CREATE POLICY "Allow public delete transactions" ON financial_transactions FOR DELETE TO anon, authenticated USING (true);
+`;
+    navigator.clipboard.writeText(sql).then(() => {
+      showToast('تم نسخ كود SQL بنجاح! الصقه في SQL Editor داخل لوحة تحكم Supabase ثم اضغط Run.', 'success', 8000);
+    }).catch(() => {
+      showToast('يرجى نسخ الكود من ملف supabase_schema.sql في مجلد المشروع.', 'info');
+    });
+  }
+
   async function saveAndTestSupabaseConfig() {
     let url = document.getElementById('sb-url').value.trim();
     const key = document.getElementById('sb-key').value.trim();
     const statusEl = document.getElementById('sb-test-status');
 
-    // إزالة /rest/v1 أو أي فواصل مائلة زائدة في نهاية الرابط تلقائياً
     url = url.replace(/\/rest\/v1\/?$/i, '').replace(/\/+$/, '');
     document.getElementById('sb-url').value = url;
 
@@ -9547,24 +9735,33 @@
       const client = window.supabase.createClient(url, key);
       const { data, error } = await client.from('financial_transactions').select('id').limit(1);
 
-      if (error && error.code !== 'PGRST116') {
+      if (error) {
+        if (error.code === '42P01' || error.message?.includes('relation "public.financial_transactions" does not exist')) {
+          localStorage.setItem('sb_project_url', url);
+          localStorage.setItem('sb_anon_key', key);
+          supabaseClient = client;
+          updateSupabasePill(true, '⚠️ Supabase: مطلوب إنشاء الجدول', true);
+          statusEl.style.color = '#d97706';
+          statusEl.innerHTML = '⚠️ تم الاتصال بالمشروع بنجاح، لكن جدول <code>financial_transactions</code> غير موجود بعد!<br>اضغط زر "نسخ كود SQL" بالأسفل ونفذه في SQL Editor بلوحة Supabase.';
+          return;
+        }
         throw error;
       }
 
       localStorage.setItem('sb_project_url', url);
       localStorage.setItem('sb_anon_key', key);
       supabaseClient = client;
-      updateSupabasePill(true);
+      updateSupabasePill(true, '🟢 متصل بـ Supabase');
 
       statusEl.style.color = '#10b981';
       statusEl.innerText = '✅ تم الاتصال بنجاح! تم حفظ الإعدادات وتفعيل المزامنة السحابية.';
       setTimeout(() => {
         closeSupabaseModal();
-      }, 1200);
+      }, 1400);
     } catch (err) {
       console.error(err);
       statusEl.style.color = '#ef4444';
-      statusEl.innerText = `❌ خطأ في الاتصال: ${err.message || 'تأكد من إنشاء جدول financial_transactions وصلاحيات المفتاح'}`;
+      statusEl.innerText = `❌ خطأ في الاتصال: ${err.message || 'تأكد من صحة الرابط ومفتاح الوصول'}`;
     }
   }
 
@@ -9572,24 +9769,27 @@
   async function saveToSupabase(isAuto = false) {
     if (!supabaseClient) {
       if (!isAuto) openSupabaseModal();
-      showToast('الرجاء ربط المنظومة مع Supabase أولاً عبر إدخال رابط المشروع والمفتاح.','error');
+      showToast('الرجاء ربط المنظومة مع Supabase أولاً عبر إدخال رابط المشروع والمفتاح.', 'error');
       return;
     }
 
-    if (!globalData || globalData.length === 0) {
-      showToast('لا توجد بيانات حالية لحفظها. ارفع شيت العمليات أولاً.','error');
+    const currentRecords = (masterOriginalData && masterOriginalData.length > 0) ? masterOriginalData : globalData;
+    if (!currentRecords || currentRecords.length === 0 || window.isUsingSampleTransactions) {
+      if (!isAuto) showToast('لا توجد بيانات فعلية لحفظها. ارفع شيت العمليات اليومية أولاً.', 'error');
       return;
     }
 
     const btn = document.getElementById('btn-save-supabase');
-    const origHTML = btn.innerHTML;
-    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
-    btn.setAttribute('data-tooltip', 'Saving to Supabase / جاري الحفظ...');
-    btn.disabled = true;
+    const origHTML = btn ? btn.innerHTML : '';
+    if (btn) {
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
+      btn.setAttribute('data-tooltip', 'Saving to Supabase / جاري الحفظ...');
+      btn.disabled = true;
+    }
 
     try {
       // Map records to database table format
-      const mappedRows = globalData.map(r => {
+      const mappedRows = currentRecords.map(r => {
         const inVal = parseFloat(String(r['قبض'] || 0).replace(/[^\d.-]/g, '')) || 0;
         const outVal = parseFloat(String(r['صرف'] || 0).replace(/[^\d.-]/g, '')) || 0;
         const note = String(r['البــيـان'] || '');
@@ -9606,11 +9806,26 @@
           handover = outVal;
         }
 
+        const dObj = extractRowDate(r);
+        let txnDateIso = new Date().toISOString();
+        let sheetDateStr = new Date().toISOString().split('T')[0];
+        if (dObj) {
+          sheetDateStr = dObj.fullDate;
+          txnDateIso = dObj.dateObj ? dObj.dateObj.toISOString() : txnDateIso;
+        } else if (r['التاريخ والوقت']) {
+          const t = new Date(r['التاريخ والوقت']);
+          if (!isNaN(t.getTime())) {
+            txnDateIso = t.toISOString();
+            sheetDateStr = t.toISOString().split('T')[0];
+          }
+        }
+
         return {
           voucher_no: String(r['رقم السند'] || ''),
           branch_name: String(r['اسم الفرع'] || r['الفرع'] || 'عام').trim(),
           branch_seq: String(r['تسلسل الفرع'] || ''),
-          txn_date: r['التاريخ والوقت'] ? new Date(r['التاريخ والوقت']).toISOString() : new Date().toISOString(),
+          txn_date: txnDateIso,
+          sheet_date: sheetDateStr,
           customer_id: String(r['هوية العميل'] || ''),
           customer_name: String(r['اسم العميل'] || ''),
           plate_number: String(r['رقم اللوحة'] || ''),
@@ -9639,13 +9854,20 @@
         insertedCount += chunk.length;
       }
 
-      showToast(`تم الحفظ بنجاح! تم إدراج ${insertedCount} حركة مالية في قاعدة بيانات Supabase.`,'success');
+      showToast(`تم الحفظ بنجاح! تم حفظ ${insertedCount.toLocaleString('en-US')} حركة مالية في Supabase.`, 'success');
     } catch (err) {
       console.error(err);
-      showToast('حدث خطأ أثناء الحفظ في Supabase: ' + (err.message || 'تحقق من أسماء الأعمدة في الجدول'),'error');
+      if (err.message && (err.message.includes('relation "public.financial_transactions" does not exist') || err.code === '42P01')) {
+        showToast('خطأ: جدول financial_transactions غير موجود في Supabase. اضغط على أيقونة السحابة لنسخ كود إنشاء الجدول.', 'error', 9000);
+        openSupabaseModal();
+      } else {
+        showToast('حدث خطأ أثناء الحفظ في Supabase: ' + (err.message || 'تحقق من أسماء الأعمدة في الجدول'), 'error');
+      }
     } finally {
-      btn.innerHTML = origHTML;
-      btn.disabled = false;
+      if (btn) {
+        btn.innerHTML = origHTML;
+        btn.disabled = false;
+      }
     }
   }
 
@@ -9657,52 +9879,63 @@
     }
 
     const btn = document.getElementById('btn-sync-supabase');
-    const origHTML = btn.innerHTML;
-    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
-    btn.setAttribute('data-tooltip', 'Syncing from Supabase / جاري الجلب...');
-    btn.disabled = true;
+    const origHTML = btn ? btn.innerHTML : '';
+    if (btn) {
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
+      btn.setAttribute('data-tooltip', 'Syncing from Supabase / جاري الجلب...');
+      btn.disabled = true;
+    }
 
     try {
+      showToast('جاري جلب ومزامنة العمليات المالية من Supabase...', 'info');
       const { data, error } = await supabaseClient
         .from('financial_transactions')
         .select('*')
         .order('txn_date', { ascending: false })
-        .limit(300);
+        .limit(5000);
 
       if (error) throw error;
 
       if (!data || data.length === 0) {
-        showToast('قاعدة البيانات فارغة حالياً. قم برفع شيت واضغط على حفظ في Supabase لحفظ البيانات.','error');
+        showToast('قاعدة بيانات Supabase فارغة حالياً. قم برفع الشيتات اليومية ثم اضغط على حفظ في Supabase.', 'info', 7000);
         return;
       }
 
       // Map back to dashboard structure
       const formatted = data.map(d => ({
-        'رقم السند': d.voucher_no,
-        'اسم الفرع': d.branch_name,
-        'التاريخ والوقت': d.txn_date,
-        'هوية العميل': d.customer_id,
-        'اسم العميل': d.customer_name,
-        'رقم اللوحة': d.plate_number,
-        'نوع الحركة': d.action_type,
-        'نوع العملية': d.operation_type,
-        'قبض': d.inflow,
-        'صرف': d.outflow,
-        'رقم العقد': d.contract_no,
-        'البــيـان': d.notes,
-        'طريقة الدفع': d.payment_method,
-        'من حساب': d.from_account,
-        'أضيف بواسطة': d.created_by
+        'رقم السند': d.voucher_no || '',
+        'اسم الفرع': d.branch_name || '',
+        'تسلسل الفرع': d.branch_seq || '',
+        'التاريخ والوقت': d.txn_date || '',
+        'هوية العميل': d.customer_id || '',
+        'اسم العميل': d.customer_name || '',
+        'رقم اللوحة': d.plate_number || '',
+        'نوع الحركة': d.action_type || '',
+        'نوع العملية': d.operation_type || '',
+        'قبض': d.inflow || 0,
+        'صرف': d.outflow || 0,
+        'رقم العقد': d.contract_no || '',
+        'البــيـان': d.notes || '',
+        'طريقة الدفع': d.payment_method || '',
+        'من حساب': d.from_account || '',
+        'أضيف بواسطة': d.created_by || ''
       }));
 
       await mergeAndStoreDailyTransactions(formatted, 'قاعدة بيانات Supabase');
-      showToast(`تمت المزامنة بنجاح! تم دمج ${data.length} حركة مسجلة من Supabase في الأرشيف التراكمي.`,'success');
+      showToast(`تمت المزامنة بنجاح! تم استرجاع ودمج ${data.length.toLocaleString('en-US')} حركة مسجلة من Supabase في الأرشيف التراكمي.`, 'success', 8000);
     } catch (err) {
       console.error(err);
-      showToast('خطأ أثناء جلب البيانات: ' + (err.message || ''),'error');
+      if (err.message && (err.message.includes('relation "public.financial_transactions" does not exist') || err.code === '42P01')) {
+        showToast('جدول (financial_transactions) غير موجود في Supabase بعد. افتح إعدادات Supabase لنسخ كود إنشاء الجدول.', 'error', 9000);
+        openSupabaseModal();
+      } else {
+        showToast('خطأ أثناء جلب البيانات: ' + (err.message || ''), 'error', 7000);
+      }
     } finally {
-      btn.innerHTML = origHTML;
-      btn.disabled = false;
+      if (btn) {
+        btn.innerHTML = origHTML;
+        btn.disabled = false;
+      }
     }
   }
 
@@ -12799,6 +13032,18 @@
     </div>
 
     <div id="sb-test-status" style="margin-bottom: 16px; font-size: 0.85rem; font-weight: 700; display: none;"></div>
+
+    <div style="background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 12px; padding: 12px 14px; margin-bottom: 18px; font-size: 0.82rem; color: #475569; line-height: 1.6;">
+      <div style="font-weight: 800; color: #0f172a; margin-bottom: 4px; display: flex; align-items: center; gap: 6px;">
+        <i class="fa-solid fa-code" style="color: #0284c7;"></i>
+        <span>تجهيز جدول العمليات في Supabase (خطوة واحدة فقط):</span>
+      </div>
+      <div>إذا كانت قاعدة البيانات جديدة، انسخ كود SQL التالي ونفذه في <strong>SQL Editor</strong> داخل لوحة تحكم Supabase:</div>
+      <button type="button" class="btn-outline-white" style="margin-top: 8px; font-size: 0.78rem; padding: 5px 12px; color: #0284c7; border-color: #0284c7; font-weight: 700; cursor: pointer;" onclick="copySupabaseSQLCode()">
+        <i class="fa-solid fa-copy"></i>
+        <span>نسخ كود SQL لإنشاء الجدول (Copy SQL)</span>
+      </button>
+    </div>
 
     <div style="display: flex; align-items: center; justify-content: flex-end; gap: 10px;">
       <button class="btn-outline-white" style="color: #475569; border-color: #cbd5e1;" onclick="closeSupabaseModal()">إلغاء</button>
