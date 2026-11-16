@@ -1639,6 +1639,46 @@
       transform: translateX(-50%) translateY(0);
     }
 
+    /* أزرار الشريط العلوي تفتح التعريف للأسفل حتى تظهر كاملة داخل الشاشة دون أن تنقطع من الأعلى */
+    header [data-tooltip]::before,
+    .nav-actions [data-tooltip]::before,
+    .top-navbar [data-tooltip]::before,
+    .hero-banner [data-tooltip]::before,
+    .hero-controls [data-tooltip]::before,
+    [data-tooltip-pos="down"]::before {
+      bottom: auto !important;
+      top: calc(100% + 9px) !important;
+      transform: translateX(-50%) translateY(-4px) !important;
+    }
+    header [data-tooltip]::after,
+    .nav-actions [data-tooltip]::after,
+    .top-navbar [data-tooltip]::after,
+    .hero-banner [data-tooltip]::after,
+    .hero-controls [data-tooltip]::after,
+    [data-tooltip-pos="down"]::after {
+      bottom: auto !important;
+      top: calc(100% + 4px) !important;
+      transform: translateX(-50%) translateY(-4px) !important;
+      border-width: 0 5px 5px 5px !important;
+      border-color: transparent transparent rgba(15, 23, 42, 0.95) transparent !important;
+    }
+    header [data-tooltip]:hover::before,
+    header [data-tooltip]:hover::after,
+    .nav-actions [data-tooltip]:hover::before,
+    .nav-actions [data-tooltip]:hover::after,
+    .top-navbar [data-tooltip]:hover::before,
+    .top-navbar [data-tooltip]:hover::after,
+    .hero-banner [data-tooltip]:hover::before,
+    .hero-banner [data-tooltip]:hover::after,
+    .hero-controls [data-tooltip]:hover::before,
+    .hero-controls [data-tooltip]:hover::after,
+    [data-tooltip-pos="down"]:hover::before,
+    [data-tooltip-pos="down"]:hover::after {
+      opacity: 1 !important;
+      visibility: visible !important;
+      transform: translateX(-50%) translateY(0) !important;
+    }
+
     /* Compact modern Filter Bar buttons */
     .filter-btn-reset-icon {
       width: 36px;
@@ -2197,22 +2237,22 @@
 
       <!-- Quick Action Controls -->
       <div class="nav-actions">
-        <button class="icon-btn" onclick="switchSection('users')" data-tooltip="إدارة الصلاحيات والمستخدمين (RBAC)" title="إدارة الصلاحيات" style="color: #f59e0b; font-size: 1.05rem;">
+        <button class="icon-btn" onclick="switchSection('users')" data-tooltip="إدارة الصلاحيات والمستخدمين (RBAC)" style="color: #f59e0b; font-size: 1.05rem;">
           <i class="fa-solid fa-user-shield"></i>
         </button>
-        <button class="supabase-btn icon-btn" id="supabase-pill" onclick="openSupabaseModal()" data-tooltip="Supabase Database Status" aria-label="Supabase Status" style="position:relative;">
+        <button class="supabase-btn icon-btn" id="supabase-pill" onclick="openSupabaseModal()" data-tooltip="إعدادات وحالة قاعدة بيانات Supabase" aria-label="Supabase Status" style="position:relative;">
           <span class="supabase-pulse-dot"></span>
           <i class="fa-solid fa-database"></i>
           <span id="supabase-status-text" class="supabase-status-label" style="display:none;">Supabase</span>
         </button>
-        <div class="icon-btn" data-tooltip="3 Unread Notifications" title="Notifications">
+        <div class="icon-btn" data-tooltip="التنبيهات والإشعارات (3 جديدة)">
           <i class="fa-regular fa-bell"></i>
           <span class="icon-badge">3</span>
         </div>
-        <div class="icon-btn" data-tooltip="Toggle Theme (Dark / Light)" title="Toggle Theme" onclick="toggleDarkMode()">
+        <div class="icon-btn" data-tooltip="تبديل المظهر (ليلي / نهاري)" onclick="toggleDarkMode()">
           <i class="fa-regular fa-moon"></i>
         </div>
-        <div class="icon-btn" data-tooltip="Refresh System Data" title="Refresh Data" onclick="loadDefaultData()">
+        <div class="icon-btn" data-tooltip="تحديث وإعادة تحميل البيانات" onclick="loadDefaultData()">
           <i class="fa-solid fa-arrows-rotate"></i>
         </div>
       </div>
