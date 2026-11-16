@@ -1630,7 +1630,7 @@
       opacity: 0;
       visibility: hidden;
       transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-      z-index: 1000;
+      z-index: 99999 !important;
     }
     [data-tooltip]:hover::before,
     [data-tooltip]:hover::after {
@@ -1645,22 +1645,26 @@
     .top-navbar [data-tooltip]::before,
     .hero-banner [data-tooltip]::before,
     .hero-controls [data-tooltip]::before,
+    .icon-btn[data-tooltip]::before,
     [data-tooltip-pos="down"]::before {
       bottom: auto !important;
       top: calc(100% + 9px) !important;
       transform: translateX(-50%) translateY(-4px) !important;
+      z-index: 99999 !important;
     }
     header [data-tooltip]::after,
     .nav-actions [data-tooltip]::after,
     .top-navbar [data-tooltip]::after,
     .hero-banner [data-tooltip]::after,
     .hero-controls [data-tooltip]::after,
+    .icon-btn[data-tooltip]::after,
     [data-tooltip-pos="down"]::after {
       bottom: auto !important;
       top: calc(100% + 4px) !important;
       transform: translateX(-50%) translateY(-4px) !important;
       border-width: 0 5px 5px 5px !important;
       border-color: transparent transparent rgba(15, 23, 42, 0.95) transparent !important;
+      z-index: 99999 !important;
     }
     header [data-tooltip]:hover::before,
     header [data-tooltip]:hover::after,
@@ -1672,6 +1676,8 @@
     .hero-banner [data-tooltip]:hover::after,
     .hero-controls [data-tooltip]:hover::before,
     .hero-controls [data-tooltip]:hover::after,
+    .icon-btn[data-tooltip]:hover::before,
+    .icon-btn[data-tooltip]:hover::after,
     [data-tooltip-pos="down"]:hover::before,
     [data-tooltip-pos="down"]:hover::after {
       opacity: 1 !important;
@@ -2157,7 +2163,7 @@
       
       <!-- User Profile & RBAC Dropdown Component -->
       <div style="position: relative;" id="user-profile-wrapper">
-        <div class="profile-pill" id="user-profile-pill" onclick="toggleUserDropdown(event)" data-tooltip="إدارة الحساب والصلاحيات (اضغط للتبديل)">
+        <div class="profile-pill" id="user-profile-pill" onclick="toggleUserDropdown(event)" data-tooltip="إدارة الحساب والصلاحيات (اضغط للتبديل)" data-tooltip-pos="down">
           <div class="profile-avatar" id="header-user-avatar">MH</div>
           <div class="profile-info">
             <span class="profile-name" id="header-user-name">Mahmoud Hassan</span>
@@ -2237,22 +2243,22 @@
 
       <!-- Quick Action Controls -->
       <div class="nav-actions">
-        <button class="icon-btn" onclick="switchSection('users')" data-tooltip="إدارة الصلاحيات والمستخدمين (RBAC)" style="color: #f59e0b; font-size: 1.05rem;">
+        <button class="icon-btn" onclick="switchSection('users')" data-tooltip="إدارة الصلاحيات والمستخدمين (RBAC)" data-tooltip-pos="down" style="color: #f59e0b; font-size: 1.05rem;">
           <i class="fa-solid fa-user-shield"></i>
         </button>
-        <button class="supabase-btn icon-btn" id="supabase-pill" onclick="openSupabaseModal()" data-tooltip="إعدادات وحالة قاعدة بيانات Supabase" aria-label="Supabase Status" style="position:relative;">
+        <button class="supabase-btn icon-btn" id="supabase-pill" onclick="openSupabaseModal()" data-tooltip="إعدادات وحالة قاعدة بيانات Supabase" data-tooltip-pos="down" aria-label="Supabase Status" style="position:relative;">
           <span class="supabase-pulse-dot"></span>
           <i class="fa-solid fa-database"></i>
           <span id="supabase-status-text" class="supabase-status-label" style="display:none;">Supabase</span>
         </button>
-        <div class="icon-btn" data-tooltip="التنبيهات والإشعارات (3 جديدة)">
+        <div class="icon-btn" data-tooltip="التنبيهات والإشعارات (3 جديدة)" data-tooltip-pos="down">
           <i class="fa-regular fa-bell"></i>
           <span class="icon-badge">3</span>
         </div>
-        <div class="icon-btn" data-tooltip="تبديل المظهر (ليلي / نهاري)" onclick="toggleDarkMode()">
+        <div class="icon-btn" data-tooltip="تبديل المظهر (ليلي / نهاري)" data-tooltip-pos="down" onclick="toggleDarkMode()">
           <i class="fa-regular fa-moon"></i>
         </div>
-        <div class="icon-btn" data-tooltip="تحديث وإعادة تحميل البيانات" onclick="loadDefaultData()">
+        <div class="icon-btn" data-tooltip="تحديث وإعادة تحميل البيانات" data-tooltip-pos="down" onclick="loadDefaultData()">
           <i class="fa-solid fa-arrows-rotate"></i>
         </div>
       </div>
