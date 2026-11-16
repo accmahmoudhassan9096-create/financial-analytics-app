@@ -1729,6 +1729,85 @@
       transform: translateY(-1px);
     }
 
+    /* Contract Champions Quickbar & Interactive Leader Filters */
+    .contract-champions-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      width: 100%;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed rgba(203, 213, 225, 0.8);
+    }
+    .contract-leader-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 0.77rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      border: 1px solid transparent;
+      user-select: none;
+      background: #ffffff;
+    }
+    .contract-leader-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+    .contract-leader-btn.active {
+      box-shadow: 0 0 0 2px #0284c7, 0 4px 12px rgba(2, 132, 199, 0.25) !important;
+      font-weight: 800;
+    }
+    .contract-leader-btn-new {
+      background: #ecfdf5;
+      color: #047857;
+      border-color: #a7f3d0;
+    }
+    .contract-leader-btn-new:hover {
+      background: #d1fae5;
+    }
+    .contract-leader-btn-ext {
+      background: #f0f9ff;
+      color: #0369a1;
+      border-color: #bae6fd;
+    }
+    .contract-leader-btn-ext:hover {
+      background: #e0f2fe;
+    }
+    .contract-leader-btn-closed {
+      background: #fffbeb;
+      color: #b45309;
+      border-color: #fde68a;
+    }
+    .contract-leader-btn-closed:hover {
+      background: #fef3c7;
+    }
+    body.dark-theme .contract-champions-bar {
+      border-top-color: #1e3a5f;
+    }
+    body.dark-theme .contract-leader-btn {
+      background: #111e38;
+    }
+    body.dark-theme .contract-leader-btn-new {
+      background: rgba(16, 185, 129, 0.15);
+      color: #34d399;
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+    body.dark-theme .contract-leader-btn-ext {
+      background: rgba(2, 132, 199, 0.15);
+      color: #38bdf8;
+      border-color: rgba(2, 132, 199, 0.35);
+    }
+    body.dark-theme .contract-leader-btn-closed {
+      background: rgba(245, 158, 11, 0.15);
+      color: #fbbf24;
+      border-color: rgba(245, 158, 11, 0.35);
+    }
+
     /* ================= OPPORTUNITY COST MODERN CARDS & ICONS ================= */
     .opp-kpi-card {
       background: var(--card-bg, #ffffff);
@@ -2404,6 +2483,38 @@
           </span>
           <button class="archive-trash-icon" onclick="clearCumulativeTransactionsArchive()" data-tooltip="تفريغ ومسح أرشيف الحركات التراكمي" aria-label="تفريغ الأرشيف">
             <i class="fa-solid fa-trash-can"></i>
+          </button>
+        </div>
+
+        <!-- Contract Champions Quick Bar / فلاتر أبطال عقود الفروع السريعة -->
+        <div id="contract-champions-bar" class="contract-champions-bar">
+          <span style="font-size: 0.78rem; font-weight: 800; color: #475569; display: inline-flex; align-items: center; gap: 6px;">
+            <i class="fa-solid fa-trophy" style="color: #f59e0b;"></i>
+            <span>أبطال العقود:</span>
+          </span>
+          
+          <button type="button" class="contract-leader-btn contract-leader-btn-new" id="btn-leader-new" onclick="filterByContractLeader('new')" data-tooltip="اضغط لتصفية المنظومة على أكثر فرع فتح عقود جديدة" data-tooltip-pos="down">
+            <span>🟢 أكثر فرع فتح عقود:</span>
+            <b id="lead-new-branch">-</b>
+            <span class="badge" id="lead-new-count" style="background: rgba(4,120,87,0.14); padding: 1px 7px; border-radius: 12px; font-size: 0.72rem;">0 عقد</span>
+          </button>
+
+          <button type="button" class="contract-leader-btn contract-leader-btn-ext" id="btn-leader-ext" onclick="filterByContractLeader('ext')" data-tooltip="اضغط لتصفية المنظومة على أكثر فرع عنده تمديدات" data-tooltip-pos="down">
+            <span>🔵 أكثر فرع عنده تمديدات:</span>
+            <b id="lead-ext-branch">-</b>
+            <span class="badge" id="lead-ext-count" style="background: rgba(2,132,199,0.14); padding: 1px 7px; border-radius: 12px; font-size: 0.72rem;">0 تمديد</span>
+          </button>
+
+          <button type="button" class="contract-leader-btn contract-leader-btn-closed" id="btn-leader-closed" onclick="filterByContractLeader('closed')" data-tooltip="اضغط لتصفية المنظومة على أكثر فرع أغلق عقود" data-tooltip-pos="down">
+            <span>🟠 أكثر فرع أغلق عقود:</span>
+            <b id="lead-closed-branch">-</b>
+            <span class="badge" id="lead-closed-count" style="background: rgba(180,83,9,0.14); padding: 1px 7px; border-radius: 12px; font-size: 0.72rem;">0 إغلاق</span>
+          </button>
+
+          <button type="button" onclick="switchSection('contracts')" class="contract-leader-btn" style="background: #ffffff; border: 1px solid #cbd5e1; color: #0284c7; margin-right: auto; padding: 4px 10px; border-radius: 8px; font-weight: 700; font-size: 0.76rem; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;">
+            <i class="fa-solid fa-file-contract"></i>
+            <span>لوحة العقود التفصيلية</span>
+            <i class="fa-solid fa-arrow-left" style="font-size:0.7rem;"></i>
           </button>
         </div>
       </div>
@@ -3702,11 +3813,30 @@
           </div>
 
           <!-- Top Branch in New Contracts -->
-          <div class="kpi-card" style="border-top: 3px solid #8b5cf6;">
-            <div class="kpi-header"><span class="kpi-title">أعلى فرع في العقود الجديدة 🏆</span><div class="kpi-icon-badge badge-profit" style="background:#f3e8ff;color:#7c3aed;"><i class="fa-solid fa-trophy"></i></div></div>
-            <div class="kpi-value" id="cnt-top-branch-val" style="font-size: 1.25rem; color: #7c3aed;">-</div>
-            <div class="kpi-delta" id="cnt-top-branch-sub">الفرع الأكثر استقطاباً للعملاء</div>
-            <div style="font-size: 0.72rem; color: #94a3b8; margin-top: 4px;" id="cnt-top-branch-detail">إجمالي العقود والمبالغ</div>
+          <div class="kpi-card" style="border-top: 3px solid #10b981; background: linear-gradient(to bottom, #f0fdf4 0%, #ffffff 45%); cursor: pointer;" onclick="setLeaderboardSort('new')" data-tooltip="اضغط لترتيب لوحة الفروع حسب العقود الجديدة" data-tooltip-pos="down">
+            <div class="kpi-header"><span class="kpi-title" style="color: #047857; font-weight: 800;">أعلى فرع عقود جديدة 🥇</span><div class="kpi-icon-badge badge-profit"><i class="fa-solid fa-key"></i></div></div>
+            <div class="kpi-value" id="cnt-top-new-branch-name" style="font-size: 1.25rem; color: #047857;">-</div>
+            <div class="kpi-delta" id="cnt-top-new-branch-stats" style="color: #10b981; font-weight: 700;">0 عقد جديد</div>
+            <div style="font-size: 0.72rem; color: #64748b; margin-top: 4px;" id="cnt-top-new-branch-inflow">تحصيل مقدمات: 0.00 ر.س</div>
+            <span id="cnt-top-branch-val" style="display:none;"></span>
+            <span id="cnt-top-branch-sub" style="display:none;"></span>
+            <span id="cnt-top-branch-detail" style="display:none;"></span>
+          </div>
+
+          <!-- Top Branch in Extensions -->
+          <div class="kpi-card" style="border-top: 3px solid #0284c7; background: linear-gradient(to bottom, #f0f9ff 0%, #ffffff 45%); cursor: pointer;" onclick="setLeaderboardSort('ext')" data-tooltip="اضغط لترتيب لوحة الفروع حسب التمديدات" data-tooltip-pos="down">
+            <div class="kpi-header"><span class="kpi-title" style="color: #0369a1; font-weight: 800;">أعلى فرع تمديدات عقود 🥇</span><div class="kpi-icon-badge badge-revenue"><i class="fa-solid fa-arrows-rotate"></i></div></div>
+            <div class="kpi-value" id="cnt-top-ext-branch-name" style="font-size: 1.25rem; color: #0369a1;">-</div>
+            <div class="kpi-delta" id="cnt-top-ext-branch-stats" style="color: #0284c7; font-weight: 700;">0 تمديد جاري</div>
+            <div style="font-size: 0.72rem; color: #64748b; margin-top: 4px;" id="cnt-top-ext-branch-inflow">إيرادات تمديد: 0.00 ر.س</div>
+          </div>
+
+          <!-- Top Branch in Closed Contracts -->
+          <div class="kpi-card" style="border-top: 3px solid #f59e0b; background: linear-gradient(to bottom, #fffbeb 0%, #ffffff 45%); cursor: pointer;" onclick="setLeaderboardSort('closed')" data-tooltip="اضغط لترتيب لوحة الفروع حسب الإغلاقات" data-tooltip-pos="down">
+            <div class="kpi-header"><span class="kpi-title" style="color: #b45309; font-weight: 800;">أعلى فرع إغلاق وتصفية 🥇</span><div class="kpi-icon-badge badge-margin"><i class="fa-solid fa-flag-checkered"></i></div></div>
+            <div class="kpi-value" id="cnt-top-closed-branch-name" style="font-size: 1.25rem; color: #b45309;">-</div>
+            <div class="kpi-delta" id="cnt-top-closed-branch-stats" style="color: #d97706; font-weight: 700;">0 عقد مصفى</div>
+            <div style="font-size: 0.72rem; color: #64748b; margin-top: 4px;" id="cnt-top-closed-branch-inflow">مبالغ تسويات: 0.00 ر.س</div>
           </div>
         </div>
 
@@ -3735,14 +3865,15 @@
         <div class="dashboard-card" style="border: 1px solid #c7d2fe; box-shadow: 0 4px 14px rgba(99, 102, 241, 0.08);">
           <div class="card-title-row" style="flex-wrap: wrap; gap: 10px;">
             <div>
-              <h3 style="color: #3730a3;"><i class="fa-solid fa-trophy" style="color: #f59e0b;"></i> <span>لوحة ترتيب الفروع في العقود الجديدة ومعدلات الاستبقاء</span></h3>
-              <p style="font-size: 0.78rem; color: #64748b; margin: 2px 0 0;">كشف فوري بأعلى الفروع تحقيقاً للعقود الجديدة ومقارنتها بنسب التمديد والإغلاق</p>
+              <h3 style="color: #3730a3;"><i class="fa-solid fa-trophy" style="color: #f59e0b;"></i> <span>لوحة ترتيب الفروع في حركة ونشاط العقود</span></h3>
+              <p style="font-size: 0.78rem; color: #64748b; margin: 2px 0 0;">فرز فوري للفروع حسب العقود المفتوحة، التمديدات، والإغلاقات مع تقييم الاستبقاء</p>
             </div>
-            <div style="display: flex; gap: 8px; align-items: center;">
-              <span style="font-size: 0.8rem; background: #e0e7ff; color: #3730a3; padding: 4px 12px; border-radius: 20px; font-weight: 700;">
-                <i class="fa-solid fa-ranking-star"></i> تصنيف تنازلي بالفروع
-              </span>
-              <button class="btn-glow" style="padding: 5px 12px; font-size: 0.78rem;" onclick="exportBranchContractsLeaderboard()"><i class="fa-solid fa-file-excel"></i> تصدير الترتيب Excel</button>
+            <div style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap;">
+              <button class="period-pill active" id="btn-sort-cnt-new" onclick="setLeaderboardSort('new')">🟢 الأكثر عقوداً جديدة</button>
+              <button class="period-pill" id="btn-sort-cnt-ext" onclick="setLeaderboardSort('ext')">🔵 الأكثر تمديدات</button>
+              <button class="period-pill" id="btn-sort-cnt-closed" onclick="setLeaderboardSort('closed')">🟠 الأكثر إغلاقاً وتصفية</button>
+              <button class="period-pill" id="btn-sort-cnt-rev" onclick="setLeaderboardSort('revenue')">💰 الأعلى إيراداً</button>
+              <button class="btn-glow" style="padding: 5px 12px; font-size: 0.78rem;" onclick="exportBranchContractsLeaderboard()"><i class="fa-solid fa-file-excel"></i> تصدير Excel</button>
             </div>
           </div>
 
@@ -8436,6 +8567,11 @@
     if (typeof updateAIExecutiveBriefing === 'function') {
       updateAIExecutiveBriefing(data, branchInflow, totalInflow, totalOutflow, totalDiscounts, totalHandovers);
     }
+
+    // Update Contract Champions & Quick Insights
+    if (typeof updateBranchContractsLeaderboard === 'function') {
+      updateBranchContractsLeaderboard(data, currentLeaderboardSort);
+    }
   }
 
 
@@ -9023,9 +9159,11 @@
 
     // Process & calculate metrics on the filtered dataset without overwriting globalData
     processRawJsonData(filtered, false);
+    if (typeof updateLeaderBtnActiveState === 'function') updateLeaderBtnActiveState();
   }
 
   function resetGlobalFilters() {
+    activeLeaderFilter = null;
     if (document.getElementById('gf-month')) document.getElementById('gf-month').value = '';
     if (document.getElementById('gf-day')) document.getElementById('gf-day').value = '';
     document.getElementById('gf-branch').value = '';
@@ -9034,6 +9172,7 @@
     document.getElementById('gf-employee').value = '';
     document.getElementById('gf-search').value = '';
     applyGlobalFilters();
+    if (typeof updateLeaderBtnActiveState === 'function') updateLeaderBtnActiveState();
     showToast('تمت إعادة ضبط الفلاتر وعرض كافة السجلات لجميع الشهور والأيام', 'info');
   }
 
@@ -12981,8 +13120,122 @@ CREATE POLICY "Allow public delete transactions" ON financial_transactions FOR D
     });
   }
 
-  // Contract Leaderboard & Search Logic
-  function updateBranchContractsLeaderboard(dataset) {
+  // Contract Leaderboard & Sorting Logic
+  let currentLeaderboardSort = 'new';
+  let cachedLeaderboardDataset = null;
+  let activeLeaderFilter = null;
+
+  function setLeaderboardSort(type) {
+    currentLeaderboardSort = type;
+    if (cachedLeaderboardDataset) {
+      updateBranchContractsLeaderboard(cachedLeaderboardDataset, currentLeaderboardSort);
+    }
+  }
+
+  function updateMainDashboardContractChampions(topNew, topExt, topClosed) {
+    const elNewBr = document.getElementById('lead-new-branch');
+    const elNewCnt = document.getElementById('lead-new-count');
+    const elExtBr = document.getElementById('lead-ext-branch');
+    const elExtCnt = document.getElementById('lead-ext-count');
+    const elClBr = document.getElementById('lead-closed-branch');
+    const elClCnt = document.getElementById('lead-closed-count');
+
+    if (elNewBr && elNewCnt) {
+      if (topNew && topNew.newCount > 0) {
+        elNewBr.innerText = topNew.branch;
+        elNewCnt.innerText = `${topNew.newCount} عقد`;
+      } else {
+        elNewBr.innerText = '-';
+        elNewCnt.innerText = '0 عقد';
+      }
+    }
+
+    if (elExtBr && elExtCnt) {
+      if (topExt && topExt.extCount > 0) {
+        elExtBr.innerText = topExt.branch;
+        elExtCnt.innerText = `${topExt.extCount} تمديد`;
+      } else {
+        elExtBr.innerText = '-';
+        elExtCnt.innerText = '0 تمديد';
+      }
+    }
+
+    if (elClBr && elClCnt) {
+      if (topClosed && topClosed.closedCount > 0) {
+        elClBr.innerText = topClosed.branch;
+        elClCnt.innerText = `${topClosed.closedCount} إغلاق`;
+      } else {
+        elClBr.innerText = '-';
+        elClCnt.innerText = '0 إغلاق';
+      }
+    }
+  }
+
+  function filterByContractLeader(type) {
+    const selBranch = document.getElementById('gf-branch');
+    if (!selBranch) return;
+
+    let targetBranch = '';
+    let label = '';
+    if (type === 'new') {
+      targetBranch = window._topContractLeaders?.topNew?.branch || '';
+      label = 'أكثر فرع فتح عقود جديدة';
+    } else if (type === 'ext') {
+      targetBranch = window._topContractLeaders?.topExt?.branch || '';
+      label = 'أكثر فرع عنده تمديدات';
+    } else if (type === 'closed') {
+      targetBranch = window._topContractLeaders?.topClosed?.branch || '';
+      label = 'أكثر فرع أغلق عقود';
+    }
+
+    if (!targetBranch || targetBranch === '-') {
+      showToast('لا توجد بيانات كافية لهذه الفئة في الفترة المحددة', 'info');
+      return;
+    }
+
+    if (activeLeaderFilter === type && selBranch.value === targetBranch) {
+      selBranch.value = '';
+      activeLeaderFilter = null;
+      applyGlobalFilters();
+      updateLeaderBtnActiveState();
+      showToast('تم إلغاء التصفية الخاصة وإظهار كافة الفروع', 'info');
+      return;
+    }
+
+    selBranch.value = targetBranch;
+    activeLeaderFilter = type;
+    applyGlobalFilters();
+    updateLeaderBtnActiveState();
+    showToast(`تمت التصفية بنجاح على: ${targetBranch} (${label})`, 'success');
+  }
+
+  function filterByBranchDirect(branchName) {
+    const selBranch = document.getElementById('gf-branch');
+    if (!selBranch) return;
+    selBranch.value = branchName;
+    activeLeaderFilter = null;
+    applyGlobalFilters();
+    updateLeaderBtnActiveState();
+    switchSection('dashboard');
+    showToast(`تمت التصفية المباشرة على: ${branchName}`, 'success');
+  }
+
+  function updateLeaderBtnActiveState() {
+    const selBranch = document.getElementById('gf-branch');
+    const currVal = selBranch ? selBranch.value : '';
+
+    const btnNew = document.getElementById('btn-leader-new');
+    const btnExt = document.getElementById('btn-leader-ext');
+    const btnClosed = document.getElementById('btn-leader-closed');
+
+    if (btnNew) btnNew.classList.toggle('active', Boolean(activeLeaderFilter === 'new' && currVal && currVal === window._topContractLeaders?.topNew?.branch));
+    if (btnExt) btnExt.classList.toggle('active', Boolean(activeLeaderFilter === 'ext' && currVal && currVal === window._topContractLeaders?.topExt?.branch));
+    if (btnClosed) btnClosed.classList.toggle('active', Boolean(activeLeaderFilter === 'closed' && currVal && currVal === window._topContractLeaders?.topClosed?.branch));
+  }
+
+  function updateBranchContractsLeaderboard(dataset, sortBy = currentLeaderboardSort) {
+    cachedLeaderboardDataset = dataset;
+    currentLeaderboardSort = sortBy;
     const branchStats = {};
 
     dataset.forEach(r => {
@@ -12995,7 +13248,8 @@ CREATE POLICY "Allow public delete transactions" ON financial_transactions FOR D
           extCount: 0,
           extInflow: 0,
           closedCount: 0,
-          closedInflow: 0
+          closedInflow: 0,
+          totalInflow: 0
         };
       }
 
@@ -13013,29 +13267,97 @@ CREATE POLICY "Allow public delete transactions" ON financial_transactions FOR D
         branchStats[b].closedCount++;
         branchStats[b].closedInflow += inVal;
       }
+      branchStats[b].totalInflow += inVal;
     });
 
-    const sorted = Object.values(branchStats).sort((a,b) => {
-      if (b.newCount !== a.newCount) return b.newCount - a.newCount;
-      return b.newInflow - a.newInflow;
-    });
+    const list = Object.values(branchStats);
 
-    cachedLeaderboardData = sorted;
+    // 1. Identify category champions
+    const sortedByNew = [...list].sort((a,b) => b.newCount !== a.newCount ? b.newCount - a.newCount : b.newInflow - a.newInflow);
+    const sortedByExt = [...list].sort((a,b) => b.extCount !== a.extCount ? b.extCount - a.extCount : b.extInflow - a.extInflow);
+    const sortedByClosed = [...list].sort((a,b) => b.closedCount !== a.closedCount ? b.closedCount - a.closedCount : b.closedInflow - a.closedInflow);
 
-    // Update Top Branch Card in KPI
+    const topNew = sortedByNew[0] || null;
+    const topExt = sortedByExt[0] || null;
+    const topClosed = sortedByClosed[0] || null;
+
+    window._topContractLeaders = { topNew, topExt, topClosed };
+
+    // Update Top Branch Cards in Contracts Section
+    const elNewName = document.getElementById('cnt-top-new-branch-name');
+    const elNewStats = document.getElementById('cnt-top-new-branch-stats');
+    const elNewInflow = document.getElementById('cnt-top-new-branch-inflow');
+
+    if (topNew && topNew.newCount > 0) {
+      if (elNewName) elNewName.textContent = topNew.branch;
+      if (elNewStats) elNewStats.textContent = `${topNew.newCount} عقود جديدة مفتوحة`;
+      if (elNewInflow) elNewInflow.textContent = `تحصيل مقدمات: ${topNew.newInflow.toLocaleString('en-US', { minimumFractionDigits: 2 })} ر.س`;
+    } else {
+      if (elNewName) elNewName.textContent = '-';
+      if (elNewStats) elNewStats.textContent = 'لا توجد عقود جديدة مسجلة';
+      if (elNewInflow) elNewInflow.textContent = 'تحصيل مقدمات: 0.00 ر.س';
+    }
+
+    const elExtName = document.getElementById('cnt-top-ext-branch-name');
+    const elExtStats = document.getElementById('cnt-top-ext-branch-stats');
+    const elExtInflow = document.getElementById('cnt-top-ext-branch-inflow');
+
+    if (topExt && topExt.extCount > 0) {
+      if (elExtName) elExtName.textContent = topExt.branch;
+      if (elExtStats) elExtStats.textContent = `${topExt.extCount} تمديد عقد`;
+      if (elExtInflow) elExtInflow.textContent = `إيرادات تمديد: ${topExt.extInflow.toLocaleString('en-US', { minimumFractionDigits: 2 })} ر.س`;
+    } else {
+      if (elExtName) elExtName.textContent = '-';
+      if (elExtStats) elExtStats.textContent = 'لا توجد تمديدات مسجلة';
+      if (elExtInflow) elExtInflow.textContent = 'إيرادات تمديد: 0.00 ر.س';
+    }
+
+    const elClName = document.getElementById('cnt-top-closed-branch-name');
+    const elClStats = document.getElementById('cnt-top-closed-branch-stats');
+    const elClInflow = document.getElementById('cnt-top-closed-branch-inflow');
+
+    if (topClosed && topClosed.closedCount > 0) {
+      if (elClName) elClName.textContent = topClosed.branch;
+      if (elClStats) elClStats.textContent = `${topClosed.closedCount} عقد مصفى ومغلق`;
+      if (elClInflow) elClInflow.textContent = `مبالغ تسويات: ${topClosed.closedInflow.toLocaleString('en-US', { minimumFractionDigits: 2 })} ر.س`;
+    } else {
+      if (elClName) elClName.textContent = '-';
+      if (elClStats) elClStats.textContent = 'لا توجد عقود مغلقة بالفترة';
+      if (elClInflow) elClInflow.textContent = 'مبالغ تسويات: 0.00 ر.س';
+    }
+
+    // Keep legacy references working
     const vEl = document.getElementById('cnt-top-branch-val');
     const sEl = document.getElementById('cnt-top-branch-sub');
     const dEl = document.getElementById('cnt-top-branch-detail');
+    if (vEl && topNew) vEl.textContent = topNew.branch;
+    if (sEl && topNew) sEl.textContent = `${topNew.newCount} عقود جديدة مفتوحة`;
+    if (dEl && topNew) dEl.textContent = `تحصيل مقدمات: ${topNew.newInflow.toLocaleString('en-US')} ر.س`;
 
-    if (sorted.length > 0 && sorted[0].newCount > 0) {
-      if (vEl) vEl.textContent = sorted[0].branch;
-      if (sEl) sEl.textContent = `${sorted[0].newCount} عقود جديدة مفتوحة`;
-      if (dEl) dEl.textContent = `تحصيل مقدمات: ${sorted[0].newInflow.toLocaleString('en-US')} ر.س`;
+    // Update Quick Bar on Main Dashboard
+    updateMainDashboardContractChampions(topNew, topExt, topClosed);
+    updateLeaderBtnActiveState();
+
+    // 2. Sort list according to sortBy
+    let sorted = [];
+    if (sortBy === 'new') {
+      sorted = sortedByNew;
+    } else if (sortBy === 'ext') {
+      sorted = sortedByExt;
+    } else if (sortBy === 'closed') {
+      sorted = sortedByClosed;
+    } else if (sortBy === 'revenue') {
+      sorted = [...list].sort((a,b) => b.totalInflow - a.totalInflow);
     } else {
-      if (vEl) vEl.textContent = sorted.length > 0 ? sorted[0].branch : 'لا توجد بيانات';
-      if (sEl) sEl.textContent = 'لا توجد عقود جديدة مسجلة بالفترة';
-      if (dEl) dEl.textContent = 'إجمالي العقود والمبالغ';
+      sorted = sortedByNew;
     }
+
+    cachedLeaderboardData = sorted;
+
+    // Update sort buttons active state
+    document.querySelectorAll('#btn-sort-cnt-new, #btn-sort-cnt-ext, #btn-sort-cnt-closed, #btn-sort-cnt-rev').forEach(b => b.classList.remove('active'));
+    const currSortBtn = document.getElementById(`btn-sort-cnt-${sortBy}`);
+    if (currSortBtn) currSortBtn.classList.add('active');
 
     const tbody = document.getElementById('branch-contracts-leaderboard-tbody');
     if (!tbody) return;
@@ -13051,7 +13373,12 @@ CREATE POLICY "Allow public delete transactions" ON financial_transactions FOR D
     sorted.forEach((item, idx) => {
       const tr = document.createElement('tr');
       tr.style.borderBottom = '1px solid #f1f5f9';
-      if (idx === 0 && item.newCount > 0) tr.style.background = '#f0fdf4';
+      if (idx === 0) {
+        if (sortBy === 'new' && item.newCount > 0) tr.style.background = '#f0fdf4';
+        else if (sortBy === 'ext' && item.extCount > 0) tr.style.background = '#f0f9ff';
+        else if (sortBy === 'closed' && item.closedCount > 0) tr.style.background = '#fffbeb';
+        else tr.style.background = '#f8fafc';
+      }
 
       const totalLifecycle = item.extCount + item.closedCount;
       const retention = totalLifecycle > 0 ? (item.extCount / totalLifecycle * 100) : (item.newCount > 0 ? 100 : 0);
@@ -13063,14 +13390,18 @@ CREATE POLICY "Allow public delete transactions" ON financial_transactions FOR D
         badgeRating = '<span style="background:#eff6ff;color:#1e40af;padding:3px 8px;border-radius:12px;font-weight:700;font-size:0.75rem;">تمديدات فقط</span>';
       }
 
+      const isNewActive = sortBy === 'new';
+      const isExtActive = sortBy === 'ext';
+      const isClosedActive = sortBy === 'closed';
+
       tr.innerHTML = `
         <td style="padding: 10px; font-weight: 800; color: ${idx < 3 ? '#d97706' : '#64748b'};">${medals[idx] || (idx + 1)}</td>
-        <td style="padding: 10px; font-weight: 800; color: #0284c7;">${item.branch}</td>
-        <td style="padding: 10px; font-weight: 800; color: #10b981; font-size: 0.95rem;">${item.newCount} عقد جديد</td>
+        <td style="padding: 10px; font-weight: 800; color: #0284c7; cursor:pointer;" onclick="filterByBranchDirect('${item.branch.replace(/'/g, "\\'")}')" title="اضغط لتصفية المنظومة على هذا الفرع">${item.branch} <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:0.68rem;opacity:0.6;"></i></td>
+        <td style="padding: 10px; font-weight: 800; color: #10b981; font-size: 0.95rem; ${isNewActive ? 'background: rgba(16, 185, 129, 0.08); border-radius:6px;' : ''}">${item.newCount} عقد جديد</td>
         <td style="padding: 10px; font-weight: 700;">${item.newInflow.toLocaleString('en-US', { minimumFractionDigits: 2 })} ر.س</td>
-        <td style="padding: 10px; font-weight: 700; color: #0284c7;">${item.extCount} تمديد</td>
+        <td style="padding: 10px; font-weight: 700; color: #0284c7; ${isExtActive ? 'background: rgba(2, 132, 199, 0.08); border-radius:6px;' : ''}">${item.extCount} تمديد</td>
         <td style="padding: 10px; font-weight: 700;">${item.extInflow.toLocaleString('en-US', { minimumFractionDigits: 2 })} ر.س</td>
-        <td style="padding: 10px; font-weight: 700; color: #f59e0b;">${item.closedCount} إغلاق</td>
+        <td style="padding: 10px; font-weight: 700; color: #f59e0b; ${isClosedActive ? 'background: rgba(245, 158, 11, 0.08); border-radius:6px;' : ''}">${item.closedCount} إغلاق</td>
         <td style="padding: 10px; font-weight: 800; color: #059669;">${retention.toFixed(1)}%</td>
         <td style="padding: 10px;">${badgeRating}</td>
       `;
