@@ -2028,7 +2028,7 @@
 </head>
 <body>
 <div id="toast-wrap" aria-live="polite"></div>
-<div id="drop-overlay"><div class="drop-box"><i class="fa-solid fa-cloud-arrow-up" style="font-size:2rem;margin-bottom:10px;"></i><div style="font-weight:800;">اسحب الشيت هنا</div><div style="font-size:0.8rem;opacity:0.85;">Excel أو XML أو CSV</div></div></div>
+<div id="drop-overlay"><div class="drop-box"><i class="fa-solid fa-cloud-arrow-up" style="font-size:2rem;margin-bottom:10px;"></i><div style="font-weight:800;">اسحب الشيتات هنا</div><div style="font-size:0.8rem;opacity:0.85;">Excel أو XML أو CSV (يدعم سحب عدة ملفات دفعة واحدة)</div></div></div>
 
 <div class="app-layout">
   <!-- Right Navigation Sidebar (Fixed & Categorized) -->
@@ -2246,7 +2246,7 @@
         <p id="hero-subtitle">Real-time financial analytics, revenue simulations, and cash flow operations</p>
       </div>
       <div class="hero-controls" role="toolbar" aria-label="Executive Quick Actions">
-        <input type="file" id="file-input" accept=".xlsx,.xls,.xml,.csv" onchange="handleFileSelect(event)" style="display:none;" />
+        <input type="file" id="file-input" accept=".xlsx,.xls,.xml,.csv" multiple onchange="handleFileSelect(event)" style="display:none;" />
         
         <!-- Save to Supabase -->
         <button class="hero-icon-btn btn-save" onclick="saveToSupabase()" id="btn-save-supabase" data-tooltip="Save to Supabase / حفظ في Supabase" aria-label="Save to Supabase">
@@ -7688,11 +7688,11 @@
   window.addEventListener('dragenter', (e) => { e.preventDefault(); _dragCount++; document.getElementById('drop-overlay').classList.add('show'); });
   window.addEventListener('dragover', (e) => e.preventDefault());
   window.addEventListener('dragleave', (e) => { e.preventDefault(); _dragCount = Math.max(0, _dragCount - 1); if (!_dragCount) document.getElementById('drop-overlay').classList.remove('show'); });
-  window.addEventListener('drop', (e) => {
+  window.addEventListener('drop', async (e) => {
     e.preventDefault(); _dragCount = 0;
     document.getElementById('drop-overlay').classList.remove('show');
-    const f = e.dataTransfer?.files?.[0];
-    if (f) processFile(f);
+    const files = Array.from(e.dataTransfer?.files || []);
+    if (files.length > 0) await processFilesBatch(files);
   });
 
   function showToast(msg, type) {
@@ -7794,26 +7794,140 @@
     return records;
   }
 
-  function handleFileSelect(e) {
-    const file = e.target.files[0];
-    if (file) {
-      const btn = document.getElementById('btn-upload-daily');
-      const label = document.getElementById('btn-daily-label');
-      const icon = document.getElementById('btn-daily-icon');
-      if (btn) {
-        btn.style.background = 'linear-gradient(135deg, #0284c7 0%, #0369a1 100%)';
-        if (icon) icon.className = 'fa-solid fa-spinner fa-spin';
-        const tipText = `جارٍ فحص ورفع ${file.name.slice(0, 16)}...`;
-        if (label) {
-          label.innerText = tipText;
-          label.style.display = 'none';
-        }
-        btn.setAttribute('data-tooltip', tipText);
-        btn.title = tipText;
+  function readFileAsRecords(file) {
+    return new Promise((resolve) => {
+      if (!/\.(xlsx|xls|xml|csv|txt)$/i.test(file.name)) {
+        return resolve({ name: file.name, records: [], error: 'نوع الملف غير مدعوم' });
       }
-      processFile(file);
+      const reader = new FileReader();
+      reader.onload = async function(evt) {
+        try {
+          const buffer = evt.target.result;
+          const sampleSlice = new Uint8Array(buffer.slice(0, 1000));
+          let sampleText = '';
+          try { sampleText = new TextDecoder('utf-8', { fatal: false }).decode(sampleSlice); } catch (e) {}
+
+          if (sampleText.includes('<Workbook') || file.name.endsWith('.xml')) {
+            const fullText = new TextDecoder('utf-8').decode(buffer);
+            const xmlRecords = parseSpreadsheetMLRecordsOnly(fullText);
+            return resolve({ name: file.name, records: xmlRecords });
+          }
+
+          const workbook = XLSX.read(buffer, { type: 'array', cellDates: true });
+          let json = parseWorkbookToRecords(workbook);
+          if (!json || json.length === 0) {
+            const sName = workbook.SheetNames[0];
+            json = XLSX.utils.sheet_to_json(workbook.Sheets[sName], { defval: '' });
+          }
+          resolve({ name: file.name, records: json || [] });
+        } catch (err) {
+          resolve({ name: file.name, records: [], error: err.message });
+        }
+      };
+      reader.onerror = () => resolve({ name: file.name, records: [], error: 'تعذر قراءة الملف' });
+      reader.readAsArrayBuffer(file);
+    });
+  }
+
+  function parseSpreadsheetMLRecordsOnly(xmlStr) {
+    try {
+      const parser = new DOMParser();
+      const xmlDoc = parser.parseFromString(xmlStr, "text/xml");
+      const rows = xmlDoc.getElementsByTagName("Row");
+      if (rows.length === 0) return [];
+      const headerCells = rows[0].getElementsByTagName("Cell");
+      const headers = [];
+      for (let i = 0; i < headerCells.length; i++) {
+        const data = headerCells[i].getElementsByTagName("Data")[0];
+        headers.push(data ? data.textContent.trim() : `Col_${i+1}`);
+      }
+      const records = [];
+      for (let r = 1; r < rows.length; r++) {
+        const cells = rows[r].getElementsByTagName("Cell");
+        const rowObj = {};
+        let colIdx = 0;
+        for (let c = 0; c < cells.length; c++) {
+          const cell = cells[c];
+          if (cell.getAttribute("ss:Index")) {
+            colIdx = parseInt(cell.getAttribute("ss:Index")) - 1;
+          }
+          const data = cell.getElementsByTagName("Data")[0];
+          const val = data ? data.textContent.trim() : "";
+          if (colIdx < headers.length) {
+            rowObj[headers[colIdx]] = val;
+          }
+          colIdx++;
+        }
+        records.push(rowObj);
+      }
+      return records;
+    } catch (e) {
+      return [];
+    }
+  }
+
+  async function handleFileSelect(e) {
+    const files = Array.from(e.target.files || []);
+    if (files.length > 0) {
+      await processFilesBatch(files);
     }
     e.target.value = ''; // Always reset so re-uploading triggers onchange
+  }
+
+  async function processFilesBatch(files) {
+    if (!files || files.length === 0) return;
+    const validFiles = files.filter(f => /\.(xlsx|xls|xml|csv|txt)$/i.test(f.name));
+    if (validFiles.length === 0) {
+      showToast('نوع الملفات المحددة غير مدعوم. اختر Excel أو XML أو CSV.', 'error');
+      return;
+    }
+
+    const btn = document.getElementById('btn-upload-daily');
+    const label = document.getElementById('btn-daily-label');
+    const icon = document.getElementById('btn-daily-icon');
+    if (btn) {
+      btn.style.background = 'linear-gradient(135deg, #0284c7 0%, #0369a1 100%)';
+      if (icon) icon.className = 'fa-solid fa-spinner fa-spin';
+      const tipText = `جارٍ معالجة ${validFiles.length} ملف...`;
+      if (label) {
+        label.innerText = tipText;
+        label.style.display = 'none';
+      }
+      btn.setAttribute('data-tooltip', tipText);
+      btn.title = tipText;
+    }
+
+    if (validFiles.length === 1) {
+      processFile(validFiles[0]);
+      return;
+    }
+
+    showToast(`جارٍ قراءة ودمج ${validFiles.length} ملف دفعة واحدة، يرجى الانتظار ثوانٍ...`, 'info', 7000);
+
+    let allNewRecords = [];
+    let successCount = 0;
+    for (let f of validFiles) {
+      try {
+        const res = await readFileAsRecords(f);
+        if (res.records && res.records.length > 0) {
+          allNewRecords = allNewRecords.concat(res.records);
+          successCount++;
+        }
+      } catch (err) {
+        console.warn('Error reading batch file:', f.name, err);
+      }
+    }
+
+    if (allNewRecords.length === 0) {
+      showToast('لم يتم العثور على أي حركات صالحة في الملفات المحددة.', 'error');
+      if (btn && icon) {
+        btn.style.background = '';
+        icon.className = 'fa-solid fa-file-excel';
+      }
+      return;
+    }
+
+    await mergeAndStoreDailyTransactions(allNewRecords, `${successCount} ملفات مجمعة`);
   }
 
   function processFile(file) {
