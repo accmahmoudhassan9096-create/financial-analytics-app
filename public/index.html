@@ -3690,6 +3690,29 @@
           </div>
         </div>
 
+        <!-- Empty State Alert Banner for Branches -->
+        <div id="branches-empty-state-banner" style="display: none; background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%); border: 1.5px solid #fcd34d; border-radius: 12px; padding: 16px 20px; color: #92400e;">
+          <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
+            <div style="display: flex; align-items: center; gap: 12px;">
+              <div style="width: 40px; height: 40px; border-radius: 50%; background: #f59e0b; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 1.2rem;">
+                <i class="fa-solid fa-folder-open"></i>
+              </div>
+              <div>
+                <h4 style="margin: 0; font-size: 0.95rem; font-weight: 800; color: #78350f;">المنصة في انتظار رفع شيتات اليوميات</h4>
+                <p style="margin: 4px 0 0; font-size: 0.8rem; color: #b45309;">لا توجد حركات مالية مسجلة حالياً لعرض مقارنات وزخم الفروع. يرجى رفع ملفات اليوميات لتفعيل التحليل فوراً.</p>
+              </div>
+            </div>
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <button type="button" class="btn-glow" onclick="triggerFileUpload()" style="padding: 7px 16px; font-size: 0.82rem; background: #0284c7;">
+                <i class="fa-solid fa-cloud-arrow-up"></i> <span>رفع شيتات اليوميات الآن</span>
+              </button>
+              <button type="button" class="btn-outline-white" onclick="loadSampleDataDirectly()" style="padding: 7px 14px; font-size: 0.82rem; color: #78350f; border-color: #f59e0b; background: #fff;">
+                <i class="fa-solid fa-flask"></i> <span>تحميل بيانات تجريبية</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
         <!-- KPI Summary Cards -->
         <div class="compare-card-grid">
           <div class="kpi-card" style="cursor: pointer;" onclick="openBranchDeepDive(document.getElementById('br-top-name').innerText)" title="اضغط لفتح تحليل هذا الفرع">
@@ -6332,13 +6355,53 @@
   let branchMomentumChartInstance = null;
   let activeBranchDeepDiveData = null;
 
+  async function loadSampleDataDirectly() {
+    try {
+      showToast('جارٍ تحميل البيانات التجريبية للمعاينة...', 'info');
+      window.isUsingSampleTransactions = true;
+      const res = await fetch('sample_car_rental.xml');
+      if (res.ok) {
+        const text = await res.text();
+        parseSpreadsheetMLText(text, false);
+        if (typeof renderBranchesView === 'function') renderBranchesView();
+        showToast('تم تحميل البيانات التجريبية بنجاح! يمكنك استعراض كافة التقارير ومقارنات الفروع الآن.', 'success');
+      } else {
+        showToast('تعذر تحميل ملف العينة التجريبية.', 'error');
+      }
+    } catch (e) {
+      showToast('خطأ أثناء تحميل البيانات التجريبية: ' + e.message, 'error');
+    }
+  }
+
   function renderBranchesView() {
-    if (!globalData || globalData.length === 0) return;
+    const dataset = (currentFilteredData && currentFilteredData.length > 0) ? currentFilteredData : (globalData && globalData.length > 0 ? globalData : masterOriginalData);
+    const emptyBanner = document.getElementById('branches-empty-state-banner');
+
+    if (!dataset || dataset.length === 0) {
+      if (emptyBanner) emptyBanner.style.display = 'block';
+      const badge = document.getElementById('branches-count-badge');
+      if (badge) badge.innerText = '0 فروع نشطة';
+      const brTop = document.getElementById('br-top-name');
+      if (brTop) brTop.innerText = '-';
+      const brTopRev = document.getElementById('br-top-rev');
+      if (brTopRev) brTopRev.innerText = '0.00 ر.س';
+      const brMomH = document.getElementById('br-momentum-high');
+      if (brMomH) brMomH.innerText = '-';
+      const brMomL = document.getElementById('br-momentum-low');
+      if (brMomL) brMomL.innerText = '-';
+      const brAvg = document.getElementById('br-avg-rev');
+      if (brAvg) brAvg.innerText = '0.00 ر.س';
+      const tbody = document.getElementById('branch-leaderboard-tbody');
+      if (tbody) tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; padding:2rem; color:#94a3b8;"><i class="fa-solid fa-folder-open" style="font-size:1.5rem; margin-bottom:8px; display:block; color:#cbd5e1;"></i>يرجى رفع ملفات اليوميات من زر الرفع بالأعلى لتفعيل تحليل ومقارنة أداء الفروع</td></tr>';
+      return;
+    }
+
+    if (emptyBanner) emptyBanner.style.display = 'none';
 
     const branchStats = {};
     let totalInflow = 0;
 
-    globalData.forEach(r => {
+    dataset.forEach(r => {
       const inVal = parseFloat(String(r['قبض'] || 0).replace(/[^\d.-]/g, '')) || 0;
       const outVal = parseFloat(String(r['صرف'] || 0).replace(/[^\d.-]/g, '')) || 0;
       const b = String(r['اسم الفرع'] || r['الفرع'] || 'عام').trim();
@@ -9799,6 +9862,7 @@
     try {
       if (typeof renderFleetView === 'function') renderFleetView();
       if (typeof renderContractsView === 'function') renderContractsView();
+      if (typeof renderBranchesView === 'function') renderBranchesView();
       if (typeof populateComparisonDropdowns === 'function') populateComparisonDropdowns();
       if (typeof runPeriodComparison === 'function') runPeriodComparison();
     } catch (e) {
