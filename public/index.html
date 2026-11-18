@@ -1339,17 +1339,360 @@
       display: flex;
       align-items: center;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 7px;
     }
+
+    /* ==================== MODERN COMPACT MULTI-SELECT FILTER SYSTEM ==================== */
+    .ms-dropdown-container {
+      position: relative;
+      display: inline-block;
+    }
+
+    .ms-dropdown-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 32px;
+      padding: 0 10px;
+      border-radius: 9px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
+      font-family: Cairo, sans-serif;
+      font-size: 0.77rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      outline: none;
+      white-space: nowrap;
+      user-select: none;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+    }
+
+    .dark-theme .ms-dropdown-btn {
+      background: #0b1528;
+      border-color: #263554;
+      color: #e2e8f0;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+    }
+
+    .ms-dropdown-btn:hover {
+      border-color: #94a3b8;
+      background: #f8fafc;
+      transform: translateY(-0.5px);
+    }
+
+    .dark-theme .ms-dropdown-btn:hover {
+      background: #14233e;
+      border-color: #38bdf8;
+    }
+
+    .ms-dropdown-btn.active {
+      border-color: #0284c7;
+      background: #f0f9ff;
+      color: #0369a1;
+      font-weight: 800;
+      box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.15);
+    }
+
+    .dark-theme .ms-dropdown-btn.active {
+      border-color: #38bdf8;
+      background: rgba(56, 189, 248, 0.12);
+      color: #38bdf8;
+    }
+
+    .ms-dropdown-btn.open {
+      border-color: #0284c7;
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.2);
+    }
+
+    .ms-dropdown-btn .ms-icon {
+      font-size: 0.8rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.2s ease;
+    }
+
+    .ms-icon-month { color: #6366f1; }
+    .ms-icon-day { color: #0284c7; }
+    .ms-icon-branch { color: #10b981; }
+    .ms-icon-action { color: #f59e0b; }
+    .ms-icon-payment { color: #8b5cf6; }
+    .ms-icon-employee { color: #06b6d4; }
+
+    .ms-btn-label {
+      max-width: 130px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .ms-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 17px;
+      height: 17px;
+      padding: 0 5px;
+      border-radius: 10px;
+      font-size: 0.68rem;
+      font-weight: 800;
+      background: #0284c7;
+      color: #ffffff;
+      line-height: 1;
+    }
+
+    .dark-theme .ms-badge {
+      background: #38bdf8;
+      color: #0b1528;
+    }
+
+    .ms-chevron {
+      font-size: 0.65rem;
+      color: #94a3b8;
+      transition: transform 0.2s ease;
+      margin-right: 2px;
+    }
+
+    .ms-dropdown-btn.open .ms-chevron {
+      transform: rotate(180deg);
+    }
+
+    /* Dropdown Menu Overlay */
+    .ms-dropdown-menu {
+      position: absolute;
+      top: calc(100% + 5px);
+      right: 0;
+      min-width: 250px;
+      max-width: 320px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.16), 0 4px 10px rgba(0, 0, 0, 0.05);
+      z-index: 10000;
+      padding: 8px;
+      animation: msFadeIn 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+      direction: rtl;
+    }
+
+    .dark-theme .ms-dropdown-menu {
+      background: #0f172a;
+      border-color: #1e3a5f;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5);
+    }
+
+    @keyframes msFadeIn {
+      from { opacity: 0; transform: translateY(-4px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .ms-menu-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 6px 8px;
+      border-bottom: 1px solid #f1f5f9;
+      font-size: 0.78rem;
+    }
+
+    .dark-theme .ms-menu-header {
+      border-bottom-color: #1e293b;
+    }
+
+    .ms-menu-title {
+      font-weight: 800;
+      color: #334155;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dark-theme .ms-menu-title {
+      color: #cbd5e1;
+    }
+
+    .ms-menu-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .ms-quick-btn {
+      background: none;
+      border: none;
+      color: #0284c7;
+      font-family: Cairo, sans-serif;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 2px 4px;
+      border-radius: 4px;
+      transition: all 0.15s;
+    }
+
+    .ms-quick-btn:hover {
+      background: #f0f9ff;
+      color: #0369a1;
+    }
+
+    .dark-theme .ms-quick-btn {
+      color: #38bdf8;
+    }
+
+    .dark-theme .ms-quick-btn:hover {
+      background: rgba(56, 189, 248, 0.12);
+    }
+
+    .ms-divider {
+      color: #cbd5e1;
+      font-size: 0.7rem;
+    }
+
+    .ms-search-wrap {
+      position: relative;
+      margin: 6px 0;
+    }
+
+    .ms-search-icon {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 0.72rem;
+      color: #94a3b8;
+      pointer-events: none;
+    }
+
+    .ms-search-input {
+      width: 100%;
+      padding: 5px 28px 5px 8px;
+      border-radius: 7px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #1e293b;
+      font-family: Cairo, sans-serif;
+      font-size: 0.74rem;
+      outline: none;
+      box-sizing: border-box;
+    }
+
+    .dark-theme .ms-search-input {
+      background: #1e293b;
+      border-color: #334155;
+      color: #f1f5f9;
+    }
+
+    .ms-search-input:focus {
+      border-color: #0284c7;
+      background: #ffffff;
+    }
+
+    .dark-theme .ms-search-input:focus {
+      background: #0f172a;
+    }
+
+    .ms-list {
+      max-height: 220px;
+      overflow-y: auto;
+      margin-top: 4px;
+      padding-left: 2px;
+    }
+
+    .ms-list::-webkit-scrollbar {
+      width: 5px;
+    }
+    .ms-list::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 4px;
+    }
+    .dark-theme .ms-list::-webkit-scrollbar-thumb {
+      background: #334155;
+    }
+
+    .ms-item-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.15s;
+      user-select: none;
+    }
+
+    .ms-item-row:hover {
+      background: #f1f5f9;
+    }
+
+    .dark-theme .ms-item-row:hover {
+      background: #1e293b;
+    }
+
+    .ms-item-row.selected {
+      background: rgba(2, 132, 199, 0.08);
+    }
+
+    .dark-theme .ms-item-row.selected {
+      background: rgba(56, 189, 248, 0.12);
+    }
+
+    .ms-checkbox {
+      width: 14px;
+      height: 14px;
+      border-radius: 3px;
+      cursor: pointer;
+      accent-color: #0284c7;
+      margin: 0;
+    }
+
+    .ms-item-text {
+      flex: 1;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: #334155;
+      text-align: right;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .dark-theme .ms-item-text {
+      color: #e2e8f0;
+    }
+
+    .ms-item-count {
+      font-size: 0.68rem;
+      color: #94a3b8;
+      font-weight: 700;
+      background: #f1f5f9;
+      padding: 1px 5px;
+      border-radius: 6px;
+    }
+
+    .dark-theme .ms-item-count {
+      background: #1e293b;
+      color: #64748b;
+    }
+
+    .ms-empty-notice {
+      padding: 12px;
+      text-align: center;
+      font-size: 0.74rem;
+      color: #94a3b8;
+    }
+
+    /* Fallback filter-select */
     .filter-select {
-      padding: 6px 12px;
-      border-radius: 8px;
+      height: 32px;
+      padding: 0 10px;
+      border-radius: 9px;
       border: 1px solid #cbd5e1;
       font-family: Cairo, sans-serif;
-      font-size: 0.8rem;
+      font-size: 0.77rem;
       font-weight: 700;
       color: #1e293b;
-      background: #f8fafc;
+      background: #ffffff;
       cursor: pointer;
       outline: none;
       transition: all 0.2s ease;
@@ -1364,15 +1707,20 @@
       background: #f0f9ff;
       color: #0284c7;
     }
+
     .filter-search-input {
-      padding: 6px 12px;
-      border-radius: 8px;
+      height: 32px;
+      padding: 0 10px;
+      border-radius: 9px;
       border: 1px solid #cbd5e1;
       font-family: Cairo, sans-serif;
-      font-size: 0.8rem;
-      width: 180px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      width: 170px;
       outline: none;
-      background: #f8fafc;
+      background: #ffffff;
+      color: #1e293b;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
     }
     .dark-theme .filter-search-input {
       background: #0b1528;
@@ -1383,6 +1731,7 @@
       border-color: #0284c7;
       background: #fff;
     }
+
     .filter-btn-reset {
       padding: 6px 12px;
       border-radius: 8px;
@@ -1409,13 +1758,14 @@
       color: #ef4444;
     }
     .filter-count-badge {
+      height: 32px;
       background: #e0f2fe;
       color: #0369a1;
       font-weight: 800;
-      font-size: 0.78rem;
-      padding: 4px 12px;
-      border-radius: 20px;
-      display: flex;
+      font-size: 0.76rem;
+      padding: 0 12px;
+      border-radius: 9px;
+      display: inline-flex;
       align-items: center;
       gap: 6px;
     }
@@ -1687,37 +2037,43 @@
 
     /* Compact modern Filter Bar buttons */
     .filter-btn-reset-icon {
-      width: 36px;
-      height: 36px;
-      border-radius: 10px;
-      border: 1px solid var(--border-color);
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      border: 1px solid #cbd5e1;
       background: #ffffff;
       color: #64748b;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 0.95rem;
+      font-size: 0.82rem;
       cursor: pointer;
       transition: all 0.2s ease;
       padding: 0;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+    }
+    .dark-theme .filter-btn-reset-icon {
+      background: #0b1528;
+      border-color: #263554;
+      color: #94a3b8;
     }
     .filter-btn-reset-icon:hover {
       background: #f1f5f9;
       color: var(--primary-blue);
-      border-color: #cbd5e1;
-      transform: translateY(-1px);
+      border-color: #0284c7;
+      transform: rotate(-30deg);
     }
     .archive-trash-icon {
-      width: 36px;
-      height: 36px;
-      border-radius: 10px;
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
       border: 1px solid rgba(239, 68, 68, 0.3);
       background: rgba(239, 68, 68, 0.08);
       color: #ef4444;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 0.95rem;
+      font-size: 0.82rem;
       cursor: pointer;
       transition: all 0.2s ease;
       padding: 0;
@@ -2434,42 +2790,171 @@
 
       <div class="global-filter-bar" id="universal-filter-bar">
         <div class="filter-controls-group">
-          <span style="font-size: 0.82rem; font-weight: 800; color: #0284c7; display: flex; align-items: center; gap: 6px;">
-            <i class="fa-solid fa-filter"></i> <span>فلاتر المنظومة:</span>
+          <span style="font-size: 0.78rem; font-weight: 800; color: #0284c7; display: flex; align-items: center; gap: 5px; margin-left: 2px;">
+            <i class="fa-solid fa-sliders" style="font-size: 0.8rem;"></i> <span>فلاتر المنظومة:</span>
           </span>
 
-          <!-- Month Filter -->
-          <select id="gf-month" class="filter-select" onchange="handleMonthFilterChange()" title="تصفية حسب الشهر">
-            <option value="">📅 كل الشهور</option>
-          </select>
+          <!-- Month Multi-Select Filter -->
+          <div class="ms-dropdown-container" id="ms-container-month" data-filter="month">
+            <input type="hidden" id="gf-month" value="" />
+            <button type="button" class="ms-dropdown-btn" id="ms-btn-month" onclick="toggleMultiSelectDropdown('month', event)" title="تصفية حسب الشهور (متعدد)">
+              <i class="fa-solid fa-calendar-days ms-icon ms-icon-month"></i>
+              <span class="ms-btn-label" id="ms-label-month">الشهور (الكل)</span>
+              <span class="ms-badge" id="ms-badge-month" style="display: none;">0</span>
+              <i class="fa-solid fa-chevron-down ms-chevron"></i>
+            </button>
+            <div class="ms-dropdown-menu" id="ms-menu-month" style="display: none;">
+              <div class="ms-menu-header">
+                <span class="ms-menu-title"><i class="fa-solid fa-calendar-days" style="color: #6366f1;"></i> تصفية الشهور</span>
+                <div class="ms-menu-actions">
+                  <button type="button" class="ms-quick-btn" onclick="selectAllMultiOptions('month', true)">الكل</button>
+                  <span class="ms-divider">|</span>
+                  <button type="button" class="ms-quick-btn" onclick="selectAllMultiOptions('month', false)">إلغاء</button>
+                </div>
+              </div>
+              <div class="ms-search-wrap">
+                <i class="fa-solid fa-magnifying-glass ms-search-icon"></i>
+                <input type="text" class="ms-search-input" placeholder="بحث بالشهور..." oninput="filterMultiDropdownList('month', this.value)" />
+              </div>
+              <div class="ms-list" id="ms-list-month"></div>
+            </div>
+          </div>
 
-          <!-- Day Filter -->
-          <select id="gf-day" class="filter-select" onchange="applyGlobalFilters()" title="تصفية حسب اليوم">
-            <option value="">🗓️ كل الأيام</option>
-          </select>
+          <!-- Day Multi-Select Filter -->
+          <div class="ms-dropdown-container" id="ms-container-day" data-filter="day">
+            <input type="hidden" id="gf-day" value="" />
+            <button type="button" class="ms-dropdown-btn" id="ms-btn-day" onclick="toggleMultiSelectDropdown('day', event)" title="تصفية حسب الأيام (متعدد)">
+              <i class="fa-solid fa-calendar-day ms-icon ms-icon-day"></i>
+              <span class="ms-btn-label" id="ms-label-day">الأيام (الكل)</span>
+              <span class="ms-badge" id="ms-badge-day" style="display: none;">0</span>
+              <i class="fa-solid fa-chevron-down ms-chevron"></i>
+            </button>
+            <div class="ms-dropdown-menu" id="ms-menu-day" style="display: none;">
+              <div class="ms-menu-header">
+                <span class="ms-menu-title"><i class="fa-solid fa-calendar-day" style="color: #0284c7;"></i> تصفية الأيام</span>
+                <div class="ms-menu-actions">
+                  <button type="button" class="ms-quick-btn" onclick="selectAllMultiOptions('day', true)">الكل</button>
+                  <span class="ms-divider">|</span>
+                  <button type="button" class="ms-quick-btn" onclick="selectAllMultiOptions('day', false)">إلغاء</button>
+                </div>
+              </div>
+              <div class="ms-search-wrap">
+                <i class="fa-solid fa-magnifying-glass ms-search-icon"></i>
+                <input type="text" class="ms-search-input" placeholder="بحث بالأيام..." oninput="filterMultiDropdownList('day', this.value)" />
+              </div>
+              <div class="ms-list" id="ms-list-day"></div>
+            </div>
+          </div>
 
-          <!-- Branch Filter -->
-          <select id="gf-branch" class="filter-select" onchange="applyGlobalFilters()" title="تصفية حسب الفرع">
-            <option value="">🏢 كل الفروع</option>
-          </select>
+          <!-- Branch Multi-Select Filter -->
+          <div class="ms-dropdown-container" id="ms-container-branch" data-filter="branch">
+            <input type="hidden" id="gf-branch" value="" />
+            <button type="button" class="ms-dropdown-btn" id="ms-btn-branch" onclick="toggleMultiSelectDropdown('branch', event)" title="تصفية حسب الفروع (متعدد)">
+              <i class="fa-solid fa-building-columns ms-icon ms-icon-branch"></i>
+              <span class="ms-btn-label" id="ms-label-branch">الفروع (الكل)</span>
+              <span class="ms-badge" id="ms-badge-branch" style="display: none;">0</span>
+              <i class="fa-solid fa-chevron-down ms-chevron"></i>
+            </button>
+            <div class="ms-dropdown-menu" id="ms-menu-branch" style="display: none;">
+              <div class="ms-menu-header">
+                <span class="ms-menu-title"><i class="fa-solid fa-building-columns" style="color: #10b981;"></i> تصفية الفروع</span>
+                <div class="ms-menu-actions">
+                  <button type="button" class="ms-quick-btn" onclick="selectAllMultiOptions('branch', true)">الكل</button>
+                  <span class="ms-divider">|</span>
+                  <button type="button" class="ms-quick-btn" onclick="selectAllMultiOptions('branch', false)">إلغاء</button>
+                </div>
+              </div>
+              <div class="ms-search-wrap">
+                <i class="fa-solid fa-magnifying-glass ms-search-icon"></i>
+                <input type="text" class="ms-search-input" placeholder="بحث بالفروع..." oninput="filterMultiDropdownList('branch', this.value)" />
+              </div>
+              <div class="ms-list" id="ms-list-branch"></div>
+            </div>
+          </div>
 
-          <!-- Action Type Filter -->
-          <select id="gf-action" class="filter-select" onchange="applyGlobalFilters()" title="تصفية حسب نوع الحركة">
-            <option value="">📋 كل الحركات</option>
-          </select>
+          <!-- Action Multi-Select Filter -->
+          <div class="ms-dropdown-container" id="ms-container-action" data-filter="action">
+            <input type="hidden" id="gf-action" value="" />
+            <button type="button" class="ms-dropdown-btn" id="ms-btn-action" onclick="toggleMultiSelectDropdown('action', event)" title="تصفية حسب نوع الحركة (متعدد)">
+              <i class="fa-solid fa-rectangle-list ms-icon ms-icon-action"></i>
+              <span class="ms-btn-label" id="ms-label-action">نوع الحركة (الكل)</span>
+              <span class="ms-badge" id="ms-badge-action" style="display: none;">0</span>
+              <i class="fa-solid fa-chevron-down ms-chevron"></i>
+            </button>
+            <div class="ms-dropdown-menu" id="ms-menu-action" style="display: none;">
+              <div class="ms-menu-header">
+                <span class="ms-menu-title"><i class="fa-solid fa-rectangle-list" style="color: #f59e0b;"></i> تصفية الحركات</span>
+                <div class="ms-menu-actions">
+                  <button type="button" class="ms-quick-btn" onclick="selectAllMultiOptions('action', true)">الكل</button>
+                  <span class="ms-divider">|</span>
+                  <button type="button" class="ms-quick-btn" onclick="selectAllMultiOptions('action', false)">إلغاء</button>
+                </div>
+              </div>
+              <div class="ms-search-wrap">
+                <i class="fa-solid fa-magnifying-glass ms-search-icon"></i>
+                <input type="text" class="ms-search-input" placeholder="بحث بالحركات..." oninput="filterMultiDropdownList('action', this.value)" />
+              </div>
+              <div class="ms-list" id="ms-list-action"></div>
+            </div>
+          </div>
 
-          <!-- Payment Method Filter -->
-          <select id="gf-payment" class="filter-select" onchange="applyGlobalFilters()" title="تصفية حسب طريقة السداد">
-            <option value="">💳 كل وسائل الدفع</option>
-          </select>
+          <!-- Payment Method Multi-Select Filter -->
+          <div class="ms-dropdown-container" id="ms-container-payment" data-filter="payment">
+            <input type="hidden" id="gf-payment" value="" />
+            <button type="button" class="ms-dropdown-btn" id="ms-btn-payment" onclick="toggleMultiSelectDropdown('payment', event)" title="تصفية حسب وسائل الدفع (متعدد)">
+              <i class="fa-solid fa-credit-card ms-icon ms-icon-payment"></i>
+              <span class="ms-btn-label" id="ms-label-payment">وسائل الدفع (الكل)</span>
+              <span class="ms-badge" id="ms-badge-payment" style="display: none;">0</span>
+              <i class="fa-solid fa-chevron-down ms-chevron"></i>
+            </button>
+            <div class="ms-dropdown-menu" id="ms-menu-payment" style="display: none;">
+              <div class="ms-menu-header">
+                <span class="ms-menu-title"><i class="fa-solid fa-credit-card" style="color: #8b5cf6;"></i> طرق الدفع</span>
+                <div class="ms-menu-actions">
+                  <button type="button" class="ms-quick-btn" onclick="selectAllMultiOptions('payment', true)">الكل</button>
+                  <span class="ms-divider">|</span>
+                  <button type="button" class="ms-quick-btn" onclick="selectAllMultiOptions('payment', false)">إلغاء</button>
+                </div>
+              </div>
+              <div class="ms-search-wrap">
+                <i class="fa-solid fa-magnifying-glass ms-search-icon"></i>
+                <input type="text" class="ms-search-input" placeholder="بحث بطرق الدفع..." oninput="filterMultiDropdownList('payment', this.value)" />
+              </div>
+              <div class="ms-list" id="ms-list-payment"></div>
+            </div>
+          </div>
 
-          <!-- Employee Filter -->
-          <select id="gf-employee" class="filter-select" onchange="applyGlobalFilters()" title="تصفية حسب الموظف">
-            <option value="">👤 كل الموظفين</option>
-          </select>
+          <!-- Employee Multi-Select Filter -->
+          <div class="ms-dropdown-container" id="ms-container-employee" data-filter="employee">
+            <input type="hidden" id="gf-employee" value="" />
+            <button type="button" class="ms-dropdown-btn" id="ms-btn-employee" onclick="toggleMultiSelectDropdown('employee', event)" title="تصفية حسب كادر الموظفين (متعدد)">
+              <i class="fa-solid fa-user-tie ms-icon ms-icon-employee"></i>
+              <span class="ms-btn-label" id="ms-label-employee">الموظفون (الكل)</span>
+              <span class="ms-badge" id="ms-badge-employee" style="display: none;">0</span>
+              <i class="fa-solid fa-chevron-down ms-chevron"></i>
+            </button>
+            <div class="ms-dropdown-menu" id="ms-menu-employee" style="display: none;">
+              <div class="ms-menu-header">
+                <span class="ms-menu-title"><i class="fa-solid fa-user-tie" style="color: #06b6d4;"></i> كادر الموظفين</span>
+                <div class="ms-menu-actions">
+                  <button type="button" class="ms-quick-btn" onclick="selectAllMultiOptions('employee', true)">الكل</button>
+                  <span class="ms-divider">|</span>
+                  <button type="button" class="ms-quick-btn" onclick="selectAllMultiOptions('employee', false)">إلغاء</button>
+                </div>
+              </div>
+              <div class="ms-search-wrap">
+                <i class="fa-solid fa-magnifying-glass ms-search-icon"></i>
+                <input type="text" class="ms-search-input" placeholder="بحث بالموظفين..." oninput="filterMultiDropdownList('employee', this.value)" />
+              </div>
+              <div class="ms-list" id="ms-list-employee"></div>
+            </div>
+          </div>
 
           <!-- Text Search -->
-          <input type="text" id="gf-search" class="filter-search-input" placeholder="🔍 عميل، لوحة، عقد، سند..." oninput="applyGlobalFilters()" />
+          <div style="position: relative; display: inline-flex; align-items: center;">
+            <i class="fa-solid fa-magnifying-glass" style="position: absolute; right: 10px; font-size: 0.72rem; color: #94a3b8; pointer-events: none;"></i>
+            <input type="text" id="gf-search" class="filter-search-input" style="padding-right: 28px;" placeholder="عميل، لوحة، عقد، سند..." oninput="applyGlobalFilters()" />
+          </div>
 
           <!-- Reset Button (Icon Only) -->
           <button class="filter-btn-reset-icon" onclick="resetGlobalFilters()" data-tooltip="إعادة ضبط وإلغاء كافة الفلاتر" aria-label="إلغاء الفلاتر">
@@ -8283,12 +8768,14 @@
     const fmt = n => (Math.round(n) || 0).toLocaleString('en-US');
 
     // Date header
-    const selDay = (document.getElementById('gf-day') || document.getElementById('filter-day') || {}).value || '';
-    const selMonth = (document.getElementById('gf-month') || document.getElementById('filter-month') || {}).value || '';
+    const daysList = (typeof msFilterState !== 'undefined' && msFilterState.day && msFilterState.day.length > 0) ? msFilterState.day : [];
+    const monthsList = (typeof msFilterState !== 'undefined' && msFilterState.month && msFilterState.month.length > 0) ? msFilterState.month : [];
+    const selDay = daysList.length > 0 ? (daysList.length <= 2 ? daysList.join(', ') : `${daysList.length} أيام محددة`) : ((document.getElementById('gf-day') || {}).value || '');
+    const selMonth = monthsList.length > 0 ? (monthsList.length <= 2 ? monthsList.join(', ') : `${monthsList.length} شهور محددة`) : ((document.getElementById('gf-month') || {}).value || '');
     const elDate = document.getElementById('ai-briefing-date');
     if (elDate) {
-      if (selDay) elDate.innerText = 'تحليل تنفيذي شامل لأداء يوم (' + selDay + ') مقارنة بكفاءة الأسطول';
-      else if (selMonth) elDate.innerText = 'تحليل تنفيذي تراكمي لأداء شهر (' + selMonth + ')';
+      if (selDay) elDate.innerText = 'تحليل تنفيذي شامل لأداء فترة (' + selDay + ') مقارنة بكفاءة الأسطول';
+      else if (selMonth) elDate.innerText = 'تحليل تنفيذي تراكمي لأداء فترة (' + selMonth + ')';
       else if (data.length > 0) elDate.innerText = 'تحليل تنفيذي شامل لكافة البيانات والعمليات المحفوظة بالمنصة';
       else elDate.innerText = 'قراءة تنفيذية ذكية وموجزة للأداء المالي، تشغيل الأسطول، وتوصيات اتخاذ القرار';
     }
@@ -9011,145 +9498,379 @@
     return null;
   }
 
-    function populateGlobalFilterOptions(isFreshUpload = false) {
+  // ===================== MODERN MULTI-SELECT SYSTEM ENGINE =====================
+  const msFilterState = {
+    month: [],
+    day: [],
+    branch: [],
+    action: [],
+    payment: [],
+    employee: []
+  };
+
+  const msFilterOptions = {
+    month: [],
+    day: [],
+    branch: [],
+    action: [],
+    payment: [],
+    employee: []
+  };
+
+  const msDefaultLabels = {
+    month: 'الشهور (الكل)',
+    day: 'الأيام (الكل)',
+    branch: 'الفروع (الكل)',
+    action: 'نوع الحركة (الكل)',
+    payment: 'وسائل الدفع (الكل)',
+    employee: 'الموظفون (الكل)'
+  };
+
+  function toggleMultiSelectDropdown(type, event) {
+    if (event) {
+      event.stopPropagation();
+      event.preventDefault();
+    }
+    const menu = document.getElementById(`ms-menu-${type}`);
+    const btn = document.getElementById(`ms-btn-${type}`);
+    if (!menu || !btn) return;
+
+    const isOpen = menu.style.display !== 'none';
+    closeAllMultiSelectDropdowns();
+
+    if (!isOpen) {
+      menu.style.display = 'block';
+      btn.classList.add('open');
+      const searchInp = menu.querySelector('.ms-search-input');
+      if (searchInp) {
+        searchInp.value = '';
+        filterMultiDropdownList(type, '');
+        setTimeout(() => searchInp.focus(), 60);
+      }
+    }
+  }
+
+  function closeAllMultiSelectDropdowns() {
+    ['month', 'day', 'branch', 'action', 'payment', 'employee'].forEach(t => {
+      const menu = document.getElementById(`ms-menu-${t}`);
+      const btn = document.getElementById(`ms-btn-${t}`);
+      if (menu) menu.style.display = 'none';
+      if (btn) btn.classList.remove('open');
+    });
+  }
+
+  // Global click outside listener
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.ms-dropdown-container')) {
+      closeAllMultiSelectDropdowns();
+    }
+  });
+
+  // ESC key listener
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      closeAllMultiSelectDropdowns();
+    }
+  });
+
+  function filterMultiDropdownList(type, query) {
+    const list = document.getElementById(`ms-list-${type}`);
+    if (!list) return;
+    const q = (query || '').trim().toLowerCase();
+    const rows = list.querySelectorAll('.ms-item-row');
+    let visibleCount = 0;
+    rows.forEach(r => {
+      const txt = (r.getAttribute('data-search') || '').toLowerCase();
+      if (!q || txt.includes(q)) {
+        r.style.display = 'flex';
+        visibleCount++;
+      } else {
+        r.style.display = 'none';
+      }
+    });
+
+    let emptyNotice = list.querySelector('.ms-empty-notice');
+    if (visibleCount === 0) {
+      if (!emptyNotice) {
+        emptyNotice = document.createElement('div');
+        emptyNotice.className = 'ms-empty-notice';
+        emptyNotice.innerText = 'لا توجد نتائج مطابقة';
+        list.appendChild(emptyNotice);
+      }
+      emptyNotice.style.display = 'block';
+    } else if (emptyNotice) {
+      emptyNotice.style.display = 'none';
+    }
+  }
+
+  function toggleMultiOption(type, id, isChecked) {
+    if (!msFilterState[type]) msFilterState[type] = [];
+    if (isChecked) {
+      if (!msFilterState[type].includes(id)) msFilterState[type].push(id);
+    } else {
+      msFilterState[type] = msFilterState[type].filter(x => x !== id);
+    }
+
+    if (type === 'month') {
+      updateMultiDaysOptions();
+    }
+
+    syncMultiSelectUI(type);
+    applyGlobalFilters();
+  }
+
+  function selectAllMultiOptions(type, selectAll) {
+    if (selectAll) {
+      const opts = msFilterOptions[type] || [];
+      msFilterState[type] = opts.map(o => o.id);
+    } else {
+      msFilterState[type] = [];
+    }
+
+    if (type === 'month') {
+      updateMultiDaysOptions();
+    }
+
+    syncMultiSelectUI(type);
+    applyGlobalFilters();
+  }
+
+  function syncMultiSelectUI(type) {
+    const selected = msFilterState[type] || [];
+    const btn = document.getElementById(`ms-btn-${type}`);
+    const label = document.getElementById(`ms-label-${type}`);
+    const badge = document.getElementById(`ms-badge-${type}`);
+    const hiddenInp = document.getElementById(`gf-${type}`);
+
+    if (hiddenInp) {
+      hiddenInp.value = selected.length > 0 ? selected[0] : '';
+    }
+
+    if (btn) {
+      btn.classList.toggle('active', selected.length > 0);
+    }
+
+    if (label) {
+      if (selected.length === 0) {
+        label.innerText = msDefaultLabels[type] || 'الكل';
+      } else if (selected.length === 1) {
+        const itemObj = (msFilterOptions[type] || []).find(o => o.id === selected[0]);
+        let txt = itemObj ? itemObj.text : selected[0];
+        if (txt.length > 18) {
+          txt = txt.substring(0, 16) + '...';
+        }
+        label.innerText = txt;
+      } else {
+        const baseNames = {
+          month: 'الشهور',
+          day: 'الأيام',
+          branch: 'الفروع',
+          action: 'الحركات',
+          payment: 'الدفع',
+          employee: 'الموظفون'
+        };
+        const baseName = baseNames[type] || 'المحدد';
+        label.innerText = `${baseName} (${selected.length})`;
+      }
+    }
+
+    if (badge) {
+      if (selected.length > 1) {
+        badge.innerText = selected.length;
+        badge.style.display = 'inline-flex';
+      } else {
+        badge.style.display = 'none';
+      }
+    }
+
+    // Sync Checkboxes in menu list
+    const list = document.getElementById(`ms-list-${type}`);
+    if (list) {
+      const rows = list.querySelectorAll('.ms-item-row');
+      rows.forEach(r => {
+        const id = r.getAttribute('data-id');
+        const cb = r.querySelector('.ms-checkbox');
+        const isSel = selected.includes(id);
+        if (cb) cb.checked = isSel;
+        r.classList.toggle('selected', isSel);
+      });
+    }
+  }
+
+  function renderMultiList(type) {
+    const list = document.getElementById(`ms-list-${type}`);
+    if (!list) return;
+    list.innerHTML = '';
+
+    const opts = msFilterOptions[type] || [];
+    const selected = msFilterState[type] || [];
+
+    if (opts.length === 0) {
+      list.innerHTML = '<div class="ms-empty-notice">لا توجد بيانات متاحة</div>';
+      return;
+    }
+
+    opts.forEach(opt => {
+      const row = document.createElement('div');
+      row.className = 'ms-item-row' + (selected.includes(opt.id) ? ' selected' : '');
+      row.setAttribute('data-id', opt.id);
+      row.setAttribute('data-search', `${opt.id} ${opt.text}`);
+
+      const cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.className = 'ms-checkbox';
+      cb.checked = selected.includes(opt.id);
+      cb.onclick = (e) => {
+        e.stopPropagation();
+        toggleMultiOption(type, opt.id, cb.checked);
+      };
+
+      const txt = document.createElement('span');
+      txt.className = 'ms-item-text';
+      txt.innerText = opt.text;
+      txt.title = opt.text;
+
+      row.appendChild(cb);
+      row.appendChild(txt);
+
+      if (opt.count !== undefined) {
+        const cnt = document.createElement('span');
+        cnt.className = 'ms-item-count';
+        cnt.innerText = opt.count;
+        row.appendChild(cnt);
+      }
+
+      row.onclick = () => {
+        cb.checked = !cb.checked;
+        toggleMultiOption(type, opt.id, cb.checked);
+      };
+
+      list.appendChild(row);
+    });
+  }
+
+  function updateMultiDaysOptions() {
+    const targetList = masterOriginalData || globalData || [];
+    const mNames = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+    const daysMap = new Map();
+    const selMonths = msFilterState.month || [];
+
+    targetList.forEach(r => {
+      const dObj = extractRowDate(r);
+      if (dObj) {
+        if (selMonths.length === 0 || selMonths.includes(dObj.yearMonth)) {
+          if (!daysMap.has(dObj.fullDate)) {
+            const mIdx = parseInt(dObj.month, 10) - 1;
+            daysMap.set(dObj.fullDate, {
+              id: dObj.fullDate,
+              text: `يوم ${dObj.day}-${dObj.month}-${dObj.year} (${dObj.day} ${mNames[mIdx] || ''})`,
+              count: 0
+            });
+          }
+          daysMap.get(dObj.fullDate).count++;
+        }
+      }
+    });
+
+    msFilterOptions.day = Array.from(daysMap.values()).sort((a,b) => b.id.localeCompare(a.id));
+    const validDayIds = new Set(msFilterOptions.day.map(o => o.id));
+    msFilterState.day = (msFilterState.day || []).filter(d => validDayIds.has(d));
+    renderMultiList('day');
+    syncMultiSelectUI('day');
+  }
+
+  function handleMonthFilterChange() {
+    updateMultiDaysOptions();
+    applyGlobalFilters();
+  }
+
+  function populateGlobalFilterOptions(isFreshUpload = false) {
     try {
-      const branches = new Set();
-      const actions = new Set();
-      const payments = new Set();
-      const employees = new Set();
-
-      const months = new Map();
-      const days = new Map();
-
       const targetList = masterOriginalData || globalData;
-      if (!targetList || !Array.isArray(targetList)) return;
+      if (!targetList || !Array.isArray(targetList) || targetList.length === 0) return;
 
       const mNames = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+      const monthsMap = new Map();
+      const branchesMap = new Map();
+      const actionsMap = new Map();
+      const paymentsMap = new Map();
+      const employeesMap = new Map();
 
       targetList.forEach(r => {
+        // Date
         const dObj = extractRowDate(r);
-        if (dObj) {
-          if (!months.has(dObj.yearMonth)) {
-            const mIdx = parseInt(dObj.month, 10) - 1;
-            months.set(dObj.yearMonth, `شهر ${dObj.month}-${dObj.year} (${mNames[mIdx] || ''} ${dObj.year})`);
-          }
-          if (!days.has(dObj.fullDate)) {
-            const mIdx = parseInt(dObj.month, 10) - 1;
-            days.set(dObj.fullDate, `يوم ${dObj.day}-${dObj.month}-${dObj.year} (${dObj.day} ${mNames[mIdx] || ''})`);
-          }
+        if (dObj && !monthsMap.has(dObj.yearMonth)) {
+          const mIdx = parseInt(dObj.month, 10) - 1;
+          monthsMap.set(dObj.yearMonth, {
+            id: dObj.yearMonth,
+            text: `شهر ${dObj.month}-${dObj.year} (${mNames[mIdx] || ''} ${dObj.year})`,
+            count: 0
+          });
+        }
+        if (dObj) monthsMap.get(dObj.yearMonth).count++;
+
+        // Branch
+        const b = String(r['اسم الفرع'] || r['الفرع'] || '').trim();
+        if (b && b !== '-') {
+          branchesMap.set(b, (branchesMap.get(b) || 0) + 1);
         }
 
-        const b = String(r['اسم الفرع'] || r['الفرع'] || '').trim();
-        if (b && b !== '-') branches.add(b);
-
+        // Action
         const act = String(r['نوع الحركة'] || '').trim();
-        if (act && act !== '-') actions.add(act);
+        if (act && act !== '-') {
+          actionsMap.set(act, (actionsMap.get(act) || 0) + 1);
+        }
 
+        // Payment
         const pay = String(r['طريقة الدفع'] || r['نوع العملية'] || r['من حساب'] || '').trim();
         if (pay && pay !== '-') {
-          if (pay.includes('مدى') || pay.includes('شبكة')) payments.add('بطاقة مدى (شبكة)');
-          else if (pay.includes('تحويل') || pay.includes('الراجحى') || pay.includes('بنك')) payments.add('تحويل بنكي');
-          else if (pay.includes('تابي')) payments.add('تابي (تقسيط)');
-          else if (pay.includes('نقد') || pay.includes('كاش')) payments.add('نقداً (كاش)');
-          else payments.add(pay);
+          let pStandard = pay;
+          if (pay.includes('مدى') || pay.includes('شبكة')) pStandard = 'بطاقة مدى (شبكة)';
+          else if (pay.includes('تحويل') || pay.includes('الراجحى') || pay.includes('بنك')) pStandard = 'تحويل بنكي';
+          else if (pay.includes('تابي')) pStandard = 'تابي (تقسيط)';
+          else if (pay.includes('نقد') || pay.includes('كاش')) pStandard = 'نقداً (كاش)';
+          paymentsMap.set(pStandard, (paymentsMap.get(pStandard) || 0) + 1);
         }
 
+        // Employee
         const emp = String(r['أضيف بواسطة'] || '').split('SysVR')[0].trim();
-        if (emp && emp !== '-' && emp !== 'عام') employees.add(emp);
+        if (emp && emp !== '-' && emp !== 'عام') {
+          employeesMap.set(emp, (employeesMap.get(emp) || 0) + 1);
+        }
       });
 
-      // Populate Month & Day selects cleanly
-      const selMonth = document.getElementById('gf-month');
-      const selDay = document.getElementById('gf-day');
+      // Populate options
+      msFilterOptions.month = Array.from(monthsMap.values()).sort((a,b) => b.id.localeCompare(a.id));
+      msFilterOptions.branch = Array.from(branchesMap.entries()).sort((a,b) => a[0].localeCompare(b[0])).map(([k, count]) => ({ id: k, text: k, count }));
+      msFilterOptions.action = Array.from(actionsMap.entries()).sort((a,b) => a[0].localeCompare(b[0])).map(([k, count]) => ({ id: k, text: k, count }));
+      msFilterOptions.payment = Array.from(paymentsMap.entries()).sort((a,b) => a[0].localeCompare(b[0])).map(([k, count]) => ({ id: k, text: k, count }));
+      msFilterOptions.employee = Array.from(employeesMap.entries()).sort((a,b) => a[0].localeCompare(b[0])).map(([k, count]) => ({ id: k, text: k, count }));
 
-      const currM = (selMonth && !isFreshUpload) ? selMonth.value : '';
-      const currD = (selDay && !isFreshUpload) ? selDay.value : '';
-
-      if (selMonth) {
-        selMonth.innerHTML = '<option value="">📅 كل الشهور</option>';
-        Array.from(months.entries()).sort((a,b) => b[0].localeCompare(a[0])).forEach(([mKey, mTxt]) => {
-          const opt = document.createElement('option');
-          opt.value = mKey;
-          opt.innerText = mTxt;
-          selMonth.appendChild(opt);
+      if (isFreshUpload) {
+        msFilterState.month = [];
+        msFilterState.day = [];
+        msFilterState.branch = [];
+        msFilterState.action = [];
+        msFilterState.payment = [];
+        msFilterState.employee = [];
+      } else {
+        ['month', 'branch', 'action', 'payment', 'employee'].forEach(t => {
+          const validIds = new Set((msFilterOptions[t] || []).map(o => o.id));
+          msFilterState[t] = (msFilterState[t] || []).filter(id => validIds.has(id));
         });
-        if (currM && months.has(currM)) selMonth.value = currM;
-        else selMonth.value = '';
       }
 
-      if (selDay) {
-        selDay.innerHTML = '<option value="">🗓️ كل الأيام</option>';
-        Array.from(days.entries()).sort((a,b) => b[0].localeCompare(a[0])).forEach(([dKey, dTxt]) => {
-          const opt = document.createElement('option');
-          opt.value = dKey;
-          opt.innerText = dTxt;
-          selDay.appendChild(opt);
-        });
-        if (currD && days.has(currD)) selDay.value = currD;
-        else selDay.value = '';
-      }
+      // Render lists & sync UI
+      ['month', 'branch', 'action', 'payment', 'employee'].forEach(t => {
+        renderMultiList(t);
+        syncMultiSelectUI(t);
+      });
+
+      // Update days list according to selected months
+      updateMultiDaysOptions();
 
       if (typeof populateComparisonDropdowns === 'function') {
         populateComparisonDropdowns();
-      }
-
-      // Populate Selects while preserving selection
-      const selBranch = document.getElementById('gf-branch');
-      const selAction = document.getElementById('gf-action');
-      const selPay = document.getElementById('gf-payment');
-      const selEmp = document.getElementById('gf-employee');
-
-      const currB = (selBranch && !isFreshUpload) ? selBranch.value : '';
-      const currA = (selAction && !isFreshUpload) ? selAction.value : '';
-      const currP = (selPay && !isFreshUpload) ? selPay.value : '';
-      const currE = (selEmp && !isFreshUpload) ? selEmp.value : '';
-
-      if (selBranch) {
-        selBranch.innerHTML = '<option value="">🏢 كل الفروع</option>';
-        Array.from(branches).sort().forEach(b => {
-          const opt = document.createElement('option');
-          opt.value = b;
-          opt.innerText = b;
-          selBranch.appendChild(opt);
-        });
-        if (currB && branches.has(currB)) selBranch.value = currB;
-        else selBranch.value = '';
-      }
-
-      if (selAction) {
-        selAction.innerHTML = '<option value="">📋 كل الحركات</option>';
-        Array.from(actions).sort().forEach(a => {
-          const opt = document.createElement('option');
-          opt.value = a;
-          opt.innerText = a;
-          selAction.appendChild(opt);
-        });
-        if (currA && actions.has(currA)) selAction.value = currA;
-        else selAction.value = '';
-      }
-
-      if (selPay) {
-        selPay.innerHTML = '<option value="">💳 كل وسائل الدفع</option>';
-        Array.from(payments).sort().forEach(p => {
-          const opt = document.createElement('option');
-          opt.value = p;
-          opt.innerText = p;
-          selPay.appendChild(opt);
-        });
-        if (currP && payments.has(currP)) selPay.value = currP;
-        else selPay.value = '';
-      }
-
-      if (selEmp) {
-        selEmp.innerHTML = '<option value="">👤 كل الموظفين</option>';
-        Array.from(employees).sort().forEach(e => {
-          const opt = document.createElement('option');
-          opt.value = e;
-          opt.innerText = e;
-          selEmp.appendChild(opt);
-        });
-        if (currE && employees.has(currE)) selEmp.value = currE;
-        else selEmp.value = '';
       }
     } catch (err) {
       console.error('Error in populateGlobalFilterOptions:', err);
@@ -9160,45 +9881,56 @@
     const baseSource = masterOriginalData || globalData;
     if (!baseSource || baseSource.length === 0) return;
 
-    const mVal = document.getElementById('gf-month') ? document.getElementById('gf-month').value.trim() : '';
-    const dVal = document.getElementById('gf-day') ? document.getElementById('gf-day').value.trim() : '';
-    const bVal = document.getElementById('gf-branch').value.trim();
-    const aVal = document.getElementById('gf-action').value.trim();
-    const pVal = document.getElementById('gf-payment').value.trim();
-    const eVal = document.getElementById('gf-employee').value.trim();
-    const qVal = document.getElementById('gf-search').value.trim().toLowerCase();
+    const mList = msFilterState.month || [];
+    const dList = msFilterState.day || [];
+    const bList = msFilterState.branch || [];
+    const aList = msFilterState.action || [];
+    const pList = msFilterState.payment || [];
+    const eList = msFilterState.employee || [];
+    const qVal = document.getElementById('gf-search') ? document.getElementById('gf-search').value.trim().toLowerCase() : '';
 
-    isGlobalFilteringActive = Boolean(mVal || dVal || bVal || aVal || pVal || eVal || qVal);
-
-    if (document.getElementById('gf-month')) document.getElementById('gf-month').classList.toggle('active', Boolean(mVal));
-    if (document.getElementById('gf-day')) document.getElementById('gf-day').classList.toggle('active', Boolean(dVal));
-    document.getElementById('gf-branch').classList.toggle('active', Boolean(bVal));
-    document.getElementById('gf-action').classList.toggle('active', Boolean(aVal));
-    document.getElementById('gf-payment').classList.toggle('active', Boolean(pVal));
-    document.getElementById('gf-employee').classList.toggle('active', Boolean(eVal));
+    isGlobalFilteringActive = Boolean(mList.length || dList.length || bList.length || aList.length || pList.length || eList.length || qVal);
 
     const filtered = baseSource.filter(r => {
-      if (mVal || dVal) {
+      // 1. Months & Days (Multi-Select)
+      if (mList.length > 0 || dList.length > 0) {
         const dObj = extractRowDate(r);
-        if (mVal && (!dObj || dObj.yearMonth !== mVal)) return false;
-        if (dVal && (!dObj || dObj.fullDate !== dVal)) return false;
+        if (mList.length > 0 && (!dObj || !mList.includes(dObj.yearMonth))) return false;
+        if (dList.length > 0 && (!dObj || !dList.includes(dObj.fullDate))) return false;
       }
-      if (bVal && String(r['اسم الفرع'] || r['الفرع'] || '').trim() !== bVal) return false;
-      if (aVal && String(r['نوع الحركة'] || '').trim() !== aVal) return false;
 
-      if (pVal) {
+      // 2. Branches (Multi-Select)
+      if (bList.length > 0) {
+        const b = String(r['اسم الفرع'] || r['الفرع'] || '').trim();
+        if (!bList.includes(b)) return false;
+      }
+
+      // 3. Actions (Multi-Select)
+      if (aList.length > 0) {
+        const act = String(r['نوع الحركة'] || '').trim();
+        if (!aList.includes(act)) return false;
+      }
+
+      // 4. Payments (Multi-Select)
+      if (pList.length > 0) {
         const payStr = (String(r['طريقة الدفع'] || '') + ' ' + String(r['نوع العملية'] || '') + ' ' + String(r['من حساب'] || '')).toLowerCase();
-        if (pVal === 'بطاقة مدى (شبكة)' && !payStr.includes('مدى') && !payStr.includes('شبكة')) return false;
-        else if (pVal === 'تحويل بنكي' && !payStr.includes('تحويل') && !payStr.includes('الراجحى') && !payStr.includes('بنك')) return false;
-        else if (pVal === 'تابي (تقسيط)' && !payStr.includes('تابي')) return false;
-        else if (pVal === 'نقداً (كاش)' && !payStr.includes('نقد') && !payStr.includes('كاش')) return false;
+        const matchesAnyPayment = pList.some(pVal => {
+          if (pVal === 'بطاقة مدى (شبكة)') return payStr.includes('مدى') || payStr.includes('شبكة');
+          if (pVal === 'تحويل بنكي') return payStr.includes('تحويل') || payStr.includes('الراجحى') || payStr.includes('بنك');
+          if (pVal === 'تابي (تقسيط)') return payStr.includes('تابي');
+          if (pVal === 'نقداً (كاش)') return payStr.includes('نقد') || payStr.includes('كاش');
+          return payStr.includes(pVal.toLowerCase());
+        });
+        if (!matchesAnyPayment) return false;
       }
 
-      if (eVal) {
+      // 5. Employees (Multi-Select)
+      if (eList.length > 0) {
         const emp = String(r['أضيف بواسطة'] || '').split('SysVR')[0].trim();
-        if (emp !== eVal) return false;
+        if (!eList.includes(emp)) return false;
       }
 
+      // 6. Quick Text Search
       if (qVal) {
         const match = Object.values(r).some(v => String(v || '').toLowerCase().includes(qVal));
         if (!match) return false;
@@ -9212,12 +9944,14 @@
     // Update Filter Counter Badge
     const badge = document.getElementById('gf-status-badge');
     const txt = document.getElementById('gf-count-text');
-    if (isGlobalFilteringActive) {
-      badge.classList.add('filtered');
-      txt.innerText = `مصفى: ${filtered.length} من ${globalData.length} حركة`;
-    } else {
-      badge.classList.remove('filtered');
-      txt.innerText = `كافة البيانات: ${globalData.length} حركة`;
+    if (badge && txt) {
+      if (isGlobalFilteringActive) {
+        badge.classList.add('filtered');
+        txt.innerText = `مصفى: ${filtered.length} من ${globalData.length} حركة`;
+      } else {
+        badge.classList.remove('filtered');
+        txt.innerText = `كافة البيانات: ${globalData.length} حركة`;
+      }
     }
 
     // Process & calculate metrics on the filtered dataset without overwriting globalData
@@ -9227,16 +9961,24 @@
 
   function resetGlobalFilters() {
     activeLeaderFilter = null;
-    if (document.getElementById('gf-month')) document.getElementById('gf-month').value = '';
-    if (document.getElementById('gf-day')) document.getElementById('gf-day').value = '';
-    document.getElementById('gf-branch').value = '';
-    document.getElementById('gf-action').value = '';
-    document.getElementById('gf-payment').value = '';
-    document.getElementById('gf-employee').value = '';
-    document.getElementById('gf-search').value = '';
+    msFilterState.month = [];
+    msFilterState.day = [];
+    msFilterState.branch = [];
+    msFilterState.action = [];
+    msFilterState.payment = [];
+    msFilterState.employee = [];
+
+    ['month', 'day', 'branch', 'action', 'payment', 'employee'].forEach(t => {
+      syncMultiSelectUI(t);
+    });
+
+    const searchInp = document.getElementById('gf-search');
+    if (searchInp) searchInp.value = '';
+
+    updateMultiDaysOptions();
     applyGlobalFilters();
     if (typeof updateLeaderBtnActiveState === 'function') updateLeaderBtnActiveState();
-    showToast('تمت إعادة ضبط الفلاتر وعرض كافة السجلات لجميع الشهور والأيام', 'info');
+    showToast('تمت إعادة ضبط كافة الفلاتر وعرض كافة السجلات', 'info');
   }
 
 
@@ -12900,36 +13642,7 @@ CREATE POLICY "Allow public delete transactions" ON financial_transactions FOR D
   
 
   function handleMonthFilterChange() {
-    // When month changes, update available days in day dropdown to match selected month
-    const mVal = document.getElementById('gf-month') ? document.getElementById('gf-month').value.trim() : '';
-    const selDay = document.getElementById('gf-day');
-    const targetList = masterOriginalData || globalData || [];
-    const mNames = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
-
-    if (selDay && targetList.length > 0) {
-      const currD = selDay.value;
-      selDay.innerHTML = mVal ? '<option value="">🗓️ كل أيام الشهر</option>' : '<option value="">🗓️ كل الأيام</option>';
-      const daysMap = new Map();
-      targetList.forEach(r => {
-        const dObj = extractRowDate(r);
-        if (dObj) {
-          if (!mVal || dObj.yearMonth === mVal) {
-            if (!daysMap.has(dObj.fullDate)) {
-              const mIdx = parseInt(dObj.month, 10) - 1;
-              daysMap.set(dObj.fullDate, `يوم ${dObj.day}-${dObj.month}-${dObj.year} (${dObj.day} ${mNames[mIdx] || ''})`);
-            }
-          }
-        }
-      });
-      Array.from(daysMap.entries()).sort((a,b) => b[0].localeCompare(a[0])).forEach(([dKey, dTxt]) => {
-        const opt = document.createElement('option');
-        opt.value = dKey;
-        opt.innerText = dTxt;
-        selDay.appendChild(opt);
-      });
-      if (daysMap.has(currD)) selDay.value = currD;
-      else selDay.value = '';
-    }
+    updateMultiDaysOptions();
     applyGlobalFilters();
   }
 
@@ -13236,9 +13949,6 @@ CREATE POLICY "Allow public delete transactions" ON financial_transactions FOR D
   }
 
   function filterByContractLeader(type) {
-    const selBranch = document.getElementById('gf-branch');
-    if (!selBranch) return;
-
     let targetBranch = '';
     let label = '';
     if (type === 'new') {
@@ -13257,27 +13967,30 @@ CREATE POLICY "Allow public delete transactions" ON financial_transactions FOR D
       return;
     }
 
-    if (activeLeaderFilter === type && selBranch.value === targetBranch) {
-      selBranch.value = '';
+    const currBranches = msFilterState.branch || [];
+    if (activeLeaderFilter === type && currBranches.length === 1 && currBranches[0] === targetBranch) {
+      msFilterState.branch = [];
       activeLeaderFilter = null;
+      syncMultiSelectUI('branch');
       applyGlobalFilters();
       updateLeaderBtnActiveState();
       showToast('تم إلغاء التصفية الخاصة وإظهار كافة الفروع', 'info');
       return;
     }
 
-    selBranch.value = targetBranch;
+    msFilterState.branch = [targetBranch];
     activeLeaderFilter = type;
+    syncMultiSelectUI('branch');
     applyGlobalFilters();
     updateLeaderBtnActiveState();
     showToast(`تمت التصفية بنجاح على: ${targetBranch} (${label})`, 'success');
   }
 
   function filterByBranchDirect(branchName) {
-    const selBranch = document.getElementById('gf-branch');
-    if (!selBranch) return;
-    selBranch.value = branchName;
+    if (!branchName) return;
+    msFilterState.branch = [branchName];
     activeLeaderFilter = null;
+    syncMultiSelectUI('branch');
     applyGlobalFilters();
     updateLeaderBtnActiveState();
     switchSection('dashboard');
@@ -13285,8 +13998,8 @@ CREATE POLICY "Allow public delete transactions" ON financial_transactions FOR D
   }
 
   function updateLeaderBtnActiveState() {
-    const selBranch = document.getElementById('gf-branch');
-    const currVal = selBranch ? selBranch.value : '';
+    const isSingleBranch = (msFilterState.branch || []).length === 1;
+    const currVal = isSingleBranch ? msFilterState.branch[0] : '';
 
     const btnNew = document.getElementById('btn-leader-new');
     const btnExt = document.getElementById('btn-leader-ext');
