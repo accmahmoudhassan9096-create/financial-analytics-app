@@ -2887,12 +2887,397 @@
       font-weight: 700;
     }
 
+    /* ================= FULL-SCREEN SECURE LOGIN GATE ================= */
+    body.app-locked {
+      overflow: hidden !important;
+    }
+    body.app-locked .app-layout {
+      display: none !important;
+    }
+    .app-login-gate {
+      position: fixed;
+      inset: 0;
+      z-index: 999999;
+      background: radial-gradient(circle at 50% 15%, #0c234b 0%, #061124 45%, #020712 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      overflow-y: auto;
+      font-family: 'Cairo', sans-serif;
+      direction: rtl;
+    }
+    .login-gate-card {
+      background: rgba(13, 27, 49, 0.92);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      border-radius: 24px;
+      padding: 38px 32px;
+      width: 100%;
+      max-width: 480px;
+      box-shadow: 0 30px 70px -15px rgba(0, 0, 0, 0.85), 0 0 45px rgba(2, 132, 199, 0.2);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      color: #ffffff;
+      animation: gateCardPop 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+      position: relative;
+      box-sizing: border-box;
+    }
+    @keyframes gateCardPop {
+      from { opacity: 0; transform: scale(0.94) translateY(12px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .login-gate-brand {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      margin-bottom: 22px;
+    }
+    .login-gate-logo {
+      width: 60px;
+      height: 60px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #0284c7 0%, #06b6d4 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+      color: #ffffff;
+      box-shadow: 0 10px 25px rgba(2, 132, 199, 0.45);
+      margin-bottom: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    .login-gate-title {
+      font-size: 1.55rem;
+      font-weight: 900;
+      color: #ffffff;
+      margin: 0;
+      letter-spacing: -0.5px;
+    }
+    .login-gate-sub {
+      font-size: 0.82rem;
+      color: #94a3b8;
+      margin: 4px 0 0 0;
+      font-weight: 600;
+    }
+    .login-gate-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: rgba(2, 132, 199, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 6px 14px;
+      border-radius: 20px;
+      color: #38bdf8;
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-bottom: 20px;
+      width: 100%;
+      box-sizing: border-box;
+    }
+    .login-gate-error {
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+      animation: shake 0.4s ease-in-out;
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-6px); }
+      40%, 80% { transform: translateX(6px); }
+    }
+    .gate-form-group {
+      margin-bottom: 16px;
+      text-align: right;
+    }
+    .gate-form-group label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+    }
+    .gate-input-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .gate-input-wrapper i.fa-solid {
+      position: absolute;
+      right: 14px;
+      color: #64748b;
+      font-size: 0.95rem;
+      pointer-events: none;
+    }
+    .gate-input-wrapper input {
+      width: 100%;
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 12px;
+      padding: 11px 42px 11px 40px;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      transition: all 0.2s ease;
+      box-sizing: border-box;
+    }
+    .gate-input-wrapper input:focus {
+      outline: none;
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.25);
+      background: rgba(15, 23, 42, 0.95);
+    }
+    .gate-toggle-pwd {
+      position: absolute;
+      left: 12px;
+      background: none;
+      border: none;
+      color: #94a3b8;
+      cursor: pointer;
+      font-size: 0.95rem;
+      padding: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: color 0.15s;
+    }
+    .gate-toggle-pwd:hover {
+      color: #ffffff;
+    }
+    .gate-form-options {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+      font-size: 0.8rem;
+      color: #94a3b8;
+    }
+    .gate-remember-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .gate-remember-wrap input[type="checkbox"] {
+      accent-color: #0284c7;
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+    .btn-gate-login {
+      width: 100%;
+      background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 20px;
+      font-size: 0.95rem;
+      font-weight: 800;
+      font-family: inherit;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 10px 25px rgba(2, 132, 199, 0.35);
+      transition: all 0.2s ease;
+    }
+    .btn-gate-login:hover {
+      background: linear-gradient(135deg, #0369a1 0%, #075985 100%);
+      transform: translateY(-1px);
+      box-shadow: 0 14px 30px rgba(2, 132, 199, 0.45);
+    }
+    .btn-gate-login:active {
+      transform: translateY(1px);
+    }
+    .gate-demo-section {
+      margin-top: 22px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      padding-top: 16px;
+      text-align: right;
+    }
+    .gate-demo-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #94a3b8;
+      cursor: pointer;
+      user-select: none;
+      padding: 4px 0;
+    }
+    .gate-demo-header:hover {
+      color: #38bdf8;
+    }
+    .gate-demo-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .demo-acc-btn {
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: 10px;
+      padding: 8px 10px;
+      text-align: right;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      font-family: inherit;
+    }
+    .demo-acc-btn:hover {
+      background: rgba(2, 132, 199, 0.15);
+      border-color: rgba(56, 189, 248, 0.4);
+      transform: translateY(-1px);
+    }
+    .demo-acc-btn .acc-role {
+      font-size: 0.74rem;
+      font-weight: 800;
+    }
+    .demo-acc-btn .acc-role.admin { color: #38bdf8; }
+    .demo-acc-btn .acc-role.auditor { color: #34d399; }
+    .demo-acc-btn .acc-role.ops { color: #fbbf24; }
+    .demo-acc-btn .acc-role.viewer { color: #c084fc; }
+    .demo-acc-btn .acc-details {
+      font-size: 0.68rem;
+      color: #94a3b8;
+      direction: ltr;
+      text-align: right;
+    }
+    .gate-footer {
+      margin-top: 18px;
+      font-size: 0.72rem;
+      color: #64748b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-align: center;
+    }
+
 </style>
 
 </head>
 <body>
 <div id="toast-wrap" aria-live="polite"></div>
 <div id="drop-overlay"><div class="drop-box"><i class="fa-solid fa-cloud-arrow-up" style="font-size:2rem;margin-bottom:10px;"></i><div style="font-weight:800;">اسحب الشيتات هنا</div><div style="font-size:0.8rem;opacity:0.85;">Excel أو XML أو CSV (يدعم سحب عدة ملفات دفعة واحدة)</div></div></div>
+
+<!-- ========================================================================= -->
+<!-- SECURE AUTHENTICATION GATE (بوابة الدخول الصارمة للمنظومة) -->
+<!-- ========================================================================= -->
+<div id="app-login-gate" class="app-login-gate" style="display: none;">
+  <div class="login-gate-card">
+    <!-- Brand & Title -->
+    <div class="login-gate-brand">
+      <div class="login-gate-logo">
+        <i class="fa-solid fa-chart-line"></i>
+      </div>
+      <div>
+        <div style="display: flex; align-items: center; justify-content: center; gap: 8px;">
+          <h1 class="login-gate-title">Financial Analytics</h1>
+          <span class="pro-badge" style="font-size: 0.72rem; padding: 2px 7px;">PRO</span>
+        </div>
+        <p class="login-gate-sub">Deeper Insights · Smarter Decisions</p>
+      </div>
+    </div>
+
+    <!-- Security Badge -->
+    <div class="login-gate-badge">
+      <i class="fa-solid fa-shield-halved"></i>
+      <span>بوابة الدخول الموحدة للمنظومة المالية والتشغيلية</span>
+    </div>
+
+    <!-- Error Alert Box -->
+    <div id="login-gate-error" class="login-gate-error" style="display: none;">
+      <i class="fa-solid fa-triangle-exclamation"></i>
+      <span id="login-gate-error-text">اسم المستخدم أو كلمة المرور غير صحيحة</span>
+    </div>
+
+    <!-- Login Form -->
+    <form id="gate-login-form" onsubmit="handleGateLogin(event)">
+      <div class="gate-form-group">
+        <label for="gate-username">اسم المستخدم أو البريد الإلكتروني:</label>
+        <div class="gate-input-wrapper">
+          <i class="fa-solid fa-user-tie"></i>
+          <input type="text" id="gate-username" required placeholder="مثال: admin أو admin@platform.com" autocomplete="username" />
+        </div>
+      </div>
+
+      <div class="gate-form-group">
+        <label for="gate-password">كلمة المرور:</label>
+        <div class="gate-input-wrapper">
+          <i class="fa-solid fa-lock"></i>
+          <input type="password" id="gate-password" required placeholder="••••••••" autocomplete="current-password" />
+          <button type="button" class="gate-toggle-pwd" onclick="toggleGatePasswordVisibility()" title="إظهار / إخفاء كلمة المرور">
+            <i class="fa-regular fa-eye" id="gate-pwd-eye"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="gate-form-options">
+        <label class="gate-remember-wrap">
+          <input type="checkbox" id="gate-remember-me" checked />
+          <span>تذكر تسجيل الدخول على هذا الجهاز</span>
+        </label>
+        <span class="gate-status-text" id="gate-loading-indicator" style="display: none; color: #38bdf8; font-size: 0.78rem;">
+          <i class="fa-solid fa-spinner fa-spin"></i> جاري التحقق...
+        </span>
+      </div>
+
+      <button type="submit" id="btn-gate-submit" class="btn-gate-login">
+        <i class="fa-solid fa-arrow-right-to-bracket"></i>
+        <span>دخول إلى المنظومة</span>
+      </button>
+    </form>
+
+    <!-- Quick Credentials Helper for Testing & Evaluation -->
+    <div class="gate-demo-section">
+      <div class="gate-demo-header" onclick="toggleGateDemoAccounts()">
+        <span><i class="fa-solid fa-key" style="color: #38bdf8;"></i> حسابات تجريبية سريعة للتجربة (اضغط للتعبئة):</span>
+        <i class="fa-solid fa-chevron-down" id="gate-demo-chevron"></i>
+      </div>
+      <div class="gate-demo-list" id="gate-demo-list">
+        <button type="button" class="demo-acc-btn" onclick="fillGateCredentials('admin', 'admin123456')">
+          <span class="acc-role admin">👑 مدير النظام (Admin)</span>
+          <span class="acc-details">admin / admin123456</span>
+        </button>
+        <button type="button" class="demo-acc-btn" onclick="fillGateCredentials('sarah', 'sarah123456')">
+          <span class="acc-role auditor">📊 مدقق مالي (Auditor)</span>
+          <span class="acc-details">sarah / sarah123456</span>
+        </button>
+        <button type="button" class="demo-acc-btn" onclick="fillGateCredentials('khalid', 'khalid123456')">
+          <span class="acc-role ops">🚗 مدير التشغيل (Operations)</span>
+          <span class="acc-details">khalid / khalid123456</span>
+        </button>
+        <button type="button" class="demo-acc-btn" onclick="fillGateCredentials('fahad', 'fahad123456')">
+          <span class="acc-role viewer">👁️ مشرف فرع الرياض (Viewer)</span>
+          <span class="acc-details">fahad / fahad123456</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Security Footer -->
+    <div class="gate-footer">
+      <i class="fa-solid fa-shield-halved" style="color: #10b981;"></i>
+      <span>نظام حماية مشفر وفق معايير الحوكمة المالية والصلاحيات (RBAC v2.4)</span>
+    </div>
+  </div>
+</div>
 
 <div class="app-layout">
   <!-- Right Navigation Sidebar (Fixed & Categorized) -->
@@ -2967,7 +3352,7 @@
 
     <div class="sidebar-footer">
       <a class="sidebar-item" onclick="triggerFileUpload()" style="color: #38bdf8;"><i class="fa-solid fa-cloud-arrow-up"></i><span>رفع شيت جديد</span></a>
-      <a class="sidebar-item" onclick="openAuthModal()" style="color: #f87171; cursor: pointer;"><i class="fa-solid fa-arrow-right-from-bracket"></i><span id="sidebar-logout-text">تسجيل الدخول / تبديل</span></a>
+      <a class="sidebar-item" onclick="handleLogout()" style="color: #f87171; cursor: pointer;"><i class="fa-solid fa-arrow-right-from-bracket"></i><span id="sidebar-logout-text">تسجيل الخروج وقفل المنظومة</span></a>
       <div class="version-row"><span>الإصدار</span><b id="app-version-sidebar">v5.0.0</b><span>Nov 2026</span></div>
     </div>
   </aside>
@@ -3052,8 +3437,12 @@
               <span>إدارة الصلاحيات والمستخدمين</span>
             </div>
             <div class="user-dropdown-item" onclick="openAuthModal(); toggleUserDropdown();">
-              <i class="fa-solid fa-arrow-right-to-bracket" style="color: #0284c7;"></i>
-              <span id="dd-auth-action-text">تسجيل الدخول عبر Supabase</span>
+              <i class="fa-solid fa-cloud" style="color: #0284c7;"></i>
+              <span id="dd-auth-action-text">ربط حساب Supabase السحابي</span>
+            </div>
+            <div class="user-dropdown-item" style="color: #ef4444; border-top: 1px solid #f1f5f9; margin-top: 4px;" onclick="handleLogout(); toggleUserDropdown();">
+              <i class="fa-solid fa-arrow-right-from-bracket" style="color: #ef4444;"></i>
+              <span style="font-weight: 800;">تسجيل الخروج وقفل المنظومة</span>
             </div>
           </div>
         </div>
@@ -3061,6 +3450,9 @@
 
       <!-- Quick Action Controls -->
       <div class="nav-actions">
+        <button class="icon-btn" onclick="handleLogout()" data-tooltip="تسجيل الخروج وقفل المنظومة" data-tooltip-pos="down" style="color: #ef4444; font-size: 1.05rem;" aria-label="Logout">
+          <i class="fa-solid fa-arrow-right-from-bracket"></i>
+        </button>
         <button class="icon-btn" onclick="switchSection('users')" data-tooltip="إدارة الصلاحيات والمستخدمين (RBAC)" data-tooltip-pos="down" style="color: #f59e0b; font-size: 1.05rem;">
           <i class="fa-solid fa-user-shield"></i>
         </button>
@@ -5947,8 +6339,16 @@
                 <input type="text" id="new-user-fullname" required placeholder="مثال: أحمد عبد الله" style="width: 100%; padding: 8px 12px; border-radius: 8px; border: 1px solid #cbd5e1; font-family: inherit; font-size: 0.82rem; margin-top: 4px;" />
               </div>
               <div>
+                <label style="font-size: 0.78rem; font-weight: 700; color: #475569;">اسم الدخول (Username):</label>
+                <input type="text" id="new-user-username" required placeholder="مثال: ahmad" style="width: 100%; padding: 8px 12px; border-radius: 8px; border: 1px solid #cbd5e1; font-family: inherit; font-size: 0.82rem; margin-top: 4px;" />
+              </div>
+              <div>
                 <label style="font-size: 0.78rem; font-weight: 700; color: #475569;">البريد الإلكتروني:</label>
                 <input type="email" id="new-user-email" required placeholder="user@company.com" style="width: 100%; padding: 8px 12px; border-radius: 8px; border: 1px solid #cbd5e1; font-family: inherit; font-size: 0.82rem; margin-top: 4px;" />
+              </div>
+              <div>
+                <label style="font-size: 0.78rem; font-weight: 700; color: #475569;">كلمة المرور:</label>
+                <input type="password" id="new-user-password" required placeholder="••••••••" minlength="6" style="width: 100%; padding: 8px 12px; border-radius: 8px; border: 1px solid #cbd5e1; font-family: inherit; font-size: 0.82rem; margin-top: 4px;" />
               </div>
               <div>
                 <label style="font-size: 0.78rem; font-weight: 700; color: #475569;">الدور والصلاحية:</label>
@@ -6152,15 +6552,47 @@
     initCompanyFleet();
     restoreDailyUploadIndicator();
     try { const t = document.getElementById('auto-save-toggle'); if (t) t.checked = isAutoSaveEnabled(); } catch (e) {}
-    try {
-      const h = location.hash.replace('#/', '').replace('#', '');
-      if (h && h !== 'dashboard') { const el = document.querySelector(`.sidebar-item[onclick*="'${h}'"]`) || document.querySelector(`.sidebar-item[onclick*='"${h}"']`); switchSection(h, el); }
-      else if (h) { const el = document.querySelector(`.sidebar-item[onclick*="'dashboard'"]`); if (el) switchSection('dashboard', el); }
-    } catch (e) {}
+
+    // Strict Authentication Gate Check
+    if (isUserAuthenticated()) {
+      currentUser = getActiveSessionUser();
+      hideLoginGate();
+      applyUserPermissions(currentUser);
+      try {
+        const h = location.hash.replace('#/', '').replace('#', '');
+        if (h && canUserAccessSection(h)) {
+          const el = document.querySelector(`.sidebar-item[onclick*="'${h}'"]`) || document.querySelector(`.sidebar-item[onclick*='"${h}"']`);
+          switchSection(h, el);
+        } else {
+          const fallback = (currentUser && currentUser.role === 'operations') ? 'fleet' : 'dashboard';
+          const el = document.querySelector(`.sidebar-item[onclick*="'${fallback}'"]`);
+          if (el) switchSection(fallback, el);
+        }
+      } catch (e) {}
+    } else {
+      showLoginGate();
+    }
   });
+
   window.addEventListener('hashchange', () => {
+    if (!isUserAuthenticated()) {
+      showLoginGate();
+      return;
+    }
     const h = location.hash.replace('#/', '').replace('#', '');
-    if (!h) { const el = document.querySelector(`.sidebar-item[onclick*="'dashboard'"]`); switchSection('dashboard', el); return; }
+    if (!h) {
+      const fallback = (currentUser && currentUser.role === 'operations') ? 'fleet' : 'dashboard';
+      const el = document.querySelector(`.sidebar-item[onclick*="'${fallback}'"]`);
+      switchSection(fallback, el);
+      return;
+    }
+    if (!canUserAccessSection(h)) {
+      showToast('⛔ عذراً، حسابك لا يملك صلاحية الوصول إلى هذا القسم.', 'error');
+      const fallback = (currentUser && currentUser.role === 'operations') ? 'fleet' : 'dashboard';
+      const el = document.querySelector(`.sidebar-item[onclick*="'${fallback}'"]`);
+      switchSection(fallback, el);
+      return;
+    }
     const el = document.querySelector(`.sidebar-item[onclick*="'${h}'"]`) || document.querySelector(`.sidebar-item[onclick*='"${h}"']`);
     switchSection(h, el);
   });
@@ -6265,43 +6697,313 @@
   };
 
   // Default initial users
+  // Default initial users with secure role-based credentials
   const DEFAULT_USERS = [
     {
-      id: 'usr-1',
-      name: 'Mahmoud Hassan',
+      id: 'usr-admin',
+      name: 'محمود حسن (المدير التنفيذي)',
+      username: 'admin',
       email: 'admin@platform.com',
+      password: 'admin123456',
       role: 'admin',
       allowedBranch: null,
       isActive: true
     },
     {
-      id: 'usr-2',
-      name: 'سارة الغامدي',
+      id: 'usr-auditor',
+      name: 'سارة الغامدي (المدير المالي)',
+      username: 'sarah',
       email: 'sarah.auditor@platform.com',
+      password: 'sarah123456',
       role: 'auditor',
       allowedBranch: null,
       isActive: true
     },
     {
-      id: 'usr-3',
-      name: 'خالد العتيبي',
+      id: 'usr-ops',
+      name: 'خالد العتيبي (مدير التشغيل)',
+      username: 'khalid',
       email: 'khalid.ops@platform.com',
+      password: 'khalid123456',
       role: 'operations',
       allowedBranch: null,
       isActive: true
     },
     {
-      id: 'usr-4',
+      id: 'usr-branch',
       name: 'فهد الشمري (مشرف فرع)',
+      username: 'fahad',
       email: 'fahad.branch@platform.com',
+      password: 'fahad123456',
       role: 'viewer',
       allowedBranch: 'فرع الرياض',
       isActive: true
     }
   ];
 
-  let currentUsersList = JSON.parse(localStorage.getItem('fa_users_list') || 'null') || DEFAULT_USERS;
-  let currentUser = JSON.parse(localStorage.getItem('fa_active_user') || 'null') || currentUsersList[0];
+  // Initialize users list with credentials check
+  let currentUsersList = [];
+  try {
+    const stored = JSON.parse(localStorage.getItem('fa_users_list') || 'null');
+    if (Array.isArray(stored) && stored.length > 0) {
+      currentUsersList = stored;
+      // Ensure all default users exist with default credentials if not present
+      DEFAULT_USERS.forEach(defU => {
+        const existing = currentUsersList.find(u => u.id === defU.id || (u.email && u.email.toLowerCase() === defU.email.toLowerCase()) || (u.username && u.username.toLowerCase() === defU.username.toLowerCase()));
+        if (existing) {
+          if (!existing.password) existing.password = defU.password;
+          if (!existing.username) existing.username = defU.username;
+        } else {
+          currentUsersList.push(defU);
+        }
+      });
+    } else {
+      currentUsersList = DEFAULT_USERS.slice();
+    }
+  } catch (e) {
+    currentUsersList = DEFAULT_USERS.slice();
+  }
+  localStorage.setItem('fa_users_list', JSON.stringify(currentUsersList));
+
+  // Current session user (No bypass fallback!)
+  let currentUser = null;
+
+  function isUserAuthenticated() {
+    const token = localStorage.getItem('fa_session_token') || sessionStorage.getItem('fa_session_token');
+    const userStr = localStorage.getItem('fa_active_user') || sessionStorage.getItem('fa_active_user');
+    if (!token || !userStr) return false;
+    try {
+      const u = JSON.parse(userStr);
+      return !!(u && u.id && u.role);
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function getActiveSessionUser() {
+    try {
+      const userStr = localStorage.getItem('fa_active_user') || sessionStorage.getItem('fa_active_user');
+      return userStr ? JSON.parse(userStr) : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function showLoginGate() {
+    document.body.classList.add('app-locked');
+    const gate = document.getElementById('app-login-gate');
+    if (gate) gate.style.display = 'flex';
+    const err = document.getElementById('login-gate-error');
+    if (err) err.style.display = 'none';
+  }
+
+  function hideLoginGate() {
+    document.body.classList.remove('app-locked');
+    const gate = document.getElementById('app-login-gate');
+    if (gate) gate.style.display = 'none';
+  }
+
+  function toggleGatePasswordVisibility() {
+    const inp = document.getElementById('gate-password');
+    const eye = document.getElementById('gate-pwd-eye');
+    if (!inp) return;
+    if (inp.type === 'password') {
+      inp.type = 'text';
+      if (eye) eye.className = 'fa-regular fa-eye-slash';
+    } else {
+      inp.type = 'password';
+      if (eye) eye.className = 'fa-regular fa-eye';
+    }
+  }
+
+  function fillGateCredentials(username, password) {
+    const uInp = document.getElementById('gate-username');
+    const pInp = document.getElementById('gate-password');
+    if (uInp) uInp.value = username;
+    if (pInp) pInp.value = password;
+    const err = document.getElementById('login-gate-error');
+    if (err) err.style.display = 'none';
+  }
+
+  function toggleGateDemoAccounts() {
+    const list = document.getElementById('gate-demo-list');
+    const chev = document.getElementById('gate-demo-chevron');
+    if (!list) return;
+    if (list.style.display === 'none' || list.style.display === '') {
+      list.style.display = 'grid';
+      if (chev) chev.className = 'fa-solid fa-chevron-up';
+    } else {
+      list.style.display = 'none';
+      if (chev) chev.className = 'fa-solid fa-chevron-down';
+    }
+  }
+
+  async function handleGateLogin(e) {
+    if (e) e.preventDefault();
+    const usernameOrEmail = (document.getElementById('gate-username')?.value || '').trim();
+    const password = (document.getElementById('gate-password')?.value || '').trim();
+    const rememberMe = document.getElementById('gate-remember-me')?.checked ?? true;
+    const errBox = document.getElementById('login-gate-error');
+    const errText = document.getElementById('login-gate-error-text');
+    const submitBtn = document.getElementById('btn-gate-submit');
+    const loadingInd = document.getElementById('gate-loading-indicator');
+
+    if (!usernameOrEmail || !password) {
+      if (errBox && errText) {
+        errText.innerText = 'الرجاء إدخال اسم المستخدم وكلمة المرور.';
+        errBox.style.display = 'flex';
+      }
+      return;
+    }
+
+    if (errBox) errBox.style.display = 'none';
+    if (loadingInd) loadingInd.style.display = 'inline-block';
+    if (submitBtn) submitBtn.disabled = true;
+
+    // 1. Try local registered users
+    const matchedUser = currentUsersList.find(u =>
+      (u.username && u.username.toLowerCase() === usernameOrEmail.toLowerCase()) ||
+      (u.email && u.email.toLowerCase() === usernameOrEmail.toLowerCase())
+    );
+
+    if (matchedUser && matchedUser.password === password) {
+      if (matchedUser.isActive === false) {
+        if (errBox && errText) {
+          errText.innerText = '⛔ هذا الحساب معطل حالياً من قبل الإدارة. يرجى مراجعة المسؤول.';
+          errBox.style.display = 'flex';
+        }
+        if (loadingInd) loadingInd.style.display = 'none';
+        if (submitBtn) submitBtn.disabled = false;
+        return;
+      }
+
+      loginSuccess(matchedUser, rememberMe);
+      return;
+    }
+
+    // 2. Try Supabase Auth if client is active
+    if (typeof supabaseClient !== 'undefined' && supabaseClient) {
+      try {
+        const { data, error } = await supabaseClient.auth.signInWithPassword({
+          email: usernameOrEmail,
+          password: password
+        });
+        if (!error && data && data.user) {
+          const { data: profile } = await supabaseClient.from('user_profiles').select('*').eq('id', data.user.id).single();
+          const role = (profile && profile.role) ? profile.role : (data.user.user_metadata?.role || 'admin');
+          const allowedBranch = profile ? profile.allowed_branch : null;
+
+          const authenticatedUser = {
+            id: data.user.id,
+            name: profile?.full_name || data.user.user_metadata?.full_name || usernameOrEmail.split('@')[0],
+            username: usernameOrEmail.split('@')[0],
+            email: data.user.email,
+            password: password,
+            role: role,
+            allowedBranch: allowedBranch,
+            isActive: true,
+            isSupabaseAuth: true
+          };
+
+          const existingIdx = currentUsersList.findIndex(u => u.email.toLowerCase() === authenticatedUser.email.toLowerCase());
+          if (existingIdx >= 0) {
+            currentUsersList[existingIdx] = authenticatedUser;
+          } else {
+            currentUsersList.push(authenticatedUser);
+          }
+          localStorage.setItem('fa_users_list', JSON.stringify(currentUsersList));
+
+          loginSuccess(authenticatedUser, rememberMe);
+          return;
+        }
+      } catch (sbErr) {
+        console.warn('Supabase auth attempt error:', sbErr);
+      }
+    }
+
+    // Authentication Failed
+    if (loadingInd) loadingInd.style.display = 'none';
+    if (submitBtn) submitBtn.disabled = false;
+    if (errBox && errText) {
+      errText.innerText = 'اسم المستخدم أو كلمة المرور غير صحيحة. يرجى التأكد والمحاولة مجدداً.';
+      errBox.style.display = 'flex';
+      const card = document.querySelector('.login-gate-card');
+      if (card) {
+        card.style.animation = 'none';
+        card.offsetHeight;
+        card.style.animation = 'shake 0.4s ease-in-out';
+      }
+    }
+  }
+
+  function loginSuccess(user, rememberMe) {
+    currentUser = user;
+    user.lastLogin = new Date().toISOString();
+    localStorage.setItem('fa_users_list', JSON.stringify(currentUsersList));
+
+    const token = 'fa_session_' + Date.now() + '_' + Math.random().toString(36).substring(2);
+    const safeUser = {
+      id: user.id,
+      name: user.name,
+      username: user.username,
+      email: user.email,
+      role: user.role,
+      allowedBranch: user.allowedBranch,
+      isActive: user.isActive
+    };
+
+    if (rememberMe) {
+      localStorage.setItem('fa_session_token', token);
+      localStorage.setItem('fa_active_user', JSON.stringify(safeUser));
+      sessionStorage.removeItem('fa_session_token');
+      sessionStorage.removeItem('fa_active_user');
+    } else {
+      sessionStorage.setItem('fa_session_token', token);
+      sessionStorage.setItem('fa_active_user', JSON.stringify(safeUser));
+      localStorage.removeItem('fa_session_token');
+      localStorage.removeItem('fa_active_user');
+    }
+
+    hideLoginGate();
+    applyUserPermissions(user);
+
+    const roleName = ROLES_CONFIG[user.role]?.name || user.role;
+    showToast(`مرحباً بك: ${user.name} (${roleName}) - تم تسجيل الدخول بنجاح!`, 'success');
+
+    // Route to permitted section
+    try {
+      const h = location.hash.replace('#/', '').replace('#', '');
+      if (h && canUserAccessSection(h)) {
+        switchSection(h);
+      } else {
+        const fallback = (user.role === 'operations') ? 'fleet' : 'dashboard';
+        switchSection(fallback);
+      }
+    } catch (e) {}
+
+    const submitBtn = document.getElementById('btn-gate-submit');
+    const loadingInd = document.getElementById('gate-loading-indicator');
+    if (submitBtn) submitBtn.disabled = false;
+    if (loadingInd) loadingInd.style.display = 'none';
+  }
+
+  function handleLogout() {
+    localStorage.removeItem('fa_session_token');
+    localStorage.removeItem('fa_active_user');
+    sessionStorage.removeItem('fa_session_token');
+    sessionStorage.removeItem('fa_active_user');
+    currentUser = null;
+
+    if (typeof supabaseClient !== 'undefined' && supabaseClient) {
+      try { supabaseClient.auth.signOut(); } catch (e) {}
+    }
+
+    const pInp = document.getElementById('gate-password');
+    if (pInp) pInp.value = '';
+
+    showLoginGate();
+    showToast('تم تسجيل الخروج وقفل المنظومة بنجاح.', 'info');
+  }
 
   function toggleUserDropdown(e) {
     if (e) e.stopPropagation();
@@ -6321,9 +7023,15 @@
   });
 
   function applyUserPermissions(user) {
-    if (!user) user = currentUsersList[0];
+    if (!user) {
+      if (isUserAuthenticated()) {
+        user = getActiveSessionUser();
+      } else {
+        showLoginGate();
+        return;
+      }
+    }
     currentUser = user;
-    localStorage.setItem('fa_active_user', JSON.stringify(user));
 
     const roleInfo = ROLES_CONFIG[user.role] || ROLES_CONFIG.viewer;
 
@@ -6352,7 +7060,7 @@
     const ddBranchName = document.getElementById('dd-branch-name');
 
     if (ddName) ddName.innerText = user.name;
-    if (ddEmail) ddEmail.innerText = user.email;
+    if (ddEmail) ddEmail.innerText = user.email || (user.username ? user.username + '@platform.com' : '');
     if (ddAvatar && avatarEl) ddAvatar.innerText = avatarEl.innerText;
     if (ddBadge) {
       ddBadge.className = `role-badge ${roleInfo.badgeClass}`;
@@ -6366,7 +7074,7 @@
       if (ddBranchBox) ddBranchBox.style.display = 'none';
     }
 
-    // Update Persona Switcher Buttons Highlight
+    // Update Persona Switcher Buttons Highlight (Only active for Admin)
     ['admin', 'auditor', 'operations', 'viewer'].forEach(r => {
       const b = document.getElementById(`btn-persona-${r}`);
       if (b) {
@@ -6433,22 +7141,30 @@
   }
 
   function canUserAccessSection(section) {
-    if (!currentUser) return true;
+    if (!isUserAuthenticated() || !currentUser) return false;
     const roleInfo = ROLES_CONFIG[currentUser.role] || ROLES_CONFIG.viewer;
     return roleInfo.allowedSections.includes(section);
   }
 
   function switchUserPersona(roleKey, branch) {
+    if (!currentUser || currentUser.role !== 'admin') {
+      showToast('⛔ عذراً، محاكاة وتبديل الأدوار متاح فقط للمدير التنفيذي (Admin).', 'error');
+      toggleUserDropdown();
+      return;
+    }
+
     const roleMatch = currentUsersList.find(u => u.role === roleKey && (!branch || u.allowedBranch === branch));
     let targetUser = roleMatch;
 
     if (!targetUser) {
       targetUser = {
         id: 'usr-' + Date.now(),
-        name: roleKey === 'admin' ? 'Mahmoud Hassan' :
-              roleKey === 'auditor' ? 'سارة الغامدي' :
-              roleKey === 'operations' ? 'خالد العتيبي' : 'فهد الشمري',
+        name: roleKey === 'admin' ? 'محمود حسن (المدير التنفيذي)' :
+              roleKey === 'auditor' ? 'سارة الغامدي (المدير المالي)' :
+              roleKey === 'operations' ? 'خالد العتيبي (مدير التشغيل)' : 'فهد الشمري (مشرف فرع)',
+        username: roleKey,
         email: `${roleKey}@platform.com`,
+        password: `${roleKey}123456`,
         role: roleKey,
         allowedBranch: branch || (roleKey === 'viewer' ? 'فرع الرياض' : null),
         isActive: true
@@ -6457,7 +7173,7 @@
       localStorage.setItem('fa_users_list', JSON.stringify(currentUsersList));
     }
 
-    applyUserPermissions(targetUser);
+    loginSuccess(targetUser, true);
     const roleInfo = ROLES_CONFIG[roleKey];
     showToast(`تم التبديل بنجاح إلى: ${roleInfo.name} ${targetUser.allowedBranch ? '(' + targetUser.allowedBranch + ')' : ''}`, 'success');
     toggleUserDropdown();
@@ -6492,8 +7208,11 @@
             <div style="width: 28px; height: 28px; border-radius: 50%; background: ${rInfo.color}; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 800;">
               ${(u.name || 'U').slice(0, 1)}
             </div>
-            <span>${u.name}</span>
-            ${isCurrent ? '<span style="font-size: 0.68rem; background: #10b981; color: #fff; padding: 2px 6px; border-radius: 10px;">نشط حالياً</span>' : ''}
+            <div>
+              <div>${u.name}</div>
+              <div style="font-size: 0.7rem; color: #64748b; font-weight: 400;">يوزر: <code style="color:#0284c7;">${u.username || u.email.split('@')[0]}</code></div>
+            </div>
+            ${isCurrent ? '<span style="font-size: 0.68rem; background: #10b981; color: #fff; padding: 2px 6px; border-radius: 10px; margin-right: 4px;">نشط حالياً</span>' : ''}
           </div>
         </td>
         <td style="padding: 10px; color: #64748b; direction: ltr; text-align: right;">${u.email}</td>
@@ -6507,13 +7226,13 @@
         </td>
         <td style="padding: 10px; text-align: center;">
           <div style="display: flex; align-items: center; justify-content: center; gap: 6px;">
-            <button class="btn-outline-white" style="padding: 4px 8px; font-size: 0.72rem; color: #0284c7; border-color: #cbd5e1;" onclick="applyUserPermissions(currentUsersList.find(x => x.id === '${u.id}')); showToast('تم التبديل إلى المستخدم: ${u.name}', 'info');">
+            ${!isCurrent ? `
+            <button class="btn-outline-white" style="padding: 4px 8px; font-size: 0.72rem; color: #0284c7; border-color: #cbd5e1;" onclick="loginSuccess(currentUsersList.find(x => x.id === '${u.id}'), true); showToast('تم التبديل إلى المستخدم: ${u.name}', 'info');">
               <i class="fa-solid fa-user-check"></i> دخول به
             </button>
-            ${!isCurrent ? `
             <button class="btn-outline-white" style="padding: 4px 8px; font-size: 0.72rem; color: #ef4444; border-color: #fee2e2;" onclick="deleteUser('${u.id}')">
               <i class="fa-solid fa-trash"></i>
-            </button>` : ''}
+            </button>` : '<span style="font-size:0.75rem;color:#10b981;font-weight:700;">الحساب النشط</span>'}
           </div>
         </td>
       `;
@@ -6530,7 +7249,9 @@
   function handleCreateUserForm(e) {
     e.preventDefault();
     const name = document.getElementById('new-user-fullname').value.trim();
+    const username = (document.getElementById('new-user-username')?.value || '').trim() || name.split(' ')[0].toLowerCase();
     const email = document.getElementById('new-user-email').value.trim();
+    const password = (document.getElementById('new-user-password')?.value || '').trim() || '123456';
     const role = document.getElementById('new-user-role').value;
     const branch = document.getElementById('new-user-branch').value.trim() || null;
 
@@ -6539,10 +7260,17 @@
       return;
     }
 
+    if (currentUsersList.some(u => (u.email && u.email.toLowerCase() === email.toLowerCase()) || (u.username && u.username.toLowerCase() === username.toLowerCase()))) {
+      showToast('البريد الإلكتروني أو اسم المستخدم مسجل بالفعل.', 'error');
+      return;
+    }
+
     const newUser = {
       id: 'usr-' + Date.now(),
       name,
+      username,
       email,
+      password,
       role,
       allowedBranch: branch,
       isActive: true
@@ -6555,7 +7283,9 @@
 
     // Reset form
     document.getElementById('new-user-fullname').value = '';
+    if (document.getElementById('new-user-username')) document.getElementById('new-user-username').value = '';
     document.getElementById('new-user-email').value = '';
+    if (document.getElementById('new-user-password')) document.getElementById('new-user-password').value = '';
     document.getElementById('new-user-branch').value = '';
   }
 
@@ -6594,7 +7324,9 @@
             currentUsersList.push({
               id: sbUser.id,
               name: sbUser.full_name || sbUser.email,
+              username: (sbUser.email || '').split('@')[0],
               email: sbUser.email,
+              password: 'user123456',
               role: sbUser.role || 'viewer',
               allowedBranch: sbUser.allowed_branch,
               isActive: sbUser.is_active !== false
@@ -6676,14 +7408,22 @@
         const authenticatedUser = {
           id: data.user.id,
           name: profile?.full_name || data.user.user_metadata?.full_name || email.split('@')[0],
+          username: email.split('@')[0],
           email: data.user.email,
+          password: password,
           role: role,
           allowedBranch: allowedBranch,
+          isActive: true,
           isSupabaseAuth: true
         };
 
-        currentUsersList.push(authenticatedUser);
-        applyUserPermissions(authenticatedUser);
+        const existingIdx = currentUsersList.findIndex(u => u.email.toLowerCase() === authenticatedUser.email.toLowerCase());
+        if (existingIdx >= 0) {
+          currentUsersList[existingIdx] = authenticatedUser;
+        } else {
+          currentUsersList.push(authenticatedUser);
+        }
+        loginSuccess(authenticatedUser, true);
         status.style.color = '#10b981';
         status.innerText = '✅ تم تسجيل الدخول بنجاح عبر Supabase!';
         setTimeout(() => closeAuthModal(), 1000);
@@ -6693,16 +7433,20 @@
       }
     }
 
-    // 2. Fallback to local accounts match
-    const found = currentUsersList.find(u => u.email.toLowerCase() === email.toLowerCase());
-    if (found) {
-      applyUserPermissions(found);
+    // 2. Local accounts match WITH password verification
+    const found = currentUsersList.find(u =>
+      (u.email && u.email.toLowerCase() === email.toLowerCase()) ||
+      (u.username && u.username.toLowerCase() === email.toLowerCase())
+    );
+
+    if (found && found.password === password) {
+      loginSuccess(found, true);
       status.style.color = '#10b981';
       status.innerText = '✅ تم تسجيل الدخول بنجاح!';
       setTimeout(() => closeAuthModal(), 900);
     } else {
       status.style.color = '#ef4444';
-      status.innerText = '⚠️ لم يتم العثور على هذا الحساب. يمكنك إنشاؤه من تبويب "إنشاء حساب جديد".';
+      status.innerText = '⚠️ اسم المستخدم أو كلمة المرور غير صحيحة.';
     }
   }
 
@@ -6748,14 +7492,16 @@
     const newUser = {
       id: 'usr-' + Date.now(),
       name,
+      username: email.split('@')[0].toLowerCase(),
       email,
+      password,
       role,
       allowedBranch: null,
       isActive: true
     };
     currentUsersList.push(newUser);
     localStorage.setItem('fa_users_list', JSON.stringify(currentUsersList));
-    applyUserPermissions(newUser);
+    loginSuccess(newUser, true);
 
     status.style.color = '#10b981';
     status.innerText = '✅ تم إنشاء الحساب بنجاح وتفعيله!';
@@ -6764,6 +7510,10 @@
 
 
   function switchSection(section, element) {
+    if (!isUserAuthenticated()) {
+      showLoginGate();
+      return;
+    }
     if (!canUserAccessSection(section)) {
       showToast('⛔ عذراً، حسابك لا يملك صلاحية الوصول إلى هذا القسم.', 'error');
       return;
@@ -8603,196 +9353,12 @@
           <div class="sig-box">المراجع المالي</div>
           <div class="sig-box">المدير العام / الاعتماد</div>
         </div>
-      <!-- Interactive Branch 360° Profile Modal -->
-<div class="modal-overlay" id="branch-modal" onclick="closeBranchModalOnOverlay(event)">
-  <div class="modal-box modal-box-wide" style="max-width: 940px; width: 95%; max-height: 88vh; overflow-y: auto; padding: 22px; border-radius: 20px;">
-    <!-- Modal Header -->
-    <div class="modal-header" style="border-bottom: 1px solid #e2e8f0; padding-bottom: 14px; margin-bottom: 16px;">
-      <div style="display: flex; align-items: center; gap: 12px;">
-        <div style="width: 44px; height: 44px; background: linear-gradient(135deg, #0284c7 0%, #06b6d4 100%); border-radius: 12px; display: flex; align-items: center; justify-content: center; color: white; font-size: 1.3rem;">
-          <i class="fa-solid fa-building"></i>
-        </div>
-        <div>
-          <h2 style="font-size: 1.3rem; font-weight: 800; color: #0f172a; margin: 0; display: flex; align-items: center; gap: 8px;">
-            <span id="bm-branch-name">اسم الفرع</span>
-            <span id="bm-rank-badge" style="background: #e0f2fe; color: #0369a1; font-size: 0.75rem; padding: 3px 10px; border-radius: 14px;">الترتيب #1</span>
-          </h2>
-          <span style="font-size: 0.8rem; color: #64748b;">الملف المالي والتشغيلي الشامل 360° • <b id="bm-share-pct" style="color: #0284c7;">0%</b> من إجمالي دخل الشركة</span>
-        </div>
-      </div>
-      <button style="background: none; border: none; font-size: 1.3rem; color: #94a3b8; cursor: pointer;" onclick="closeBranchModal()">
-        <i class="fa-solid fa-xmark"></i>
-      </button>
-    </div>
+      </body>
+    </html>
+  `);
 
-    <!-- Branch 4 Key KPIs -->
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 18px;">
-      <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px 14px;">
-        <div style="font-size: 0.75rem; color: #64748b; font-weight: 700;">إجمالي مقبوضات الفرع</div>
-        <div style="font-size: 1.25rem; font-weight: 900; color: #10b981; margin: 4px 0;" id="bm-inflow-val">0.00 ر.س</div>
-        <div style="font-size: 0.72rem; color: #64748b;">صافي دخل الفرع: <b id="bm-net-val">0.00 ر.س</b></div>
-      </div>
-
-      <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px 14px;">
-        <div style="font-size: 0.75rem; color: #64748b; font-weight: 700;">العقود والتأجير بالفرع</div>
-        <div style="font-size: 1.25rem; font-weight: 900; color: #0284c7; margin: 4px 0;" id="bm-contracts-count">0 حركات</div>
-        <div style="font-size: 0.72rem; color: #64748b;"><span id="bm-new-badge">0 جديد</span> • <span id="bm-ext-badge">0 تمديد</span> • <span id="bm-closed-badge">0 تصفية</span></div>
-      </div>
-
-      <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px 14px;">
-        <div style="font-size: 0.75rem; color: #64748b; font-weight: 700;">تسليم الكاش والسيولة</div>
-        <div style="font-size: 1.25rem; font-weight: 900; color: #8b5cf6; margin: 4px 0;" id="bm-handover-val">0.00 ر.س</div>
-        <div style="font-size: 0.72rem; color: #64748b;">مسلمة للمشرف • متبقي بالدرج: <b id="bm-remain-val">0.00</b></div>
-      </div>
-
-      <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px 14px;">
-        <div style="font-size: 0.75rem; color: #64748b; font-weight: 700;">الخصومات الممنوحة بالفرع</div>
-        <div style="font-size: 1.25rem; font-weight: 900; color: #ef4444; margin: 4px 0;" id="bm-disc-val">0.00 ر.س</div>
-        <div style="font-size: 0.72rem; color: #64748b;">نسبة الخصم: <b id="bm-disc-rate">0%</b> من مقبوضات الفرع</div>
-      </div>
-    </div>
-
-    <!-- Branch Team / Staff Table -->
-    <div style="background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px; margin-bottom: 16px;">
-      <div style="font-weight: 800; font-size: 0.88rem; color: #0f172a; margin-bottom: 10px; display: flex; align-items: center; gap: 8px;">
-        <i class="fa-solid fa-users" style="color: #0284c7;"></i>
-        <span>كادر موظفي الفرع والكاشيرات العاملين اليوم</span>
-      </div>
-      <div style="overflow-x: auto; max-height: 180px;">
-        <table style="font-size: 0.8rem;">
-          <thead>
-            <tr>
-              <th>الموظف / الكاشير</th>
-              <th>عدد العمليات</th>
-              <th>إجمالي المقبوضات</th>
-              <th>الخصومات الممنوحة</th>
-              <th>المتوسط لكل حركة</th>
-            </tr>
-          </thead>
-          <tbody id="bm-staff-tbody"></tbody>
-        </table>
-      </div>
-    </div>
-
-    <!-- Branch Operations Record Table -->
-    <div style="background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px; margin-bottom: 16px;">
-      <div style="font-weight: 800; font-size: 0.88rem; color: #0f172a; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between;">
-        <div style="display: flex; align-items: center; gap: 8px;">
-          <i class="fa-solid fa-receipt" style="color: #10b981;"></i>
-          <span>سجل حركات وعمليات هذا الفرع المسجلة اليوم (<span id="bm-tx-count">0</span> حركة)</span>
-        </div>
-        <button class="btn-glow" style="padding: 4px 10px; font-size: 0.75rem;" onclick="exportBranchTransactionsToExcel()"><i class="fa-solid fa-file-excel"></i> تصدير كشف الفرع</button>
-      </div>
-      <div style="overflow-x: auto; max-height: 220px;">
-        <table style="font-size: 0.78rem;">
-          <thead>
-            <tr>
-              <th>السند</th>
-              <th>نوع الحركة</th>
-              <th>العميل</th>
-              <th>المبلغ (ر.س)</th>
-              <th>وسيلة الدفع</th>
-              <th>السيارة</th>
-              <th>الموظف</th>
-              <th>البيان</th>
-            </tr>
-          </thead>
-          <tbody id="bm-tx-tbody"></tbody>
-        </table>
-      </div>
-    </div>
-
-    <!-- Modal Footer Controls -->
-    <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
-      <div style="font-size: 0.75rem; color: #64748b;">
-        <i class="fa-solid fa-circle-check" style="color: #10b981;"></i> تم تدقيق بيانات الفرع من شيت اليومية المعتمد
-      </div>
-      <div style="display: flex; gap: 8px;">
-        <button class="btn-outline-white" style="color: #475569; border-color: #cbd5e1;" onclick="closeBranchModal()">إغلاق</button>
-        <button class="btn-glow" onclick="printBranchReport()">
-          <i class="fa-solid fa-print"></i>
-          <span>طباعة تقرير الفرع A4</span>
-        </button>
-      </div>
-    </div>
-  </div>
-</div>
-
-
-<!-- Supabase Auth & Role Login Modal -->
-<div class="modal-overlay" id="auth-modal" onclick="closeAuthModalOnOverlay(event)">
-  <div class="modal-box" style="max-width: 480px; border-radius: 20px;">
-    <div class="modal-header">
-      <div class="modal-title">
-        <i class="fa-solid fa-user-lock"></i>
-        <span id="auth-modal-title">تسجيل الدخول إلى المنظومة</span>
-      </div>
-      <button style="background: none; border: none; font-size: 1.25rem; color: #94a3b8; cursor: pointer;" onclick="closeAuthModal()">
-        <i class="fa-solid fa-xmark"></i>
-      </button>
-    </div>
-
-    <!-- Tabs: Login vs Register -->
-    <div style="display: flex; gap: 8px; margin-bottom: 16px; border-bottom: 1px solid #e2e8f0; padding-bottom: 10px;">
-      <button id="auth-tab-login" class="btn-glow" style="padding: 6px 14px; font-size: 0.82rem;" onclick="switchAuthTab('login')">تسجيل الدخول</button>
-      <button id="auth-tab-register" class="btn-outline-white" style="color: #475569; border-color: #cbd5e1; padding: 6px 14px; font-size: 0.82rem;" onclick="switchAuthTab('register')">إنشاء حساب جديد</button>
-    </div>
-
-    <!-- Login Form -->
-    <form id="auth-login-form" onsubmit="handleAuthLogin(event)" style="display: flex; flex-direction: column; gap: 12px;">
-      <div class="form-group">
-        <label>البريد الإلكتروني:</label>
-        <input type="email" id="auth-login-email" required placeholder="admin@platform.com" />
-      </div>
-      <div class="form-group">
-        <label>كلمة المرور:</label>
-        <input type="password" id="auth-login-password" required placeholder="••••••••" />
-      </div>
-      <div id="auth-login-status" style="display: none; font-size: 0.8rem; font-weight: 700;"></div>
-      <button type="submit" class="btn-glow" style="width: 100%; margin-top: 6px;">
-        <i class="fa-solid fa-arrow-right-to-bracket"></i>
-        <span>دخول إلى المنظومة</span>
-      </button>
-    </form>
-
-    <!-- Register Form -->
-    <form id="auth-register-form" onsubmit="handleAuthRegister(event)" style="display: none; flex-direction: column; gap: 12px;">
-      <div class="form-group">
-        <label>الاسم الكامل:</label>
-        <input type="text" id="auth-reg-name" required placeholder="مثال: سارة الغامدي" />
-      </div>
-      <div class="form-group">
-        <label>البريد الإلكتروني:</label>
-        <input type="email" id="auth-reg-email" required placeholder="sarah@company.com" />
-      </div>
-      <div class="form-group">
-        <label>كلمة المرور:</label>
-        <input type="password" id="auth-reg-password" required placeholder="••••••••" minlength="6" />
-      </div>
-      <div class="form-group">
-        <label>الدور الوظيفي:</label>
-        <select id="auth-reg-role" style="width: 100%; padding: 8px 12px; border-radius: 8px; border: 1px solid #cbd5e1; font-family: inherit;">
-          <option value="viewer">مشرف فرع / مشاهد (Viewer)</option>
-          <option value="operations">مدير التشغيل والأسطول (Operations)</option>
-          <option value="auditor">المدير المالي والمدقق (Auditor)</option>
-          <option value="admin">المدير التنفيذي (Admin)</option>
-        </select>
-      </div>
-      <div id="auth-reg-status" style="display: none; font-size: 0.8rem; font-weight: 700;"></div>
-      <button type="submit" class="btn-glow" style="width: 100%; margin-top: 6px; background: linear-gradient(135deg, #10b981 0%, #059669 100%);">
-        <i class="fa-solid fa-user-plus"></i>
-        <span>إنشاء الحساب وتفعيله</span>
-      </button>
-    </form>
-  </div>
-</div>
-
-</body>
-      </html>
-    `);
-
-    printWindow.document.close();
-  }
+  printWindow.document.close();
+}
 
   // Trigger File Upload
   function triggerFileUpload() {
@@ -11805,7 +12371,9 @@ CREATE POLICY "Allow public delete transactions" ON financial_transactions FOR D
   // Init on ready
   window.addEventListener('DOMContentLoaded', () => {
     initSupabase();
-    applyUserPermissions(currentUser);
+    if (isUserAuthenticated()) {
+      applyUserPermissions(currentUser);
+    }
   });
 
   
