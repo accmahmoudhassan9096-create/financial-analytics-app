@@ -3628,7 +3628,7 @@
               </div>
               <div class="ms-search-wrap">
                 <i class="fa-solid fa-magnifying-glass ms-search-icon"></i>
-                <input type="text" class="ms-search-input" placeholder="بحث بالشهور..." oninput="filterMultiDropdownList('month', this.value)" />
+                <input type="text" class="ms-search-input" autocomplete="new-password" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="بحث بالشهور..." oninput="filterMultiDropdownList('month', this.value)" />
               </div>
               <div class="ms-list" id="ms-list-month"></div>
             </div>
@@ -3654,7 +3654,7 @@
               </div>
               <div class="ms-search-wrap">
                 <i class="fa-solid fa-magnifying-glass ms-search-icon"></i>
-                <input type="text" class="ms-search-input" placeholder="بحث بالأيام..." oninput="filterMultiDropdownList('day', this.value)" />
+                <input type="text" class="ms-search-input" autocomplete="new-password" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="بحث بالأيام..." oninput="filterMultiDropdownList('day', this.value)" />
               </div>
               <div class="ms-list" id="ms-list-day"></div>
             </div>
@@ -3680,7 +3680,7 @@
               </div>
               <div class="ms-search-wrap">
                 <i class="fa-solid fa-magnifying-glass ms-search-icon"></i>
-                <input type="text" class="ms-search-input" placeholder="بحث بالفروع..." oninput="filterMultiDropdownList('branch', this.value)" />
+                <input type="text" class="ms-search-input" autocomplete="new-password" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="بحث بالفروع..." oninput="filterMultiDropdownList('branch', this.value)" />
               </div>
               <div class="ms-list" id="ms-list-branch"></div>
             </div>
@@ -3706,7 +3706,7 @@
               </div>
               <div class="ms-search-wrap">
                 <i class="fa-solid fa-magnifying-glass ms-search-icon"></i>
-                <input type="text" class="ms-search-input" placeholder="بحث بالحركات..." oninput="filterMultiDropdownList('action', this.value)" />
+                <input type="text" class="ms-search-input" autocomplete="new-password" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="بحث بالحركات..." oninput="filterMultiDropdownList('action', this.value)" />
               </div>
               <div class="ms-list" id="ms-list-action"></div>
             </div>
@@ -3732,7 +3732,7 @@
               </div>
               <div class="ms-search-wrap">
                 <i class="fa-solid fa-magnifying-glass ms-search-icon"></i>
-                <input type="text" class="ms-search-input" placeholder="بحث بطرق الدفع..." oninput="filterMultiDropdownList('payment', this.value)" />
+                <input type="text" class="ms-search-input" autocomplete="new-password" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="بحث بطرق الدفع..." oninput="filterMultiDropdownList('payment', this.value)" />
               </div>
               <div class="ms-list" id="ms-list-payment"></div>
             </div>
@@ -3758,7 +3758,7 @@
               </div>
               <div class="ms-search-wrap">
                 <i class="fa-solid fa-magnifying-glass ms-search-icon"></i>
-                <input type="text" class="ms-search-input" placeholder="بحث بالموظفين..." oninput="filterMultiDropdownList('employee', this.value)" />
+                <input type="text" class="ms-search-input" autocomplete="new-password" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="بحث بالموظفين..." oninput="filterMultiDropdownList('employee', this.value)" />
               </div>
               <div class="ms-list" id="ms-list-employee"></div>
             </div>
@@ -3767,7 +3767,8 @@
           <!-- Text Search -->
           <div style="position: relative; display: inline-flex; align-items: center;">
             <i class="fa-solid fa-magnifying-glass" style="position: absolute; right: 10px; font-size: 0.72rem; color: #94a3b8; pointer-events: none;"></i>
-            <input type="text" id="gf-search" class="filter-search-input" style="padding-right: 28px;" placeholder="عميل، لوحة، عقد، سند..." oninput="debounceApplyGlobalFilters(180)" />
+            <input type="search" id="gf-search" name="universal_analytics_search_input" class="filter-search-input" style="padding-right: 28px; padding-left: 24px;" placeholder="عميل، لوحة، عقد، سند..." autocomplete="new-password" autocorrect="off" autocapitalize="off" spellcheck="false" oninput="handleGlobalSearchInput()" />
+            <i id="gf-search-clear-btn" class="fa-solid fa-circle-xmark" style="position: absolute; left: 8px; font-size: 0.75rem; color: #94a3b8; cursor: pointer; display: none;" onclick="clearGlobalSearchInput()" title="مسح نص البحث"></i>
           </div>
 
           <!-- Reset Button (Icon Only) -->
@@ -6583,6 +6584,10 @@
     if (isUserAuthenticated()) {
       currentUser = getActiveSessionUser();
       hideLoginGate();
+    const searchInputEl = document.getElementById('gf-search');
+    if (searchInputEl && searchInputEl.value && searchInputEl.value.includes('@')) {
+      searchInputEl.value = '';
+    }
       applyUserPermissions(currentUser);
       try {
         const h = location.hash.replace('#/', '').replace('#', '');
@@ -6991,6 +6996,10 @@
     }
 
     hideLoginGate();
+    const searchInputEl = document.getElementById('gf-search');
+    if (searchInputEl && searchInputEl.value && searchInputEl.value.includes('@')) {
+      searchInputEl.value = '';
+    }
     applyUserPermissions(user);
 
     const roleName = ROLES_CONFIG[user.role]?.name || user.role;
@@ -11300,6 +11309,23 @@
   }
 
   let _filterDebounceTimer = null;
+    function clearGlobalSearchInput() {
+    const el = document.getElementById('gf-search');
+    if (el) el.value = '';
+    const clearBtn = document.getElementById('gf-search-clear-btn');
+    if (clearBtn) clearBtn.style.display = 'none';
+    applyGlobalFilters();
+  }
+
+  function handleGlobalSearchInput() {
+    const el = document.getElementById('gf-search');
+    const clearBtn = document.getElementById('gf-search-clear-btn');
+    if (el && clearBtn) {
+      clearBtn.style.display = el.value.trim() ? 'inline-block' : 'none';
+    }
+    debounceApplyGlobalFilters(180);
+  }
+
   function debounceApplyGlobalFilters(delay = 180) {
     if (_filterDebounceTimer) clearTimeout(_filterDebounceTimer);
     _filterDebounceTimer = setTimeout(() => {
@@ -11322,7 +11348,15 @@
     const aList = msFilterState.action || [];
     const pList = msFilterState.payment || [];
     const eList = msFilterState.employee || [];
-    const qVal = document.getElementById('gf-search') ? document.getElementById('gf-search').value.trim().toLowerCase() : '';
+    const searchInp = document.getElementById('gf-search');
+    let qVal = searchInp ? searchInp.value.trim().toLowerCase() : '';
+    // Guard against browser autofill populating user email into search input
+    if (qVal && qVal.includes('@') && (qVal.endsWith('.com') || qVal.endsWith('.net') || qVal.endsWith('.org') || qVal.endsWith('.sa') || qVal.endsWith('.edu'))) {
+      if (searchInp) searchInp.value = '';
+      qVal = '';
+    }
+    const clearBtn = document.getElementById('gf-search-clear-btn');
+    if (clearBtn) clearBtn.style.display = qVal ? 'inline-block' : 'none';
 
     isGlobalFilteringActive = Boolean(mList.length || dList.length || bList.length || aList.length || pList.length || eList.length || qVal);
 
