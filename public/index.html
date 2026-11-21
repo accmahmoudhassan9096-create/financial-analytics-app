@@ -3767,7 +3767,7 @@
           <!-- Text Search -->
           <div style="position: relative; display: inline-flex; align-items: center;">
             <i class="fa-solid fa-magnifying-glass" style="position: absolute; right: 10px; font-size: 0.72rem; color: #94a3b8; pointer-events: none;"></i>
-            <input type="text" id="gf-search" class="filter-search-input" style="padding-right: 28px;" placeholder="عميل، لوحة، عقد، سند..." oninput="applyGlobalFilters()" />
+            <input type="text" id="gf-search" class="filter-search-input" style="padding-right: 28px;" placeholder="عميل، لوحة، عقد، سند..." oninput="debounceApplyGlobalFilters(180)" />
           </div>
 
           <!-- Reset Button (Icon Only) -->
@@ -10100,44 +10100,48 @@
     // 3. Render Branch Growth & Revenue Bar Chart
     const ctxBr = document.getElementById('dashBranchGrowthChart');
     if (ctxBr) {
-      if (dashBranchGrowthChartInstance) dashBranchGrowthChartInstance.destroy();
       const top8Branches = sortedBranches.slice(0, 8);
-      dashBranchGrowthChartInstance = new Chart(ctxBr.getContext('2d'), {
-        type: 'bar',
-        data: {
-          labels: top8Branches.map(b => b[0]),
-          datasets: [{
-            label: 'إيرادات الفرع (ر.س)',
-            data: top8Branches.map(b => b[1]),
-            backgroundColor: top8Branches.map((b, i) => i === 0 ? '#0284c7' : (i < 3 ? '#06b6d4' : '#38bdf8')),
-            borderRadius: 6,
-            barThickness: 20
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: {
-            legend: { display: false },
-            tooltip: {
-              callbacks: {
-                label: ctx => ` الإيراد: ${ctx.raw.toLocaleString()} ر.س`
-              }
-            }
+      if (dashBranchGrowthChartInstance) {
+        dashBranchGrowthChartInstance.data.labels = top8Branches.map(b => b[0]);
+        dashBranchGrowthChartInstance.data.datasets[0].data = top8Branches.map(b => b[1]);
+        dashBranchGrowthChartInstance.data.datasets[0].backgroundColor = top8Branches.map((b, i) => i === 0 ? '#0284c7' : (i < 3 ? '#06b6d4' : '#38bdf8'));
+        dashBranchGrowthChartInstance.update('none');
+      } else {
+        dashBranchGrowthChartInstance = new Chart(ctxBr.getContext('2d'), {
+          type: 'bar',
+          data: {
+            labels: top8Branches.map(b => b[0]),
+            datasets: [{
+              label: 'إيرادات الفرع (ر.س)',
+              data: top8Branches.map(b => b[1]),
+              backgroundColor: top8Branches.map((b, i) => i === 0 ? '#0284c7' : (i < 3 ? '#06b6d4' : '#38bdf8')),
+              borderRadius: 6,
+              barThickness: 20
+            }]
           },
-          scales: {
-            x: { grid: { display: false } },
-            y: { grid: { color: '#f1f5f9' }, ticks: { callback: v => (v/1000) + 'K' } }
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  label: ctx => ` الإيراد: ${ctx.raw.toLocaleString()} ر.س`
+                }
+              }
+            },
+            scales: {
+              x: { grid: { display: false } },
+              y: { grid: { color: '#f1f5f9' }, ticks: { callback: v => (v/1000) + 'K' } }
+            }
           }
-        }
-      });
+        });
+      }
     }
 
     // 4. Render Cumulative Inflow Velocity Curve
     const ctxCurve = document.getElementById('dashIntradayCurveChart');
     if (ctxCurve) {
-      if (dashIntradayCurveChartInstance) dashIntradayCurveChartInstance.destroy();
-
       // Build cumulative hourly pace
       const hoursMap = {
         '08:00': 0, '10:00': 0, '12:00': 0, '14:00': 0, '16:00': 0, '18:00': 0, '20:00': 0, '22:00': 0, '23:59': 0
@@ -10536,6 +10540,14 @@
 // Smart Date Parser handles ISO strings, dates with timestamps, slashes, etc.
   function extractRowDate(r) {
     if (!r || typeof r !== 'object') return null;
+    if (r._parsedDate !== undefined) return r._parsedDate;
+
+    const _store = (val) => {
+      try { r._parsedDate = val; } catch(e) {}
+      return val;
+    };
+
+    if (!r || typeof r !== 'object') return null;
 
     // Prioritized transaction date keys
     const priorityDateKeys = [
@@ -10585,14 +10597,14 @@
       }
     }
 
-    if (dVal === undefined || dVal === null || String(dVal).trim() === '' || String(dVal).trim() === 'nan') return null;
+    if (dVal === undefined || dVal === null || String(dVal).trim() === '' || String(dVal).trim() === 'nan') return _store(null);
 
     // Case 1: Javascript Date object
     if (dVal instanceof Date && !isNaN(dVal.getTime())) {
       const y = String(dVal.getFullYear());
       const m = String(dVal.getMonth() + 1).padStart(2, '0');
       const d = String(dVal.getDate()).padStart(2, '0');
-      return { fullDate: `${y}-${m}-${d}`, yearMonth: `${y}-${m}`, year: y, month: m, day: d };
+      return _store({ fullDate: `${y}-${m}-${d}`, yearMonth: `${y}-${m}`, year: y, month: m, day: d });
     }
 
     // Case 2: Excel Serial Number (e.g. 46333)
@@ -10605,7 +10617,7 @@
           const y = String(dt.getUTCFullYear());
           const m = String(dt.getUTCMonth() + 1).padStart(2, '0');
           const d = String(dt.getUTCDate()).padStart(2, '0');
-          return { fullDate: `${y}-${m}-${d}`, yearMonth: `${y}-${m}`, year: y, month: m, day: d };
+          return _store({ fullDate: `${y}-${m}-${d}`, yearMonth: `${y}-${m}`, year: y, month: m, day: d });
         }
       }
     }
@@ -10618,7 +10630,7 @@
       const y = ymd[1];
       const m = ymd[2].padStart(2, '0');
       const d = ymd[3].padStart(2, '0');
-      return { fullDate: `${y}-${m}-${d}`, yearMonth: `${y}-${m}`, year: y, month: m, day: d };
+      return _store({ fullDate: `${y}-${m}-${d}`, yearMonth: `${y}-${m}`, year: y, month: m, day: d });
     }
 
     // Case 4: 2 digits, 2 digits, 4 digits (DD-MM-YYYY or MM-DD-YYYY)
@@ -10638,7 +10650,7 @@
         d = String(p1).padStart(2, '0');
         m = String(p2).padStart(2, '0');
       }
-      return { fullDate: `${y}-${m}-${d}`, yearMonth: `${y}-${m}`, year: y, month: m, day: d };
+      return _store({ fullDate: `${y}-${m}-${d}`, yearMonth: `${y}-${m}`, year: y, month: m, day: d });
     }
 
     // Case 5: 2 digits, 2 digits, 2 digits (DD-MM-YY or MM-DD-YY)
@@ -10659,7 +10671,7 @@
         d = String(p1).padStart(2, '0');
         m = String(p2).padStart(2, '0');
       }
-      return { fullDate: `${y}-${m}-${d}`, yearMonth: `${y}-${m}`, year: String(y), month: m, day: d };
+      return _store({ fullDate: `${y}-${m}-${d}`, yearMonth: `${y}-${m}`, year: String(y), month: m, day: d });
     }
 
     // Case 6: DD-MM without year (e.g. '7-11' or '07/11')
@@ -10668,10 +10680,10 @@
       const d = dmOnly[1].padStart(2, '0');
       const m = dmOnly[2].padStart(2, '0');
       const y = '2026';
-      return { fullDate: `${y}-${m}-${d}`, yearMonth: `${y}-${m}`, year: y, month: m, day: d };
+      return _store({ fullDate: `${y}-${m}-${d}`, yearMonth: `${y}-${m}`, year: y, month: m, day: d });
     }
 
-    return null;
+    return _store(null);
   }
 
   // ===================== MODERN MULTI-SELECT SYSTEM ENGINE =====================
@@ -11267,23 +11279,32 @@
 
   function refreshAllReportViews(dataset) {
     const ds = (dataset !== undefined && Array.isArray(dataset)) ? dataset : getActiveDataset();
+    const active = (typeof currentActiveTab !== 'undefined' && currentActiveTab) ? currentActiveTab : 'dashboard';
     try {
-      if (typeof renderPnlView === 'function') renderPnlView(ds);
-      if (typeof renderRevenueView === 'function') renderRevenueView(ds);
-      if (typeof renderExpenseView === 'function') renderExpenseView(ds);
-      if (typeof renderCashflowView === 'function') renderCashflowView(ds);
-      if (typeof renderDebtsView === 'function') renderDebtsView(ds);
-      if (typeof renderDiscountsAuditView === 'function') renderDiscountsAuditView(ds);
-      if (typeof renderContractsView === 'function') renderContractsView(ds);
-      if (typeof renderBranchesView === 'function') renderBranchesView(ds);
-      if (typeof renderFleetView === 'function') renderFleetView(ds);
-      if (typeof populateComparisonDropdowns === 'function') populateComparisonDropdowns();
-      if (typeof runPeriodComparison === 'function') runPeriodComparison();
-      if (typeof renderForecastView === 'function') renderForecastView(ds);
-      if (typeof renderOpportunityView === 'function') renderOpportunityView(ds);
+      if (active === 'reports' && typeof renderPnlView === 'function') renderPnlView(ds);
+      else if (active === 'revenue' && typeof renderRevenueView === 'function') renderRevenueView(ds);
+      else if (active === 'expense' && typeof renderExpenseView === 'function') renderExpenseView(ds);
+      else if (active === 'cashflow' && typeof renderCashflowView === 'function') renderCashflowView(ds);
+      else if (active === 'debts' && typeof renderDebtsView === 'function') renderDebtsView(ds);
+      else if (active === 'discounts' && typeof renderDiscountsAuditView === 'function') renderDiscountsAuditView(ds);
+      else if (active === 'contracts' && typeof renderContractsView === 'function') renderContractsView(ds);
+      else if (active === 'branches' && typeof renderBranchesView === 'function') renderBranchesView(ds);
+      else if (active === 'fleet' && typeof renderFleetView === 'function') renderFleetView(ds);
+      else if (active === 'comparisons' && typeof runPeriodComparison === 'function') runPeriodComparison();
+      else if (active === 'forecast' && typeof renderForecastView === 'function') renderForecastView(ds);
+      else if (active === 'opportunity' && typeof renderOpportunityView === 'function') renderOpportunityView(ds);
+      else if (active === 'table' && typeof renderTable === 'function') renderTable(ds);
     } catch (err) {
-      console.warn('Error refreshing report views:', err);
+      console.warn('Error refreshing active view:', err);
     }
+  }
+
+  let _filterDebounceTimer = null;
+  function debounceApplyGlobalFilters(delay = 180) {
+    if (_filterDebounceTimer) clearTimeout(_filterDebounceTimer);
+    _filterDebounceTimer = setTimeout(() => {
+      applyGlobalFilters();
+    }, delay);
   }
 
   function applyGlobalFilters() {
@@ -11307,28 +11328,34 @@
 
     let filtered = baseSource;
     if (isGlobalFilteringActive) {
+      const mSet = mList.length > 0 ? new Set(mList) : null;
+      const dSet = dList.length > 0 ? new Set(dList) : null;
+      const bSet = bList.length > 0 ? new Set(bList) : null;
+      const aSet = aList.length > 0 ? new Set(aList) : null;
+      const eSet = eList.length > 0 ? new Set(eList) : null;
+
       filtered = baseSource.filter(r => {
-        // 1. Months & Days (Multi-Select)
-        if (mList.length > 0 || dList.length > 0) {
+        // 1. Months & Days (O(1) Set lookup)
+        if (mSet || dSet) {
           const dObj = extractRowDate(r);
           if (!dObj) return false;
-          if (mList.length > 0 && !mList.includes(dObj.yearMonth)) return false;
-          if (dList.length > 0 && !dList.includes(dObj.fullDate)) return false;
+          if (mSet && !mSet.has(dObj.yearMonth)) return false;
+          if (dSet && !dSet.has(dObj.fullDate)) return false;
         }
 
-        // 2. Branches (Multi-Select)
-        if (bList.length > 0) {
+        // 2. Branches (O(1) Set lookup)
+        if (bSet) {
           const b = String(r['اسم الفرع'] || r['الفرع'] || '').trim();
-          if (!bList.includes(b)) return false;
+          if (!bSet.has(b)) return false;
         }
 
-        // 3. Actions (Multi-Select)
-        if (aList.length > 0) {
+        // 3. Actions (O(1) Set lookup)
+        if (aSet) {
           const act = String(r['نوع الحركة'] || '').trim();
-          if (!aList.includes(act)) return false;
+          if (!aSet.has(act)) return false;
         }
 
-        // 4. Payments (Multi-Select)
+        // 4. Payments
         if (pList.length > 0) {
           const payStr = (String(r['طريقة الدفع'] || '') + ' ' + String(r['نوع العملية'] || '') + ' ' + String(r['من حساب'] || '')).toLowerCase();
           const matchesAnyPayment = pList.some(pVal => {
@@ -11341,16 +11368,23 @@
           if (!matchesAnyPayment) return false;
         }
 
-        // 5. Employees (Multi-Select)
-        if (eList.length > 0) {
+        // 5. Employees (O(1) Set lookup)
+        if (eSet) {
           const emp = String(r['أضيف بواسطة'] || '').split('SysVR')[0].trim();
-          if (!eList.includes(emp)) return false;
+          if (!eSet.has(emp)) return false;
         }
 
-        // 6. Quick Text Search
+        // 6. Fast Text Search
         if (qVal) {
-          const match = Object.values(r).some(v => String(v || '').toLowerCase().includes(qVal));
-          if (!match) return false;
+          let found = false;
+          for (const k in r) {
+            if (k === '_parsedDate') continue;
+            if (String(r[k] || '').toLowerCase().includes(qVal)) {
+              found = true;
+              break;
+            }
+          }
+          if (!found) return false;
         }
 
         return true;
@@ -11372,7 +11406,7 @@
       }
     }
 
-    // Process & calculate metrics on the filtered dataset without overwriting globalData
+    // Process & calculate metrics on the filtered dataset
     processRawJsonData(filtered, false);
     refreshAllReportViews(filtered);
     if (typeof updateLeaderBtnActiveState === 'function') updateLeaderBtnActiveState();
@@ -11893,7 +11927,7 @@
         perfChartInstance.data.labels = [];
         perfChartInstance.data.datasets[0].data = [];
         perfChartInstance.data.datasets[1].data = [];
-        perfChartInstance.update();
+        perfChartInstance.update('none');
       }
       return;
     }
@@ -12014,7 +12048,7 @@
       perfChartInstance.data.datasets[0].label = 'مقبوضات الفرع';
       perfChartInstance.data.datasets[1].data = sortedBranches.map(b => (b[1] * 0.4).toFixed(0));
       perfChartInstance.data.datasets[1].label = 'المصروفات المقدرة';
-      perfChartInstance.update();
+      perfChartInstance.update('none');
       document.getElementById('peak-badge').innerText = 'الأعلى: ' + sortedBranches[0][0];
     }
 
@@ -12024,7 +12058,7 @@
     if (payVals.length > 0 && typeof donutChartInstance !== 'undefined' && donutChartInstance) {
       donutChartInstance.data.labels = payLabels;
       donutChartInstance.data.datasets[0].data = payVals;
-      donutChartInstance.update();
+      donutChartInstance.update('none');
     }
 
     // Call Home Dashboard Power Analytics Engine
