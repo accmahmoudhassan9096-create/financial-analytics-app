@@ -13874,6 +13874,24 @@ CREATE POLICY "Allow public delete transactions" ON financial_transactions FOR D
         if (v !== undefined && v !== null && String(v).trim() !== '') return String(v).trim();
       }
     }
+
+    // Smart Fallback: Infer car operational status from transaction action or statement
+    const act = normalizeFleetArabic(row['نوع الحركة'] || row['الحركة'] || '');
+    const note = normalizeFleetArabic(row['البــيـان'] || row['البيان'] || '');
+    const combined = `${act} ${note}`;
+    if (combined.includes('تمديد') || combined.includes('فتح عقد') || combined.includes('عقد جديد') || combined.includes('تاجير') || combined.includes('موجر')) {
+      return 'مؤجرة';
+    }
+    if (combined.includes('اغلاق') || combined.includes('تصفيه') || combined.includes('استرجاع') || combined.includes('استلام')) {
+      return 'متاحة للإيجار';
+    }
+    if (combined.includes('صيان') || combined.includes('ورشه') || combined.includes('اصلاح')) {
+      return 'تحت الصيانة';
+    }
+    if (combined.includes('حجز')) {
+      return 'حجز';
+    }
+
     return null;
   }
 
@@ -14581,10 +14599,11 @@ CREATE POLICY "Allow public delete transactions" ON financial_transactions FOR D
       const warnKey = dailyHasStatus ? ('ok:'+dailyAvailable+':'+dailyRented) : 'bad';
       if (window.__lastDailyWarn !== warnKey) {
         window.__lastDailyWarn = warnKey;
-        if (dailyHasStatus) {
+        const isFleetTabActive = (typeof currentActiveTab !== 'undefined' && currentActiveTab === 'fleet');
+        if (dailyHasStatus && isFleetTabActive) {
           showToast('✅ تقرير حركة التشغيل مطابق للإكسل اليومي: متاحة ' + dailyAvailable.toLocaleString('en-US') + ' • مؤجرة ' + dailyRented.toLocaleString('en-US') + ' (شامل فرع 0 والإدارة الرئيسية)' + (dailyOnlyCars.length ? ' • أُضيف ' + dailyOnlyCars.length + ' سيارة من اليومي' : ''), 'success', 6000);
-        } else if (ops && ops.length > 0) {
-          showToast('⚠️ الإكسل اليومي لا يحتوي عمود حالة صريح (متاحة للإيجار / مؤجرة) — أرقام الحركة من حالة الأسطول فقط. ارفع شيت يتضمن «حالة السيارة» لكل لوحة.', 'info', 7000);
+        } else if (ops && ops.length > 0 && isFleetTabActive) {
+          showToast('ℹ️ أرقام تشغيل الأسطول مستخرجة من قاعدة الأسطول والعمليات اليومية. يمكنك رفع شيت يتضمن «حالة السيارة» لجرد الأسطول مباشرة.', 'info', 6000);
         }
       }
     } catch(e) {}
