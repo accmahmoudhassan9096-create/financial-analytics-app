@@ -4267,22 +4267,62 @@
               <span style="font-weight: 800; font-size: 0.85rem; color: #0284c7;">
                 <i class="fa-solid fa-calendar-check"></i> تحديد فترتي المقارنة:
               </span>
-              <div style="display: flex; align-items: center; gap: 6px;">
-                <span style="font-size: 0.78rem; color: #64748b;">الفترة الأساسية (أ):</span>
-                <select id="comp-p1-select" class="filter-select" onchange="runPeriodComparison()" style="min-width: 170px;">
-                  <option value="">جارِ التحميل...</option>
-                </select>
+
+              <!-- Period A Multi-Select Filter -->
+              <div class="ms-dropdown-container" id="ms-container-comp-p1" data-filter="comp-p1">
+                <button type="button" class="ms-dropdown-btn" id="ms-btn-comp-p1" onclick="toggleCompMultiDropdown('p1', event)" title="تحديد الفترة الأساسية (أ) (متعدد)">
+                  <i class="fa-solid fa-calendar-days ms-icon ms-icon-month"></i>
+                  <span class="ms-btn-label" id="ms-label-comp-p1">الفترة الأساسية (أ)</span>
+                  <span class="ms-badge" id="ms-badge-comp-p1" style="display: none;">0</span>
+                  <i class="fa-solid fa-chevron-down ms-chevron"></i>
+                </button>
+                <div class="ms-dropdown-menu" id="ms-menu-comp-p1" style="display: none; min-width: 260px;">
+                  <div class="ms-menu-header">
+                    <span class="ms-menu-title"><i class="fa-solid fa-calendar-check" style="color: #0284c7;"></i> الفترة الأساسية (أ)</span>
+                    <div class="ms-menu-actions">
+                      <button type="button" class="ms-quick-btn" onclick="selectAllCompOptions('p1', true)">الكل</button>
+                      <span class="ms-divider">|</span>
+                      <button type="button" class="ms-quick-btn" onclick="selectAllCompOptions('p1', false)">إلغاء</button>
+                    </div>
+                  </div>
+                  <div class="ms-search-wrap">
+                    <i class="fa-solid fa-magnifying-glass ms-search-icon"></i>
+                    <input type="text" class="ms-search-input" autocomplete="new-password" placeholder="بحث بالأيام والشهور..." oninput="filterCompDropdownList('p1', this.value)" />
+                  </div>
+                  <div class="ms-list" id="ms-list-comp-p1" style="max-height: 240px;"></div>
+                </div>
               </div>
+
               <span style="color: #0284c7; font-weight: 900; font-size: 1.1rem;">VS</span>
-              <div style="display: flex; align-items: center; gap: 6px;">
-                <span style="font-size: 0.78rem; color: #64748b;">فترة المقارنة (ب):</span>
-                <select id="comp-p2-select" class="filter-select" onchange="runPeriodComparison()" style="min-width: 170px;">
-                  <option value="">جارِ التحميل...</option>
-                </select>
+
+              <!-- Period B Multi-Select Filter -->
+              <div class="ms-dropdown-container" id="ms-container-comp-p2" data-filter="comp-p2">
+                <button type="button" class="ms-dropdown-btn" id="ms-btn-comp-p2" onclick="toggleCompMultiDropdown('p2', event)" title="تحديد فترة المقارنة (ب) (متعدد)">
+                  <i class="fa-solid fa-calendar-day ms-icon ms-icon-day"></i>
+                  <span class="ms-btn-label" id="ms-label-comp-p2">فترة المقارنة (ب)</span>
+                  <span class="ms-badge" id="ms-badge-comp-p2" style="display: none;">0</span>
+                  <i class="fa-solid fa-chevron-down ms-chevron"></i>
+                </button>
+                <div class="ms-dropdown-menu" id="ms-menu-comp-p2" style="display: none; min-width: 260px;">
+                  <div class="ms-menu-header">
+                    <span class="ms-menu-title"><i class="fa-solid fa-calendar-check" style="color: #38bdf8;"></i> فترة المقارنة (ب)</span>
+                    <div class="ms-menu-actions">
+                      <button type="button" class="ms-quick-btn" onclick="selectAllCompOptions('p2', true)">الكل</button>
+                      <span class="ms-divider">|</span>
+                      <button type="button" class="ms-quick-btn" onclick="selectAllCompOptions('p2', false)">إلغاء</button>
+                    </div>
+                  </div>
+                  <div class="ms-search-wrap">
+                    <i class="fa-solid fa-magnifying-glass ms-search-icon"></i>
+                    <input type="text" class="ms-search-input" autocomplete="new-password" placeholder="بحث بالأيام والشهور..." oninput="filterCompDropdownList('p2', this.value)" />
+                  </div>
+                  <div class="ms-list" id="ms-list-comp-p2" style="max-height: 240px;"></div>
+                </div>
               </div>
             </div>
             <div style="display: flex; gap: 6px;">
               <button class="period-pill active" id="btn-comp-dod" onclick="setCompareQuickPreset('dod')">اليوم vs الأمس</button>
+              <button class="period-pill" id="btn-comp-w7d" onclick="setCompareQuickPreset('w7d')">آخر 7 أيام vs السابقة</button>
               <button class="period-pill" id="btn-comp-mom" onclick="setCompareQuickPreset('mom')">هذا الشهر vs السابق</button>
             </div>
           </div>
@@ -15189,51 +15229,236 @@ CREATE POLICY "Allow public delete transactions" ON financial_transactions FOR D
     }
   }
 
+  const compFilterState = {
+    p1: [],
+    p2: []
+  };
+  let compFilterOptions = [];
+  let _sortedDaysCache = [];
+  let _sortedMonthsCache = [];
+
+  function toggleCompMultiDropdown(type, event) {
+    if (event) event.stopPropagation();
+    const menu = document.getElementById(`ms-menu-comp-${type}`);
+    const btn = document.getElementById(`ms-btn-comp-${type}`);
+    if (!menu || !btn) return;
+    const isOpen = menu.style.display === 'block';
+    closeAllMultiSelectDropdowns();
+    if (!isOpen) {
+      menu.style.display = 'block';
+      btn.classList.add('open');
+      const searchInp = menu.querySelector('.ms-search-input');
+      if (searchInp) {
+        searchInp.value = '';
+        filterCompDropdownList(type, '');
+        setTimeout(() => searchInp.focus(), 60);
+      }
+    }
+  }
+
+  function filterCompDropdownList(type, query) {
+    const list = document.getElementById(`ms-list-comp-${type}`);
+    if (!list) return;
+    const q = (query || '').trim().toLowerCase();
+    const rows = list.querySelectorAll('.ms-item-row');
+    let visibleCount = 0;
+    rows.forEach(r => {
+      const txt = (r.getAttribute('data-search') || '').toLowerCase();
+      if (!q || txt.includes(q)) {
+        r.style.display = 'flex';
+        visibleCount++;
+      } else {
+        r.style.display = 'none';
+      }
+    });
+
+    let emptyNotice = list.querySelector('.ms-empty-notice');
+    if (visibleCount === 0) {
+      if (!emptyNotice) {
+        emptyNotice = document.createElement('div');
+        emptyNotice.className = 'ms-empty-notice';
+        emptyNotice.innerText = 'لا توجد نتائج مطابقة';
+        list.appendChild(emptyNotice);
+      }
+      emptyNotice.style.display = 'block';
+    } else if (emptyNotice) {
+      emptyNotice.style.display = 'none';
+    }
+  }
+
+  function toggleCompOption(type, id, isChecked) {
+    if (!compFilterState[type]) compFilterState[type] = [];
+    if (isChecked) {
+      if (!compFilterState[type].includes(id)) compFilterState[type].push(id);
+    } else {
+      compFilterState[type] = compFilterState[type].filter(x => x !== id);
+    }
+    syncCompUI(type);
+    document.querySelectorAll('#comp-period-controls .period-pill').forEach(b => b.classList.remove('active'));
+    runPeriodComparison();
+  }
+
+  function selectAllCompOptions(type, selectAll) {
+    if (selectAll) {
+      compFilterState[type] = compFilterOptions.map(o => o.id);
+    } else {
+      compFilterState[type] = [];
+    }
+    syncCompUI(type);
+    document.querySelectorAll('#comp-period-controls .period-pill').forEach(b => b.classList.remove('active'));
+    runPeriodComparison();
+  }
+
+  function syncCompUI(type) {
+    const selected = compFilterState[type] || [];
+    const btn = document.getElementById(`ms-btn-comp-${type}`);
+    const label = document.getElementById(`ms-label-comp-${type}`);
+    const badge = document.getElementById(`ms-badge-comp-${type}`);
+    const prefix = type === 'p1' ? 'الفترة (أ)' : 'الفترة (ب)';
+
+    if (btn) btn.classList.toggle('active', selected.length > 0);
+
+    if (label) {
+      if (selected.length === 0) {
+        label.innerText = `${prefix}: اختر فترات`;
+      } else if (selected.length === 1) {
+        const itemObj = compFilterOptions.find(o => o.id === selected[0]);
+        let txt = itemObj ? itemObj.text : selected[0];
+        if (txt.length > 20) txt = txt.substring(0, 18) + '...';
+        label.innerText = `${prefix}: ${txt}`;
+      } else {
+        label.innerText = `${prefix} (${selected.length} محدد)`;
+      }
+    }
+
+    if (badge) {
+      if (selected.length > 1) {
+        badge.innerText = selected.length;
+        badge.style.display = 'inline-flex';
+      } else {
+        badge.style.display = 'none';
+      }
+    }
+
+    const list = document.getElementById(`ms-list-comp-${type}`);
+    if (list) {
+      const rows = list.querySelectorAll('.ms-item-row');
+      rows.forEach(r => {
+        const id = r.getAttribute('data-id');
+        const cb = r.querySelector('.ms-checkbox');
+        const isSel = selected.includes(id);
+        if (cb) cb.checked = isSel;
+        r.classList.toggle('selected', isSel);
+      });
+    }
+  }
+
+  function renderCompList(type) {
+    const list = document.getElementById(`ms-list-comp-${type}`);
+    if (!list) return;
+    list.innerHTML = '';
+    const selected = compFilterState[type] || [];
+
+    if (compFilterOptions.length === 0) {
+      list.innerHTML = '<div class="ms-empty-notice">لا توجد بيانات متاحة</div>';
+      return;
+    }
+
+    compFilterOptions.forEach(opt => {
+      const row = document.createElement('div');
+      row.className = 'ms-item-row' + (selected.includes(opt.id) ? ' selected' : '');
+      row.setAttribute('data-id', opt.id);
+      row.setAttribute('data-search', `${opt.id} ${opt.text}`);
+
+      const cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.className = 'ms-checkbox';
+      cb.checked = selected.includes(opt.id);
+      cb.onclick = (e) => {
+        e.stopPropagation();
+        toggleCompOption(type, opt.id, cb.checked);
+      };
+
+      const txt = document.createElement('span');
+      txt.className = 'ms-item-text';
+      txt.innerText = opt.text;
+      txt.title = opt.text;
+
+      row.appendChild(cb);
+      row.appendChild(txt);
+
+      if (opt.count !== undefined) {
+        const cnt = document.createElement('span');
+        cnt.className = 'ms-item-count';
+        cnt.innerText = opt.count;
+        row.appendChild(cnt);
+      }
+
+      row.onclick = () => {
+        cb.checked = !cb.checked;
+        toggleCompOption(type, opt.id, cb.checked);
+      };
+
+      list.appendChild(row);
+    });
+  }
+
   function populateComparisonDropdowns() {
     const data = masterOriginalData || globalData;
     if (!data || data.length === 0) return;
 
-    // 1. Periods (Distinct Days and Months)
-    const days = new Set();
-    const months = new Set();
+    // 1. Periods (Distinct Days and Months with Counts)
+    const daysMap = new Map();
+    const monthsMap = new Map();
     const branches = new Set();
 
     data.forEach(r => {
       const dObj = extractRowDate(r);
       if (dObj) {
-        days.add(dObj.fullDate);
-        months.add(dObj.yearMonth);
+        daysMap.set(dObj.fullDate, (daysMap.get(dObj.fullDate) || 0) + 1);
+        monthsMap.set(dObj.yearMonth, (monthsMap.get(dObj.yearMonth) || 0) + 1);
       }
       const b = String(r['اسم الفرع'] || r['الفرع'] || '').trim();
       if (b && b !== '-') branches.add(b);
     });
 
-    const sortedDays = Array.from(days).sort().reverse();
+    _sortedDaysCache = Array.from(daysMap.keys()).sort().reverse();
+    _sortedMonthsCache = Array.from(monthsMap.keys()).sort().reverse();
     const sortedBranches = Array.from(branches).sort();
 
-    const p1 = document.getElementById('comp-p1-select');
-    const p2 = document.getElementById('comp-p2-select');
-    if (p1 && p2) {
-      const fillPeriods = (sel, defIdx) => {
-        sel.innerHTML = '';
-        sortedDays.forEach((d, idx) => {
-          const opt = document.createElement('option');
-          opt.value = 'day:' + d;
-          opt.innerText = 'يوم ' + d;
-          if (idx === defIdx) opt.selected = true;
-          sel.appendChild(opt);
-        });
-        Array.from(months).sort().reverse().forEach(m => {
-          const opt = document.createElement('option');
-          opt.value = 'month:' + m;
-          opt.innerText = 'شهر ' + m;
-          sel.appendChild(opt);
-        });
-      };
-      fillPeriods(p1, 0);
-      fillPeriods(p2, Math.min(1, sortedDays.length - 1));
+    // Build compFilterOptions: Days first, then Months
+    compFilterOptions = [];
+    _sortedDaysCache.forEach(d => {
+      compFilterOptions.push({
+        id: 'day:' + d,
+        text: 'يوم ' + d,
+        count: daysMap.get(d),
+        type: 'day'
+      });
+    });
+    _sortedMonthsCache.forEach(m => {
+      compFilterOptions.push({
+        id: 'month:' + m,
+        text: 'شهر ' + m,
+        count: monthsMap.get(m),
+        type: 'month'
+      });
+    });
+
+    // Default: latest day for P1, previous day for P2
+    if (!compFilterState.p1 || compFilterState.p1.length === 0) {
+      compFilterState.p1 = _sortedDaysCache.length > 0 ? ['day:' + _sortedDaysCache[0]] : [];
+    }
+    if (!compFilterState.p2 || compFilterState.p2.length === 0) {
+      compFilterState.p2 = _sortedDaysCache.length > 1 ? ['day:' + _sortedDaysCache[1]] : (_sortedDaysCache.length > 0 ? ['day:' + _sortedDaysCache[0]] : []);
     }
 
+    renderCompList('p1');
+    renderCompList('p2');
+    syncCompUI('p1');
+    syncCompUI('p2');
+
+    // 2. Branch Head to Head Selectors
     const b1 = document.getElementById('comp-b1-select');
     const b2 = document.getElementById('comp-b2-select');
     if (b1 && b2) {
@@ -15257,10 +15482,22 @@ CREATE POLICY "Allow public delete transactions" ON financial_transactions FOR D
     if (preset === 'dod') {
       const btn = document.getElementById('btn-comp-dod');
       if (btn) btn.classList.add('active');
+      compFilterState.p1 = _sortedDaysCache.length > 0 ? ['day:' + _sortedDaysCache[0]] : [];
+      compFilterState.p2 = _sortedDaysCache.length > 1 ? ['day:' + _sortedDaysCache[1]] : compFilterState.p1;
     } else if (preset === 'mom') {
       const btn = document.getElementById('btn-comp-mom');
       if (btn) btn.classList.add('active');
+      compFilterState.p1 = _sortedMonthsCache.length > 0 ? ['month:' + _sortedMonthsCache[0]] : [];
+      compFilterState.p2 = _sortedMonthsCache.length > 1 ? ['month:' + _sortedMonthsCache[1]] : compFilterState.p1;
+    } else if (preset === 'w7d') {
+      const btn = document.getElementById('btn-comp-w7d');
+      if (btn) btn.classList.add('active');
+      compFilterState.p1 = _sortedDaysCache.slice(0, 7).map(d => 'day:' + d);
+      compFilterState.p2 = _sortedDaysCache.slice(7, 14).map(d => 'day:' + d);
+      if (compFilterState.p2.length === 0) compFilterState.p2 = compFilterState.p1;
     }
+    syncCompUI('p1');
+    syncCompUI('p2');
     runPeriodComparison();
   }
 
@@ -15268,27 +15505,45 @@ CREATE POLICY "Allow public delete transactions" ON financial_transactions FOR D
     const data = masterOriginalData || globalData;
     if (!data || data.length === 0) return;
 
-    const p1Val = document.getElementById('comp-p1-select') ? document.getElementById('comp-p1-select').value : '';
-    const p2Val = document.getElementById('comp-p2-select') ? document.getElementById('comp-p2-select').value : '';
+    const p1List = compFilterState.p1 || [];
+    const p2List = compFilterState.p2 || [];
 
-    const filterPeriod = (val) => {
-      if (!val) return data;
-      const [type, key] = val.split(':');
+    const filterMultiPeriod = (selectionList) => {
+      if (!selectionList || selectionList.length === 0) return [];
+      const daySet = new Set();
+      const monthSet = new Set();
+      selectionList.forEach(item => {
+        const [type, key] = item.split(':');
+        if (type === 'day') daySet.add(key);
+        else if (type === 'month') monthSet.add(key);
+      });
       return data.filter(r => {
         const dObj = extractRowDate(r);
         if (!dObj) return false;
-        if (type === 'day') return dObj.fullDate === key;
-        if (type === 'month') return dObj.yearMonth === key;
-        return true;
+        if (daySet.has(dObj.fullDate)) return true;
+        if (monthSet.has(dObj.yearMonth)) return true;
+        return false;
       });
     };
 
-    const d1 = filterPeriod(p1Val);
-    const d2 = filterPeriod(p2Val);
+    const d1 = filterMultiPeriod(p1List);
+    const d2 = filterMultiPeriod(p2List);
+
+    const getCompLabel = (selectionList, fallbackName) => {
+      if (!selectionList || selectionList.length === 0) return fallbackName + ' (فارغة)';
+      if (selectionList.length === 1) {
+        const [type, key] = selectionList[0].split(':');
+        return (type === 'month' ? 'شهر ' : 'يوم ') + key;
+      }
+      return `${fallbackName} (${selectionList.length} محدد)`;
+    };
+
+    const label1 = getCompLabel(p1List, 'الفترة أ');
+    const label2 = getCompLabel(p2List, 'الفترة ب');
 
     // Calculate Inflows, Count, Digital %, Discounts
     const calcStats = (arr) => {
-      let inflow = 0, outflow = 0, discounts = 0, digital = 0, digitalCount = 0;
+      let inflow = 0, outflow = 0, discounts = 0, digital = 0;
       arr.forEach(r => {
         const inV = parseFloat(String(r['قبض'] || 0).replace(/[^\d.-]/g, '')) || 0;
         const outV = parseFloat(String(r['صرف'] || 0).replace(/[^\d.-]/g, '')) || 0;
@@ -15323,23 +15578,23 @@ CREATE POLICY "Allow public delete transactions" ON financial_transactions FOR D
     const revSign = pctRev >= 0 ? '+' : '';
     revDeltaEl.className = 'kpi-delta ' + (pctRev >= 0 ? '' : 'negative');
     revDeltaEl.innerHTML = `<i class="fa-solid fa-arrow-trend-${pctRev >= 0 ? 'up' : 'down'}"></i> ${revSign}${pctRev.toFixed(1)}% (${revSign}${diffRev.toLocaleString('en-US')} ر.س)`;
-    document.getElementById('comp-rev-sub').textContent = `مقارنة بالفترة (ب): ${s2.inflow.toLocaleString('en-US')} ر.س`;
+    document.getElementById('comp-rev-sub').textContent = `مقارنة بـ (${label2}): ${s2.inflow.toLocaleString('en-US')} ر.س`;
 
     document.getElementById('comp-tx-val').textContent = `${s1.count} حركة`;
     const txDeltaEl = document.getElementById('comp-tx-delta');
     const txSign = pctTx >= 0 ? '+' : '';
     txDeltaEl.className = 'kpi-delta ' + (pctTx >= 0 ? '' : 'negative');
     txDeltaEl.innerHTML = `<i class="fa-solid fa-arrow-trend-${pctTx >= 0 ? 'up' : 'down'}"></i> ${txSign}${pctTx.toFixed(1)}% (${txSign}${diffTx} حركة)`;
-    document.getElementById('comp-tx-sub').textContent = `مقارنة بـ ${s2.count} حركة بالفترة (ب)`;
+    document.getElementById('comp-tx-sub').textContent = `مقارنة بـ ${s2.count} حركة في (${label2})`;
 
     document.getElementById('comp-digital-val').textContent = `${s1.digitalPct.toFixed(1)}%`;
-    document.getElementById('comp-digital-delta').innerHTML = `الفترة (ب): ${s2.digitalPct.toFixed(1)}%`;
+    document.getElementById('comp-digital-delta').innerHTML = `في (${label2}): ${s2.digitalPct.toFixed(1)}%`;
 
     document.getElementById('comp-disc-val').textContent = `${s1.discounts.toLocaleString('en-US')} ر.س`;
-    document.getElementById('comp-disc-delta').innerHTML = `الفترة (ب): ${s2.discounts.toLocaleString('en-US')} ر.س`;
+    document.getElementById('comp-disc-delta').innerHTML = `في (${label2}): ${s2.discounts.toLocaleString('en-US')} ر.س`;
 
     // Update Comparison Charts
-    renderComparisonCharts(d1, d2, 'الفترة أ', 'الفترة ب');
+    renderComparisonCharts(d1, d2, label1, label2);
   }
 
   function runBranchHeadToHeadComparison() {
