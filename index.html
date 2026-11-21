@@ -3554,7 +3554,7 @@
         </button>
 
         <!-- Daily Closing PDF -->
-        <button class="hero-icon-btn btn-pdf" onclick="generateDailyClosingPDF()" id="btn-pdf-closing" data-tooltip="Export Closing PDF / تقرير الإقفال PDF" aria-label="Closing PDF">
+        <button class="hero-icon-btn btn-pdf" onclick="exportCurrentTabPDF()" id="btn-pdf-closing" data-tooltip="تصدير تقرير التبويب الحالي PDF" aria-label="Closing PDF">
           <i class="fa-solid fa-file-pdf"></i>
         </button>
 
@@ -4250,6 +4250,16 @@
             </h2>
             <p style="font-size: 0.88rem; color: #64748b; margin-top: 4px;">مقارنة تفاعلية حية بين يوم وآخر، شهر وآخر، أو مقارنة فرعين رأساً برأس</p>
           </div>
+          <div class="tab-export-actions" style="display: flex; gap: 8px; align-items: center;">
+            <button type="button" class="btn-glow" style="padding: 6px 14px; font-size: 0.78rem; background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); display: inline-flex; align-items: center; gap: 6px; cursor: pointer; border: none; border-radius: 8px; color: #fff; font-weight: 700;" onclick="exportCurrentTabPDF()" title="تصدير تقرير PDF">
+              <i class="fa-solid fa-file-pdf"></i>
+              <span>تصدير PDF</span>
+            </button>
+            <button type="button" class="btn-glow" style="padding: 6px 14px; font-size: 0.78rem; background: linear-gradient(135deg, #10b981 0%, #059669 100%); display: inline-flex; align-items: center; gap: 6px; cursor: pointer; border: none; border-radius: 8px; color: #fff; font-weight: 700;" onclick="exportCurrentTabExcel()" title="تصدير بيانات Excel">
+              <i class="fa-solid fa-file-excel"></i>
+              <span>تصدير Excel</span>
+            </button>
+          </div>
           <div style="display: flex; gap: 8px; flex-wrap: wrap;">
             <button class="period-pill active" id="btn-comp-tab-periods" onclick="switchComparisonSubTab('periods')">
               <i class="fa-solid fa-calendar-days"></i> <span>مقارنة الفترات والشهور</span>
@@ -4283,6 +4293,8 @@
                       <button type="button" class="ms-quick-btn" onclick="selectAllCompOptions('p1', true)">الكل</button>
                       <span class="ms-divider">|</span>
                       <button type="button" class="ms-quick-btn" onclick="selectAllCompOptions('p1', false)">إلغاء</button>
+                      <span class="ms-divider">|</span>
+                      <button type="button" class="ms-quick-btn" onclick="closeAllMultiSelectDropdowns()" style="color:#ef4444; font-weight:800;" title="إغلاق"><i class="fa-solid fa-xmark"></i> إغلاق</button>
                     </div>
                   </div>
                   <div class="ms-search-wrap">
@@ -4310,6 +4322,8 @@
                       <button type="button" class="ms-quick-btn" onclick="selectAllCompOptions('p2', true)">الكل</button>
                       <span class="ms-divider">|</span>
                       <button type="button" class="ms-quick-btn" onclick="selectAllCompOptions('p2', false)">إلغاء</button>
+                      <span class="ms-divider">|</span>
+                      <button type="button" class="ms-quick-btn" onclick="closeAllMultiSelectDropdowns()" style="color:#ef4444; font-weight:800;" title="إغلاق"><i class="fa-solid fa-xmark"></i> إغلاق</button>
                     </div>
                   </div>
                   <div class="ms-search-wrap">
@@ -4429,6 +4443,16 @@
               <span>التوقعات المالية والذكاء التنبؤي (Predictive AI)</span>
             </h2>
             <p style="font-size: 0.9rem; color: #bae6fd; margin-top: 4px;">نمذجة توقعات الإيرادات والسيولة للأيام الـ 30 القادمة بناءً على سلوك التمديد وأيام الذروة</p>
+          </div>
+          <div class="tab-export-actions" style="display: flex; gap: 8px; align-items: center;">
+            <button type="button" class="btn-glow" style="padding: 6px 14px; font-size: 0.78rem; background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); display: inline-flex; align-items: center; gap: 6px; cursor: pointer; border: none; border-radius: 8px; color: #fff; font-weight: 700;" onclick="exportCurrentTabPDF()" title="تصدير تقرير PDF">
+              <i class="fa-solid fa-file-pdf"></i>
+              <span>تصدير PDF</span>
+            </button>
+            <button type="button" class="btn-glow" style="padding: 6px 14px; font-size: 0.78rem; background: linear-gradient(135deg, #10b981 0%, #059669 100%); display: inline-flex; align-items: center; gap: 6px; cursor: pointer; border: none; border-radius: 8px; color: #fff; font-weight: 700;" onclick="exportCurrentTabExcel()" title="تصدير بيانات Excel">
+              <i class="fa-solid fa-file-excel"></i>
+              <span>تصدير Excel</span>
+            </button>
           </div>
           <span style="background: rgba(56, 189, 248, 0.2); border: 1px solid rgba(56, 189, 248, 0.4); color: #38bdf8; padding: 6px 14px; border-radius: 20px; font-weight: 700; font-size: 0.85rem;">
             <i class="fa-solid fa-shield-halved"></i> دقة التنبؤ: 94.2%
@@ -4563,6 +4587,16 @@
             </h2>
             <p style="font-size: 0.88rem; color: #64748b; margin-top: 4px;">رصد الخصومات الاستثنائية، سقف الصلاحيات لكل موظف، وحماية أرباح الشركة من الهدر</p>
           </div>
+          <div class="tab-export-actions" style="display: flex; gap: 8px; align-items: center;">
+            <button type="button" class="btn-glow" style="padding: 6px 14px; font-size: 0.78rem; background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); display: inline-flex; align-items: center; gap: 6px; cursor: pointer; border: none; border-radius: 8px; color: #fff; font-weight: 700;" onclick="exportCurrentTabPDF()" title="تصدير تقرير PDF">
+              <i class="fa-solid fa-file-pdf"></i>
+              <span>تصدير PDF</span>
+            </button>
+            <button type="button" class="btn-glow" style="padding: 6px 14px; font-size: 0.78rem; background: linear-gradient(135deg, #10b981 0%, #059669 100%); display: inline-flex; align-items: center; gap: 6px; cursor: pointer; border: none; border-radius: 8px; color: #fff; font-weight: 700;" onclick="exportCurrentTabExcel()" title="تصدير بيانات Excel">
+              <i class="fa-solid fa-file-excel"></i>
+              <span>تصدير Excel</span>
+            </button>
+          </div>
           <span style="background: #fef2f2; border: 1px solid #fecaca; color: #ef4444; padding: 6px 14px; border-radius: 20px; font-weight: 700; font-size: 0.85rem;" id="audit-alert-badge">
             <i class="fa-solid fa-triangle-exclamation"></i> تدقيق الخصومات نشط
           </span>
@@ -4642,6 +4676,16 @@
               <span>تحليل المديونيات وقضايا التنفيذ القضائي</span>
             </h2>
             <p style="font-size: 0.8rem; color: #64748b; margin: 4px 0 0;">متابعة المبالغ المحصلة عبر محاكم التنفيذ، والعقود المحولة للمديونيات لحماية حقوق الشركة</p>
+          </div>
+          <div class="tab-export-actions" style="display: flex; gap: 8px; align-items: center;">
+            <button type="button" class="btn-glow" style="padding: 6px 14px; font-size: 0.78rem; background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); display: inline-flex; align-items: center; gap: 6px; cursor: pointer; border: none; border-radius: 8px; color: #fff; font-weight: 700;" onclick="exportCurrentTabPDF()" title="تصدير تقرير PDF">
+              <i class="fa-solid fa-file-pdf"></i>
+              <span>تصدير PDF</span>
+            </button>
+            <button type="button" class="btn-glow" style="padding: 6px 14px; font-size: 0.78rem; background: linear-gradient(135deg, #10b981 0%, #059669 100%); display: inline-flex; align-items: center; gap: 6px; cursor: pointer; border: none; border-radius: 8px; color: #fff; font-weight: 700;" onclick="exportCurrentTabExcel()" title="تصدير بيانات Excel">
+              <i class="fa-solid fa-file-excel"></i>
+              <span>تصدير Excel</span>
+            </button>
           </div>
           <span style="background: #f5f3ff; border: 1px solid #ddd6fe; color: #7c3aed; padding: 5px 12px; border-radius: 20px; font-weight: 700; font-size: 0.8rem;">
             <i class="fa-solid fa-gavel"></i> التحصيل القضائي نشط
@@ -4727,6 +4771,16 @@
             </h2>
             <p style="font-size: 0.8rem; color: #64748b; margin: 4px 0 0;">تقرير الإيرادات والمصروفات وصافي الربح التشغيلي المعتمد</p>
           </div>
+          <div class="tab-export-actions" style="display: flex; gap: 8px; align-items: center;">
+            <button type="button" class="btn-glow" style="padding: 6px 14px; font-size: 0.78rem; background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); display: inline-flex; align-items: center; gap: 6px; cursor: pointer; border: none; border-radius: 8px; color: #fff; font-weight: 700;" onclick="exportCurrentTabPDF()" title="تصدير تقرير PDF">
+              <i class="fa-solid fa-file-pdf"></i>
+              <span>تصدير PDF</span>
+            </button>
+            <button type="button" class="btn-glow" style="padding: 6px 14px; font-size: 0.78rem; background: linear-gradient(135deg, #10b981 0%, #059669 100%); display: inline-flex; align-items: center; gap: 6px; cursor: pointer; border: none; border-radius: 8px; color: #fff; font-weight: 700;" onclick="exportCurrentTabExcel()" title="تصدير بيانات Excel">
+              <i class="fa-solid fa-file-excel"></i>
+              <span>تصدير Excel</span>
+            </button>
+          </div>
           <button class="btn-glow" onclick="exportToExcel()">
             <i class="fa-solid fa-file-excel"></i>
             <span>تصدير قائمة الدخل</span>
@@ -4798,6 +4852,16 @@
                 <h2 style="font-size: 1.15rem; font-weight: 800; color: #fff; margin: 0; letter-spacing: -0.2px;">Opportunity Cost & Idle Revenue Analytics</h2>
                 <span style="font-size: 0.65rem; font-weight: 800; background: rgba(251, 191, 36, 0.2); color: #fbbf24; border: 1px solid rgba(251, 191, 36, 0.4); padding: 1px 7px; border-radius: 6px;">SIMULATOR</span>
               </div>
+          <div class="tab-export-actions" style="display: flex; gap: 8px; align-items: center;">
+            <button type="button" class="btn-glow" style="padding: 6px 14px; font-size: 0.78rem; background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); display: inline-flex; align-items: center; gap: 6px; cursor: pointer; border: none; border-radius: 8px; color: #fff; font-weight: 700;" onclick="exportCurrentTabPDF()" title="تصدير تقرير PDF">
+              <i class="fa-solid fa-file-pdf"></i>
+              <span>تصدير PDF</span>
+            </button>
+            <button type="button" class="btn-glow" style="padding: 6px 14px; font-size: 0.78rem; background: linear-gradient(135deg, #10b981 0%, #059669 100%); display: inline-flex; align-items: center; gap: 6px; cursor: pointer; border: none; border-radius: 8px; color: #fff; font-weight: 700;" onclick="exportCurrentTabExcel()" title="تصدير بيانات Excel">
+              <i class="fa-solid fa-file-excel"></i>
+              <span>تصدير Excel</span>
+            </button>
+          </div>
               <p style="font-size: 0.8rem; color: #cbd5e1; margin: 3px 0 0;">محاكاة العوائد الممكنة وفرص تعظيم الأرباح عند تأجير السيارات المتوقفة</p>
             </div>
           </div>
@@ -5020,6 +5084,16 @@
             </h2>
             <p style="font-size: 0.8rem; color: #64748b; margin: 4px 0 0;">اضغط على أي فرع لفتح بطاقة التحليل المعمق (Branch 360°) مع العقود والسيولة وكادر الموظفين</p>
           </div>
+          <div class="tab-export-actions" style="display: flex; gap: 8px; align-items: center;">
+            <button type="button" class="btn-glow" style="padding: 6px 14px; font-size: 0.78rem; background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); display: inline-flex; align-items: center; gap: 6px; cursor: pointer; border: none; border-radius: 8px; color: #fff; font-weight: 700;" onclick="exportCurrentTabPDF()" title="تصدير تقرير PDF">
+              <i class="fa-solid fa-file-pdf"></i>
+              <span>تصدير PDF</span>
+            </button>
+            <button type="button" class="btn-glow" style="padding: 6px 14px; font-size: 0.78rem; background: linear-gradient(135deg, #10b981 0%, #059669 100%); display: inline-flex; align-items: center; gap: 6px; cursor: pointer; border: none; border-radius: 8px; color: #fff; font-weight: 700;" onclick="exportCurrentTabExcel()" title="تصدير بيانات Excel">
+              <i class="fa-solid fa-file-excel"></i>
+              <span>تصدير Excel</span>
+            </button>
+          </div>
           <div style="display: flex; align-items: center; gap: 8px;">
             <select id="branch-quick-select" onchange="if(this.value) openBranchDeepDive(this.value)" style="padding: 6px 12px; border-radius: 8px; border: 1px solid #cbd5e1; font-family: Cairo; font-size: 0.8rem; font-weight: 700; color: #0284c7; background: #f8fafc; cursor: pointer;">
               <option value="">🔍 اختر فرعاً للتحليل السريع...</option>
@@ -5141,6 +5215,16 @@
               <span>تقرير دورة حياة العقود (المفتوحة جديداً • الممددة • المغلقة والمصفاة)</span>
             </h2>
             <p style="font-size: 0.8rem; color: #64748b; margin: 4px 0 0;">متابعة دقيقة لمعدلات استمرار التأجير، عقود التأجير الجديدة، وقيم التسويات والإرجاع</p>
+          </div>
+          <div class="tab-export-actions" style="display: flex; gap: 8px; align-items: center;">
+            <button type="button" class="btn-glow" style="padding: 6px 14px; font-size: 0.78rem; background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); display: inline-flex; align-items: center; gap: 6px; cursor: pointer; border: none; border-radius: 8px; color: #fff; font-weight: 700;" onclick="exportCurrentTabPDF()" title="تصدير تقرير PDF">
+              <i class="fa-solid fa-file-pdf"></i>
+              <span>تصدير PDF</span>
+            </button>
+            <button type="button" class="btn-glow" style="padding: 6px 14px; font-size: 0.78rem; background: linear-gradient(135deg, #10b981 0%, #059669 100%); display: inline-flex; align-items: center; gap: 6px; cursor: pointer; border: none; border-radius: 8px; color: #fff; font-weight: 700;" onclick="exportCurrentTabExcel()" title="تصدير بيانات Excel">
+              <i class="fa-solid fa-file-excel"></i>
+              <span>تصدير Excel</span>
+            </button>
           </div>
           <div style="display:flex; align-items:center; gap:8px;">
             <span style="background: #ecfdf5; border: 1px solid #a7f3d0; color: #047857; padding: 5px 12px; border-radius: 20px; font-weight: 700; font-size: 0.8rem;">
@@ -5309,6 +5393,16 @@
               <span>منظومة إدارة وتحليل أسطول سيارات الشركة والأسعار اليومية</span>
             </h2>
             <p style="font-size: 0.82rem; color: #64748b; margin: 4px 0 0;">متابعة كفاءة التشغيل، الفارق بين الإيجار المستهدف والمحصل الفعلي، والسيارات المتوقفة (Idle Fleet)</p>
+          </div>
+          <div class="tab-export-actions" style="display: flex; gap: 8px; align-items: center;">
+            <button type="button" class="btn-glow" style="padding: 6px 14px; font-size: 0.78rem; background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); display: inline-flex; align-items: center; gap: 6px; cursor: pointer; border: none; border-radius: 8px; color: #fff; font-weight: 700;" onclick="exportCurrentTabPDF()" title="تصدير تقرير PDF">
+              <i class="fa-solid fa-file-pdf"></i>
+              <span>تصدير PDF</span>
+            </button>
+            <button type="button" class="btn-glow" style="padding: 6px 14px; font-size: 0.78rem; background: linear-gradient(135deg, #10b981 0%, #059669 100%); display: inline-flex; align-items: center; gap: 6px; cursor: pointer; border: none; border-radius: 8px; color: #fff; font-weight: 700;" onclick="exportCurrentTabExcel()" title="تصدير بيانات Excel">
+              <i class="fa-solid fa-file-excel"></i>
+              <span>تصدير Excel</span>
+            </button>
           </div>
           <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
             <span id="fleet-active-badge" style="background: #ecfdf5; border: 1px solid #a7f3d0; color: #047857; padding: 5px 12px; border-radius: 20px; font-weight: 700; font-size: 0.8rem;">
@@ -5573,6 +5667,16 @@
             </h2>
             <p style="font-size: 0.8rem; color: #64748b; margin: 4px 0 0;">تصنيف مصادر الدخل: تمديدات العقود، العقود الجديدة، تسويات المديونيات، والغرامات</p>
           </div>
+          <div class="tab-export-actions" style="display: flex; gap: 8px; align-items: center;">
+            <button type="button" class="btn-glow" style="padding: 6px 14px; font-size: 0.78rem; background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); display: inline-flex; align-items: center; gap: 6px; cursor: pointer; border: none; border-radius: 8px; color: #fff; font-weight: 700;" onclick="exportCurrentTabPDF()" title="تصدير تقرير PDF">
+              <i class="fa-solid fa-file-pdf"></i>
+              <span>تصدير PDF</span>
+            </button>
+            <button type="button" class="btn-glow" style="padding: 6px 14px; font-size: 0.78rem; background: linear-gradient(135deg, #10b981 0%, #059669 100%); display: inline-flex; align-items: center; gap: 6px; cursor: pointer; border: none; border-radius: 8px; color: #fff; font-weight: 700;" onclick="exportCurrentTabExcel()" title="تصدير بيانات Excel">
+              <i class="fa-solid fa-file-excel"></i>
+              <span>تصدير Excel</span>
+            </button>
+          </div>
           <span style="background: #ecfeff; border: 1px solid #a5f3fc; color: #0891b2; padding: 5px 12px; border-radius: 20px; font-weight: 700; font-size: 0.8rem;">
             <i class="fa-solid fa-money-bill-trend-up"></i> تحصيل الإيرادات مباشر
           </span>
@@ -5649,6 +5753,16 @@
             </h2>
             <p style="font-size: 0.8rem; color: #64748b; margin: 4px 0 0;">تدقيق المبالغ المصروفة للعملاء، سندات الخصم، وتكاليف التشغيل اليومية</p>
           </div>
+          <div class="tab-export-actions" style="display: flex; gap: 8px; align-items: center;">
+            <button type="button" class="btn-glow" style="padding: 6px 14px; font-size: 0.78rem; background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); display: inline-flex; align-items: center; gap: 6px; cursor: pointer; border: none; border-radius: 8px; color: #fff; font-weight: 700;" onclick="exportCurrentTabPDF()" title="تصدير تقرير PDF">
+              <i class="fa-solid fa-file-pdf"></i>
+              <span>تصدير PDF</span>
+            </button>
+            <button type="button" class="btn-glow" style="padding: 6px 14px; font-size: 0.78rem; background: linear-gradient(135deg, #10b981 0%, #059669 100%); display: inline-flex; align-items: center; gap: 6px; cursor: pointer; border: none; border-radius: 8px; color: #fff; font-weight: 700;" onclick="exportCurrentTabExcel()" title="تصدير بيانات Excel">
+              <i class="fa-solid fa-file-excel"></i>
+              <span>تصدير Excel</span>
+            </button>
+          </div>
           <span style="background: #fef2f2; border: 1px solid #fecaca; color: #dc2626; padding: 5px 12px; border-radius: 20px; font-weight: 700; font-size: 0.8rem;">
             <i class="fa-solid fa-shield-halved"></i> تدقيق المصروفات نشط
           </span>
@@ -5724,6 +5838,16 @@
               <span>حركة التدفقات النقدية والسيولة والصناديق</span>
             </h2>
             <p style="font-size: 0.8rem; color: #64748b; margin: 4px 0 0;">تدقيق حركة الكاش المقبوض، المودع للمشرفين، وأرصدة البنوك والشبكة</p>
+          </div>
+          <div class="tab-export-actions" style="display: flex; gap: 8px; align-items: center;">
+            <button type="button" class="btn-glow" style="padding: 6px 14px; font-size: 0.78rem; background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); display: inline-flex; align-items: center; gap: 6px; cursor: pointer; border: none; border-radius: 8px; color: #fff; font-weight: 700;" onclick="exportCurrentTabPDF()" title="تصدير تقرير PDF">
+              <i class="fa-solid fa-file-pdf"></i>
+              <span>تصدير PDF</span>
+            </button>
+            <button type="button" class="btn-glow" style="padding: 6px 14px; font-size: 0.78rem; background: linear-gradient(135deg, #10b981 0%, #059669 100%); display: inline-flex; align-items: center; gap: 6px; cursor: pointer; border: none; border-radius: 8px; color: #fff; font-weight: 700;" onclick="exportCurrentTabExcel()" title="تصدير بيانات Excel">
+              <i class="fa-solid fa-file-excel"></i>
+              <span>تصدير Excel</span>
+            </button>
           </div>
           <span style="background: #ecfdf5; border: 1px solid #a7f3d0; color: #047857; padding: 5px 12px; border-radius: 20px; font-weight: 700; font-size: 0.8rem;">
             <i class="fa-solid fa-vault"></i> مطابقة الصناديق نشطة
@@ -6533,6 +6657,16 @@
               <span id="record-count-badge" style="background: #e0f2fe; color: #0369a1; font-weight: 700; padding: 4px 12px; border-radius: 20px; font-size: 0.85rem;">0 حركة مسجلة</span>
               <button class="btn-glow" style="padding: 5px 12px; font-size: 0.8rem;" onclick="exportToExcel()"><i class="fa-solid fa-file-excel"></i> تصدير Excel</button>
             </div>
+          <div class="tab-export-actions" style="display: flex; gap: 8px; align-items: center;">
+            <button type="button" class="btn-glow" style="padding: 6px 14px; font-size: 0.78rem; background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); display: inline-flex; align-items: center; gap: 6px; cursor: pointer; border: none; border-radius: 8px; color: #fff; font-weight: 700;" onclick="exportCurrentTabPDF()" title="تصدير تقرير PDF">
+              <i class="fa-solid fa-file-pdf"></i>
+              <span>تصدير PDF</span>
+            </button>
+            <button type="button" class="btn-glow" style="padding: 6px 14px; font-size: 0.78rem; background: linear-gradient(135deg, #10b981 0%, #059669 100%); display: inline-flex; align-items: center; gap: 6px; cursor: pointer; border: none; border-radius: 8px; color: #fff; font-weight: 700;" onclick="exportCurrentTabExcel()" title="تصدير بيانات Excel">
+              <i class="fa-solid fa-file-excel"></i>
+              <span>تصدير Excel</span>
+            </button>
+          </div>
           </div>
           <div style="overflow-x: auto; max-height: 520px;">
             <table id="data-table">
@@ -9244,6 +9378,353 @@
   }
 
   // ===================== OFFICIAL DAILY CLOSING PDF REPORT =====================
+  
+  // ===================== UNIVERSAL ALL-TABS EXPORT ENGINE (PDF & EXCEL) =====================
+  function exportCurrentTabExcel() {
+    const active = (typeof currentActiveTab !== 'undefined' && currentActiveTab) ? currentActiveTab : 'dashboard';
+    const dataset = (typeof getActiveDataset === 'function') ? getActiveDataset() : (currentFilteredData || globalData || []);
+    const wb = XLSX.utils.book_new();
+
+    if (active === 'reports') {
+      let rev = 0, exp = 0;
+      const branches = {};
+      dataset.forEach(r => {
+        const inV = parseFloat(String(r['قبض'] || r['inflow'] || r['المبلغ'] || 0).replace(/[^\d.-]/g, '')) || 0;
+        const outV = parseFloat(String(r['صرف'] || r['outflow'] || 0).replace(/[^\d.-]/g, '')) || 0;
+        rev += inV;
+        exp += outV;
+        const b = String(r['اسم الفرع'] || r['الفرع'] || 'عام').trim();
+        if (!branches[b]) branches[b] = { in: 0, out: 0, net: 0 };
+        branches[b].in += inV;
+        branches[b].out += outV;
+        branches[b].net += (inV - outV);
+      });
+      const summary = [
+        { 'البند المالي': 'إجمالي الإيرادات (Revenue)', 'القيمة (ر.س)': rev },
+        { 'البند المالي': 'إجمالي المصروفات (Expenses)', 'القيمة (ر.س)': exp },
+        { 'البند المالي': 'صافي الأرباح التشغيلية (Net Profit)', 'القيمة (ر.س)': rev - exp },
+        { 'البند المالي': 'هامش الربحية % (Profit Margin)', 'القيمة (ر.س)': rev > 0 ? ((rev - exp) / rev * 100).toFixed(2) + '%' : '0%' },
+        { 'البند المالي': 'عدد الحركات المنفذة', 'القيمة (ر.س)': dataset.length }
+      ];
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(summary), "قائمة_الدخل_الملخص");
+      const brData = Object.entries(branches).map(([b, d]) => ({
+        'اسم الفرع': b, 'المقبوضات (ر.س)': d.in, 'المصروفات (ر.س)': d.out, 'صافي دخل الفرع (ر.س)': d.net
+      }));
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(brData), "أداء_الفروع");
+      XLSX.writeFile(wb, "تقرير_قائمة_الدخل_والأداء_المالي.xlsx");
+      showToast('تم تصدير تقرير قائمة الدخل إلى Excel بنجاح!', 'success');
+    } else if (active === 'revenue') {
+      const list = [];
+      dataset.forEach(r => {
+        const inV = parseFloat(String(r['قبض'] || 0).replace(/[^\d.-]/g, '')) || 0;
+        if (inV > 0) {
+          list.push({
+            'رقم السند': r['رقم السند'] || '-',
+            'التاريخ والوقت': r['التاريخ والوقت'] || '-',
+            'اسم الفرع': r['اسم الفرع'] || r['الفرع'] || '-',
+            'نوع الحركة': r['نوع الحركة'] || '-',
+            'طريقة الدفع': r['طريقة الدفع'] || '-',
+            'المبلغ المقبوض (ر.س)': inV,
+            'اسم العميل': r['اسم العميل'] || '-',
+            'رقم اللوحة': r['رقم اللوحة'] || '-',
+            'البيان': r['البــيـان'] || '-'
+          });
+        }
+      });
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(list.length ? list : [{ 'تنبيه': 'لا توجد إيرادات مسجلة' }]), "الإيرادات_التفصيلية");
+      XLSX.writeFile(wb, "تقرير_تحليل_الإيرادات_والتدفق.xlsx");
+      showToast('تم تصدير تقرير الإيرادات إلى Excel بنجاح!', 'success');
+    } else if (active === 'expense') {
+      const list = [];
+      dataset.forEach(r => {
+        const outV = parseFloat(String(r['صرف'] || 0).replace(/[^\d.-]/g, '')) || 0;
+        if (outV > 0) {
+          list.push({
+            'رقم السند': r['رقم السند'] || '-',
+            'التاريخ والوقت': r['التاريخ والوقت'] || '-',
+            'اسم الفرع': r['اسم الفرع'] || r['الفرع'] || '-',
+            'نوع الحركة': r['نوع الحركة'] || '-',
+            'المبلغ المصروف (ر.س)': outV,
+            'اسم العميل': r['اسم العميل'] || '-',
+            'البيان': r['البــيـان'] || '-'
+          });
+        }
+      });
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(list.length ? list : [{ 'تنبيه': 'لا توجد مصروفات مسجلة' }]), "المصروفات_التفصيلية");
+      XLSX.writeFile(wb, "تقرير_تحليل_المصروفات_والاستردادات.xlsx");
+      showToast('تم تصدير تقرير المصروفات إلى Excel بنجاح!', 'success');
+    } else if (active === 'cashflow') {
+      const list = dataset.map(r => ({
+        'رقم السند': r['رقم السند'] || '-',
+        'التاريخ والوقت': r['التاريخ والوقت'] || '-',
+        'اسم الفرع': r['اسم الفرع'] || r['الفرع'] || '-',
+        'نوع الحركة': r['نوع الحركة'] || '-',
+        'طريقة الدفع': r['طريقة الدفع'] || '-',
+        'المقبوض': parseFloat(String(r['قبض'] || 0).replace(/[^\d.-]/g, '')) || 0,
+        'المصروف': parseFloat(String(r['صرف'] || 0).replace(/[^\d.-]/g, '')) || 0,
+        'البيان': r['البــيـان'] || '-'
+      }));
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(list), "حركة_التدفقات_النقدية");
+      XLSX.writeFile(wb, "تقرير_التدفقات_النقدية_والسيولة.xlsx");
+      showToast('تم تصدير تقرير التدفقات النقدية بنجاح!', 'success');
+    } else if (active === 'debts') {
+      const list = [];
+      dataset.forEach(r => {
+        const act = String(r['نوع الحركة'] || '');
+        const note = String(r['البــيـان'] || '');
+        if (act.includes('تنفيذ') || act.includes('قضائ') || act.includes('مديون') || note.includes('تنفيذ') || note.includes('قضائ') || note.includes('مديون')) {
+          list.push({
+            'رقم السند': r['رقم السند'] || '-',
+            'التاريخ والوقت': r['التاريخ والوقت'] || '-',
+            'اسم الفرع': r['اسم الفرع'] || r['الفرع'] || '-',
+            'نوع الحركة': r['نوع الحركة'] || '-',
+            'المبلغ المحصل': parseFloat(String(r['قبض'] || 0).replace(/[^\d.-]/g, '')) || 0,
+            'اسم العميل': r['اسم العميل'] || '-',
+            'البيان': r['البــيـان'] || '-'
+          });
+        }
+      });
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(list.length ? list : dataset.slice(0, 300)), "قضايا_المديونيات_والتنفيذ");
+      XLSX.writeFile(wb, "تقرير_المديونيات_والتنفيذ_القضائي.xlsx");
+      showToast('تم تصدير تقرير المديونيات إلى Excel بنجاح!', 'success');
+    } else if (active === 'discounts') {
+      const list = [];
+      dataset.forEach(r => {
+        const act = String(r['نوع الحركة'] || '');
+        const note = String(r['البــيـان'] || '');
+        const outV = parseFloat(String(r['صرف'] || 0).replace(/[^\d.-]/g, '')) || 0;
+        if (act.includes('خصم') || note.includes('خصم')) {
+          const m = note.match(/بقيمة\s*\(?([\d,.]+)\)?/);
+          const amt = m ? parseFloat(m[1].replace(/,/g, '')) || 0 : outV;
+          list.push({
+            'رقم السند': r['رقم السند'] || '-',
+            'التاريخ والوقت': r['التاريخ والوقت'] || '-',
+            'اسم الفرع': r['اسم الفرع'] || r['الفرع'] || '-',
+            'مبلغ الخصم (ر.س)': amt,
+            'اسم العميل': r['اسم العميل'] || '-',
+            'الموظف المانح': String(r['أضيف بواسطة'] || '').split('SysVR')[0].trim(),
+            'البيان': r['البــيـان'] || '-'
+          });
+        }
+      });
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(list.length ? list : [{ 'ملاحظة': 'لا توجد خصومات مسجلة' }]), "تدقيق_الخصومات");
+      XLSX.writeFile(wb, "تقرير_تدقيق_الخصومات_والفاقد_المالي.xlsx");
+      showToast('تم تصدير تقرير الخصومات إلى Excel بنجاح!', 'success');
+    } else if (active === 'comparisons') {
+      const p1List = (typeof compFilterState !== 'undefined' && compFilterState.p1) ? compFilterState.p1 : [];
+      const p2List = (typeof compFilterState !== 'undefined' && compFilterState.p2) ? compFilterState.p2 : [];
+      const filterMultiPeriod = (selectionList) => {
+        if (!selectionList || selectionList.length === 0) return dataset;
+        const daySet = new Set(), monthSet = new Set();
+        selectionList.forEach(item => {
+          const [type, key] = item.split(':');
+          if (type === 'day') daySet.add(key);
+          else if (type === 'month') monthSet.add(key);
+        });
+        return dataset.filter(r => {
+          const dObj = extractRowDate(r);
+          return dObj && (daySet.has(dObj.fullDate) || monthSet.has(dObj.yearMonth));
+        });
+      };
+      const d1 = filterMultiPeriod(p1List);
+      const d2 = filterMultiPeriod(p2List);
+      const calc = arr => {
+        let inf = 0, outf = 0;
+        arr.forEach(r => {
+          inf += parseFloat(String(r['قبض'] || 0).replace(/[^\d.-]/g, '')) || 0;
+          outf += parseFloat(String(r['صرف'] || 0).replace(/[^\d.-]/g, '')) || 0;
+        });
+        return { inf, outf, net: inf - outf, count: arr.length };
+      };
+      const s1 = calc(d1), s2 = calc(d2);
+      const compSummary = [
+        { 'المؤشر المقارن': 'إجمالي الإيرادات (ر.س)', 'الفترة (أ)': s1.inf, 'الفترة (ب)': s2.inf, 'الفارق': s1.inf - s2.inf },
+        { 'المؤشر المقارن': 'إجمالي المصروفات (ر.س)', 'الفترة (أ)': s1.outf, 'الفترة (ب)': s2.outf, 'الفارق': s1.outf - s2.outf },
+        { 'المؤشر المقارن': 'صافي الأرباح (ر.س)', 'الفترة (أ)': s1.net, 'الفترة (ب)': s2.net, 'الفارق': s1.net - s2.net },
+        { 'المؤشر المقارن': 'عدد الحركات', 'الفترة (أ)': s1.count, 'الفترة (ب)': s2.count, 'الفارق': s1.count - s2.count }
+      ];
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(compSummary), "مقارنة_الفترتين");
+      XLSX.writeFile(wb, "تقرير_المقارنات_الزمنية.xlsx");
+      showToast('تم تصدير تقرير المقارنات الزمنية بنجاح!', 'success');
+    } else if (active === 'branches') {
+      const branchStats = {};
+      dataset.forEach(r => {
+        const inV = parseFloat(String(r['قبض'] || 0).replace(/[^\d.-]/g, '')) || 0;
+        const outV = parseFloat(String(r['صرف'] || 0).replace(/[^\d.-]/g, '')) || 0;
+        const b = String(r['اسم الفرع'] || r['الفرع'] || 'عام').trim();
+        if (!branchStats[b]) branchStats[b] = { in: 0, out: 0, count: 0 };
+        branchStats[b].in += inV;
+        branchStats[b].out += outV;
+        branchStats[b].count++;
+      });
+      const brList = Object.entries(branchStats).sort((a,b) => b[1].in - a[1].in).map(([b, d], idx) => ({
+        'الترتيب': idx + 1,
+        'اسم الفرع': b,
+        'عدد العمليات': d.count,
+        'المقبوضات (ر.س)': d.in,
+        'المصروفات (ر.س)': d.out,
+        'صافي الدخل (ر.س)': d.in - d.out
+      }));
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(brList), "ترتيب_أداء_الفروع");
+      XLSX.writeFile(wb, "تقرير_مقارنة_وترتيب_الفروع.xlsx");
+      showToast('تم تصدير تقرير مقارنة الفروع بنجاح!', 'success');
+    } else if (active === 'contracts') {
+      if (typeof exportContractsDetailsToExcel === 'function') {
+        exportContractsDetailsToExcel();
+      } else {
+        const list = dataset.map(r => ({
+          'رقم العقد': r['رقم العقد'] || '-',
+          'رقم السند': r['رقم السند'] || '-',
+          'الفرع': r['اسم الفرع'] || r['الفرع'] || '-',
+          'العميل': r['اسم العميل'] || '-',
+          'اللوحة': r['رقم اللوحة'] || '-',
+          'المبلغ': parseFloat(String(r['قبض'] || 0).replace(/[^\d.-]/g, '')) || 0,
+          'نوع الحركة': r['نوع الحركة'] || '-',
+          'البيان': r['البــيـان'] || '-'
+        }));
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(list), "تحليل_العقود");
+        XLSX.writeFile(wb, "تقرير_تحليل_العقود_والتشغيل.xlsx");
+        showToast('تم تصدير تقرير العقود بنجاح!', 'success');
+      }
+    } else if (active === 'fleet') {
+      if (typeof exportFleetPerformanceToExcel === 'function') {
+        exportFleetPerformanceToExcel();
+      } else {
+        showToast('جارِ تصدير بيانات أسطول الشركة...', 'info');
+      }
+    } else if (active === 'opportunity') {
+      if (typeof exportOpportunityReport === 'function') {
+        exportOpportunityReport();
+      }
+    } else if (active === 'trial-balance') {
+      if (typeof exportTrialBalanceToExcel === 'function') {
+        exportTrialBalanceToExcel();
+      }
+    } else {
+      if (typeof exportToExcel === 'function') exportToExcel();
+    }
+  }
+
+  function exportCurrentTabPDF() {
+    const active = (typeof currentActiveTab !== 'undefined' && currentActiveTab) ? currentActiveTab : 'dashboard';
+    if (active === 'dashboard') {
+      generateDailyClosingPDF();
+      return;
+    }
+
+    const dataset = (typeof getActiveDataset === 'function') ? getActiveDataset() : (currentFilteredData || globalData || []);
+    const todayStr = new Date().toISOString().split('T')[0];
+    const tabTitles = {
+      'reports': 'قائمة الدخل والأداء المالي التشغيلي (P&L)',
+      'revenue': 'تقرير تحليل وتدفق الإيرادات اليومية',
+      'expense': 'تقرير تدقيق المصروفات والاستردادات',
+      'cashflow': 'تقرير حركة التدفقات النقدية والسيولة',
+      'debts': 'تقرير المديونيات وقضايا التنفيذ القضائي',
+      'discounts': 'تقرير تدقيق الخصومات والفاقد المالي',
+      'comparisons': 'تقرير المقارنات الزمنية وأداء الفترات',
+      'branches': 'تقرير ترتيب ومقارنة أداء الفروع',
+      'contracts': 'تقرير دورة حياة العقود والتشغيل',
+      'fleet': 'تقرير أداء وكفاءة تشغيل أسطول السيارات',
+      'forecast': 'تقرير التوقعات المالية والذكاء التنبؤي',
+      'opportunity': 'تقرير تكلفة الفرصة البديلة للأسطول المتوقف',
+      'table': 'سجل العمليات المالية اليومية المباشرة',
+      'trial-balance': 'تقرير التحليل المالي لميزان المراجعة'
+    };
+    const title = tabTitles[active] || 'التقرير المالي التنفيذي';
+
+    let totalInflow = 0, totalOutflow = 0;
+    dataset.forEach(r => {
+      totalInflow += parseFloat(String(r['قبض'] || r['inflow'] || 0).replace(/[^\d.-]/g, '')) || 0;
+      totalOutflow += parseFloat(String(r['صرف'] || r['outflow'] || 0).replace(/[^\d.-]/g, '')) || 0;
+    });
+    const net = totalInflow - totalOutflow;
+
+    const tableRows = dataset.slice(0, 150).map((r, i) => `
+      <tr>
+        <td>${i + 1}</td>
+        <td style="font-weight:bold;">${r['رقم السند'] || r['رقم العقد'] || '-'}</td>
+        <td>${String(r['التاريخ والوقت'] || '').slice(0, 16)}</td>
+        <td style="font-weight:bold;">${r['اسم الفرع'] || r['الفرع'] || '-'}</td>
+        <td>${r['نوع الحركة'] || '-'}</td>
+        <td style="color:#15803d; font-weight:bold;">${(parseFloat(String(r['قبض'] || 0).replace(/[^\d.-]/g, '')) || 0).toLocaleString('en-US')}</td>
+        <td style="color:#b91c1c;">${(parseFloat(String(r['صرف'] || 0).replace(/[^\d.-]/g, '')) || 0).toLocaleString('en-US')}</td>
+        <td>${r['اسم العميل'] || '-'}</td>
+        <td style="font-size:11px; max-width:200px;">${r['البــيـان'] || '-'}</td>
+      </tr>
+    `).join('');
+
+    const printWindow = window.open('', '_blank');
+    printWindow.document.write(`
+      <!DOCTYPE html>
+      <html dir="rtl" lang="ar">
+      <head>
+        <meta charset="utf-8">
+        <title>${title} - ${todayStr}</title>
+        <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+        <style>
+          body { font-family: 'Cairo', sans-serif; margin: 0; padding: 25px; color: #0f172a; background: #fff; }
+          .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 3px solid #0284c7; padding-bottom: 15px; margin-bottom: 20px; }
+          .title-area h1 { margin: 0; font-size: 20px; color: #0284c7; font-weight: 900; }
+          .title-area p { margin: 4px 0 0; color: #64748b; font-size: 13px; }
+          .kpi-grid { display: flex; gap: 15px; margin-bottom: 25px; }
+          .kpi-card { flex: 1; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px 16px; text-align: center; }
+          .kpi-card .k-label { font-size: 11px; color: #64748b; font-weight: 700; margin-bottom: 4px; }
+          .kpi-card .k-val { font-size: 18px; font-weight: 900; color: #0f172a; }
+          table.data { width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 11px; }
+          table.data th { background: #0f172a; color: #fff; padding: 8px; border: 1px solid #0f172a; }
+          table.data td { border: 1px solid #cbd5e1; padding: 7px; text-align: center; }
+          table.data tr:nth-child(even) { background: #f8fafc; }
+          .btn-print { background: #0284c7; color: #fff; border: none; padding: 8px 20px; border-radius: 6px; cursor: pointer; font-family: 'Cairo'; font-weight: bold; font-size: 13px; margin-bottom: 15px; }
+          @media print { .btn-print { display: none; } body { padding: 0; } }
+        </style>
+      </head>
+      <body>
+        <button class="btn-print" onclick="window.print()">🖨️ طباعة التقرير (Print / Save as PDF)</button>
+        <div class="header">
+          <div class="title-area">
+            <h1>${title}</h1>
+            <p>تقرير معتمد ومستخرج من المنظومة المالية والتشغيلية الموحدة</p>
+          </div>
+          <div style="font-size: 12px; line-height: 1.6; text-align: left;">
+            <div><strong>تاريخ الاستخراج:</strong> ${todayStr}</div>
+            <div><strong>عدد السجلات:</strong> ${dataset.length} حركة</div>
+          </div>
+        </div>
+        <div class="kpi-grid">
+          <div class="kpi-card"><div class="k-label">إجمالي المقبوضات</div><div class="k-val" style="color:#10b981;">${totalInflow.toLocaleString('en-US', {maximumFractionDigits:2})} ر.س</div></div>
+          <div class="kpi-card"><div class="k-label">إجمالي المصروفات</div><div class="k-val" style="color:#ef4444;">${totalOutflow.toLocaleString('en-US', {maximumFractionDigits:2})} ر.س</div></div>
+          <div class="kpi-card"><div class="k-label">صافي الدخل</div><div class="k-val" style="color:#0284c7;">${net.toLocaleString('en-US', {maximumFractionDigits:2})} ر.س</div></div>
+          <div class="kpi-card"><div class="k-label">إجمالي العمليات</div><div class="k-val">${dataset.length} حركة</div></div>
+        </div>
+        <table class="data">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>رقم المستند</th>
+              <th>التاريخ والوقت</th>
+              <th>الفرع</th>
+              <th>نوع الحركة</th>
+              <th>مقبوض (ر.س)</th>
+              <th>مصروف (ر.س)</th>
+              <th>اسم العميل</th>
+              <th>البيان والتفاصيل</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${tableRows}
+          </tbody>
+        </table>
+        <div style="margin-top: 30px; display: flex; justify-content: space-between; font-size: 12px; font-weight: bold; border-top: 1px solid #cbd5e1; padding-top: 15px;">
+          <div>توقيع المسؤول المالي: ____________________</div>
+          <div>اعتماد الإدارة التنفيذية: ____________________</div>
+        </div>
+      </body>
+      </html>
+    `);
+    printWindow.document.close();
+    setTimeout(() => printWindow.print(), 350);
+  }
+
   function generateDailyClosingPDF() {
     if (!globalData || globalData.length === 0) {
       showToast('لا توجد بيانات متاحة للإقفال المالي. يرجى رفع الشيت اليومي أولاً.','error');
@@ -10788,12 +11269,8 @@
   }
 
   function closeAllMultiSelectDropdowns() {
-    ['month', 'day', 'branch', 'action', 'payment', 'employee'].forEach(t => {
-      const menu = document.getElementById(`ms-menu-${t}`);
-      const btn = document.getElementById(`ms-btn-${t}`);
-      if (menu) menu.style.display = 'none';
-      if (btn) btn.classList.remove('open');
-    });
+    document.querySelectorAll('.ms-dropdown-menu').forEach(m => m.style.display = 'none');
+    document.querySelectorAll('.ms-dropdown-btn').forEach(b => b.classList.remove('open'));
   }
 
   // ===================== NOTIFICATIONS ENGINE =====================
@@ -15238,13 +15715,16 @@ CREATE POLICY "Allow public delete transactions" ON financial_transactions FOR D
   let _sortedMonthsCache = [];
 
   function toggleCompMultiDropdown(type, event) {
-    if (event) event.stopPropagation();
+    if (event) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
     const menu = document.getElementById(`ms-menu-comp-${type}`);
     const btn = document.getElementById(`ms-btn-comp-${type}`);
     if (!menu || !btn) return;
-    const isOpen = menu.style.display === 'block';
+    const isCurrentlyOpen = (menu.style.display === 'block');
     closeAllMultiSelectDropdowns();
-    if (!isOpen) {
+    if (!isCurrentlyOpen) {
       menu.style.display = 'block';
       btn.classList.add('open');
       const searchInp = menu.querySelector('.ms-search-input');
