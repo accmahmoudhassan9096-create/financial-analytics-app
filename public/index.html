@@ -6522,11 +6522,37 @@
 </div>
 
 <script>
-  const APP_VERSION = 'v5.0.1';
+  const APP_VERSION = 'v5.0.2';
   // State
   let globalData = [];
   let currentFilteredData = [];
   let masterOriginalData = [];
+
+  function getActiveMasterData() {
+    if (masterOriginalData && Array.isArray(masterOriginalData) && masterOriginalData.length > 0) {
+      return masterOriginalData;
+    }
+    if (globalData && Array.isArray(globalData) && globalData.length > 0) {
+      return globalData;
+    }
+    if (window.masterOriginalData && Array.isArray(window.masterOriginalData) && window.masterOriginalData.length > 0) {
+      return window.masterOriginalData;
+    }
+    if (window.globalData && Array.isArray(window.globalData) && window.globalData.length > 0) {
+      return window.globalData;
+    }
+    return [];
+  }
+
+  function getActiveDataset() {
+    if (isGlobalFilteringActive) {
+      return Array.isArray(currentFilteredData) ? currentFilteredData : [];
+    }
+    if (currentFilteredData && Array.isArray(currentFilteredData) && currentFilteredData.length > 0) {
+      return currentFilteredData;
+    }
+    return getActiveMasterData();
+  }
   let perfChartInstance = null;
   let donutChartInstance = null;
   let trendChartInstance = null;
@@ -7621,32 +7647,32 @@
     } else if (section === 'reports') {
       document.getElementById('section-reports').style.display = 'flex';
       setHero('قائمة الدخل والأداء المالي التشغيلي (P&L)', 'تقرير الإيرادات والمصروفات وصافي الربح التشغيلي المعتمد ومحضر الإقفال');
-      renderPnlView();
+      renderPnlView(getActiveDataset());
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } else if (section === 'revenue') {
       document.getElementById('section-revenue').style.display = 'flex';
       setHero('تحليل مصادر وتدفق الإيرادات', 'تحليل تفصيلي: تمديد العقود، العقود الجديدة، تسويات العقود، والتحصيلات الكبرى');
-      renderRevenueView();
+      renderRevenueView(getActiveDataset());
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } else if (section === 'expense') {
       document.getElementById('section-expense').style.display = 'flex';
       setHero('تحليل المصروفات والتدفقات الخارجة', 'تدقيق مبالغ الاستردادات المصروفة للعملاء، وسندات الخصم، ومصروفات التشغيل');
-      renderExpenseView();
+      renderExpenseView(getActiveDataset());
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } else if (section === 'cashflow') {
       document.getElementById('section-cashflow').style.display = 'flex';
       setHero('حركة التدفقات النقدية والسيولة والصناديق', 'تدقيق حركة الكاش المقبوض، المودع للمشرفين، وأرصدة البنوك والشبكة');
-      renderCashflowView();
+      renderCashflowView(getActiveDataset());
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } else if (section === 'debts') {
       document.getElementById('section-debts').style.display = 'flex';
       setHero('تحليل المديونيات وقضايا التنفيذ القضائي', 'متابعة المبالغ المحصلة عبر محاكم التنفيذ، والعقود المحولة للمديونيات');
-      renderDebtsView();
+      renderDebtsView(getActiveDataset());
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } else if (section === 'discounts') {
       document.getElementById('section-discounts').style.display = 'flex';
       setHero('تدقيق الخصومات والفاقد المالي', 'كشف الخصومات الاستثنائية، سقف الصلاحيات لكل موظف، وحماية أرباح الشركة');
-      renderDiscountsAuditView();
+      renderDiscountsAuditView(getActiveDataset());
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } else if (section === 'table') {
       document.getElementById('section-table').style.display = 'flex';
@@ -7701,10 +7727,11 @@
 
     // Calculate real numbers from current data
     let currentInflow = 0;
-    let currentTx = globalData.length || 128;
+    const dataset = (typeof getActiveDataset === 'function') ? getActiveDataset() : globalData;
+    let currentTx = dataset.length || 128;
     const branchTotals = {};
 
-    globalData.forEach(r => {
+    dataset.forEach(r => {
       const v = parseFloat(String(r['قبض'] || 0).replace(/[^\d.-]/g, '')) || 0;
       currentInflow += v;
       const b = String(r['اسم الفرع'] || r['الفرع'] || 'عام').trim();
@@ -8028,7 +8055,8 @@
   }
 
   // ===================== DISCOUNTS & LEAKAGE AUDIT ENGINE =====================
-  function renderDiscountsAuditView() {
+  function renderDiscountsAuditView(passedDataset) {
+    const dataset = (passedDataset !== undefined && Array.isArray(passedDataset)) ? passedDataset : ((typeof getActiveDataset === 'function') ? getActiveDataset() : globalData);
     let totalDisc = 0;
     let discCount = 0;
     let highDiscCount = 0;
@@ -8036,7 +8064,7 @@
     const branchDiscs = {};
     const employeeDiscs = {};
 
-    globalData.forEach(r => {
+    dataset.forEach(r => {
       const inVal = parseFloat(String(r['قبض'] || 0).replace(/[^\d.-]/g, '')) || 0;
       const outVal = parseFloat(String(r['صرف'] || 0).replace(/[^\d.-]/g, '')) || 0;
       totalInflow += inVal;
@@ -8721,9 +8749,8 @@
   }
 
     // ===================== REVENUE ANALYSIS ENGINE =====================
-  function renderRevenueView() {
-    if (!globalData || globalData.length === 0) return;
-
+  function renderRevenueView(passedDataset) {
+    const dataset = (passedDataset !== undefined && Array.isArray(passedDataset)) ? passedDataset : ((typeof getActiveDataset === 'function') ? getActiveDataset() : globalData);
     let totalInflow = 0;
     let extInflow = 0;
     let advInflow = 0;
@@ -8731,7 +8758,7 @@
     let otherInflow = 0;
     const topReceipts = [];
 
-    globalData.forEach(r => {
+    dataset.forEach(r => {
       const inVal = parseFloat(String(r['قبض'] || 0).replace(/[^\d.-]/g, '')) || 0;
       if (inVal <= 0) return;
       totalInflow += inVal;
@@ -8811,9 +8838,8 @@
   }
 
   // ===================== EXPENSE ANALYSIS ENGINE =====================
-  function renderExpenseView() {
-    if (!globalData || globalData.length === 0) return;
-
+  function renderExpenseView(passedDataset) {
+    const dataset = (passedDataset !== undefined && Array.isArray(passedDataset)) ? passedDataset : ((typeof getActiveDataset === 'function') ? getActiveDataset() : globalData);
     let totalOutflow = 0;
     let refunds = 0;
     let refundCount = 0;
@@ -8822,7 +8848,7 @@
     let otherExp = 0;
     const outflowsList = [];
 
-    globalData.forEach(r => {
+    dataset.forEach(r => {
       const inVal = parseFloat(String(r['قبض'] || 0).replace(/[^\d.-]/g, '')) || 0;
       const outVal = parseFloat(String(r['صرف'] || 0).replace(/[^\d.-]/g, '')) || 0;
       const action = String(r['نوع الحركة'] || '');
@@ -8903,7 +8929,8 @@
 
 
   // ===================== DEBTS & LEGAL ENFORCEMENT ENGINE =====================
-  function renderDebtsView() {
+  function renderDebtsView(passedDataset) {
+    const dataset = (passedDataset !== undefined && Array.isArray(passedDataset)) ? passedDataset : ((typeof getActiveDataset === 'function') ? getActiveDataset() : globalData);
     let recoveredTotal = 0;
     let transferredTotal = 0;
     let transferredCount = 0;
@@ -8913,7 +8940,7 @@
     const recoveredRows = [];
     const transferredRows = [];
 
-    globalData.forEach(r => {
+    dataset.forEach(r => {
       const inVal = parseFloat(String(r['قبض'] || 0).replace(/[^\d.-]/g, '')) || 0;
       const outVal = parseFloat(String(r['صرف'] || 0).replace(/[^\d.-]/g, '')) || 0;
       const action = String(r['نوع الحركة'] || '');
@@ -9005,7 +9032,8 @@
   }
 
   // ===================== P&L FINANCIAL STATEMENT ENGINE =====================
-  function renderPnlView() {
+  function renderPnlView(passedDataset) {
+    const dataset = (passedDataset !== undefined && Array.isArray(passedDataset)) ? passedDataset : ((typeof getActiveDataset === 'function') ? getActiveDataset() : globalData);
     let rentals = 0;
     let advances = 0;
     let fines = 0;
@@ -9016,7 +9044,7 @@
     let discounts = 0;
     let digitalInflow = 0;
 
-    globalData.forEach(r => {
+    dataset.forEach(r => {
       const inVal = parseFloat(String(r['قبض'] || 0).replace(/[^\d.-]/g, '')) || 0;
       const outVal = parseFloat(String(r['صرف'] || 0).replace(/[^\d.-]/g, '')) || 0;
       outflows += outVal;
@@ -9088,7 +9116,8 @@
   }
 
   // ===================== CASH FLOW & CUSTODY AUDIT ENGINE =====================
-  function renderCashflowView() {
+  function renderCashflowView(passedDataset) {
+    const dataset = (passedDataset !== undefined && Array.isArray(passedDataset)) ? passedDataset : ((typeof getActiveDataset === 'function') ? getActiveDataset() : globalData);
     let mada = 0;
     let bank = 0;
     let cashInflow = 0;
@@ -9096,7 +9125,7 @@
     let supervisorHandovers = 0;
     const handoverList = [];
 
-    globalData.forEach(r => {
+    dataset.forEach(r => {
       const inVal = parseFloat(String(r['قبض'] || 0).replace(/[^\d.-]/g, '')) || 0;
       const outVal = parseFloat(String(r['صرف'] || 0).replace(/[^\d.-]/g, '')) || 0;
       const action = String(r['نوع الحركة'] || '');
@@ -9414,7 +9443,7 @@
         },
         scales: {
           x: { grid: { display: false } },
-          y: { grid: { color: '#f1f5f9' }, ticks: { callback: v => v + 'M' } }
+          y: { grid: { color: '#f1f5f9' }, ticks: { callback: v => Math.abs(v) >= 1000000 ? (v / 1000000).toFixed(1) + 'M' : (Math.abs(v) >= 1000 ? (v / 1000).toFixed(0) + 'K' : v) } }
         }
       }
     });
@@ -9479,6 +9508,8 @@
         window.isUsingSampleTransactions = false;
         masterOriginalData = stored;
         globalData = stored;
+        window.masterOriginalData = stored;
+        window.globalData = stored;
         populateGlobalFilterOptions(false);
         applyGlobalFilters();
         updateArchiveBadge();
@@ -9489,32 +9520,28 @@
       console.warn('Could not load stored archive:', e);
     }
 
-    // حماية الأرشيف: إذا سبق للمستخدم رفع ملفات، لا نرجع بصمت للـ 46 حركة القديمة!
-    const hadPreviousArchive = localStorage.getItem('fa_has_stored_archive') === '1' || localStorage.getItem('fa_last_daily_sheet');
-    if (hadPreviousArchive) {
-      console.warn('User had previous archive, avoiding silent sample data fallback.');
-      masterOriginalData = [];
-      globalData = [];
-      window.isUsingSampleTransactions = false;
-      populateGlobalFilterOptions(false);
-      applyGlobalFilters();
-      updateArchiveBadge();
-      showToast('تنبيه: لم يتم العثور على الأرشيف المخزن بالمتصفح. يمكنك مزامنة بياناتك من Supabase أو إعادة رفع الشيتات.', 'warning', 10000);
-      return;
-    }
-
+    // Always ensure operational data is available for instant analysis
     try {
       window.isUsingSampleTransactions = true;
-      const res = await fetch('sample_car_rental.xml');
+      let res = await fetch('sample_car_rental.xml');
+      if (!res.ok) {
+        res = await fetch('public/sample_car_rental.xml');
+      }
       if (res.ok) {
-        const text = await res.text();
-        parseSpreadsheetMLText(text, false);
-      } else {
-        if (typeof updateAIExecutiveBriefing === 'function') updateAIExecutiveBriefing([], {}, 0, 0, 0, 0);
+        const xmlText = await res.text();
+        await parseSpreadsheetMLText(xmlText, false);
+        return;
       }
     } catch (e) {
-      console.log('Using default state:', e);
-      if (typeof updateAIExecutiveBriefing === 'function') updateAIExecutiveBriefing([], {}, 0, 0, 0, 0);
+      console.warn('Sample car rental XML fallback fetch failed:', e);
+    }
+
+    const currentActive = getActiveMasterData();
+    if (currentActive.length > 0) {
+      populateGlobalFilterOptions(false);
+      applyGlobalFilters();
+    } else {
+      processRawJsonData([], false);
     }
   }
 
@@ -10510,20 +10537,36 @@
   function extractRowDate(r) {
     if (!r || typeof r !== 'object') return null;
 
-    // Check known date keys first
+    // Prioritized transaction date keys
+    const priorityDateKeys = [
+      'التاريخ والوقت', 'تاريخ الحركة', 'تاريخ السند', 'التاريخ', 'تاريخ العملية',
+      'txn_date', 'date', 'datetime', 'trans_date', 'transaction_date',
+      'تاريخ الإضافة', 'created_at', 'created'
+    ];
+
     let dVal = null;
-    for (let k of Object.keys(r)) {
-      if (/تاريخ|وقت|date|time|created/i.test(k)) {
-        const v = r[k];
-        if (v !== undefined && v !== null && String(v).trim() !== '') {
-          dVal = v;
-          break;
+    for (const pk of priorityDateKeys) {
+      if (r[pk] !== undefined && r[pk] !== null && String(r[pk]).trim() !== '' && String(r[pk]).trim() !== 'nan') {
+        dVal = r[pk];
+        break;
+      }
+    }
+
+    // Fallback: check other date keys excluding update/modification timestamps
+    if (dVal === undefined || dVal === null || String(dVal).trim() === '' || String(dVal).trim() === 'nan') {
+      for (let k of Object.keys(r)) {
+        if (/تاريخ|وقت|date|time/i.test(k) && !/تعديل|updated|modified/i.test(k)) {
+          const v = r[k];
+          if (v !== undefined && v !== null && String(v).trim() !== '' && String(v).trim() !== 'nan') {
+            dVal = v;
+            break;
+          }
         }
       }
     }
 
-    // Fallback: check row values directly for Date object, Excel serial number, or date string
-    if (dVal === undefined || dVal === null || String(dVal).trim() === '') {
+    // Fallback 2: check values directly for Date object, Excel serial number, or date string
+    if (dVal === undefined || dVal === null || String(dVal).trim() === '' || String(dVal).trim() === 'nan') {
       for (let k of Object.keys(r)) {
         const v = r[k];
         if (v instanceof Date && !isNaN(v.getTime())) {
@@ -10535,14 +10578,14 @@
           break;
         }
         const sVal = String(v || '').trim();
-        if (/^\d{1,4}[-/]\d{1,2}[-/]\d{1,4}/.test(sVal) || /^\d{1,2}[-/]\d{1,2}$/.test(sVal) || /^\d{5}(\.\d+)?$/.test(sVal)) {
+        if (/^\d{1,4}[-/]\d{1,2}[-/]\d{1,4}/.test(sVal) || /^\d{1,2}[-/]\d{1,2}$/.test(sVal)) {
           dVal = v;
           break;
         }
       }
     }
 
-    if (dVal === undefined || dVal === null || String(dVal).trim() === '') return null;
+    if (dVal === undefined || dVal === null || String(dVal).trim() === '' || String(dVal).trim() === 'nan') return null;
 
     // Case 1: Javascript Date object
     if (dVal instanceof Date && !isNaN(dVal.getTime())) {
@@ -10569,7 +10612,7 @@
 
     const s = String(dVal).trim();
 
-    // Case 3: YYYY-MM-DD or YYYY/MM/DD
+    // Case 3: YYYY-MM-DD or YYYY/MM/DD (with optional time or T)
     const ymd = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
     if (ymd) {
       const y = ymd[1];
@@ -10578,22 +10621,44 @@
       return { fullDate: `${y}-${m}-${d}`, yearMonth: `${y}-${m}`, year: y, month: m, day: d };
     }
 
-    // Case 4: DD-MM-YYYY or DD/MM/YYYY (Standard Regional Format e.g. 07-11-2026 or 7-11-2026)
+    // Case 4: 2 digits, 2 digits, 4 digits (DD-MM-YYYY or MM-DD-YYYY)
     const dmy = s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})/);
     if (dmy) {
-      const d = dmy[1].padStart(2, '0');
-      const m = dmy[2].padStart(2, '0');
+      const p1 = parseInt(dmy[1], 10);
+      const p2 = parseInt(dmy[2], 10);
       const y = dmy[3];
+      let d, m;
+      if (p1 > 12 && p2 <= 12) {
+        d = String(p1).padStart(2, '0');
+        m = String(p2).padStart(2, '0');
+      } else if (p2 > 12 && p1 <= 12) {
+        m = String(p1).padStart(2, '0');
+        d = String(p2).padStart(2, '0');
+      } else {
+        d = String(p1).padStart(2, '0');
+        m = String(p2).padStart(2, '0');
+      }
       return { fullDate: `${y}-${m}-${d}`, yearMonth: `${y}-${m}`, year: y, month: m, day: d };
     }
 
-    // Case 5: DD-MM-YY or DD/MM/YY
+    // Case 5: 2 digits, 2 digits, 2 digits (DD-MM-YY or MM-DD-YY)
     const dmyShort = s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{2})/);
     if (dmyShort) {
-      const d = dmyShort[1].padStart(2, '0');
-      const m = dmyShort[2].padStart(2, '0');
+      const p1 = parseInt(dmyShort[1], 10);
+      const p2 = parseInt(dmyShort[2], 10);
       let y = parseInt(dmyShort[3], 10);
       y = y < 50 ? 2000 + y : 1900 + y;
+      let d, m;
+      if (p1 > 12 && p2 <= 12) {
+        d = String(p1).padStart(2, '0');
+        m = String(p2).padStart(2, '0');
+      } else if (p2 > 12 && p1 <= 12) {
+        m = String(p1).padStart(2, '0');
+        d = String(p2).padStart(2, '0');
+      } else {
+        d = String(p1).padStart(2, '0');
+        m = String(p2).padStart(2, '0');
+      }
       return { fullDate: `${y}-${m}-${d}`, yearMonth: `${y}-${m}`, year: String(y), month: m, day: d };
     }
 
@@ -11073,7 +11138,7 @@
   }
 
   function updateMultiDaysOptions() {
-    const targetList = masterOriginalData || globalData || [];
+    const targetList = getActiveMasterData();
     const mNames = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
     const daysMap = new Map();
     const selMonths = msFilterState.month || [];
@@ -11109,7 +11174,7 @@
 
   function populateGlobalFilterOptions(isFreshUpload = false) {
     try {
-      const targetList = masterOriginalData || globalData;
+      const targetList = getActiveMasterData();
       if (!targetList || !Array.isArray(targetList) || targetList.length === 0) return;
 
       const mNames = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
@@ -11200,9 +11265,35 @@
     }
   }
 
+  function refreshAllReportViews(dataset) {
+    const ds = (dataset !== undefined && Array.isArray(dataset)) ? dataset : getActiveDataset();
+    try {
+      if (typeof renderPnlView === 'function') renderPnlView(ds);
+      if (typeof renderRevenueView === 'function') renderRevenueView(ds);
+      if (typeof renderExpenseView === 'function') renderExpenseView(ds);
+      if (typeof renderCashflowView === 'function') renderCashflowView(ds);
+      if (typeof renderDebtsView === 'function') renderDebtsView(ds);
+      if (typeof renderDiscountsAuditView === 'function') renderDiscountsAuditView(ds);
+      if (typeof renderContractsView === 'function') renderContractsView(ds);
+      if (typeof renderBranchesView === 'function') renderBranchesView(ds);
+      if (typeof renderFleetView === 'function') renderFleetView(ds);
+      if (typeof populateComparisonDropdowns === 'function') populateComparisonDropdowns();
+      if (typeof runPeriodComparison === 'function') runPeriodComparison();
+      if (typeof renderForecastView === 'function') renderForecastView(ds);
+      if (typeof renderOpportunityView === 'function') renderOpportunityView(ds);
+    } catch (err) {
+      console.warn('Error refreshing report views:', err);
+    }
+  }
+
   function applyGlobalFilters() {
-    const baseSource = masterOriginalData || globalData;
-    if (!baseSource || baseSource.length === 0) return;
+    const baseSource = getActiveMasterData();
+    if (!baseSource || baseSource.length === 0) {
+      currentFilteredData = [];
+      processRawJsonData([], false);
+      refreshAllReportViews([]);
+      return;
+    }
 
     const mList = msFilterState.month || [];
     const dList = msFilterState.day || [];
@@ -11214,53 +11305,57 @@
 
     isGlobalFilteringActive = Boolean(mList.length || dList.length || bList.length || aList.length || pList.length || eList.length || qVal);
 
-    const filtered = baseSource.filter(r => {
-      // 1. Months & Days (Multi-Select)
-      if (mList.length > 0 || dList.length > 0) {
-        const dObj = extractRowDate(r);
-        if (mList.length > 0 && (!dObj || !mList.includes(dObj.yearMonth))) return false;
-        if (dList.length > 0 && (!dObj || !dList.includes(dObj.fullDate))) return false;
-      }
+    let filtered = baseSource;
+    if (isGlobalFilteringActive) {
+      filtered = baseSource.filter(r => {
+        // 1. Months & Days (Multi-Select)
+        if (mList.length > 0 || dList.length > 0) {
+          const dObj = extractRowDate(r);
+          if (!dObj) return false;
+          if (mList.length > 0 && !mList.includes(dObj.yearMonth)) return false;
+          if (dList.length > 0 && !dList.includes(dObj.fullDate)) return false;
+        }
 
-      // 2. Branches (Multi-Select)
-      if (bList.length > 0) {
-        const b = String(r['اسم الفرع'] || r['الفرع'] || '').trim();
-        if (!bList.includes(b)) return false;
-      }
+        // 2. Branches (Multi-Select)
+        if (bList.length > 0) {
+          const b = String(r['اسم الفرع'] || r['الفرع'] || '').trim();
+          if (!bList.includes(b)) return false;
+        }
 
-      // 3. Actions (Multi-Select)
-      if (aList.length > 0) {
-        const act = String(r['نوع الحركة'] || '').trim();
-        if (!aList.includes(act)) return false;
-      }
+        // 3. Actions (Multi-Select)
+        if (aList.length > 0) {
+          const act = String(r['نوع الحركة'] || '').trim();
+          if (!aList.includes(act)) return false;
+        }
 
-      // 4. Payments (Multi-Select)
-      if (pList.length > 0) {
-        const payStr = (String(r['طريقة الدفع'] || '') + ' ' + String(r['نوع العملية'] || '') + ' ' + String(r['من حساب'] || '')).toLowerCase();
-        const matchesAnyPayment = pList.some(pVal => {
-          if (pVal === 'بطاقة مدى (شبكة)') return payStr.includes('مدى') || payStr.includes('شبكة');
-          if (pVal === 'تحويل بنكي') return payStr.includes('تحويل') || payStr.includes('الراجحى') || payStr.includes('بنك');
-          if (pVal === 'تابي (تقسيط)') return payStr.includes('تابي');
-          if (pVal === 'نقداً (كاش)') return payStr.includes('نقد') || payStr.includes('كاش');
-          return payStr.includes(pVal.toLowerCase());
-        });
-        if (!matchesAnyPayment) return false;
-      }
+        // 4. Payments (Multi-Select)
+        if (pList.length > 0) {
+          const payStr = (String(r['طريقة الدفع'] || '') + ' ' + String(r['نوع العملية'] || '') + ' ' + String(r['من حساب'] || '')).toLowerCase();
+          const matchesAnyPayment = pList.some(pVal => {
+            if (pVal === 'بطاقة مدى (شبكة)') return payStr.includes('مدى') || payStr.includes('شبكة');
+            if (pVal === 'تحويل بنكي') return payStr.includes('تحويل') || payStr.includes('الراجحى') || payStr.includes('بنك');
+            if (pVal === 'تابي (تقسيط)') return payStr.includes('تابي');
+            if (pVal === 'نقداً (كاش)') return payStr.includes('نقد') || payStr.includes('كاش');
+            return payStr.includes(pVal.toLowerCase());
+          });
+          if (!matchesAnyPayment) return false;
+        }
 
-      // 5. Employees (Multi-Select)
-      if (eList.length > 0) {
-        const emp = String(r['أضيف بواسطة'] || '').split('SysVR')[0].trim();
-        if (!eList.includes(emp)) return false;
-      }
+        // 5. Employees (Multi-Select)
+        if (eList.length > 0) {
+          const emp = String(r['أضيف بواسطة'] || '').split('SysVR')[0].trim();
+          if (!eList.includes(emp)) return false;
+        }
 
-      // 6. Quick Text Search
-      if (qVal) {
-        const match = Object.values(r).some(v => String(v || '').toLowerCase().includes(qVal));
-        if (!match) return false;
-      }
+        // 6. Quick Text Search
+        if (qVal) {
+          const match = Object.values(r).some(v => String(v || '').toLowerCase().includes(qVal));
+          if (!match) return false;
+        }
 
-      return true;
-    });
+        return true;
+      });
+    }
 
     currentFilteredData = filtered;
 
@@ -11270,15 +11365,16 @@
     if (badge && txt) {
       if (isGlobalFilteringActive) {
         badge.classList.add('filtered');
-        txt.innerText = `مصفى: ${filtered.length} من ${globalData.length} حركة`;
+        txt.innerText = `مصفى: ${filtered.length} من ${baseSource.length} حركة`;
       } else {
         badge.classList.remove('filtered');
-        txt.innerText = `كافة البيانات: ${globalData.length} حركة`;
+        txt.innerText = `كافة البيانات: ${baseSource.length} حركة`;
       }
     }
 
     // Process & calculate metrics on the filtered dataset without overwriting globalData
     processRawJsonData(filtered, false);
+    refreshAllReportViews(filtered);
     if (typeof updateLeaderBtnActiveState === 'function') updateLeaderBtnActiveState();
   }
 
@@ -11783,21 +11879,40 @@
       const tbody = document.getElementById('table-body');
       if (tbody) tbody.innerHTML = '<tr><td colspan="10" style="text-align:center; padding:2rem; color:#64748b;">لا توجد حركات مطابقة للفلاتر المحددة</td></tr>';
       const cntEl = document.getElementById('record-count-badge'); if (cntEl) cntEl.innerText = '0 حركة مسجلة';
+      const alertBanner = document.getElementById('filter-empty-alert');
+      if (alertBanner) alertBanner.style.display = isGlobalFilteringActive ? 'flex' : 'none';
       updateArchiveBadge();
       if (typeof updateAIExecutiveBriefing === 'function') {
         updateAIExecutiveBriefing([], {}, 0, 0, 0, 0);
       }
+      const elActBr = document.getElementById('pulse-active-branches'); if (elActBr) elActBr.innerText = '0 فروع';
+      const elTopBr = document.getElementById('pulse-top-branch'); if (elTopBr) elTopBr.innerText = '-';
+      const elHandovers = document.getElementById('pulse-handovers-val'); if (elHandovers) elHandovers.innerText = '0 ر.س';
+      const elPeak = document.getElementById('peak-badge'); if (elPeak) elPeak.innerText = 'لا توجد بيانات';
+      if (typeof perfChartInstance !== 'undefined' && perfChartInstance) {
+        perfChartInstance.data.labels = [];
+        perfChartInstance.data.datasets[0].data = [];
+        perfChartInstance.data.datasets[1].data = [];
+        perfChartInstance.update();
+      }
       return;
     }
+
+    const alertBanner = document.getElementById('filter-empty-alert');
+    if (alertBanner) alertBanner.style.display = 'none';
 
     if (isInitialLoad) {
       masterOriginalData = data;
       globalData = data;
+      window.masterOriginalData = data;
+      window.globalData = data;
       populateGlobalFilterOptions(false);
       updateArchiveBadge();
     }
     currentFilteredData = data;
     globalData = masterOriginalData && masterOriginalData.length > 0 ? masterOriginalData : data;
+    window.masterOriginalData = masterOriginalData;
+    window.globalData = globalData;
 
     // Auto-purge any sold or scrap car identified in daily operations
     if (data && Array.isArray(data)) {
@@ -11836,8 +11951,8 @@
     };
 
     data.forEach(row => {
-      const inVal = parseFloat(String(row['قبض'] || 0).replace(/[^\d.-]/g, '')) || 0;
-      const outVal = parseFloat(String(row['صرف'] || 0).replace(/[^\d.-]/g, '')) || 0;
+      const inVal = parseFloat(String(row['قبض'] || row['inflow'] || row['المبلغ'] || 0).replace(/[^\d.-]/g, '')) || 0;
+      const outVal = parseFloat(String(row['صرف'] || row['outflow'] || 0).replace(/[^\d.-]/g, '')) || 0;
       totalInflow += inVal;
       totalOutflow += outVal;
 
@@ -11970,8 +12085,8 @@
 
     data.slice(0, 100).forEach(row => {
       const tr = document.createElement('tr');
-      const inVal = parseFloat(String(row['قبض'] || 0).replace(/[^\d.-]/g, '')) || 0;
-      const outVal = parseFloat(String(row['صرف'] || 0).replace(/[^\d.-]/g, '')) || 0;
+      const inVal = parseFloat(String(row['قبض'] || row['inflow'] || row['المبلغ'] || 0).replace(/[^\d.-]/g, '')) || 0;
+      const outVal = parseFloat(String(row['صرف'] || row['outflow'] || 0).replace(/[^\d.-]/g, '')) || 0;
 
       tr.innerHTML = `
         <td style="font-weight:700; color:#0284c7;">#${row['رقم السند'] || '-'}</td>
