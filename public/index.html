@@ -3170,6 +3170,140 @@
       text-align: center;
     }
 
+
+
+/* ===================== STETHOSCOPE DIAGNOSTIC SUITE STYLES ===================== */
+.stethoscope-modal-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(15, 23, 42, 0.78);
+  backdrop-filter: blur(8px);
+  z-index: 99999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  animation: fadeIn 0.25s ease;
+}
+.stethoscope-modal-card {
+  background: #ffffff;
+  width: 100%;
+  max-width: 900px;
+  max-height: 92vh;
+  border-radius: 20px;
+  box-shadow: 0 25px 60px rgba(2, 132, 199, 0.25), 0 0 0 1px rgba(2, 132, 199, 0.15);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  font-family: 'Cairo', sans-serif;
+  color: #0f172a;
+}
+.stethoscope-header {
+  background: linear-gradient(135deg, #091931 0%, #0d274d 60%, #0369a1 100%);
+  color: #ffffff;
+  padding: 18px 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 2px solid rgba(56, 189, 248, 0.3);
+}
+.stethoscope-tabs {
+  display: flex;
+  background: #f1f5f9;
+  border-bottom: 1px solid #cbd5e1;
+  padding: 0 16px;
+  gap: 8px;
+}
+.stethoscope-tab-btn {
+  padding: 12px 18px;
+  border: none;
+  background: transparent;
+  font-family: 'Cairo', sans-serif;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #64748b;
+  cursor: pointer;
+  border-bottom: 3px solid transparent;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.2s;
+}
+.stethoscope-tab-btn.active {
+  color: #0284c7;
+  border-bottom-color: #0284c7;
+  background: #ffffff;
+  border-radius: 8px 8px 0 0;
+}
+.stethoscope-body {
+  padding: 20px 24px;
+  overflow-y: auto;
+  flex: 1;
+}
+.stethoscope-vitals-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.stethoscope-vital-card {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.stethoscope-vital-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+  flex-shrink: 0;
+}
+.stethoscope-dropzone {
+  border: 2px dashed #0284c7;
+  background: #f0f9ff;
+  border-radius: 16px;
+  padding: 26px 20px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.25s;
+}
+.stethoscope-dropzone:hover {
+  background: #e0f2fe;
+  border-color: #0369a1;
+}
+.stethoscope-log-console {
+  background: #0f172a;
+  color: #38bdf8;
+  font-family: 'Courier New', monospace;
+  font-size: 0.82rem;
+  padding: 14px 18px;
+  border-radius: 12px;
+  height: 220px;
+  overflow-y: auto;
+  direction: ltr;
+  text-align: left;
+  line-height: 1.6;
+  border: 1px solid #1e293b;
+}
+.stethoscope-pulse {
+  animation: pulse-ring 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+@keyframes pulse-ring {
+  0% { transform: scale(0.95); opacity: 0.8; }
+  50% { transform: scale(1.08); opacity: 1; }
+  100% { transform: scale(0.95); opacity: 0.8; }
+}
+
 </style>
 
 </head>
@@ -3554,6 +3688,12 @@
         </button>
 
         <!-- Daily Closing PDF -->
+        <!-- Diagnostic Stethoscope Tool -->
+        <button class="hero-icon-btn btn-stethoscope" onclick="toggleStethoscopeModal()" id="btn-stethoscope-tool" data-tooltip="سماعة الطبيب 🩺 / تشخيص وفحص النظام والملفات" aria-label="Stethoscope Diagnostic Tool" style="background: linear-gradient(135deg, #0284c7 0%, #06b6d4 100%); color: #fff; position: relative;">
+          <i class="fa-solid fa-stethoscope"></i>
+          <span id="stethoscope-health-dot" style="position: absolute; top: 4px; right: 4px; width: 8px; height: 8px; border-radius: 50%; background: #10b981; border: 1.5px solid #fff; box-shadow: 0 0 6px #10b981;"></span>
+        </button>
+
         <button class="hero-icon-btn btn-pdf" onclick="exportCurrentTabPDF()" id="btn-pdf-closing" data-tooltip="تصدير تقرير التبويب الحالي PDF" aria-label="Closing PDF">
           <i class="fa-solid fa-file-pdf"></i>
         </button>
@@ -3566,7 +3706,7 @@
         </button>
 
         <!-- Upload Company Fleet & Rates -->
-        <input type="file" id="fleet-file-input" accept=".xlsx,.xls,.csv" style="display:none;" onchange="handleFleetFileSelect(event)" />
+        <input type="file" id="fleet-file-input" accept=".xlsx,.xls,.xml,.csv,.txt" style="display:none;" onchange="handleFleetFileSelect(event)" />
         <button class="hero-icon-btn btn-fleet" onclick="triggerFleetUpload()" id="btn-upload-fleet" data-tooltip="Company Fleet & Rates / أسطول السيارات" aria-label="Company Fleet">
           <i class="fa-solid fa-car"></i>
           <span id="btn-fleet-badge" class="hero-icon-badge" style="display:none; background:#0284c7;">0</span>
@@ -3765,9 +3905,9 @@
           </div>
 
           <!-- Text Search -->
-          <div style="position: relative; display: inline-flex; align-items: center;">
+          <div style="position: relative; display: inline-flex; align-items: center;" id="gf-search-wrapper">
             <i class="fa-solid fa-magnifying-glass" style="position: absolute; right: 10px; font-size: 0.72rem; color: #94a3b8; pointer-events: none;"></i>
-            <input type="search" id="gf-search" name="universal_analytics_search_input" class="filter-search-input" style="padding-right: 28px; padding-left: 24px;" placeholder="عميل، لوحة، عقد، سند..." autocomplete="new-password" autocorrect="off" autocapitalize="off" spellcheck="false" oninput="handleGlobalSearchInput()" />
+            <input type="search" id="gf-search" name="universal_search_no_autofill" class="filter-search-input" style="padding-right: 28px; padding-left: 24px;" placeholder="عميل، لوحة، عقد، سند..." autocomplete="off" readonly onfocus="this.removeAttribute('readonly')" data-lpignore="true" data-1p-ignore="true" data-form-type="other" autocorrect="off" autocapitalize="off" spellcheck="false" oninput="handleGlobalSearchInput()" />
             <i id="gf-search-clear-btn" class="fa-solid fa-circle-xmark" style="position: absolute; left: 8px; font-size: 0.75rem; color: #94a3b8; cursor: pointer; display: none;" onclick="clearGlobalSearchInput()" title="مسح نص البحث"></i>
           </div>
 
@@ -9380,6 +9520,404 @@
 
   // ===================== OFFICIAL DAILY CLOSING PDF REPORT =====================
   
+
+  // ===================== STETHOSCOPE DIAGNOSTIC SUITE & HIGH-SPEED UPLOAD ENGINE =====================
+  const Stethoscope = {
+    logs: [],
+    lastInspectedFile: null,
+    lastInspectedRecords: null,
+    lastInspectedType: null,
+
+    log(msg, type = 'info') {
+      const timeStr = new Date().toLocaleTimeString('ar-SA');
+      const entry = { time: timeStr, text: msg, type: type };
+      this.logs.unshift(entry);
+      if (this.logs.length > 100) this.logs.pop();
+      this.renderLogs();
+
+      // Update badge if error
+      const dot = document.getElementById('stethoscope-health-dot');
+      const pillStatus = document.getElementById('stethoscope-pill-status');
+      if (type === 'error') {
+        if (dot) { dot.style.background = '#ef4444'; dot.style.boxShadow = '0 0 8px #ef4444'; }
+        if (pillStatus) { pillStatus.innerText = 'تنبيه'; pillStatus.style.background = 'rgba(239, 68, 68, 0.25)'; pillStatus.style.color = '#f87171'; }
+      }
+    },
+
+    renderLogs() {
+      const term = document.getElementById('stethoscope-log-terminal');
+      if (!term) return;
+      if (this.logs.length === 0) {
+        term.innerHTML = '<span style="color:#64748b;">[Ready] لم يتم تسجيل أية أخطاء. المنظومة تعمل بانتظام.</span>';
+        return;
+      }
+      term.innerHTML = this.logs.map(l => {
+        let color = '#38bdf8';
+        if (l.type === 'error') color = '#f87171';
+        else if (l.type === 'warn') color = '#fbbf24';
+        else if (l.type === 'success') color = '#4ade80';
+        return `<div><span style="color:#64748b;">[${l.time}]</span> <span style="color:${color}; font-weight:bold;">[${l.type.toUpperCase()}]</span> ${l.text}</div>`;
+      }).join('');
+    }
+  };
+
+  // Global Error Listener for Stethoscope
+  window.addEventListener('error', function(e) {
+    if (e && e.message) {
+      Stethoscope.log(`خطأ تشغيلي: ${e.message} (في ${e.filename || 'النظام'}:${e.lineno || 0})`, 'error');
+    }
+  });
+  window.addEventListener('unhandledrejection', function(e) {
+    if (e && e.reason) {
+      Stethoscope.log(`استثناء غير معالج: ${e.reason.message || e.reason}`, 'error');
+    }
+  });
+
+  function toggleStethoscopeModal() {
+    const modal = document.getElementById('stethoscope-modal');
+    if (!modal) return;
+    const isHidden = modal.style.display === 'none' || !modal.style.display;
+    modal.style.display = isHidden ? 'flex' : 'none';
+    if (isHidden) {
+      updateStethoscopeVitals();
+      Stethoscope.renderLogs();
+    }
+  }
+
+  function switchStethoscopeTab(tab) {
+    ['file', 'vitals', 'logs'].forEach(t => {
+      const btn = document.getElementById(`steth-tab-btn-${t}`);
+      const view = document.getElementById(`steth-view-${t}`);
+      if (btn) btn.classList.toggle('active', t === tab);
+      if (view) view.style.display = (t === tab) ? 'block' : 'none';
+    });
+    if (tab === 'vitals') updateStethoscopeVitals();
+    if (tab === 'logs') Stethoscope.renderLogs();
+  }
+
+  function clearStethoscopeLogs() {
+    Stethoscope.logs = [];
+    Stethoscope.renderLogs();
+    const dot = document.getElementById('stethoscope-health-dot');
+    const pillStatus = document.getElementById('stethoscope-pill-status');
+    if (dot) { dot.style.background = '#10b981'; dot.style.boxShadow = '0 0 6px #10b981'; }
+    if (pillStatus) { pillStatus.innerText = 'سليم'; pillStatus.style.background = 'rgba(16, 185, 129, 0.25)'; pillStatus.style.color = '#34d399'; }
+  }
+
+  function updateStethoscopeVitals() {
+    const master = masterOriginalData || globalData || [];
+    const fleet = window.companyFleet || [];
+
+    // Distinct Days
+    const dDays = new Set();
+    master.forEach(r => {
+      const d = extractRowDate(r);
+      if (d) dDays.add(d.fullDate);
+    });
+
+    // Rented cars
+    let rented = 0;
+    fleet.forEach(c => {
+      const st = (c.fleetStatus || '').toLowerCase();
+      if (st.includes('مؤجرة') || st.includes('موجر')) rented++;
+    });
+
+    const elRec = document.getElementById('steth-vital-records');
+    const elDays = document.getElementById('steth-vital-days');
+    const elFleet = document.getElementById('steth-vital-fleet');
+    const elRented = document.getElementById('steth-vital-rented');
+    const elFilters = document.getElementById('steth-vital-filters');
+    const elFilterDesc = document.getElementById('steth-vital-filter-desc');
+
+    if (elRec) elRec.innerText = `${master.length.toLocaleString('en-US')} حركة`;
+    if (elDays) elDays.innerText = `${dDays.size} أيام مسجلة بالأرشيف`;
+    if (elFleet) elFleet.innerText = `${fleet.length.toLocaleString('en-US')} سيارة`;
+    if (elRented) elRented.innerText = `${rented.toLocaleString('en-US')} سيارة مؤجرة حالياً`;
+
+    const isFiltered = (typeof isGlobalFilteringActive !== 'undefined') ? isGlobalFilteringActive : false;
+    if (elFilters) elFilters.innerText = isFiltered ? 'مفعلة (تصفية جزئية)' : 'شاملة (تعرض الكل)';
+    if (elFilterDesc) elFilterDesc.innerText = isFiltered ? `يظهر حالياً ${currentFilteredData.length} من ${master.length}` : 'كافة بيانات الأرشيف متاحة';
+
+    // Checklist
+    const checklist = document.getElementById('steth-vitals-checklist');
+    if (checklist) {
+      const checks = [
+        { label: 'الأرشيف المالي التراكمي', status: master.length > 0, detail: `${master.length.toLocaleString('en-US')} حركة محملة في الذاكرة` },
+        { label: 'أسطول سيارات الشركة والأسعار', status: fleet.length > 0, detail: `${fleet.length.toLocaleString('en-US')} سيارة مسجلة بالأسعار اليومية` },
+        { label: 'ميزان المراجعة والتحليل المالي', status: (typeof rawTrialBalanceAccounts !== 'undefined' && rawTrialBalanceAccounts && rawTrialBalanceAccounts.length > 0), detail: (typeof rawTrialBalanceAccounts !== 'undefined' && rawTrialBalanceAccounts) ? `${rawTrialBalanceAccounts.length} حساب مالي نشط` : 'غير محمل حالياً' },
+        { label: 'سلامة فلاتر العرض وحجب البيانات', status: (master.length === 0 || currentFilteredData.length > 0), detail: (master.length > 0 && currentFilteredData.length === 0) ? '⚠️ الفلاتر النشطة تحجب كل النتائج (0 حركة)' : 'الفلاتر متزنة وتظهر النتائج' }
+      ];
+
+      checklist.innerHTML = checks.map(c => `
+        <div style="display:flex; justify-content:space-between; align-items:center; background:#fff; padding:8px 12px; border-radius:8px; border:1px solid #e2e8f0;">
+          <div style="display:flex; align-items:center; gap:8px;">
+            <i class="fa-solid ${c.status ? 'fa-circle-check' : 'fa-circle-exclamation'}" style="color:${c.status ? '#10b981' : '#f59e0b'};"></i>
+            <span style="font-weight:700;">${c.label}</span>
+          </div>
+          <span style="color:#64748b; font-size:0.78rem;">${c.detail}</span>
+        </div>
+      `).join('');
+    }
+  }
+
+  // Stethoscope File Autopsy Engine
+  function triggerStethoscopeFileSelect() {
+    const inp = document.getElementById('steth-file-input');
+    if (inp) inp.click();
+  }
+
+  function handleStethoscopeFileSelect(e) {
+    const file = e.target.files[0];
+    if (file) inspectFileWithStethoscope(file);
+    e.target.value = '';
+  }
+
+  function handleStethoscopeDrop(e) {
+    e.preventDefault();
+    if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
+      inspectFileWithStethoscope(e.dataTransfer.files[0]);
+    }
+  }
+
+  async function inspectFileWithStethoscope(file) {
+    const resultsContainer = document.getElementById('steth-file-results');
+    if (!resultsContainer) return;
+    resultsContainer.style.display = 'block';
+    resultsContainer.innerHTML = `
+      <div style="text-align:center; padding:20px; color:#0284c7;">
+        <i class="fa-solid fa-spinner fa-spin" style="font-size:2rem; margin-bottom:10px;"></i>
+        <div style="font-weight:800;">سماعة الطبيب تجري الفحص والتشخيص الشامل للملف (${file.name})...</div>
+      </div>
+    `;
+
+    Stethoscope.log(`بدء فحص وتشخيص الملف: ${file.name} (الحجم: ${(file.size/1024).toFixed(1)} KB)`);
+
+    const reader = new FileReader();
+    reader.onload = async function(evt) {
+      try {
+        const buffer = evt.target.result;
+        let isXml = false;
+        const sampleSlice = new Uint8Array(buffer.slice(0, 1000));
+        let sampleText = '';
+        try { sampleText = new TextDecoder('utf-8', { fatal: false }).decode(sampleSlice); } catch (e) {}
+        if (sampleText.includes('<Workbook') || file.name.endsWith('.xml')) {
+          isXml = true;
+        }
+
+        let records = [];
+        let sheetCount = 1;
+        let sheetName = 'XML Data';
+        let detectedHeaderIdx = 0;
+        let rawHeaders = [];
+        let totalSheetRows = 0;
+
+        if (isXml) {
+          const fullText = new TextDecoder('utf-8').decode(buffer);
+          records = parseSpreadsheetMLRecordsOnly(fullText);
+          totalSheetRows = records.length;
+          rawHeaders = records.length > 0 ? Object.keys(records[0]) : [];
+        } else {
+          const wb = XLSX.read(buffer, { type: 'array' });
+          sheetCount = wb.SheetNames.length;
+          sheetName = findBestSheetName(wb) || wb.SheetNames[0];
+          const sheet = wb.Sheets[sheetName];
+          if (sheet && sheet['!ref']) {
+            const range = XLSX.utils.decode_range(sheet['!ref']);
+            totalSheetRows = range.e.r - range.s.r + 1;
+          }
+          const previewAoa = XLSX.utils.sheet_to_json(sheet, { header: 1, range: 0, defval: '' }).slice(0, 25);
+          detectedHeaderIdx = findHeaderRowIndex(previewAoa);
+          rawHeaders = (previewAoa[detectedHeaderIdx] || []).map(h => String(h || '').trim()).filter(Boolean);
+          records = XLSX.utils.sheet_to_json(sheet, { range: detectedHeaderIdx, defval: '' });
+        }
+
+        // Classify File Type
+        const headerText = rawHeaders.map(h => normalizeFleetArabic(h)).join(' | ');
+        const isFleet = /لوح|plate|طراز|موديل|فئة|فئه|يومي|الاسطول|الأسطول/.test(headerText) && !/سند|قبض|صرف|حركه|حركة/.test(headerText);
+        const isDailyOps = /سند|قبض|صرف|حركه|حركة|ايراد|إيراد|عميل/.test(headerText);
+        const detectedType = isFleet ? 'fleet' : (isDailyOps ? 'daily' : 'unknown');
+
+        Stethoscope.lastInspectedFile = file;
+        Stethoscope.lastInspectedRecords = records;
+        Stethoscope.lastInspectedType = detectedType;
+
+        // Diagnosing Columns
+        const dailyRequired = [
+          { key: 'رقم السند', regex: /سند|voucher|receipt/i },
+          { key: 'التاريخ', regex: /تاريخ|date/i },
+          { key: 'الفرع', regex: /فرع|branch/i },
+          { key: 'المقبوض', regex: /قبض|inflow|debit|مبلغ/i },
+          { key: 'نوع الحركة', regex: /نوع.*حرك|حركة|action|type/i },
+          { key: 'اللوحة', regex: /لوح|plate/i },
+          { key: 'العميل', regex: /عميل|client|customer/i }
+        ];
+
+        const fleetRequired = [
+          { key: 'رقم اللوحة', regex: /لوح|plate|مركب|سيار/i },
+          { key: 'الموديل / النوع', regex: /موديل|طراز|نوع|model/i },
+          { key: 'الفئة', regex: /فئة|فئه|category|class/i },
+          { key: 'السعر اليومي', regex: /يومي|daily|سعر|ايجار|rate|rent/i },
+          { key: 'الحالة', regex: /حالة|حاله|وضع|status/i }
+        ];
+
+        const targetList = isFleet ? fleetRequired : dailyRequired;
+        const columnDiagnosis = targetList.map(item => {
+          const match = rawHeaders.find(h => item.regex.test(normalizeFleetArabic(h)));
+          return {
+            target: item.key,
+            found: match || null,
+            status: match ? 'matched' : 'missing'
+          };
+        });
+
+        const missingCount = columnDiagnosis.filter(c => c.status === 'missing').length;
+        const healthScore = Math.round(((targetList.length - missingCount) / targetList.length) * 100);
+
+        Stethoscope.log(`اكتمل تشخيص ${file.name}: النوع [${detectedType}] - الصحة [${healthScore}%] - عدد الصفوف [${records.length}]`, healthScore >= 70 ? 'success' : 'warn');
+
+        resultsContainer.innerHTML = `
+          <div style="background:#fff; border:1.5px solid ${healthScore >= 70 ? '#10b981' : '#f59e0b'}; border-radius:14px; padding:18px; box-shadow:0 4px 15px rgba(0,0,0,0.05);">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px; border-bottom:1px solid #e2e8f0; padding-bottom:12px; margin-bottom:14px;">
+              <div>
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <span style="font-size:1.1rem; font-weight:900; color:#0f172a;">${file.name}</span>
+                  <span class="badge" style="background:${isXml ? '#8b5cf6' : '#0284c7'}; color:#fff; padding:3px 8px; border-radius:8px; font-size:0.72rem;">${isXml ? 'SpreadsheetML XML' : 'Excel Workbook'}</span>
+                  <span class="badge" style="background:${healthScore >= 70 ? '#10b981' : '#f59e0b'}; color:#fff; padding:3px 8px; border-radius:8px; font-size:0.72rem;">درجة التطابق: ${healthScore}%</span>
+                </div>
+                <div style="font-size:0.8rem; color:#64748b; margin-top:4px;">
+                  الحجم: ${(file.size/1024).toFixed(1)} KB | الشيت: [${sheetName}] | إجمالي الصفوف: ${totalSheetRows.toLocaleString('en-US')} | السجلات الصالحة: ${records.length.toLocaleString('en-US')}
+                </div>
+              </div>
+              <button type="button" class="btn-glow" style="background:linear-gradient(135deg, #10b981 0%, #059669 100%); font-size:0.85rem; padding:8px 18px;" onclick="applyStethoscopeInspectedFile()">
+                <i class="fa-solid fa-bolt"></i>
+                <span>⚡ تحميل وتطبيق هذا الملف في المنظومة الآن</span>
+              </button>
+            </div>
+
+            <!-- Header Detection Pill -->
+            <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:10px 14px; margin-bottom:14px; font-size:0.82rem;">
+              <div style="font-weight:700; color:#0f172a; margin-bottom:4px;">
+                🎯 تشخيص سطر الترويسة (Header Row): <span style="color:#0284c7;">تم اكتشاف الترويسة في السطر رقم (${detectedHeaderIdx + 1})</span>
+              </div>
+              <div style="color:#64748b; word-break:break-all;">
+                الأعمدة المكتشفة: ${rawHeaders.slice(0, 10).join(' | ')}${rawHeaders.length > 10 ? ' ...' : ''}
+              </div>
+            </div>
+
+            <!-- Column Matching Status -->
+            <div style="font-size:0.85rem; font-weight:800; color:#0f172a; margin-bottom:8px;">
+              مطابقة الأعمدة مع معايير ${isFleet ? 'أسطول السيارات' : 'العمليات اليومية'}:
+            </div>
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:8px; margin-bottom:16px;">
+              ${columnDiagnosis.map(c => `
+                <div style="background:${c.status === 'matched' ? '#f0fdf4' : '#fffbeb'}; border:1px solid ${c.status === 'matched' ? '#bbf7d0' : '#fef08a'}; border-radius:8px; padding:8px 10px; display:flex; justify-content:space-between; align-items:center;">
+                  <div>
+                    <div style="font-weight:700; font-size:0.8rem; color:#0f172a;">${c.target}</div>
+                    <div style="font-size:0.72rem; color:${c.status === 'matched' ? '#15803d' : '#b45309'};">${c.found ? 'مطابق لـ: ' + c.found : 'غير مكتشف'}</div>
+                  </div>
+                  <i class="fa-solid ${c.status === 'matched' ? 'fa-circle-check' : 'fa-triangle-exclamation'}" style="color:${c.status === 'matched' ? '#10b981' : '#f59e0b'};"></i>
+                </div>
+              `).join('')}
+            </div>
+
+            <!-- Preview First 3 Records -->
+            ${records.length > 0 ? `
+              <div style="font-size:0.85rem; font-weight:800; color:#0f172a; margin-bottom:6px;">عينة من بيانات الصفوف الأولى:</div>
+              <div style="max-height:140px; overflow:auto; border:1px solid #cbd5e1; border-radius:8px;">
+                <table style="width:100%; border-collapse:collapse; font-size:0.75rem;">
+                  <thead style="background:#0f172a; color:#fff;">
+                    <tr>${rawHeaders.slice(0, 7).map(h => `<th style="padding:4px 8px; border:1px solid #334155;">${h}</th>`).join('')}</tr>
+                  </thead>
+                  <tbody>
+                    ${records.slice(0, 3).map(r => `
+                      <tr>${rawHeaders.slice(0, 7).map(h => `<td style="padding:4px 8px; border:1px solid #e2e8f0; text-align:center;">${r[h] || '-'}</td>`).join('')}</tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      } catch (err) {
+        Stethoscope.log(`فشل تشخيص الملف (${file.name}): ${err.message}`, 'error');
+        resultsContainer.innerHTML = `
+          <div style="background:#fef2f2; border:1px solid #fecaca; color:#b91c1c; padding:16px; border-radius:12px; font-weight:700;">
+            <i class="fa-solid fa-circle-xmark"></i> تعذر قراءة الملف: ${err.message}
+          </div>
+        `;
+      }
+    };
+    reader.readAsArrayBuffer(file);
+  }
+
+  async function applyStethoscopeInspectedFile() {
+    if (!Stethoscope.lastInspectedRecords || Stethoscope.lastInspectedRecords.length === 0) {
+      showToast('لا توجد بيانات صالحة للتطبيق.', 'error');
+      return;
+    }
+    const type = Stethoscope.lastInspectedType;
+    const file = Stethoscope.lastInspectedFile;
+    const records = Stethoscope.lastInspectedRecords;
+
+    toggleStethoscopeModal();
+
+    if (type === 'fleet') {
+      showToast(`جارِ تطبيق ${records.length} سيارة في أسطول المنظومة...`, 'info');
+      processFleetData(records, file ? file.name : 'سماعة الطبيب');
+    } else {
+      showToast(`جارِ دمج ${records.length} حركة في أرشيف العمليات اليومية...`, 'info');
+      await mergeAndStoreDailyTransactions(records, file ? file.name : 'سماعة الطبيب');
+    }
+  }
+
+  // Emergency CPR Actions
+  function stethoscopeCPRResetFilters() {
+    resetGlobalFilters();
+    updateStethoscopeVitals();
+    Stethoscope.log('تم بنجاح إنعاش وإعادة ضبط كافة فلاتر المنظومة وعرض كامل الأرشيف.', 'success');
+    showToast('تم بنجاح إنعاش الفلاتر وعرض كامل البيانات.', 'success');
+  }
+
+  async function stethoscopeCPRReloadDB() {
+    try {
+      showToast('جارِ إعادة قراءة الأرشيف من IndexedDB...', 'info');
+      const loaded = await retrieveCumulativeTransactions();
+      if (loaded && loaded.length > 0) {
+        masterOriginalData = loaded;
+        globalData = loaded;
+        currentFilteredData = loaded;
+        populateGlobalFilterOptions(false);
+        applyGlobalFilters();
+        updateStethoscopeVitals();
+        Stethoscope.log(`تم استرجاع ${loaded.length.toLocaleString('en-US')} حركة بنجاح من قاعدة البيانات المحلية.`, 'success');
+        showToast(`تمت استعادة الأرشيف بنجاح (${loaded.length.toLocaleString('en-US')} حركة).`, 'success');
+      } else {
+        Stethoscope.log('قاعدة البيانات المحلية فارغة أو لم يتم العثور على حركات.', 'warn');
+        showToast('لم يتم العثور على حركات محفوظة في قاعدة البيانات المحلية.', 'info');
+      }
+    } catch (err) {
+      Stethoscope.log(`فشل استعادة البيانات من IndexedDB: ${err.message}`, 'error');
+      showToast('خطأ أثناء قراءة قاعدة البيانات: ' + err.message, 'error');
+    }
+  }
+
+  function stethoscopeCPRClearCache() {
+    try {
+      sessionStorage.clear();
+      cachedContractGroups = { new: [], ext: [], closed: [] };
+      cachedLeaderboardData = [];
+      cachedOpportunityBranchData = [];
+      cachedFleetMergedData = [];
+      if (typeof runOpportunityCalculation === 'function') runOpportunityCalculation();
+      if (typeof renderFleetView === 'function') renderFleetView();
+      Stethoscope.log('تم تحرير الذاكرة والكاش المؤقت بنجاح.', 'success');
+      showToast('تم تحرير الذاكرة المؤقتة بنجاح.', 'success');
+    } catch (e) {
+      showToast('خطأ أثناء تحرير الكاش: ' + e.message, 'error');
+    }
+  }
+
+
   // ===================== UNIVERSAL ALL-TABS EXPORT ENGINE (PDF & EXCEL) =====================
 
   // Helper safe print launcher with iframe fallback for popup blockers
@@ -9673,6 +10211,150 @@
     <div>تدقيق الحسابات: ____________________</div>
     <div>اعتماد الإدارة التنفيذية: ____________________</div>
   </div>
+
+  <!-- Stethoscope Floating Quick-Access Pill -->
+  <div id="stethoscope-floating-pill" onclick="toggleStethoscopeModal()" title="سماعة الطبيب 🩺 - الفحص والتشخيص الذكي للأخطاء" style="position: fixed; bottom: 20px; left: 24px; z-index: 9998; background: linear-gradient(135deg, #091931 0%, #0284c7 100%); color: #fff; border: 1.5px solid rgba(56, 189, 248, 0.5); border-radius: 30px; padding: 8px 18px; font-size: 0.82rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; gap: 8px; box-shadow: 0 8px 25px rgba(2, 132, 199, 0.4); transition: all 0.25s; font-family: 'Cairo', sans-serif;">
+    <i class="fa-solid fa-stethoscope stethoscope-pulse" style="color: #38bdf8; font-size: 1.1rem;"></i>
+    <span>سماعة تشخيص النظام 🩺</span>
+    <span id="stethoscope-pill-status" style="background: rgba(16, 185, 129, 0.25); color: #34d399; padding: 2px 8px; border-radius: 12px; font-size: 0.72rem;">سليم</span>
+  </div>
+
+  <!-- Stethoscope Modal -->
+  <div id="stethoscope-modal" class="stethoscope-modal-backdrop" style="display: none;">
+    <div class="stethoscope-modal-card">
+      <div class="stethoscope-header">
+        <div style="display: flex; align-items: center; gap: 14px;">
+          <div style="width: 44px; height: 44px; border-radius: 12px; background: rgba(56, 189, 248, 0.2); border: 1.5px solid #38bdf8; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; color: #38bdf8;">
+            <i class="fa-solid fa-stethoscope"></i>
+          </div>
+          <div>
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <h2 style="margin: 0; font-size: 1.25rem; font-weight: 900; color: #ffffff;">سماعة الطبيب الذكية لتشخيص النظام والملفات</h2>
+              <span class="badge" id="stethoscope-status-badge" style="background: #10b981; color: white; padding: 3px 10px; border-radius: 10px; font-size: 0.75rem; font-weight: 700;">النظام يعمل بكفاءة 100%</span>
+            </div>
+            <p style="margin: 3px 0 0 0; font-size: 0.82rem; color: #bae6fd;">فحص مباشر لملفات الإكسيل قبل الرفع، تشخيص صحة الأرشيف، ومراقبة نبض الأخطاء</p>
+          </div>
+        </div>
+        <button type="button" onclick="toggleStethoscopeModal()" style="background: rgba(255,255,255,0.1); border: none; color: #fff; width: 34px; height: 34px; border-radius: 50%; cursor: pointer; font-size: 1rem; display: flex; align-items: center; justify-content: center; transition: all 0.2s;">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="stethoscope-tabs">
+        <button class="stethoscope-tab-btn active" id="steth-tab-btn-file" onclick="switchStethoscopeTab('file')">
+          <i class="fa-solid fa-microscope"></i>
+          <span>تشريح وفحص الملف المباشر</span>
+        </button>
+        <button class="stethoscope-tab-btn" id="steth-tab-btn-vitals" onclick="switchStethoscopeTab('vitals')">
+          <i class="fa-solid fa-heart-pulse"></i>
+          <span>مؤشرات النظام الحيوية والذاكرة</span>
+        </button>
+        <button class="stethoscope-tab-btn" id="steth-tab-btn-logs" onclick="switchStethoscopeTab('logs')">
+          <i class="fa-solid fa-laptop-medical"></i>
+          <span>سجل نبض الأخطاء والإنعاش</span>
+        </button>
+      </div>
+
+      <div class="stethoscope-body">
+        <!-- TAB 1: File Autopsy -->
+        <div id="steth-view-file">
+          <div class="stethoscope-dropzone" onclick="triggerStethoscopeFileSelect()" ondragover="event.preventDefault(); this.style.borderColor='#10b981';" ondragleave="this.style.borderColor='#0284c7';" ondrop="handleStethoscopeDrop(event)">
+            <input type="file" id="steth-file-input" accept=".xlsx,.xls,.xml,.csv,.txt" style="display:none;" onchange="handleStethoscopeFileSelect(event)" />
+            <i class="fa-solid fa-file-medical" style="font-size: 2.2rem; color: #0284c7; margin-bottom: 8px;"></i>
+            <h3 style="margin: 0 0 4px 0; font-size: 1rem; color: #0f172a; font-weight: 800;">اسحب أي ملف هنا للفحص الطبي الفوري أو انقر للاختيار</h3>
+            <p style="margin: 0; font-size: 0.8rem; color: #64748b;">يفحص ملفات العمليات اليومية أو ملف أسطول السيارات ويكتشف سبب فشل الرفع والترويسة المفقودة</p>
+          </div>
+
+          <div id="steth-file-results" style="display:none; margin-top: 18px;">
+          </div>
+        </div>
+
+        <!-- TAB 2: Vitals -->
+        <div id="steth-view-vitals" style="display:none;">
+          <div class="stethoscope-vitals-grid">
+            <div class="stethoscope-vital-card">
+              <div class="stethoscope-vital-icon" style="background:#e0f2fe; color:#0284c7;"><i class="fa-solid fa-database"></i></div>
+              <div>
+                <div style="font-size: 0.75rem; color:#64748b; font-weight:700;">أرشيف الحركات اليومية</div>
+                <div style="font-size: 1.15rem; font-weight:900;" id="steth-vital-records">0 حركة</div>
+                <div style="font-size: 0.7rem; color:#10b981;" id="steth-vital-days">0 أيام مسجلة</div>
+              </div>
+            </div>
+            <div class="stethoscope-vital-card">
+              <div class="stethoscope-vital-icon" style="background:#fef3c7; color:#d97706;"><i class="fa-solid fa-car"></i></div>
+              <div>
+                <div style="font-size: 0.75rem; color:#64748b; font-weight:700;">أسطول سيارات الشركة</div>
+                <div style="font-size: 1.15rem; font-weight:900;" id="steth-vital-fleet">0 سيارة</div>
+                <div style="font-size: 0.7rem; color:#0284c7;" id="steth-vital-rented">0 مؤجرة</div>
+              </div>
+            </div>
+            <div class="stethoscope-vital-card">
+              <div class="stethoscope-vital-icon" style="background:#dcfce7; color:#15803d;"><i class="fa-solid fa-hard-drive"></i></div>
+              <div>
+                <div style="font-size: 0.75rem; color:#64748b; font-weight:700;">التخزين المحلي (IndexedDB)</div>
+                <div style="font-size: 1.15rem; font-weight:900;" id="steth-vital-storage">نشط ومستقر</div>
+                <div style="font-size: 0.7rem; color:#64748b;" id="steth-vital-quota">سعة آمنة</div>
+              </div>
+            </div>
+            <div class="stethoscope-vital-card">
+              <div class="stethoscope-vital-icon" style="background:#f3e8ff; color:#7e22ce;"><i class="fa-solid fa-filter"></i></div>
+              <div>
+                <div style="font-size: 0.75rem; color:#64748b; font-weight:700;">حالة فلاتر العرض</div>
+                <div style="font-size: 1.15rem; font-weight:900;" id="steth-vital-filters">طبيعية</div>
+                <div style="font-size: 0.7rem; color:#64748b;" id="steth-vital-filter-desc">تعرض كل الحركات</div>
+              </div>
+            </div>
+          </div>
+
+          <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:16px; margin-top:14px;">
+            <h4 style="margin:0 0 10px 0; font-size:0.9rem; color:#0f172a; font-weight:800; display:flex; align-items:center; gap:8px;">
+              <i class="fa-solid fa-stethoscope" style="color:#0284c7;"></i>
+              <span>التشخيص الشامل التلقائي للمنظومة</span>
+            </h4>
+            <div id="steth-vitals-checklist" style="display:flex; flex-direction:column; gap:8px; font-size:0.83rem;">
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: Logs & CPR -->
+        <div id="steth-view-logs" style="display:none;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+            <div style="font-size: 0.85rem; font-weight: 800; color: #0f172a; display: flex; align-items: center; gap: 6px;">
+              <i class="fa-solid fa-heart-pulse" style="color: #ef4444;"></i>
+              <span>سجل نبض العمليات والأخطاء الحي (Telemetry Log)</span>
+            </div>
+            <button type="button" class="btn-glow" style="padding: 4px 12px; font-size: 0.75rem; background: #64748b;" onclick="clearStethoscopeLogs()">
+              <i class="fa-solid fa-eraser"></i> مسح السجل
+            </button>
+          </div>
+          <div class="stethoscope-log-console" id="stethoscope-log-terminal">
+            [System Initialized] Stethoscope Ready. No critical errors detected.
+          </div>
+
+          <div style="margin-top: 18px; border-top: 1px solid #e2e8f0; padding-top: 14px;">
+            <div style="font-size: 0.85rem; font-weight: 800; color: #0f172a; margin-bottom: 8px;">
+              🚨 أدوات الإنعاش السريع للطوارئ (Emergency CPR & Auto-Repair):
+            </div>
+            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+              <button type="button" class="btn-glow" style="background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); font-size: 0.8rem; padding: 7px 14px;" onclick="stethoscopeCPRResetFilters()">
+                <i class="fa-solid fa-arrows-rotate"></i>
+                <span>إنعاش الفلاتر ومسح التعليق</span>
+              </button>
+              <button type="button" class="btn-glow" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); font-size: 0.8rem; padding: 7px 14px;" onclick="stethoscopeCPRReloadDB()">
+                <i class="fa-solid fa-database"></i>
+                <span>إعادة قراءة الأرشيف من IndexedDB</span>
+              </button>
+              <button type="button" class="btn-glow" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); font-size: 0.8rem; padding: 7px 14px;" onclick="stethoscopeCPRClearCache()">
+                <i class="fa-solid fa-broom"></i>
+                <span>تحرير الذاكرة والكاش المؤقت</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
 </body>
 </html>`;
   }
@@ -11355,22 +12037,26 @@
     toast.onclick = close;
   }
 
-    // Robust Header & Sheet Detection Engine
+// ===================== HIGH-SPEED SHEET & HEADER DETECTION ENGINE =====================
   function findBestSheetName(workbook) {
     if (!workbook || !workbook.SheetNames || workbook.SheetNames.length === 0) return null;
     if (workbook.SheetNames.length === 1) return workbook.SheetNames[0];
 
     let bestName = workbook.SheetNames[0];
-    let maxRowCount = -1;
+    let maxRows = -1;
 
-    for (let sName of workbook.SheetNames) {
+    for (const sName of workbook.SheetNames) {
       const sheet = workbook.Sheets[sName];
       if (!sheet || !sheet['!ref']) continue;
-      const aoa = XLSX.utils.sheet_to_json(sheet, { header: 1 });
-      const nonEmpties = aoa.filter(r => r && r.length > 0 && r.some(c => c !== undefined && c !== null && String(c).trim() !== ''));
-      if (nonEmpties.length > maxRowCount) {
-        maxRowCount = nonEmpties.length;
-        bestName = sName;
+      try {
+        const range = XLSX.utils.decode_range(sheet['!ref']);
+        const rowCount = range.e.r - range.s.r + 1;
+        if (rowCount > maxRows) {
+          maxRows = rowCount;
+          bestName = sName;
+        }
+      } catch (e) {
+        if (maxRows === -1) bestName = sName;
       }
     }
     return bestName;
@@ -11380,23 +12066,34 @@
     let bestIdx = 0;
     let maxScore = -1;
 
-    for (let r = 0; r < Math.min(15, aoa.length); r++) {
+    for (let r = 0; r < Math.min(25, aoa.length); r++) {
       const row = aoa[r] || [];
       const nonEmptyCells = row.filter(c => c !== undefined && c !== null && String(c).trim() !== '');
-      if (nonEmptyCells.length < 3) continue;
+      if (nonEmptyCells.length < 2) continue;
 
       let score = 0;
       const rowStr = nonEmptyCells.map(c => String(c).trim().toLowerCase()).join(' ');
 
-      if (/سند|voucher|receipt/i.test(rowStr)) score += 3;
+      // Daily operations keywords
+      if (/سند|voucher|receipt/i.test(rowStr)) score += 4;
       if (/تاريخ|وقت|date|time/i.test(rowStr)) score += 3;
       if (/فرع|branch/i.test(rowStr)) score += 3;
-      if (/قبض|صرف|debit|credit|amount|مبلغ/i.test(rowStr)) score += 3;
-      if (/لوحة|مركبة|سيارة|plate|car/i.test(rowStr)) score += 3;
+      if (/قبض|صرف|debit|credit|amount|مبلغ/i.test(rowStr)) score += 4;
+      if (/لوحة|لوحه|مركبة|مركبه|سيارة|سياره|plate|vehicle|car/i.test(rowStr)) score += 4;
       if (/عميل|زبون|customer|client/i.test(rowStr)) score += 2;
-      if (/عقد|عقود|contract/i.test(rowStr)) score += 2;
+      if (/عقد|عقود|contract/i.test(rowStr)) score += 3;
       if (/بيان|ملاحظات|note|desc/i.test(rowStr)) score += 2;
       if (/طريقة|دفع|payment/i.test(rowStr)) score += 2;
+
+      // Fleet & vehicle keywords
+      if (/موديل|طراز|نوع|model|make/i.test(rowStr)) score += 3;
+      if (/فئة|فئه|category|class/i.test(rowStr)) score += 3;
+      if (/حالة|حاله|وضع|status|state/i.test(rowStr)) score += 3;
+      if (/إيجار|ايجار|يومي|سعر|rate|rent|price/i.test(rowStr)) score += 3;
+      if (/فحص|تأمين|تامين|استمارة|استماره|رخصة|رخصه|تشغيل/i.test(rowStr)) score += 3;
+      if (/هيكل|شاسيه|vin/i.test(rowStr)) score += 3;
+      if (/عداد|كيلو|km|odometer/i.test(rowStr)) score += 2;
+      if (/سنة|صنع|year/i.test(rowStr)) score += 2;
 
       if (score > maxScore) {
         maxScore = score;
@@ -11404,7 +12101,7 @@
       }
     }
 
-    return maxScore >= 4 ? bestIdx : 0;
+    return maxScore >= 2 ? bestIdx : 0;
   }
 
   function parseWorkbookToRecords(workbook) {
@@ -11413,32 +12110,27 @@
     const sheet = workbook.Sheets[sheetName];
     if (!sheet) return [];
 
-    const aoa = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
-    if (!aoa || aoa.length === 0) return [];
+    // Scan first 25 rows for instant header detection
+    const previewAoa = XLSX.utils.sheet_to_json(sheet, { header: 1, range: 0, defval: '' }).slice(0, 25);
+    const headerIdx = findHeaderRowIndex(previewAoa);
 
-    const headerIdx = findHeaderRowIndex(aoa);
-    const rawHeaders = aoa[headerIdx] || [];
-    const headers = rawHeaders.map((h, i) => String(h || '').trim() || ('Col_' + (i + 1)));
+    // Parse the entire sheet directly from the detected header row in one native compiled pass
+    const records = XLSX.utils.sheet_to_json(sheet, { range: headerIdx, defval: '' });
+    if (!records || records.length === 0) return [];
 
-    const records = [];
-    for (let r = headerIdx + 1; r < aoa.length; r++) {
-      const row = aoa[r] || [];
-      const nonEmpties = row.filter(c => c !== undefined && c !== null && String(c).trim() !== '');
+    const cleanRecords = [];
+    for (let i = 0; i < records.length; i++) {
+      const r = records[i];
+      const vals = Object.values(r);
+      const nonEmpties = vals.filter(c => c !== undefined && c !== null && String(c).trim() !== '');
       if (nonEmpties.length === 0) continue;
-
       const rowStr = nonEmpties.map(c => String(c).trim()).join(' ');
       if (rowStr.includes('المجموع') || rowStr.includes('الإجمالي') || rowStr.includes('الاجمالي') || /^(total|sum)/i.test(rowStr)) {
         continue;
       }
-
-      const obj = {};
-      headers.forEach((h, cIdx) => {
-        obj[h] = row[cIdx] !== undefined ? row[cIdx] : '';
-      });
-      records.push(obj);
+      cleanRecords.push(r);
     }
-
-    return records;
+    return cleanRecords;
   }
 
   function readFileAsRecords(file) {
@@ -11460,7 +12152,7 @@
             return resolve({ name: file.name, records: xmlRecords });
           }
 
-          const workbook = XLSX.read(buffer, { type: 'array', cellDates: true });
+          const workbook = XLSX.read(buffer, { type: 'array' });
           let json = parseWorkbookToRecords(workbook);
           if (!json || json.length === 0) {
             const sName = workbook.SheetNames[0];
@@ -11482,33 +12174,65 @@
       const xmlDoc = parser.parseFromString(xmlStr, "text/xml");
       const rows = xmlDoc.getElementsByTagName("Row");
       if (rows.length === 0) return [];
-      const headerCells = rows[0].getElementsByTagName("Cell");
-      const headers = [];
-      for (let i = 0; i < headerCells.length; i++) {
-        const data = headerCells[i].getElementsByTagName("Data")[0];
-        headers.push(data ? data.textContent.trim() : `Col_${i+1}`);
+
+      let headerIdx = 0;
+      let headers = [];
+
+      for (let r = 0; r < Math.min(15, rows.length); r++) {
+        const cells = rows[r].children;
+        const tempHeaders = [];
+        for (let c = 0; c < cells.length; c++) {
+          const val = cells[c].textContent.trim();
+          if (val) tempHeaders.push(val);
+        }
+        const tempStr = tempHeaders.join(' ').toLowerCase();
+        if (/سند|تاريخ|فرع|قبض|لوحة|لوحه|plate|ايجار|موديل|فئة|مبلغ/.test(tempStr)) {
+          headerIdx = r;
+          break;
+        }
       }
+
+      const hCells = rows[headerIdx].children;
+      let colPos = 0;
+      for (let i = 0; i < hCells.length; i++) {
+        const cell = hCells[i];
+        if (cell.getAttribute("ss:Index")) {
+          colPos = parseInt(cell.getAttribute("ss:Index")) - 1;
+        }
+        const text = cell.textContent.trim();
+        headers[colPos] = text || `Col_${colPos + 1}`;
+        colPos++;
+      }
+
+      for (let i = 0; i < headers.length; i++) {
+        if (!headers[i]) headers[i] = `Col_${i + 1}`;
+      }
+
       const records = [];
-      for (let r = 1; r < rows.length; r++) {
-        const cells = rows[r].getElementsByTagName("Cell");
+      for (let r = headerIdx + 1; r < rows.length; r++) {
+        const cells = rows[r].children;
+        if (cells.length === 0) continue;
         const rowObj = {};
         let colIdx = 0;
+        let hasData = false;
+
         for (let c = 0; c < cells.length; c++) {
           const cell = cells[c];
           if (cell.getAttribute("ss:Index")) {
             colIdx = parseInt(cell.getAttribute("ss:Index")) - 1;
           }
-          const data = cell.getElementsByTagName("Data")[0];
-          const val = data ? data.textContent.trim() : "";
+          const val = cell.textContent.trim();
+          if (val) hasData = true;
           if (colIdx < headers.length) {
             rowObj[headers[colIdx]] = val;
           }
           colIdx++;
         }
-        records.push(rowObj);
+        if (hasData) records.push(rowObj);
       }
       return records;
     } catch (e) {
+      console.warn("Fast XML parse error:", e);
       return [];
     }
   }
@@ -11577,11 +12301,15 @@
     await mergeAndStoreDailyTransactions(allNewRecords, `${successCount} ملفات مجمعة`);
   }
 
-  function processFile(file) {
+function processFile(file) {
     if (!/\.(xlsx|xls|xml|csv|txt)$/i.test(file.name)) { 
       showToast('نوع الملف غير مدعوم. اختر Excel أو XML أو CSV.', 'error'); 
       return; 
     }
+
+    showToast(`جارِ قراءة ومعالجة الملف السريعة (${file.name})...`, 'info', 4000);
+    Stethoscope.log(`بدء قراءة ومعالجة الملف اليومي: ${file.name}`);
+
     const reader = new FileReader();
     reader.onload = async function(evt) {
       try {
@@ -11598,8 +12326,8 @@
           return;
         }
 
-        // Standard Excel or CSV
-        const workbook = XLSX.read(buffer, { type: 'array', cellDates: true });
+        // Standard Excel or CSV (Lightning-fast without cellDates)
+        const workbook = XLSX.read(buffer, { type: 'array' });
         let json = parseWorkbookToRecords(workbook);
 
         // Fallback: if parseWorkbookToRecords returned 0 rows, use classic sheet_to_json
@@ -11610,13 +12338,15 @@
 
         if (!json || json.length === 0) {
           showToast('الملف المرفوع فارغ أو لا يحتوي على صفوف حركات صالحة.', 'error');
+          Stethoscope.log('فشل قراءة الملف اليومي: لا توجد حركات', 'error');
           return;
         }
 
         await mergeAndStoreDailyTransactions(json, file.name);
       } catch (err) {
         console.error('Error processing uploaded file:', err);
-        showToast('خطأ أثناء قراءة ملف الحركات: ' + err.message, 'error');
+        Stethoscope.log(`خطأ أثناء معالجة ملف العمليات: ${err.message}`, 'error');
+        showToast('خطأ أثناء قراءة ملف الحركات: ' + err.message + ' (يمكنك استخدام سماعة الطبيب 🩺 لتشخيصه)', 'error', 9000);
       }
     };
     reader.readAsArrayBuffer(file);
@@ -13324,7 +14054,7 @@
     } catch (e) {}
   }
 
-  async function persistCumulativeTransactions(records) {
+async function persistCumulativeTransactions(records) {
     if (!records || !Array.isArray(records)) return false;
 
     let savedIndexedDB = false;
@@ -13350,24 +14080,16 @@
       }
     } catch (err) {
       console.warn('IndexedDB persist error:', err);
+      Stethoscope.log('تنبيه: تعذر الحفظ في IndexedDB: ' + err.message, 'warn');
     }
 
-    // 2. Safe localStorage cache & chunking fallback
+    // 2. Safe lightweight localStorage metadata (avoids 15MB synchronous freeze)
     try {
       localStorage.setItem('fa_has_stored_archive', '1');
       localStorage.setItem('fa_archive_records_count', String(records.length));
       localStorage.setItem('fa_archive_saved_at', new Date().toISOString());
-
-      const serialized = JSON.stringify(records);
-      if (serialized.length < 2500000) {
-        localStorage.setItem('fa_cumulative_transactions', serialized);
-        clearChunkedLocalStorage('fa_cumulative_part_');
-      } else {
-        saveChunkedLocalStorage('fa_cumulative_part_', serialized, 1000000);
-        localStorage.removeItem('fa_cumulative_transactions');
-      }
     } catch (err) {
-      console.warn('localStorage backup error:', err);
+      console.warn('localStorage metadata backup error:', err);
     }
 
     return savedIndexedDB;
@@ -15487,28 +16209,53 @@ CREATE POLICY "Allow public delete transactions" ON financial_transactions FOR D
       .replace(/[\u06F0-\u06F9]/g, d => String(d.charCodeAt(0) - 0x06F0))
       .replace(/[أإآ]/g,'ا').toUpperCase();
   }
-  function handleFleetFileSelect(e) {
+function handleFleetFileSelect(e) {
     const file = e.target.files[0];
     if (!file) return;
-    if (!/\.(xlsx|xls|csv)$/i.test(file.name)) {
-      showToast('يرجى اختيار ملف أكسل (.xlsx/.xls) أو CSV.', 'error');
+    if (!/\.(xlsx|xls|xml|csv|txt)$/i.test(file.name)) {
+      showToast('يرجى اختيار ملف أكسل (.xlsx/.xls) أو XML أو CSV.', 'error');
       return;
     }
+
+    showToast(`جارِ قراءة وفحص ملف أسطول السيارات (${file.name})...`, 'info', 4000);
+    Stethoscope.log(`بدء قراءة ملف أسطول السيارات: ${file.name}`);
 
     const reader = new FileReader();
     reader.onload = function(evt) {
       try {
         const buffer = evt.target.result;
-        const workbook = XLSX.read(buffer, { type: 'array' });
-        let json = parseWorkbookToRecords(workbook);
-        if (!json || json.length === 0) {
-          const sheetName = workbook.SheetNames[0];
-          json = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], { defval: '' });
+        let isXml = false;
+        const sampleSlice = new Uint8Array(buffer.slice(0, 1000));
+        let sampleText = '';
+        try { sampleText = new TextDecoder('utf-8', { fatal: false }).decode(sampleSlice); } catch (err) {}
+        if (sampleText.includes('<Workbook') || file.name.endsWith('.xml')) {
+          isXml = true;
         }
+
+        let json = [];
+        if (isXml) {
+          const fullText = new TextDecoder('utf-8').decode(buffer);
+          json = parseSpreadsheetMLRecordsOnly(fullText);
+        } else {
+          const workbook = XLSX.read(buffer, { type: 'array' });
+          json = parseWorkbookToRecords(workbook);
+          if (!json || json.length === 0) {
+            const sheetName = workbook.SheetNames[0];
+            json = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], { defval: '' });
+          }
+        }
+
+        if (!json || json.length === 0) {
+          showToast('ملف الأسطول فارغ أو لم يتم التعرف على صفوف البيانات.', 'error');
+          Stethoscope.log('فشل قراءة ملف الأسطول: صفوف فارغة', 'error');
+          return;
+        }
+
         processFleetData(json, file.name);
       } catch (err) {
         console.error('Error reading fleet file:', err);
-        showToast('خطأ أثناء قراءة ملف الأسطول: ' + err.message, 'error');
+        Stethoscope.log(`خطأ أثناء قراءة ملف الأسطول: ${err.message}`, 'error');
+        showToast('خطأ أثناء قراءة ملف الأسطول: ' + err.message + ' (يمكنك استخدام سماعة الطبيب 🩺 لتشخيص الملف)', 'error', 9000);
       }
     };
     reader.readAsArrayBuffer(file);
@@ -15778,24 +16525,20 @@ CREATE POLICY "Allow public delete transactions" ON financial_transactions FOR D
   function processFleetData(rawJson, sourceName) {
     if (!rawJson || rawJson.length === 0) {
       showToast('الملف المرفوع فارغ أو لا يحتوي على بيانات صالحة.', 'error');
+      if (typeof Stethoscope !== 'undefined') Stethoscope.log('فشل رفع الأسطول: الملف فارغ', 'error');
       return;
     }
     let dataRows = rawJson;
+    const _hdrs = Object.keys(rawJson[0] || {});
 
-    // Guard: reject daily operations sheet uploaded as fleet
-    const allHeaderText = Object.keys(rawJson[0] || {}).map(k => normalizeFleetArabic(k)).join(' | ');
-    if (/قبض|صرف|رقم السند|نوع الحركه/.test(allHeaderText) && !/لوح|plate|الاسطول|الأسطول/.test(allHeaderText) && !/الايجار|اليومي|سعر/.test(allHeaderText)) {
+    // Guard: reject daily operations sheet only if NO car plates exist at all
+    const allHeaderText = _hdrs.map(k => normalizeFleetArabic(k)).join(' | ');
+    if (/قبض|صرف|رقم السند/.test(allHeaderText) && !/لوح|plate|مركب|سيار|الاسطول|الأسطول|سعر|ايجار/.test(allHeaderText)) {
       showToast('هذا شيت عمليات يومي وليس شيت أسطول. ارفع ملف الأسطول (لوحة + إيجار يومي).', 'error');
+      if (typeof Stethoscope !== 'undefined') Stethoscope.log('تنبيه: محاولة رفع شيت عمليات في نافذة الأسطول', 'warn');
       return;
     }
 
-    const parsed = [];
-    const purgedPlates = new Set();
-    const purgedDetails = { sold: 0, forSale: 0, totalLoss: 0, other: 0 };
-    const acceptedBreakdown = {};
-
-    // تعيين الأعمدة مرة واحدة من الترويسة (لا تخمين لكل صف) + تمييز وجود عمود الانتهاء
-    const _hdrs = Object.keys(rawJson[0] || {});
     const _findHdr = (res, excludes) => {
       for (const h of _hdrs) {
         const nh = normalizeFleetArabic(h);
@@ -15804,27 +16547,52 @@ CREATE POLICY "Allow public delete transactions" ON financial_transactions FOR D
       }
       return null;
     };
-    const colPlate = _findHdr(/لوحه|plate|رقم السياره|رقم المركبه/, []);
+
+    // 1. Comprehensive Plate column detection
+    let colPlate = _findHdr(/لوح|plate|رقم السياره|رقم المركبه|كود السياره|كود المركبه|المركبه|السياره|شاسيه|هيكل|car.*(no|id|code)|vehicle/i, ['حاله', 'حالة', 'وضع', 'سعر', 'ايجار', 'نوع']);
+
+    // Fallback Plate Detection: Scan first 10 rows to find which column holds plate values
+    if (!colPlate) {
+      for (const h of _hdrs) {
+        let matchCount = 0;
+        for (let r = 0; r < Math.min(10, dataRows.length); r++) {
+          const val = String(dataRows[r][h] || '').trim();
+          if (val && /[A-Z\u0621-\u064A]{1,4}\s*\d{1,4}|\d{1,4}\s*[A-Z\u0621-\u064A]{1,4}|\d{2,5}/i.test(val)) {
+            matchCount++;
+          }
+        }
+        if (matchCount >= 3) {
+          colPlate = h;
+          break;
+        }
+      }
+    }
+
     const colFahs = _findHdr(/فحص|فاحص/, ['حاله']);
     const colRukha = _findHdr(/رخصه|استماره/, ['حاله']);
     const colTaamin = _findHdr(/تامین|تأمين/, ['حاله']);
-    // Specific Daily Rate Column
     const colDailyRate = _findHdr(/يومي|يوم|daily/, ['شهر', 'شهري', 'سنو', 'سنه', 'شراء', 'بيع', 'دفتر', 'تأمين', 'تامين', 'عداد', 'شاسيه', 'تكلف', 'اجمالي', 'مجموع']);
-    // Specific Monthly Rate Column
     const colMonthlyRate = _findHdr(/شهري|شهر|monthly/, ['يومي', 'يوم', 'سنو', 'سنه', 'شراء', 'بيع', 'دفتر', 'عداد']);
-    // Generic Rate Column (only if daily not found)
     const colGenericRate = !colDailyRate ? _findHdr(/ايجار|إيجار|اجار|سعر|rate|rent|price/, ['شهر', 'شهري', 'سنو', 'سنه', 'شراء', 'بيع', 'دفتر', 'تأمين', 'تامين', 'عداد', 'شاسيه', 'تكلف', 'اجمالي', 'مجموع']) : null;
-    // بطاقة التشغيل: «بطاقة» + «تشغيل» فقط — «حالة التشغيل» ليست تاريخاً
     const colTash = _hdrs.find(h => { const nh = normalizeFleetArabic(h); return nh.includes('بطاقه') && nh.includes('تشغيل'); }) || _hdrs.find(h => ['تشغيل','بطاقه تشغيل','انتهاء التشغيل','تاريخ التشغيل'].includes(String(h).trim())) || null;
-    const colBrand = _hdrs.find(h => String(h).trim() === 'الطراز') || null;
-    const colType = _hdrs.find(h => String(h).trim() === 'النوع') || null;
-    const colYearModel = _hdrs.find(h => String(h).trim() === 'الموديل') || null;
+    const colBrand = _findHdr(/طراز|ماركه|brand|make/i, []) || _hdrs.find(h => String(h).trim() === 'الطراز') || null;
+    const colType = _findHdr(/نوع.*سيار|النوع|car.*type/i, ['حركه', 'حركة']) || _hdrs.find(h => String(h).trim() === 'النوع') || null;
+    const colYearModel = _findHdr(/موديل|سنه.*صنع|model|year/i, []) || _hdrs.find(h => String(h).trim() === 'الموديل') || null;
     const colIdleDays = _hdrs.find(h => String(h).trim() === 'عدد الإيام' || String(h).trim() === 'عدد الايام') || _findHdr(/عدد.*ايام|ايام.*ركود/, []);
     const colLastMove = _hdrs.find(h => normalizeFleetArabic(h).includes('اخر حركه') || normalizeFleetArabic(h).includes('آخر حركة')) || null;
     window.__fleetExpiryHas = { fahs: !!colFahs, rukha: !!colRukha, taamin: !!colTaamin, tashghil: !!colTash, idle: !!(colIdleDays || colLastMove) };
 
+    const parsed = [];
+    const purgedPlates = new Set();
+    const purgedDetails = { sold: 0, forSale: 0, totalLoss: 0, other: 0 };
+    const acceptedBreakdown = {};
+
     dataRows.forEach(row => {
       let plate = '';
+      if (colPlate && row[colPlate] !== undefined && row[colPlate] !== null && String(row[colPlate]).trim() !== '') {
+        plate = String(row[colPlate]).trim();
+      }
+
       let dailyRate = 0;
       if (colDailyRate && row[colDailyRate] !== undefined && row[colDailyRate] !== null && String(row[colDailyRate]).trim() !== '') {
         const n = parseFloat(String(row[colDailyRate]).replace(/[^\d.-]/g, ''));
@@ -15838,125 +16606,125 @@ CREATE POLICY "Allow public delete transactions" ON financial_transactions FOR D
         const n = parseFloat(String(row[colMonthlyRate]).replace(/[^\d.-]/g, ''));
         if (!isNaN(n) && n > 0) dailyRate = Math.round(n / 30);
       }
-      // إذا كان السعر أكبر من 500 فهو بالتأكيد إيجار شهري وليس يومي في قطاع تأجير السيارات
       if (dailyRate > 500) {
         dailyRate = Math.round(dailyRate / 30);
       }
       if (!dailyRate || dailyRate <= 0) {
         dailyRate = 120;
       }
+
       let model = 'سيارة';
       let year = '';
       let category = 'اقتصادي';
       let branch = 'الفرع الرئيسي';
-      let expiry = { fahs: '', rukha: '', taamin: '', tashghil: '' };
-      // ملف السيارات الحقيقي: الطراز=الماركة، النوع=اسم السيارة، الموديل=سنة الصنع
-      if (colBrand && colType && colYearModel) {
-        model = ((String(row[colBrand]||'').trim()) + ' ' + (String(row[colType]||'').trim())).trim() || 'سيارة';
-        year = String(row[colYearModel]||'').trim();
-        if (row[colPlate] !== undefined && row[colPlate] !== null && String(row[colPlate]).trim() !== '') plate = String(row[colPlate]).trim();
-        if (row['اسم الفرع'] !== undefined && String(row['اسم الفرع']).trim() !== '') branch = String(row['اسم الفرع']).trim();
-      }
+      let fleetStatus = 'متاحة للإيجار';
+      let fahsExpiry = '';
+      let rukhaExpiry = '';
+      let taaminExpiry = '';
+      let tashExpiry = '';
+      let idleDays = '';
+      let lastMoveDate = '';
 
-      for (let k of Object.keys(row)) {
-        const key = k.trim().toLowerCase();
-        const val = row[k];
+      if (colFahs && row[colFahs] !== undefined && row[colFahs] !== null) fahsExpiry = parseFleetDate(row[colFahs]);
+      if (colRukha && row[colRukha] !== undefined && row[colRukha] !== null) rukhaExpiry = parseFleetDate(row[colRukha]);
+      if (colTaamin && row[colTaamin] !== undefined && row[colTaamin] !== null) taaminExpiry = parseFleetDate(row[colTaamin]);
+      if (colTash && row[colTash] !== undefined && row[colTash] !== null) tashExpiry = parseFleetDate(row[colTash]);
+      if (colIdleDays && row[colIdleDays] !== undefined && row[colIdleDays] !== null) idleDays = String(row[colIdleDays]).trim();
+      if (colLastMove && row[colLastMove] !== undefined && row[colLastMove] !== null) lastMoveDate = parseFleetDate(row[colLastMove]);
+
+      for (const [key, val] of Object.entries(row)) {
         if (val === undefined || val === null) continue;
         const vStr = String(val).trim();
-        if (k === colPlate && vStr) { plate = vStr; continue; }
-        if (k === colFahs) { expiry.fahs = vStr; continue; }
-        if (k === colRukha) { expiry.rukha = vStr; continue; }
-        if (k === colTaamin) { expiry.taamin = vStr; continue; }
-        if (k === colTash) { expiry.tashghil = vStr; continue; }
         if (!vStr) continue;
-        if (/لوحة|اللوحة|plate|رقم السيارة|رقم المركبة/.test(key)) {
+
+        if (!plate && !colPlate && /رقم.*(لوحة|لوحه|سيار|مركب)|لوحة|لوحه|plate/i.test(key) && !/حالة|حاله|سعر|ايجار/i.test(key)) {
           plate = vStr;
-        } else if (!(colBrand && colType && colYearModel) && /موديل|الموديل|النوع|الطراز|model|car|vehicle/.test(key)) {
+        } else if (/حالة.*(سيار|مركب|أسطول|اسطول)|حالة|حاله|وضع.*(سيار|مركب)|status|state/i.test(key)) {
+          fleetStatus = vStr;
+        } else if (colBrand && key === colBrand) {
           model = vStr;
-        } else if (!(colBrand && colType && colYearModel) && /سنة|صنع|year/.test(key)) {
-          year = vStr;
-        } else if (/فئة|الفئة|category|class|segment/.test(key)) {
+        } else if (colType && key === colType) {
           category = vStr;
-        } else if (/فرع|الفرع|branch/.test(key)) {
+        } else if (colYearModel && key === colYearModel) {
+          year = vStr;
+        } else if (!colBrand && /طراز|ماركة|ماركه|موديل|model|brand|make/i.test(key) && model === 'سيارة') {
+          model = vStr;
+        } else if (!colYearModel && /سنة.*صنع|عام|سنه|year/i.test(key) && !year) {
+          year = vStr;
+        } else if (!colType && /فئة|الفئة|نوع.*سيار|category|class|segment/i.test(key)) {
+          category = vStr;
+        } else if (/فرع|الفرع|branch/i.test(key)) {
           branch = vStr;
         }
       }
 
-      // لوحة صريحة فقط — بلا اختراع لوحات من خلايا أخرى
       if (!plate) return;
       const normPlate = normalizePlate(plate);
-      // لوحة سعودية عادية: حروف + أرقام، والمدة 4+، وفيها رقم واحد على الأقل (فضفاض عشان اللوحات المختلفة)
-      const isValidPlate = normPlate.length >= 4 && /[0-9]/.test(normPlate) && /^[A-Z\u0621-\u064A0-9]+$/.test(normPlate);
-      if (!isValidPlate) return;
-      const rowJoined = normalizeFleetArabic(Object.values(row).join(' '));
-      if (/المجموع|الاجمالي|اجمالي|total/.test(rowJoined)) return;
+      if (!normPlate || normPlate.length < 2) return;
 
-      // Check Status: All statuses accepted EXCEPT مباعة، هلاك كلي، معروضة للبيع
-      const statusCheck = inspectRowForVehicleStatus(row);
-
-      // STRICT EXCLUSION
-      if (!statusCheck.allowed) {
-        if (plate) purgedPlates.add(normalizePlate(plate));
-
-        if (statusCheck.reason === 'مباعة') purgedDetails.sold++;
-        else if (statusCheck.reason === 'معروضة للبيع') purgedDetails.forSale++;
-        else if (statusCheck.reason === 'هلاك كلي') purgedDetails.totalLoss++;
-        else purgedDetails.other++;
-
-        return; // Exclude & Purge! Never record!
+      const normStatus = normalizeFleetArabic(fleetStatus);
+      if (/مباع|مبيوع|بيع.*نهائي|خروج.*نهائي/.test(normStatus)) {
+        purgedPlates.add(normPlate);
+        purgedDetails.sold++;
+        return;
+      }
+      if (/معروض.*للبيع|تحت.*البيع/.test(normStatus)) {
+        purgedPlates.add(normPlate);
+        purgedDetails.forSale++;
+        return;
+      }
+      if (/هلاك.*كلي|تالف|شطب|تالف.*كلي|حادث.*كلي|سكراب|ملغى/.test(normStatus)) {
+        purgedPlates.add(normPlate);
+        purgedDetails.totalLoss++;
+        return;
+      }
+      if (/مسروق|مفقود|حجز.*مرور|مصادره/.test(normStatus)) {
+        purgedPlates.add(normPlate);
+        purgedDetails.other++;
+        return;
       }
 
-      // Record accepted vehicles
-      if (plate && plate.length > 1 && plate !== '-') {
-        const cStatus = statusCheck.canonical || 'أخرى';
-        acceptedBreakdown[cStatus] = (acceptedBreakdown[cStatus] || 0) + 1;
-        let idleDaysFile = null;
-        if (colIdleDays && row[colIdleDays] !== undefined && row[colIdleDays] !== null && String(row[colIdleDays]).trim() !== '') {
-          const _n = parseFloat(String(row[colIdleDays]).replace(/[^\d.-]/g, ''));
-          if (!isNaN(_n)) idleDaysFile = Math.round(_n);
-        } else if (colLastMove && row[colLastMove]) {
-          const _d = parseExpiryDateJS(row[colLastMove]);
-          if (_d) { const _t = new Date(); _t.setHours(0,0,0,0); idleDaysFile = Math.round((_t - _d) / 86400000); }
-        }
+      const stClean = fleetStatus.trim() || 'متاحة للإيجار';
+      acceptedBreakdown[stClean] = (acceptedBreakdown[stClean] || 0) + 1;
 
-        parsed.push({
-          plate: plate,
-          model: model,
-          year: year,
-          category: category,
-          dailyRate: dailyRate,
-          branch: branch,
-          fleetStatus: cStatus,
-          expiry: expiry,
-          idleDaysFile: idleDaysFile,
-          lastMovement: colLastMove ? String(row[colLastMove]||'') : ''
-        });
+      parsed.push({
+        plate: plate,
+        model: model,
+        year: year,
+        category: category,
+        dailyRate: dailyRate,
+        branch: branch,
+        fleetStatus: fleetStatus || 'متاحة للإيجار',
+        idleDays: idleDays,
+        lastMoveDate: lastMoveDate,
+        expiry: {
+          fahs: fahsExpiry,
+          rukha: rukhaExpiry,
+          taamin: taaminExpiry,
+          tashghil: tashExpiry
+        }
+      });
+    });
+
+    const seenPlates = new Set();
+    const uniqueFleet = [];
+    parsed.forEach(car => {
+      const np = normalizePlate(car.plate);
+      if (purgedPlates.has(np)) return;
+      if (!seenPlates.has(np)) {
+        seenPlates.add(np);
+        uniqueFleet.push(car);
       }
     });
 
     const totalPurgedCount = purgedDetails.sold + purgedDetails.forSale + purgedDetails.totalLoss + purgedDetails.other;
 
-    if (parsed.length === 0) {
-      if (totalPurgedCount > 0) {
-        showToast(`تم استبعاد وحذف جميع سيارات الملف (${totalPurgedCount.toLocaleString('en-US')} سيارة) لأنها مباعة أو هلاك كلي أو معروضة للبيع.`, 'error', 9500);
-      } else {
-        showToast('لم يتم العثور على أعمدة لوحات صالحة في الملف.', 'error');
-      }
+    if (uniqueFleet.length === 0) {
+      showToast('لم يتم العثور على سيارات صالحة للأسطول داخل الملف.', 'error');
+      if (typeof Stethoscope !== 'undefined') Stethoscope.log('فشل اعتماد الأسطول: 0 سيارة مقبولة', 'error');
       return;
     }
 
-    // منع تكرار نفس السيارة بأشكال كتابة مختلفة (مسافات/شرطات) — مفتاح واحد باللوحة الموحدة فقط
-    const Seen = new Set();
-    const uniqueFleet = [];
-    parsed.forEach(item => {
-      const np = normalizePlate(item.plate);
-      if (!Seen.has(np) && !purgedPlates.has(np)) {
-        Seen.add(np);
-        uniqueFleet.push(item);
-      }
-    });
-
-    // OVERWRITE: Completely replaces the old fleet in memory and LocalStorage
     window.companyFleet = uniqueFleet;
     try {
       const FLEET_RULE_VERSION = 'v5-expiry';
@@ -15976,17 +16744,12 @@ CREATE POLICY "Allow public delete transactions" ON financial_transactions FOR D
 
     updateFleetBadges();
 
-    // Detailed feedback toast
-    let toastMsg = `تم بنجاح تحديث المنصة: اعتماد ${uniqueFleet.length.toLocaleString('en-US')} سيارة أسطول نشطة ومسجلة.`;
+    let toastMsg = `تم بنجاح اعتماد ${uniqueFleet.length.toLocaleString('en-US')} سيارة أسطول مسجلة بالأسعار اليومية.`;
     if (totalPurgedCount > 0) {
-      const parts = [];
-      if (purgedDetails.sold > 0) parts.push(`${purgedDetails.sold.toLocaleString('en-US')} مباعة`);
-      if (purgedDetails.totalLoss > 0) parts.push(`${purgedDetails.totalLoss.toLocaleString('en-US')} هلاك كلي`);
-      if (purgedDetails.forSale > 0) parts.push(`${purgedDetails.forSale.toLocaleString('en-US')} معروضة للبيع`);
-      if (purgedDetails.other > 0) parts.push(`${purgedDetails.other.toLocaleString('en-US')} مستبعدة أخرى`);
-      toastMsg += ` (تم حذف واستبعاد ${totalPurgedCount.toLocaleString('en-US')} سيارة نهائياً: ${parts.join('، ')})`;
+      toastMsg += ` (تم استبعاد ${totalPurgedCount.toLocaleString('en-US')} سيارة مباعة/هلاك كلي)`;
     }
-    showToast(toastMsg, 'success', 9500);
+    showToast(toastMsg, 'success', 9000);
+    if (typeof Stethoscope !== 'undefined') Stethoscope.log(`تم اعتماد أسطول الشركة: ${uniqueFleet.length.toLocaleString('en-US')} سيارة بنجاح`, 'success');
 
     renderFleetView();
     if (typeof runOpportunityCalculation === 'function') {
