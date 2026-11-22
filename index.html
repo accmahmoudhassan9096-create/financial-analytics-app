@@ -4196,12 +4196,64 @@
       <!-- Middle Charts Row -->
       <div class="middle-grid">
         <!-- Financial Performance Bar & Line Chart -->
-        <div class="dashboard-card">
-          <div class="card-title-row">
-            <h3><i class="fa-solid fa-chart-column"></i> <span>الأداء المالي وحجم التحصيل</span></h3>
-            <span id="peak-badge" style="background: #dcfce7; color: #166534; font-weight: 800; font-size: 0.8rem; padding: 4px 10px; border-radius: 20px;">الذروة: 4.8M</span>
+        <!-- Performance Line / Bar (Combo: Days / Months / Branches with Multi-Select) -->
+        <div class="dashboard-card" style="position: relative;">
+          <div class="card-title-row" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 10px;">
+            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+              <h3 style="margin: 0; font-size: 0.95rem; font-weight: 800; display: flex; align-items: center; gap: 6px;">
+                <i class="fa-solid fa-chart-column" style="color: #0284c7;"></i>
+                <span id="perf-chart-title-text">الأداء المالي وحجم التحصيل (يومي)</span>
+              </h3>
+              <span id="peak-badge" style="background: #dcfce7; color: #166534; font-weight: 800; font-size: 0.75rem; padding: 3px 10px; border-radius: 20px;">الأعلى: -</span>
+            </div>
+
+            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+              <!-- Mode Switcher: Days, Months, Branches -->
+              <div style="display: inline-flex; background: #f1f5f9; padding: 2px; border-radius: 8px; border: 1px solid #e2e8f0;">
+                <button type="button" class="period-pill active" id="btn-perf-days" onclick="setPerfChartMode('days')" style="border-radius: 6px; font-size: 0.75rem; padding: 3px 10px;">
+                  <i class="fa-solid fa-calendar-day"></i> الأيام
+                </button>
+                <button type="button" class="period-pill" id="btn-perf-months" onclick="setPerfChartMode('months')" style="border-radius: 6px; font-size: 0.75rem; padding: 3px 10px;">
+                  <i class="fa-solid fa-calendar"></i> الشهور
+                </button>
+                <button type="button" class="period-pill" id="btn-perf-branches" onclick="setPerfChartMode('branches')" style="border-radius: 6px; font-size: 0.75rem; padding: 3px 10px;">
+                  <i class="fa-solid fa-building"></i> الفروع
+                </button>
+              </div>
+
+              <!-- Multi-Select Dropdown Container -->
+              <div class="ms-dropdown-container" id="ms-container-perf" style="position: relative;">
+                <button type="button" class="ms-dropdown-btn" id="ms-btn-perf" onclick="togglePerfMultiDropdown(event)" style="padding: 3px 10px; font-size: 0.75rem; border-radius: 8px; height: 28px; background: #ffffff; border: 1px solid #cbd5e1;">
+                  <i class="fa-solid fa-sliders" style="font-size: 0.7rem; color: #0284c7;"></i>
+                  <span class="ms-btn-label" id="ms-label-perf">فلتر متعدد (الكل)</span>
+                  <span class="ms-badge" id="ms-badge-perf" style="display: none;">0</span>
+                  <i class="fa-solid fa-chevron-down ms-chevron"></i>
+                </button>
+                <div class="ms-dropdown-menu" id="ms-menu-perf" style="display: none; min-width: 250px; z-index: 10001; right: 0;">
+                  <div class="ms-menu-header">
+                    <span class="ms-menu-title" id="ms-title-perf"><i class="fa-solid fa-calendar-days" style="color: #0284c7;"></i> تصفية الأيام</span>
+                    <div class="ms-menu-actions">
+                      <button type="button" class="ms-quick-btn" onclick="selectAllPerfOptions(true)">الكل</button>
+                      <span class="ms-divider">|</span>
+                      <button type="button" class="ms-quick-btn" onclick="selectAllPerfOptions(false)">إلغاء</button>
+                      <span class="ms-divider">|</span>
+                      <button type="button" class="ms-quick-btn" onclick="closeAllMultiSelectDropdowns()" style="color:#ef4444; font-weight:800;" title="إغلاق">✕</button>
+                    </div>
+                  </div>
+                  <div class="ms-search-wrap" style="padding: 6px;">
+                    <input type="text" class="ms-search-input" id="ms-search-perf" placeholder="بحث..." oninput="filterPerfDropdownList(this.value)" autocomplete="off" />
+                  </div>
+                  <div class="ms-list" id="ms-list-perf" style="max-height: 200px; overflow-y: auto;"></div>
+                  <div class="ms-menu-footer" style="padding: 6px 8px 4px; border-top: 1px solid #e2e8f0; margin-top: 4px; display: flex; justify-content: flex-end;">
+                    <button type="button" class="btn btn-sm btn-primary" onclick="closeAllMultiSelectDropdowns()" style="width: 100%; padding: 5px 10px; font-size: 0.75rem; font-weight: 700; border-radius: 6px; display: flex; align-items: center; justify-content: center; gap: 6px;">
+                      <i class="fa-solid fa-check"></i> تطبيق وإغلاق
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
-          <div style="position: relative; height: 180px; width: 100%;">
+          <div style="position: relative; height: 210px; width: 100%;">
             <canvas id="performanceChart"></canvas>
           </div>
         </div>
@@ -8283,7 +8335,295 @@
     });
   }
 
-// ===================== HIGH-PERFORMANCE TAB RENDER CACHE & SUITE =====================
+// ===================== PERFORMANCE CHART COMBO SUITE (DAYS / MONTHS / BRANCHES) =====================
+  let perfChartMode = 'days'; // 'days', 'months', 'branches'
+  let perfChartSelectedItems = [];
+  let cachedPerfOptions = [];
+
+  function setPerfChartMode(mode) {
+    perfChartMode = mode;
+    perfChartSelectedItems = [];
+    document.querySelectorAll('#btn-perf-days, #btn-perf-months, #btn-perf-branches').forEach(b => b.classList.remove('active'));
+    const activeBtn = document.getElementById(`btn-perf-${mode}`);
+    if (activeBtn) activeBtn.classList.add('active');
+
+    const titleEl = document.getElementById('perf-chart-title-text');
+    if (titleEl) {
+      if (mode === 'days') titleEl.innerText = 'الأداء المالي وحجم التحصيل (يومي)';
+      else if (mode === 'months') titleEl.innerText = 'الأداء المالي وحجم التحصيل (شهري)';
+      else titleEl.innerText = 'الأداء المالي وحجم التحصيل (حسب الفروع)';
+    }
+
+    const titleMenuEl = document.getElementById('ms-title-perf');
+    if (titleMenuEl) {
+      if (mode === 'days') titleMenuEl.innerHTML = '<i class="fa-solid fa-calendar-day" style="color: #0284c7;"></i> تصفية الأيام';
+      else if (mode === 'months') titleMenuEl.innerHTML = '<i class="fa-solid fa-calendar" style="color: #0284c7;"></i> تصفية الشهور';
+      else titleMenuEl.innerHTML = '<i class="fa-solid fa-building" style="color: #0284c7;"></i> تصفية الفروع';
+    }
+
+    updateDashboardPerformanceChart();
+  }
+
+  function togglePerfMultiDropdown(event) {
+    if (event) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+    const menu = document.getElementById('ms-menu-perf');
+    const btn = document.getElementById('ms-btn-perf');
+    if (!menu || !btn) return;
+    const isCurrentlyOpen = (menu.style.display === 'block');
+    closeAllMultiSelectDropdowns();
+    if (!isCurrentlyOpen) {
+      menu.style.display = 'block';
+      btn.classList.add('open');
+      const searchInp = document.getElementById('ms-search-perf');
+      if (searchInp) {
+        searchInp.value = '';
+        filterPerfDropdownList('');
+        setTimeout(() => searchInp.focus(), 60);
+      }
+    }
+  }
+
+  function filterPerfDropdownList(query) {
+    const list = document.getElementById('ms-list-perf');
+    if (!list) return;
+    const q = (query || '').trim().toLowerCase();
+    const rows = list.querySelectorAll('.ms-item-row');
+    let visibleCount = 0;
+    rows.forEach(r => {
+      const txt = (r.getAttribute('data-search') || '').toLowerCase();
+      if (!q || txt.includes(q)) {
+        r.style.display = 'flex';
+        visibleCount++;
+      } else {
+        r.style.display = 'none';
+      }
+    });
+
+    let emptyNotice = list.querySelector('.ms-empty-notice');
+    if (visibleCount === 0) {
+      if (!emptyNotice) {
+        emptyNotice = document.createElement('div');
+        emptyNotice.className = 'ms-empty-notice';
+        emptyNotice.innerText = 'لا توجد عناصر مطابقة';
+        list.appendChild(emptyNotice);
+      }
+      emptyNotice.style.display = 'block';
+    } else if (emptyNotice) {
+      emptyNotice.style.display = 'none';
+    }
+  }
+
+  function togglePerfOption(id, isChecked) {
+    if (isChecked) {
+      if (!perfChartSelectedItems.includes(id)) perfChartSelectedItems.push(id);
+    } else {
+      perfChartSelectedItems = perfChartSelectedItems.filter(x => x !== id);
+    }
+    syncPerfDropdownUI();
+    renderPerfChartFromCache();
+  }
+
+  function selectAllPerfOptions(selectAll) {
+    if (selectAll) {
+      perfChartSelectedItems = cachedPerfOptions.map(o => o.id);
+    } else {
+      perfChartSelectedItems = [];
+    }
+    syncPerfDropdownUI();
+    renderPerfChartFromCache();
+  }
+
+  function syncPerfDropdownUI() {
+    const totalOptions = cachedPerfOptions.length;
+    const selectedCount = perfChartSelectedItems.length;
+    const btn = document.getElementById('ms-btn-perf');
+    const label = document.getElementById('ms-label-perf');
+    const badge = document.getElementById('ms-badge-perf');
+
+    if (btn) btn.classList.toggle('active', selectedCount > 0 && selectedCount < totalOptions);
+
+    if (label) {
+      if (selectedCount === 0 || selectedCount === totalOptions) {
+        label.innerText = 'فلتر متعدد (الكل)';
+        if (badge) badge.style.display = 'none';
+      } else if (selectedCount === 1) {
+        const item = cachedPerfOptions.find(o => o.id === perfChartSelectedItems[0]);
+        label.innerText = item ? item.label : 'عنصر 1';
+        if (badge) badge.style.display = 'none';
+      } else {
+        label.innerText = `محدد (${selectedCount})`;
+        if (badge) {
+          badge.innerText = selectedCount;
+          badge.style.display = 'inline-flex';
+        }
+      }
+    }
+
+    const list = document.getElementById('ms-list-perf');
+    if (list) {
+      list.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+        const id = cb.getAttribute('data-id');
+        cb.checked = (selectedCount === 0 || selectedCount === totalOptions) ? true : perfChartSelectedItems.includes(id);
+      });
+    }
+  }
+
+  function updateDashboardPerformanceChart(passedData) {
+    const dataset = (passedData !== undefined && Array.isArray(passedData)) ? passedData : ((typeof getActiveDataset === 'function') ? getActiveDataset() : (currentFilteredData || globalData || []));
+    if (!dataset || dataset.length === 0) {
+      if (typeof perfChartInstance !== 'undefined' && perfChartInstance) {
+        perfChartInstance.data.labels = [];
+        perfChartInstance.data.datasets[0].data = [];
+        perfChartInstance.data.datasets[1].data = [];
+        perfChartInstance.update('none');
+      }
+      const elPeak = document.getElementById('peak-badge');
+      if (elPeak) elPeak.innerText = 'لا توجد بيانات';
+      return;
+    }
+
+    const groups = {};
+
+    dataset.forEach(r => {
+      const inVal = parseFloat(String(r['قبض'] || r['inflow'] || 0).replace(/[^\d.-]/g, '')) || 0;
+      const outVal = parseFloat(String(r['صرف'] || r['outflow'] || 0).replace(/[^\d.-]/g, '')) || 0;
+      const dObj = (typeof extractRowDate === 'function') ? extractRowDate(r) : null;
+
+      let id = '';
+      let label = '';
+      let sortTs = 0;
+
+      if (perfChartMode === 'days') {
+        if (dObj && dObj.rawDate) {
+          id = dObj.fullDate || 'غير محدد';
+          sortTs = dObj.rawDate.getTime() || 0;
+          const dayName = ['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'][dObj.rawDate.getDay()] || '';
+          label = `${dayName} ${dObj.dayMonth || id}`;
+        } else {
+          id = 'غير محدد';
+          label = 'غير محدد';
+        }
+      } else if (perfChartMode === 'months') {
+        if (dObj && dObj.yearMonth) {
+          id = dObj.yearMonth;
+          sortTs = new Date(id + '-01').getTime() || 0;
+          label = 'شهر ' + id;
+        } else {
+          id = 'غير محدد';
+          label = 'غير محدد';
+        }
+      } else { // 'branches'
+        id = String(r['اسم الفرع'] || r['الفرع'] || 'عام').trim();
+        label = id;
+        sortTs = 0;
+      }
+
+      if (!id) id = 'عام';
+      if (!label) label = id;
+
+      if (!groups[id]) {
+        groups[id] = { id, label, sortTs, inVal: 0, outVal: 0, count: 0 };
+      }
+      groups[id].inVal += inVal;
+      groups[id].outVal += outVal;
+      groups[id].count++;
+    });
+
+    let items = Object.values(groups);
+
+    if (perfChartMode === 'branches') {
+      items.sort((a, b) => b.inVal - a.inVal);
+    } else {
+      items.sort((a, b) => a.sortTs - b.sortTs);
+    }
+
+    cachedPerfOptions = items;
+
+    // Populate Multi-Select Dropdown List
+    const listEl = document.getElementById('ms-list-perf');
+    if (listEl) {
+      listEl.innerHTML = '';
+      items.forEach(opt => {
+        const row = document.createElement('label');
+        row.className = 'ms-item-row';
+        row.setAttribute('data-search', `${opt.label} ${opt.id}`);
+
+        const isChecked = (perfChartSelectedItems.length === 0 || perfChartSelectedItems.length === items.length) ? true : perfChartSelectedItems.includes(opt.id);
+
+        row.innerHTML = `
+          <input type="checkbox" data-id="${opt.id}" ${isChecked ? 'checked' : ''} onchange="togglePerfOption('${opt.id}', this.checked)" />
+          <span class="ms-item-label">${opt.label}</span>
+          <span class="ms-item-count">${opt.inVal.toLocaleString('en-US', {maximumFractionDigits:0})} ر.س</span>
+        `;
+        listEl.appendChild(row);
+      });
+    }
+
+    syncPerfDropdownUI();
+    renderPerfChartFromCache();
+  }
+
+  function renderPerfChartFromCache() {
+    if (!perfChartInstance) {
+      const ctx = document.getElementById('performanceChart')?.getContext('2d');
+      if (ctx) {
+        initDefaultCharts();
+      }
+    }
+    if (!perfChartInstance) return;
+
+    let items = cachedPerfOptions || [];
+    if (items.length === 0) return;
+
+    if (perfChartSelectedItems.length > 0 && perfChartSelectedItems.length < items.length) {
+      const set = new Set(perfChartSelectedItems);
+      items = items.filter(o => set.has(o.id));
+    } else if (perfChartMode === 'branches' && items.length > 12) {
+      items = items.slice(0, 12);
+    }
+
+    if (items.length === 0) items = cachedPerfOptions.slice(0, 10);
+
+    const labels = items.map(o => o.label);
+    const inflowData = items.map(o => o.inVal);
+    const outflowData = items.map(o => o.outVal);
+
+    let inLabel = 'المقبوضات (ر.س)';
+    let outLabel = 'المصروفات (ر.س)';
+    if (perfChartMode === 'days') {
+      inLabel = 'المقبوضات اليومية';
+      outLabel = 'المصروفات اليومية';
+    } else if (perfChartMode === 'months') {
+      inLabel = 'المقبوضات الشهرية';
+      outLabel = 'المصروفات الشهرية';
+    } else {
+      inLabel = 'مقبوضات الفرع';
+      outLabel = 'مصروفات الفرع';
+    }
+
+    perfChartInstance.data.labels = labels;
+    perfChartInstance.data.datasets[0].label = inLabel;
+    perfChartInstance.data.datasets[0].data = inflowData;
+    perfChartInstance.data.datasets[1].label = outLabel;
+    perfChartInstance.data.datasets[1].data = outflowData;
+    perfChartInstance.update('none');
+
+    // Update Peak Badge
+    let peak = items[0] || { label: '-', inVal: 0 };
+    items.forEach(o => {
+      if (o.inVal > peak.inVal) peak = o;
+    });
+
+    const elPeak = document.getElementById('peak-badge');
+    if (elPeak) {
+      elPeak.innerText = `الأعلى: ${peak.label} (${peak.inVal.toLocaleString('en-US', {maximumFractionDigits:0})} ر.س)`;
+    }
+  }
+
+  // ===================== HIGH-PERFORMANCE TAB RENDER CACHE & SUITE =====================
 // ===================== UNIVERSAL PAGINATION COMPONENT =====================
   function renderPaginationControls({ containerId, currentPage, totalItems, pageSize, onPageChangeName }) {
     const container = document.getElementById(containerId);
@@ -15564,15 +15904,8 @@ async function persistCumulativeTransactions(records) {
     document.getElementById('stat-roi').innerText = (totalDiscounts / 1000).toFixed(1) + 'K خصم';
 
     // Update Performance Chart (Branches)
-    const sortedBranches = Object.entries(branchInflow).sort((a,b) => b[1] - a[1]).slice(0, 10);
-    if (sortedBranches.length > 0 && typeof perfChartInstance !== 'undefined' && perfChartInstance) {
-      perfChartInstance.data.labels = sortedBranches.map(b => b[0]);
-      perfChartInstance.data.datasets[0].data = sortedBranches.map(b => b[1]);
-      perfChartInstance.data.datasets[0].label = 'مقبوضات الفرع';
-      perfChartInstance.data.datasets[1].data = sortedBranches.map(b => (b[1] * 0.4).toFixed(0));
-      perfChartInstance.data.datasets[1].label = 'المصروفات المقدرة';
-      perfChartInstance.update('none');
-      document.getElementById('peak-badge').innerText = 'الأعلى: ' + sortedBranches[0][0];
+    if (typeof updateDashboardPerformanceChart === 'function') {
+      updateDashboardPerformanceChart(data);
     }
 
     // Update Donut Chart
