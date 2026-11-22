@@ -3304,6 +3304,90 @@
   100% { transform: scale(0.95); opacity: 0.8; }
 }
 
+
+/* ================= UNIVERSAL PAGINATION BAR STYLES ================= */
+.universal-pagination-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 12px 18px;
+  background: #f8fafc;
+  border-top: 1px solid #e2e8f0;
+  border-radius: 0 0 12px 12px;
+  font-family: 'Cairo', sans-serif;
+  font-size: 0.82rem;
+}
+.dark-theme .universal-pagination-bar {
+  background: #0f172a;
+  border-top-color: #1e3a5f;
+  color: #cbd5e1;
+}
+.pagination-page-btn {
+  min-width: 32px;
+  height: 32px;
+  padding: 0 6px;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #334155;
+  font-weight: 700;
+  font-family: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s ease;
+}
+.dark-theme .pagination-page-btn {
+  background: #1e293b;
+  border-color: #334155;
+  color: #f1f5f9;
+}
+.pagination-page-btn:hover {
+  background: #e0f2fe;
+  border-color: #0284c7;
+  color: #0369a1;
+}
+.pagination-page-btn.active {
+  background: #0284c7 !important;
+  color: #ffffff !important;
+  border-color: #0284c7 !important;
+  box-shadow: 0 2px 8px rgba(2, 132, 199, 0.35);
+}
+.pagination-nav-btn {
+  padding: 5px 12px;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  color: #0284c7;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.15s ease;
+}
+.dark-theme .pagination-nav-btn {
+  background: #1e293b;
+  border-color: #334155;
+  color: #38bdf8;
+}
+.pagination-nav-btn:hover:not(:disabled) {
+  background: #f0f9ff;
+  border-color: #0284c7;
+}
+.pagination-nav-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  border-color: #e2e8f0;
+  color: #94a3b8;
+}
+
 </style>
 
 </head>
@@ -5347,6 +5431,181 @@
         </div>
       </div> <!-- End #section-branches -->
 
+      <!-- ===================== SECTION: مسار وتطور أداء الفرع عبر الزمن ===================== -->
+      <div id="section-branch-evolution" style="display: none; flex-direction: column; gap: 14px;">
+        <div style="background: #fff; padding: 14px 20px; border-radius: 14px; border: 1px solid var(--border-color); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.03);">
+          <div>
+            <h2 style="font-size: 1.18rem; font-weight: 800; color: #0f172a; display: flex; align-items: center; gap: 10px; margin: 0;">
+              <i class="fa-solid fa-chart-line" style="color: #0284c7;"></i>
+              <span>مسار وتطور أداء الفرع عبر الزمن (Branch Evolution & Trend Analytics)</span>
+            </h2>
+            <p style="font-size: 0.8rem; color: #64748b; margin: 4px 0 0;">تتبع منحنى نمو الفرع يوماً بيوم أو شهراً بشهر، وتحليل الإيرادات، المصروفات، الكاش، وحركة العقود</p>
+          </div>
+          <div class="tab-export-actions" style="display: flex; gap: 8px; align-items: center;">
+            <button type="button" class="btn-glow" style="padding: 6px 14px; font-size: 0.78rem; background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); display: inline-flex; align-items: center; gap: 6px; cursor: pointer; border: none; border-radius: 8px; color: #fff; font-weight: 700;" onclick="exportCurrentTabPDF()" title="تصدير تقرير PDF">
+              <i class="fa-solid fa-file-pdf"></i>
+              <span>تصدير تقرير المسار PDF</span>
+            </button>
+            <button type="button" class="btn-glow" style="padding: 6px 14px; font-size: 0.78rem; background: linear-gradient(135deg, #10b981 0%, #059669 100%); display: inline-flex; align-items: center; gap: 6px; cursor: pointer; border: none; border-radius: 8px; color: #fff; font-weight: 700;" onclick="exportCurrentTabExcel()" title="تصدير بيانات Excel">
+              <i class="fa-solid fa-file-excel"></i>
+              <span>تصدير Excel</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Controls Bar: Branch Selector, Granularity, Date Range -->
+        <div class="dashboard-card" style="padding: 14px 18px; border: 1px solid #cbd5e1; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px;">
+          <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+            <label style="font-weight: 800; font-size: 0.85rem; color: #0284c7; display: flex; align-items: center; gap: 6px;">
+              <i class="fa-solid fa-building"></i> الفرع المستهدف:
+            </label>
+            <select id="bev-branch-select" onchange="renderBranchEvolutionView()" style="padding: 7px 14px; border-radius: 10px; border: 1.5px solid #0284c7; font-family: Cairo; font-size: 0.85rem; font-weight: 700; color: #0369a1; background: #f0f9ff; cursor: pointer; min-width: 220px;">
+              <option value="">جاري تحميل الفروع...</option>
+            </select>
+
+            <span style="color: #cbd5e1;">|</span>
+
+            <label style="font-weight: 800; font-size: 0.85rem; color: #475569; display: flex; align-items: center; gap: 6px;">
+              <i class="fa-solid fa-calendar-week"></i> التدريج:
+            </label>
+            <div style="display: inline-flex; background: #f1f5f9; border-radius: 8px; padding: 2px; border: 1px solid #e2e8f0;">
+              <button type="button" id="bev-gran-day" class="period-pill active" onclick="setBevGranularity('day')" style="border-radius: 6px; font-size: 0.78rem; padding: 4px 12px;">
+                <i class="fa-solid fa-calendar-day"></i> يومي (يوم بيوم)
+              </button>
+              <button type="button" id="bev-gran-month" class="period-pill" onclick="setBevGranularity('month')" style="border-radius: 6px; font-size: 0.78rem; padding: 4px 12px;">
+                <i class="fa-solid fa-calendar"></i> شهري (شهر بشهر)
+              </button>
+            </div>
+
+            <span style="color: #cbd5e1;">|</span>
+
+            <label style="font-weight: 800; font-size: 0.85rem; color: #475569; display: flex; align-items: center; gap: 6px;">
+              <i class="fa-solid fa-filter"></i> النطاق:
+            </label>
+            <select id="bev-range-select" onchange="renderBranchEvolutionView()" style="padding: 6px 12px; border-radius: 8px; border: 1px solid #cbd5e1; font-family: Cairo; font-size: 0.8rem; font-weight: 600; color: #334155; background: #fff; cursor: pointer;">
+              <option value="all">كافة الفترات المسجلة</option>
+              <option value="7">آخر 7 أيام نشطة</option>
+              <option value="14">آخر 14 يوماً نشطة</option>
+              <option value="30">آخر 30 يوماً نشطة</option>
+            </select>
+          </div>
+
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <span id="bev-active-records-badge" style="background: #e0f2fe; color: #0369a1; padding: 5px 12px; border-radius: 20px; font-weight: 700; font-size: 0.78rem;">
+              <i class="fa-solid fa-chart-simple"></i> 0 أيام مسجلة
+            </span>
+          </div>
+        </div>
+
+        <!-- KPI Scorecards -->
+        <div class="compare-card-grid">
+          <div class="kpi-card" style="border-top: 3px solid #10b981;">
+            <div class="kpi-header">
+              <span class="kpi-title">إجمالي المقبوضات بالفترة</span>
+              <div class="kpi-icon-badge badge-revenue"><i class="fa-solid fa-money-bill-trend-up"></i></div>
+            </div>
+            <div class="kpi-value" id="bev-total-inflow" style="color: #10b981;">0.00 ر.س</div>
+            <div class="kpi-delta" id="bev-inflow-share">مساهمة 0% من إجمالي الشركة</div>
+            <div style="font-size: 0.72rem; color: #64748b; margin-top: 4px;" id="bev-trans-count">0 حركة مقيدة</div>
+          </div>
+
+          <div class="kpi-card" style="border-top: 3px solid #0284c7;">
+            <div class="kpi-header">
+              <span class="kpi-title">معدل الإيراد اليومي</span>
+              <div class="kpi-icon-badge badge-profit"><i class="fa-solid fa-calculator"></i></div>
+            </div>
+            <div class="kpi-value" id="bev-avg-daily" style="color: #0284c7;">0.00 ر.س</div>
+            <div class="kpi-delta" id="bev-avg-sub">متوسط الدخل لكل يوم عمل</div>
+            <div style="font-size: 0.72rem; color: #0284c7; margin-top: 4px;" id="bev-active-days-count">0 يوم نشط</div>
+          </div>
+
+          <div class="kpi-card" style="border-top: 3px solid #eab308;">
+            <div class="kpi-header">
+              <span class="kpi-title">يوم الذروة والأعلى دخلاً 🚀</span>
+              <div class="kpi-icon-badge badge-margin"><i class="fa-solid fa-trophy"></i></div>
+            </div>
+            <div class="kpi-value" id="bev-peak-val" style="color: #d97706; font-size: 1.25rem;">0.00 ر.س</div>
+            <div class="kpi-delta" id="bev-peak-date" style="color: #92400e; font-weight: 700;">-</div>
+            <div style="font-size: 0.72rem; color: #64748b; margin-top: 4px;" id="bev-lowest-sub">أقل يوم: -</div>
+          </div>
+
+          <div class="kpi-card" style="border-top: 3px solid #8b5cf6;">
+            <div class="kpi-header">
+              <span class="kpi-title">صافي الأرباح ومسار النمو 📈</span>
+              <div class="kpi-icon-badge badge-expense" style="background:#ede9fe; color:#7c3aed;"><i class="fa-solid fa-arrow-trend-up"></i></div>
+            </div>
+            <div class="kpi-value" id="bev-net-val" style="color: #7c3aed;">0.00 ر.س</div>
+            <div class="kpi-delta" id="bev-growth-rate">مسار النمو: +0%</div>
+            <div style="font-size: 0.72rem; color: #64748b; margin-top: 4px;" id="bev-contracts-sub">0 عقود مبرمة</div>
+          </div>
+        </div>
+
+        <!-- Interactive Evolution Chart Card -->
+        <div class="dashboard-card" style="border: 1px solid #cbd5e1; padding: 18px 20px;">
+          <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 14px; border-bottom: 1px solid #f1f5f9; padding-bottom: 10px;">
+            <div>
+              <h3 style="font-size: 1rem; font-weight: 800; color: #0f172a; margin: 0; display: flex; align-items: center; gap: 8px;">
+                <i class="fa-solid fa-chart-area" style="color: #0284c7;"></i>
+                <span>المنحنى البياني الزمني لتطور الفرع</span>
+              </h3>
+              <p style="font-size: 0.78rem; color: #64748b; margin: 3px 0 0;">يمكنك اختيار المؤشر لعرض منحنى نموه عبر الأيام والشهور</p>
+            </div>
+
+            <!-- Metric Focus Selector Pills -->
+            <div style="display: flex; gap: 6px; flex-wrap: wrap;" id="bev-metric-pills">
+              <button type="button" class="period-pill active" onclick="setBevMetric('revenue', this)"><i class="fa-solid fa-sack-dollar"></i> الإيرادات</button>
+              <button type="button" class="period-pill" onclick="setBevMetric('expenses', this)"><i class="fa-solid fa-receipt"></i> المصروفات</button>
+              <button type="button" class="period-pill" onclick="setBevMetric('net', this)"><i class="fa-solid fa-chart-line"></i> صافي الربح</button>
+              <button type="button" class="period-pill" onclick="setBevMetric('cash', this)"><i class="fa-solid fa-money-bill-wave"></i> الكاش المحصل</button>
+              <button type="button" class="period-pill" onclick="setBevMetric('contracts', this)"><i class="fa-solid fa-file-signature"></i> حركة العقود</button>
+            </div>
+          </div>
+
+          <div style="position: relative; height: 320px; width: 100%;">
+            <canvas id="branchEvolutionChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Day-by-Day / Month-by-Month Detailed Evolution Ledger Table -->
+        <div class="dashboard-card" style="border: 1px solid #cbd5e1; padding: 18px 20px;">
+          <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 14px;">
+            <div>
+              <h3 style="font-size: 1rem; font-weight: 800; color: #0f172a; margin: 0; display: flex; align-items: center; gap: 8px;">
+                <i class="fa-solid fa-table-list" style="color: #0284c7;"></i>
+                <span>سجل التطور الزمني المفصل ومعدل النمو اليومي (DoD Ledger)</span>
+              </h3>
+              <p style="font-size: 0.78rem; color: #64748b; margin: 3px 0 0;">كشف تفصيلي لكل يوم يتضمن المقبوضات، المصروفات، صافي الأرباح، نسبة التغير، ونبض الفرع (50 لكل صفحة)</p>
+            </div>
+            <div>
+              <input type="text" id="bev-table-search" placeholder="🔍 بحث بتاريخ أو يوم..." oninput="filterBevTable(this.value)" style="padding: 6px 14px; border-radius: 8px; border: 1px solid #cbd5e1; font-family: Cairo; font-size: 0.8rem; min-width: 180px;" />
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="data-table" id="bev-evolution-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>التاريخ / الفترة</th>
+                  <th>المقبوضات (ر.س)</th>
+                  <th>المصروفات (ر.س)</th>
+                  <th>صافي الربح (ر.س)</th>
+                  <th>نسبة التغير (DoD %)</th>
+                  <th>الكاش المحصل</th>
+                  <th>حركة العقود (جديد / تمديد / تصفية)</th>
+                  <th>الخصومات الممنوحة</th>
+                  <th>تقييم نبض اليوم</th>
+                </tr>
+              </thead>
+              <tbody id="bev-evolution-tbody">
+                <tr><td colspan="10" style="text-align: center; padding: 2rem; color: #94a3b8;">يرجى اختيار فرع لاستعراض مسار تطوره الزمني</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div id="bev-pagination-container"></div>
+        </div>
+      </div> <!-- End #section-branch-evolution -->
+
       <!-- ================= CONTRACTS & OPERATIONS LIFECYCLE SECTION ================= -->
       <div id="section-contracts" style="display: none; flex-direction: column; gap: 14px;">
         <div style="background: #fff; padding: 12px 18px; border-radius: 12px; border: 1px solid var(--border-color); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
@@ -5521,6 +5780,7 @@
               </tbody>
             </table>
           </div>
+          <div id="contracts-pagination-container"></div>
         </div>
       </div> <!-- End #section-contracts -->
 
@@ -6832,6 +7092,7 @@
               </tbody>
             </table>
           </div>
+          <div id="table-pagination-container"></div>
         </div>
       </div> <!-- End #section-table -->
     </div>
@@ -8023,19 +8284,237 @@
   }
 
 // ===================== HIGH-PERFORMANCE TAB RENDER CACHE & SUITE =====================
-  window.__tabRenderCache = {};
-  window.__currentDatasetVersion = 1;
+// ===================== UNIVERSAL PAGINATION COMPONENT =====================
+  function renderPaginationControls({ containerId, currentPage, totalItems, pageSize, onPageChangeName }) {
+    const container = document.getElementById(containerId);
+    if (!container) return;
 
-  function invalidateTabRenderCache() {
-    window.__tabRenderCache = {};
-    window.__currentDatasetVersion++;
+    if (!totalItems || totalItems <= 0) {
+      container.innerHTML = '';
+      return;
+    }
+
+    const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
+    if (currentPage > totalPages) currentPage = totalPages;
+    if (currentPage < 1) currentPage = 1;
+
+    const startIdx = (currentPage - 1) * pageSize + 1;
+    const endIdx = Math.min(currentPage * pageSize, totalItems);
+
+    let pagesHtml = '';
+    let startP = Math.max(1, currentPage - 2);
+    let endP = Math.min(totalPages, startP + 4);
+    if (endP - startP < 4) {
+      startP = Math.max(1, endP - 4);
+    }
+
+    if (startP > 1) {
+      pagesHtml += `<button type="button" class="pagination-page-btn" onclick="${onPageChangeName}(1)">1</button>`;
+      if (startP > 2) pagesHtml += `<span style="color:#94a3b8; padding:0 3px;">...</span>`;
+    }
+
+    for (let p = startP; p <= endP; p++) {
+      pagesHtml += `<button type="button" class="pagination-page-btn ${p === currentPage ? 'active' : ''}" onclick="${onPageChangeName}(${p})">${p}</button>`;
+    }
+
+    if (endP < totalPages) {
+      if (endP < totalPages - 1) pagesHtml += `<span style="color:#94a3b8; padding:0 3px;">...</span>`;
+      pagesHtml += `<button type="button" class="pagination-page-btn" onclick="${onPageChangeName}(${totalPages})">${totalPages}</button>`;
+    }
+
+    container.innerHTML = `
+      <div class="universal-pagination-bar">
+        <div style="font-weight: 600;">
+          عرض <strong style="color: #0284c7;">${startIdx.toLocaleString('en-US')}-${endIdx.toLocaleString('en-US')}</strong> من إجمالي <strong style="color: #0f172a;">${totalItems.toLocaleString('en-US')}</strong> حركة / سجل (<span style="color:#10b981;font-weight:700;">${pageSize} لكل صفحة</span>)
+        </div>
+        <div style="display: flex; align-items: center; gap: 6px;">
+          <button type="button" class="pagination-nav-btn" onclick="${onPageChangeName}(${currentPage - 1})" ${currentPage <= 1 ? 'disabled' : ''}>
+            <i class="fa-solid fa-chevron-right"></i> السابق
+          </button>
+          ${pagesHtml}
+          <button type="button" class="pagination-nav-btn" onclick="${onPageChangeName}(${currentPage + 1})" ${currentPage >= totalPages ? 'disabled' : ''}>
+            التالي <i class="fa-solid fa-chevron-left"></i>
+          </button>
+        </div>
+      </div>
+    `;
   }
 
-  // ===================== BRANCH EVOLUTION & PROGRESSION ENGINE =====================
+  // ===================== CONTRACTS TAB PAGINATION (50 PER PAGE) =====================
+  let contractsCurrentPage = 1;
+  const CONTRACTS_PAGE_SIZE = 50;
+
+  window.changeContractsPage = function(p) {
+    setContractTableTab(currentContractTableTab, p);
+    const tblEl = document.getElementById('contracts-table-tbody');
+    if (tblEl) {
+      const card = tblEl.closest('.dashboard-card');
+      if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+
+  function setContractTableTab(tab, page = 1) {
+    currentContractTableTab = tab;
+    contractsCurrentPage = page || 1;
+    document.querySelectorAll('#section-contracts .period-pill').forEach(b => b.classList.remove('active'));
+
+    const list = cachedContractGroups[tab] || [];
+    const subhead = document.getElementById('contracts-table-subhead');
+
+    const btnNew = document.getElementById('btn-cnt-tab-new');
+    const btnExt = document.getElementById('btn-cnt-tab-ext');
+    const btnClosed = document.getElementById('btn-cnt-tab-closed');
+
+    if (tab === 'new') {
+      if (btnNew) btnNew.classList.add('active');
+      if (subhead) subhead.innerText = 'عرض كافة العقود الجديدة المفتوحة ومقدمات التأجير (50 عقد لكل صفحة)';
+    } else if (tab === 'ext') {
+      if (btnExt) btnExt.classList.add('active');
+      if (subhead) subhead.innerText = 'عرض تمديدات العقود وفترات التجديد (50 عقد لكل صفحة)';
+    } else if (tab === 'closed') {
+      if (btnClosed) btnClosed.classList.add('active');
+      if (subhead) subhead.innerText = 'عرض العقود المغلقة والمصفاة والتسويات الختامية (50 عقد لكل صفحة)';
+    }
+
+    const tbody = document.getElementById('contracts-table-tbody');
+    if (!tbody) return;
+    tbody.innerHTML = '';
+
+    const totalCount = list.length;
+    if (totalCount === 0) {
+      tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; color:#94a3b8; padding:24px;">لا توجد حركات مسجلة في هذا التصنيف اليوم</td></tr>';
+      renderPaginationControls({
+        containerId: 'contracts-pagination-container',
+        currentPage: 1,
+        totalItems: 0,
+        pageSize: CONTRACTS_PAGE_SIZE,
+        onPageChangeName: 'changeContractsPage'
+      });
+      return;
+    }
+
+    const totalPages = Math.max(1, Math.ceil(totalCount / CONTRACTS_PAGE_SIZE));
+    if (contractsCurrentPage > totalPages) contractsCurrentPage = totalPages;
+    if (contractsCurrentPage < 1) contractsCurrentPage = 1;
+
+    const startIdx = (contractsCurrentPage - 1) * CONTRACTS_PAGE_SIZE;
+    const pagedList = list.slice(startIdx, startIdx + CONTRACTS_PAGE_SIZE);
+
+    const rowsHtml = pagedList.map(item => `
+      <tr>
+        <td style="font-weight:700; color:#0284c7;">#${item.contract}</td>
+        <td style="font-weight:600; color:#64748b;">#${item.voucher}</td>
+        <td style="font-weight:700; color:#0f172a;">${item.client}</td>
+        <td style="font-weight:700;">${item.plate}</td>
+        <td><span style="background:#f1f5f9; padding:2px 8px; border-radius:6px; font-weight:700;">${item.branch}</span></td>
+        <td style="font-weight:800; color:#10b981;">${item.amount.toLocaleString('en-US', { minimumFractionDigits: 2 })} ر.س</td>
+        <td style="color:#64748b;">${item.user}</td>
+        <td style="color:#94a3b8; font-size:0.75rem;">${item.date}</td>
+        <td style="font-size:0.75rem; color:#64748b; max-width:220px;" title="${item.note}">${item.note}</td>
+      </tr>
+    `).join('');
+
+    tbody.innerHTML = rowsHtml;
+
+    renderPaginationControls({
+      containerId: 'contracts-pagination-container',
+      currentPage: contractsCurrentPage,
+      totalItems: totalCount,
+      pageSize: CONTRACTS_PAGE_SIZE,
+      onPageChangeName: 'changeContractsPage'
+    });
+  }
+
+  // ===================== OPERATIONS TABLE PAGINATION (50 PER PAGE) =====================
+  let operationsCurrentPage = 1;
+  const OPERATIONS_PAGE_SIZE = 50;
+
+  window.changeOperationsPage = function(p) {
+    const d = (currentFilteredData && currentFilteredData.length) ? currentFilteredData : globalData;
+    renderTable(d, p);
+    const tblEl = document.getElementById('table-body');
+    if (tblEl) {
+      const card = tblEl.closest('.dashboard-card');
+      if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+
+  function renderTable(data, page = 1) {
+    const tbody = document.getElementById('table-body');
+    if (!tbody) return;
+    tbody.innerHTML = '';
+    operationsCurrentPage = page || 1;
+
+    const totalCount = data.length;
+    const badge = document.getElementById('record-count-badge');
+    if (badge) badge.innerText = `${totalCount.toLocaleString('en-US')} حركة مسجلة`;
+
+    if (totalCount === 0) {
+      tbody.innerHTML = '<tr><td colspan="10" style="text-align:center; padding:24px; color:#94a3b8;">لا توجد حركات مسجلة تطابق التصفية</td></tr>';
+      renderPaginationControls({
+        containerId: 'table-pagination-container',
+        currentPage: 1,
+        totalItems: 0,
+        pageSize: OPERATIONS_PAGE_SIZE,
+        onPageChangeName: 'changeOperationsPage'
+      });
+      return;
+    }
+
+    const totalPages = Math.max(1, Math.ceil(totalCount / OPERATIONS_PAGE_SIZE));
+    if (operationsCurrentPage > totalPages) operationsCurrentPage = totalPages;
+    if (operationsCurrentPage < 1) operationsCurrentPage = 1;
+
+    const startIdx = (operationsCurrentPage - 1) * OPERATIONS_PAGE_SIZE;
+    const pagedData = data.slice(startIdx, startIdx + OPERATIONS_PAGE_SIZE);
+
+    const rowsHtml = pagedData.map(row => {
+      const inVal = parseFloat(String(row['قبض'] || row['inflow'] || row['المبلغ'] || 0).replace(/[^\d.-]/g, '')) || 0;
+      const outVal = parseFloat(String(row['صرف'] || row['outflow'] || 0).replace(/[^\d.-]/g, '')) || 0;
+      return `
+        <tr>
+          <td style="font-weight:700; color:#0284c7;">#${row['رقم السند'] || row['voucher'] || '-'}</td>
+          <td style="font-weight:700;">#${row['رقم العقد'] || row['contract'] || '-'}</td>
+          <td style="font-weight:600; color:#0f172a;">${row['اسم العميل'] || row['client'] || '-'}</td>
+          <td style="font-weight:700;">${row['رقم اللوحة'] || row['plate'] || '-'}</td>
+          <td><span style="background:#f1f5f9; padding:2px 8px; border-radius:6px; font-weight:700;">${row['اسم الفرع'] || row['الفرع'] || row['branch'] || '-'}</span></td>
+          <td style="font-weight:700; color:#64748b;">${row['نوع الحركة'] || row['action'] || '-'}</td>
+          <td style="font-weight:800; color:#10b981;">${inVal > 0 ? (inVal.toLocaleString('en-US', {minimumFractionDigits:2}) + ' ر.س') : '-'}</td>
+          <td style="font-weight:700; color:#ef4444;">${outVal > 0 ? (outVal.toLocaleString('en-US', {minimumFractionDigits:2}) + ' ر.س') : '-'}</td>
+          <td style="color:#64748b; font-size:0.75rem;">${row['أضيف بواسطة'] || row['user'] || '-'}</td>
+          <td style="font-size:0.75rem; color:#64748b; max-width:240px;" title="${row['البــيـان'] || row['note'] || ''}">${row['البــيـان'] || row['note'] || '-'}</td>
+        </tr>
+      `;
+    }).join('');
+
+    tbody.innerHTML = rowsHtml;
+
+    renderPaginationControls({
+      containerId: 'table-pagination-container',
+      currentPage: operationsCurrentPage,
+      totalItems: totalCount,
+      pageSize: OPERATIONS_PAGE_SIZE,
+      onPageChangeName: 'changeOperationsPage'
+    });
+  }
+
+  // ===================== BRANCH EVOLUTION ENGINE (UPGRADED WITH PAGINATION & AUTO-BRANCH) =====================
   let branchEvolutionChartInstance = null;
   let bevGranularity = 'day';     // 'day' or 'month'
   let bevMetric = 'revenue';       // 'revenue', 'expenses', 'net', 'cash', 'contracts'
   let cachedBevTimeline = [];
+  let bevCurrentPage = 1;
+  const BEV_PAGE_SIZE = 50;
+
+  window.changeBevPage = function(p) {
+    const rows = cachedBevTimeline ? [...cachedBevTimeline].reverse() : [];
+    renderBranchEvolutionTable(rows, p);
+    const tblEl = document.getElementById('bev-evolution-tbody');
+    if (tblEl) {
+      const card = tblEl.closest('.dashboard-card');
+      if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
 
   function setBevGranularity(gran) {
     bevGranularity = gran;
@@ -8076,8 +8555,9 @@
       return;
     }
 
-    // 1. Gather all unique branch names from active dataset
-    const uniqueBranches = Array.from(new Set(dataset.map(r => String(r['اسم الفرع'] || r['الفرع'] || '').trim()).filter(Boolean))).sort();
+    // 1. Gather all unique branch names from active dataset or globalData
+    const sourceForBranches = (globalData && globalData.length) ? globalData : dataset;
+    const uniqueBranches = Array.from(new Set(sourceForBranches.map(r => String(r['اسم الفرع'] || r['الفرع'] || '').trim()).filter(Boolean))).sort();
     if (uniqueBranches.length === 0) uniqueBranches.push('الفرع الرئيسي');
 
     if (select) {
@@ -8089,10 +8569,15 @@
         opt.innerText = b;
         select.appendChild(opt);
       });
-      if (curVal && uniqueBranches.includes(curVal)) {
+
+      // Smart branch auto-selection:
+      // A. If global filter has branch selected, prefer it!
+      const activeFilterBranch = (typeof msFilterState !== 'undefined' && msFilterState.branch && msFilterState.branch.length > 0) ? msFilterState.branch[0] : null;
+      if (activeFilterBranch && uniqueBranches.includes(activeFilterBranch)) {
+        select.value = activeFilterBranch;
+      } else if (curVal && uniqueBranches.includes(curVal)) {
         select.value = curVal;
       } else {
-        // Default to the highest revenue branch
         select.value = uniqueBranches[0];
       }
     }
@@ -8100,11 +8585,14 @@
     const selectedBranch = select ? select.value : uniqueBranches[0];
     if (!selectedBranch) return;
 
-    // 2. Filter rows for selected branch
-    const branchRows = dataset.filter(r => String(r['اسم الفرع'] || r['الفرع'] || '').trim() === selectedBranch.trim());
+    // 2. Filter rows for selected branch from dataset (or globalData if filtered dataset has 0)
+    let branchRows = dataset.filter(r => String(r['اسم الفرع'] || r['الفرع'] || '').trim() === selectedBranch.trim());
+    if (branchRows.length === 0 && globalData && globalData.length > 0) {
+      branchRows = globalData.filter(r => String(r['اسم الفرع'] || r['الفرع'] || '').trim() === selectedBranch.trim());
+    }
 
     // 3. Group by Day or Month
-    const groups = {}; // key -> { inVal, outVal, net, cash, handover, newC, extC, closedC, discounts, dateObj, label }
+    const groups = {};
     const rangeLimit = document.getElementById('bev-range-select') ? document.getElementById('bev-range-select').value : 'all';
 
     branchRows.forEach(r => {
@@ -8168,10 +8656,9 @@
       }
     });
 
-    // 4. Sort chronologically (oldest to newest for timeline calculation)
+    // 4. Sort chronologically
     let timeline = Object.values(groups).sort((a, b) => a.sortTs - b.sortTs);
 
-    // Apply Range limit if set
     if (rangeLimit !== 'all') {
       const n = parseInt(rangeLimit, 10);
       if (!isNaN(n) && n > 0 && timeline.length > n) {
@@ -8191,7 +8678,7 @@
 
     cachedBevTimeline = timeline;
 
-    // 5. Calculate Aggregate KPIs
+    // 5. Aggregate KPIs
     let totalIn = 0, totalOut = 0, totalCash = 0, totalNew = 0, totalExt = 0, totalClosed = 0, totalDiscs = 0, totalTrans = 0;
     let peakDay = { label: '-', inflow: 0 };
     let lowestDay = { label: '-', inflow: Infinity };
@@ -8219,7 +8706,6 @@
     const avgDailyInflow = activeDaysCount > 0 ? (totalIn / activeDaysCount) : 0;
     const netProfit = totalIn - totalOut;
 
-    // Calculate Trend Growth Rate (First Half vs Second Half)
     let trendGrowthPct = 0;
     if (timeline.length >= 2) {
       const firstIn = timeline[0].inflow;
@@ -8227,40 +8713,53 @@
       trendGrowthPct = firstIn > 0 ? (((lastIn - firstIn) / firstIn) * 100) : (lastIn > 0 ? 100 : 0);
     }
 
-    // Company-wide share
     let companyTotalIn = 0;
     dataset.forEach(r => {
       companyTotalIn += (parseFloat(String(r['قبض'] || r['inflow'] || 0).replace(/[^\d.-]/g, '')) || 0);
     });
     const sharePct = companyTotalIn > 0 ? ((totalIn / companyTotalIn) * 100) : 0;
 
-    // 6. Update KPI DOM Elements
+    // 6. Update DOM
     const fmtM = n => (n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ر.س';
     const fmtI = n => (n || 0).toLocaleString('en-US');
 
-    document.getElementById('bev-total-inflow').innerText = fmtM(totalIn);
-    document.getElementById('bev-inflow-share').innerText = `مساهمة ${sharePct.toFixed(1)}% من إجمالي مبيعات الشركة (${fmtI(dataset.length)} حركة)`;
-    document.getElementById('bev-trans-count').innerText = `${fmtI(totalTrans)} حركة مقيدة في هذا الفرع`;
+    const elTotIn = document.getElementById('bev-total-inflow');
+    if (elTotIn) elTotIn.innerText = fmtM(totalIn);
+    const elInShare = document.getElementById('bev-inflow-share');
+    if (elInShare) elInShare.innerText = `مساهمة ${sharePct.toFixed(1)}% من إجمالي مبيعات الشركة (${fmtI(dataset.length)} حركة)`;
+    const elTransCnt = document.getElementById('bev-trans-count');
+    if (elTransCnt) elTransCnt.innerText = `${fmtI(totalTrans)} حركة مقيدة في هذا الفرع`;
 
-    document.getElementById('bev-avg-daily').innerText = fmtM(avgDailyInflow);
-    document.getElementById('bev-avg-sub').innerText = `متوسط دخل الـ (${bevGranularity === 'day' ? 'يوم' : 'شهر'}) الفعلي`;
-    document.getElementById('bev-active-days-count').innerText = `${activeDaysCount} ${bevGranularity === 'day' ? 'أيام نشطة' : 'شهور مسجلة'}`;
+    const elAvgD = document.getElementById('bev-avg-daily');
+    if (elAvgD) elAvgD.innerText = fmtM(avgDailyInflow);
+    const elAvgSub = document.getElementById('bev-avg-sub');
+    if (elAvgSub) elAvgSub.innerText = `متوسط دخل الـ (${bevGranularity === 'day' ? 'يوم' : 'شهر'}) الفعلي`;
+    const elActDays = document.getElementById('bev-active-days-count');
+    if (elActDays) elActDays.innerText = `${activeDaysCount} ${bevGranularity === 'day' ? 'أيام نشطة' : 'شهور مسجلة'}`;
 
-    document.getElementById('bev-peak-val').innerText = fmtM(peakDay.inflow);
-    document.getElementById('bev-peak-date').innerText = `📅 ${peakDay.label}`;
-    document.getElementById('bev-lowest-sub').innerText = `أقل فترة: ${lowestDay.label} (${fmtM(lowestDay.inflow)})`;
+    const elPeakVal = document.getElementById('bev-peak-val');
+    if (elPeakVal) elPeakVal.innerText = fmtM(peakDay.inflow);
+    const elPeakDate = document.getElementById('bev-peak-date');
+    if (elPeakDate) elPeakDate.innerText = `📅 ${peakDay.label}`;
+    const elLowSub = document.getElementById('bev-lowest-sub');
+    if (elLowSub) elLowSub.innerText = `أقل فترة: ${lowestDay.label} (${fmtM(lowestDay.inflow)})`;
 
-    document.getElementById('bev-net-val').innerText = fmtM(netProfit);
-    document.getElementById('bev-growth-rate').innerHTML = `مسار النمو: <span style="font-weight:800; color:${trendGrowthPct >= 0 ? '#10b981' : '#ef4444'};">${trendGrowthPct >= 0 ? '+' : ''}${trendGrowthPct.toFixed(1)}% ${trendGrowthPct >= 0 ? '🟢 صاعد' : '🔴 متراجع'}</span>`;
-    document.getElementById('bev-contracts-sub').innerText = `${fmtI(totalNew)} جديد • ${fmtI(totalExt)} تمديد • ${fmtI(totalClosed)} تصفية`;
+    const elNetVal = document.getElementById('bev-net-val');
+    if (elNetVal) elNetVal.innerText = fmtM(netProfit);
+    const elGrowth = document.getElementById('bev-growth-rate');
+    if (elGrowth) elGrowth.innerHTML = `مسار النمو: <span style="font-weight:800; color:${trendGrowthPct >= 0 ? '#10b981' : '#ef4444'};">${trendGrowthPct >= 0 ? '+' : ''}${trendGrowthPct.toFixed(1)}% ${trendGrowthPct >= 0 ? '🟢 صاعد' : '🔴 متراجع'}</span>`;
+    const elCntSub = document.getElementById('bev-contracts-sub');
+    if (elCntSub) elCntSub.innerText = `${fmtI(totalNew)} جديد • ${fmtI(totalExt)} تمديد • ${fmtI(totalClosed)} تصفية`;
 
-    document.getElementById('bev-active-records-badge').innerHTML = `<i class="fa-solid fa-chart-simple"></i> ${activeDaysCount} ${bevGranularity === 'day' ? 'يوم نشط' : 'شهر مسجل'} (${selectedBranch})`;
+    const elBadge = document.getElementById('bev-active-records-badge');
+    if (elBadge) elBadge.innerHTML = `<i class="fa-solid fa-chart-simple"></i> ${activeDaysCount} ${bevGranularity === 'day' ? 'يوم نشط' : 'شهر مسجل'} (${selectedBranch})`;
 
     // 7. Render Chart
     updateBranchEvolutionChart();
 
-    // 8. Render Table (Newest to oldest)
-    renderBranchEvolutionTable([...timeline].reverse());
+    // 8. Render Table with pagination (50 per page)
+    bevCurrentPage = 1;
+    renderBranchEvolutionTable([...timeline].reverse(), 1);
   }
 
   function updateBranchEvolutionChart() {
@@ -8277,7 +8776,6 @@
     if (timeline.length === 0) return;
 
     const labels = timeline.map(t => t.label);
-
     let datasets = [];
 
     if (bevMetric === 'revenue') {
@@ -8363,13 +8861,13 @@
         {
           label: 'عقود جديدة',
           data: timeline.map(t => t.newC),
-          backgroundColor: '#0284c7',
+          backgroundColor: '#10b981',
           borderRadius: 4
         },
         {
           label: 'تمديد عقود',
           data: timeline.map(t => t.extC),
-          backgroundColor: '#10b981',
+          backgroundColor: '#0284c7',
           borderRadius: 4
         },
         {
@@ -8426,26 +8924,41 @@
     });
   }
 
-  function renderBranchEvolutionTable(rows) {
+  function renderBranchEvolutionTable(rows, page = 1) {
     const tbody = document.getElementById('bev-evolution-tbody');
     if (!tbody) return;
     tbody.innerHTML = '';
 
-    if (!rows || rows.length === 0) {
+    bevCurrentPage = page || 1;
+    const totalCount = rows ? rows.length : 0;
+
+    if (totalCount === 0) {
       tbody.innerHTML = '<tr><td colspan="10" style="text-align: center; padding: 2rem; color: #94a3b8;">لا توجد بيانات مطابقة</td></tr>';
+      renderPaginationControls({
+        containerId: 'bev-pagination-container',
+        currentPage: 1,
+        totalItems: 0,
+        pageSize: BEV_PAGE_SIZE,
+        onPageChangeName: 'changeBevPage'
+      });
       return;
     }
 
-    rows.forEach((r, idx) => {
-      const tr = document.createElement('tr');
+    const totalPages = Math.max(1, Math.ceil(totalCount / BEV_PAGE_SIZE));
+    if (bevCurrentPage > totalPages) bevCurrentPage = totalPages;
+    if (bevCurrentPage < 1) bevCurrentPage = 1;
+
+    const startIdx = (bevCurrentPage - 1) * BEV_PAGE_SIZE;
+    const pagedRows = rows.slice(startIdx, startIdx + BEV_PAGE_SIZE);
+
+    const rowsHtml = pagedRows.map((r, idx) => {
+      const globalIdx = startIdx + idx + 1;
       const dodColor = r.dodGrowth >= 0 ? '#10b981' : '#ef4444';
       const dodIcon = r.dodGrowth >= 0 ? 'fa-arrow-trend-up' : 'fa-arrow-trend-down';
-      const dodBadge = idx === rows.length - 1 ? '<span style="color:#94a3b8; font-size:0.75rem;">(البداية)</span>' :
-        `<span style="color:${dodColor}; font-weight:800; font-size:0.78rem; display:inline-flex; align-items:center; gap:4px;">
+      const dodBadge = `<span style="color:${dodColor}; font-weight:800; font-size:0.78rem; display:inline-flex; align-items:center; gap:4px;">
            <i class="fa-solid ${dodIcon}"></i> ${r.dodGrowth >= 0 ? '+' : ''}${r.dodGrowth.toFixed(1)}%
          </span>`;
 
-      // Smart Daily Pulse Tag
       let pulseTag = '';
       if (r.inflow >= 50000) {
         pulseTag = '<span class="status-badge" style="background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;"><i class="fa-solid fa-bolt"></i> ذروة أداء 🚀</span>';
@@ -8457,26 +8970,37 @@
         pulseTag = '<span class="status-badge" style="background:#fef2f2;color:#b91c1c;border:1px solid #fecaca;"><i class="fa-solid fa-moon"></i> ركود 🔴</span>';
       }
 
-      tr.innerHTML = `
-        <td style="font-weight:700; color:#94a3b8;">#${idx + 1}</td>
-        <td style="font-weight:800; color:#0284c7;">
-          <i class="fa-regular fa-calendar" style="margin-left:6px; color:#64748b;"></i>
-          <span>${r.label}</span>
-        </td>
-        <td style="font-weight:800; color:#10b981;">${r.inflow.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2})} ر.س</td>
-        <td style="font-weight:700; color:#ef4444;">${r.outflow.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2})} ر.س</td>
-        <td style="font-weight:800; color:#0f172a;">${r.net.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2})} ر.س</td>
-        <td>${dodBadge}</td>
-        <td style="font-weight:700; color:#0284c7;">${r.cash.toLocaleString('en-US')} ر.س</td>
-        <td>
-          <span style="background:#e0f2fe; color:#0369a1; padding:2px 7px; border-radius:6px; font-weight:700; font-size:0.72rem;">${r.newC} ج</span>
-          <span style="background:#ecfdf5; color:#047857; padding:2px 7px; border-radius:6px; font-weight:700; font-size:0.72rem; margin:0 3px;">${r.extC} ت</span>
-          <span style="background:#fef3c7; color:#92400e; padding:2px 7px; border-radius:6px; font-weight:700; font-size:0.72rem;">${r.closedC} ص</span>
-        </td>
-        <td style="color:#d97706; font-weight:700;">${r.discounts > 0 ? (r.discounts.toLocaleString('en-US') + ' ر.س') : '-'}</td>
-        <td>${pulseTag}</td>
+      return `
+        <tr>
+          <td style="font-weight:700; color:#94a3b8;">#${globalIdx}</td>
+          <td style="font-weight:800; color:#0284c7;">
+            <i class="fa-regular fa-calendar" style="margin-left:6px; color:#64748b;"></i>
+            <span>${r.label}</span>
+          </td>
+          <td style="font-weight:800; color:#10b981;">${r.inflow.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2})} ر.س</td>
+          <td style="font-weight:700; color:#ef4444;">${r.outflow.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2})} ر.س</td>
+          <td style="font-weight:800; color:#0f172a;">${r.net.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2})} ر.س</td>
+          <td>${dodBadge}</td>
+          <td style="font-weight:700; color:#0284c7;">${r.cash.toLocaleString('en-US')} ر.س</td>
+          <td>
+            <span style="background:#ecfdf5; color:#047857; padding:2px 7px; border-radius:6px; font-weight:700; font-size:0.72rem;">${r.newC} ج</span>
+            <span style="background:#e0f2fe; color:#0369a1; padding:2px 7px; border-radius:6px; font-weight:700; font-size:0.72rem; margin:0 3px;">${r.extC} ت</span>
+            <span style="background:#fef3c7; color:#92400e; padding:2px 7px; border-radius:6px; font-weight:700; font-size:0.72rem;">${r.closedC} ص</span>
+          </td>
+          <td style="color:#d97706; font-weight:700;">${r.discounts > 0 ? (r.discounts.toLocaleString('en-US') + ' ر.س') : '-'}</td>
+          <td>${pulseTag}</td>
+        </tr>
       `;
-      tbody.appendChild(tr);
+    }).join('');
+
+    tbody.innerHTML = rowsHtml;
+
+    renderPaginationControls({
+      containerId: 'bev-pagination-container',
+      currentPage: bevCurrentPage,
+      totalItems: totalCount,
+      pageSize: BEV_PAGE_SIZE,
+      onPageChangeName: 'changeBevPage'
     });
   }
 
@@ -8484,11 +9008,11 @@
     const q = (query || '').trim().toLowerCase();
     const rows = cachedBevTimeline ? [...cachedBevTimeline].reverse() : [];
     if (!q) {
-      renderBranchEvolutionTable(rows);
+      renderBranchEvolutionTable(rows, 1);
       return;
     }
     const filtered = rows.filter(r => r.label.toLowerCase().includes(q) || r.key.toLowerCase().includes(q));
-    renderBranchEvolutionTable(filtered);
+    renderBranchEvolutionTable(filtered, 1);
   }
 
   // ===================== TIME COMPARISONS ENGINE =====================
@@ -9503,55 +10027,8 @@
     setContractTableTab(currentContractTableTab);
   }
 
-  function setContractTableTab(tab) {
-    currentContractTableTab = tab;
-    document.querySelectorAll('#section-contracts .period-pill').forEach(b => b.classList.remove('active'));
-
-    const list = cachedContractGroups[tab] || [];
-    const subhead = document.getElementById('contracts-table-subhead');
-
-    const btnNew = document.getElementById('btn-cnt-tab-new');
-    const btnExt = document.getElementById('btn-cnt-tab-ext');
-    const btnClosed = document.getElementById('btn-cnt-tab-closed');
-
-    if (tab === 'new') {
-      if (btnNew) btnNew.classList.add('active');
-      if (subhead) subhead.innerText = 'عرض كافة العقود الجديدة المفتوحة ومقدمات التأجير';
-    } else if (tab === 'ext') {
-      if (btnExt) btnExt.classList.add('active');
-      if (subhead) subhead.innerText = 'عرض تمديدات العقود وفترات التجديد';
-    } else if (tab === 'closed') {
-      if (btnClosed) btnClosed.classList.add('active');
-      if (subhead) subhead.innerText = 'عرض العقود المغلقة والمصفاة والتسويات الختامية';
-    }
-
-    const tbody = document.getElementById('contracts-table-tbody');
-    if (!tbody) return;
-    tbody.innerHTML = '';
-
-    if (list.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; color:#94a3b8; padding:18px;">لا توجد حركات مسجلة في هذا التصنيف اليوم</td></tr>';
-      return;
-    }
-
-    list.forEach(item => {
-      const tr = document.createElement('tr');
-      tr.innerHTML = `
-        <td style="font-weight:700; color:#0284c7;">#${item.contract}</td>
-        <td style="font-weight:600; color:#64748b;">#${item.voucher}</td>
-        <td style="font-weight:700; color:#0f172a;">${item.client}</td>
-        <td style="font-weight:700;">${item.plate}</td>
-        <td><span style="background:#f1f5f9; padding:2px 8px; border-radius:6px; font-weight:700;">${item.branch}</span></td>
-        <td style="font-weight:800; color:#10b981;">${item.amount.toLocaleString('en-US', { minimumFractionDigits: 2 })} ر.س</td>
-        <td style="color:#64748b;">${item.user}</td>
-        <td style="color:#94a3b8; font-size:0.75rem;">${item.date}</td>
-        <td style="font-size:0.75rem; color:#64748b; max-width:220px;" title="${item.note}">${item.note}</td>
-      `;
-      tbody.appendChild(tr);
-    });
-  }
-
-    // ===================== REVENUE ANALYSIS ENGINE =====================
+  // (setContractTableTab moved to pagination suite)
+  // ===================== REVENUE ANALYSIS ENGINE =====================
   function renderRevenueView(passedDataset) {
     const dataset = (passedDataset !== undefined && Array.isArray(passedDataset)) ? passedDataset : ((typeof getActiveDataset === 'function') ? getActiveDataset() : globalData);
     let totalInflow = 0;
@@ -18985,12 +19462,27 @@ function handleFleetFileSelect(e) {
     });
   }
 
-  function applyContractTableSearch() {
-    const q = (document.getElementById('cnt-filter-search').value || '').trim().toLowerCase();
+  window.changeContractsPage = function(p) {
+    const q = (document.getElementById('cnt-filter-search') ? document.getElementById('cnt-filter-search').value : '').trim();
+    if (q) {
+      applyContractTableSearch(p);
+    } else {
+      setContractTableTab(currentContractTableTab, p);
+    }
+    const tblEl = document.getElementById('contracts-table-tbody');
+    if (tblEl) {
+      const card = tblEl.closest('.dashboard-card');
+      if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+
+  function applyContractTableSearch(page = 1) {
+    const q = (document.getElementById('cnt-filter-search') ? document.getElementById('cnt-filter-search').value : '').trim().toLowerCase();
     const list = cachedContractGroups[currentContractTableTab] || [];
     const tbody = document.getElementById('contracts-table-tbody');
     if (!tbody) return;
-    tbody.innerHTML = '';
+
+    contractsCurrentPage = page || 1;
 
     const filtered = list.filter(item => {
       if (!q) return true;
@@ -18998,25 +19490,46 @@ function handleFleetFileSelect(e) {
       return t.includes(q);
     });
 
-    if (filtered.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; color:#94a3b8; padding:18px;">لا توجد عقود مطابقة لشروط البحث</td></tr>';
+    const totalCount = filtered.length;
+    if (totalCount === 0) {
+      tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; color:#94a3b8; padding:24px;">لا توجد عقود مطابقة لشروط البحث</td></tr>';
+      renderPaginationControls({
+        containerId: 'contracts-pagination-container',
+        currentPage: 1,
+        totalItems: 0,
+        pageSize: CONTRACTS_PAGE_SIZE,
+        onPageChangeName: 'changeContractsPage'
+      });
       return;
     }
 
-    filtered.forEach(item => {
-      const tr = document.createElement('tr');
-      tr.innerHTML = `
+    const totalPages = Math.max(1, Math.ceil(totalCount / CONTRACTS_PAGE_SIZE));
+    if (contractsCurrentPage > totalPages) contractsCurrentPage = totalPages;
+    if (contractsCurrentPage < 1) contractsCurrentPage = 1;
+
+    const startIdx = (contractsCurrentPage - 1) * CONTRACTS_PAGE_SIZE;
+    const pagedList = filtered.slice(startIdx, startIdx + CONTRACTS_PAGE_SIZE);
+
+    tbody.innerHTML = pagedList.map(item => `
+      <tr>
         <td style="font-weight:700; color:#0284c7;">#${item.contract}</td>
         <td style="font-weight:600; color:#64748b;">#${item.voucher}</td>
-        <td style="font-weight:700;">${item.client}</td>
-        <td style="font-weight:800; color:#0f172a;">${item.plate}</td>
-        <td><span style="background:#f1f5f9; padding:2px 8px; border-radius:6px; font-size:0.75rem;">${item.branch}</span></td>
-        <td style="font-weight:700; color:#10b981;">${item.amount.toLocaleString('en-US', { minimumFractionDigits: 2 })} ر.س</td>
+        <td style="font-weight:700; color:#0f172a;">${item.client}</td>
+        <td style="font-weight:700;">${item.plate}</td>
+        <td><span style="background:#f1f5f9; padding:2px 8px; border-radius:6px; font-weight:700;">${item.branch}</span></td>
+        <td style="font-weight:800; color:#10b981;">${item.amount.toLocaleString('en-US', { minimumFractionDigits: 2 })} ر.س</td>
         <td style="color:#64748b;">${item.user}</td>
         <td style="color:#94a3b8; font-size:0.75rem;">${item.date}</td>
-        <td style="max-width:260px; font-size:0.75rem; color:#475569;" title="${item.note}">${item.note}</td>
-      `;
-      tbody.appendChild(tr);
+        <td style="font-size:0.75rem; color:#64748b; max-width:220px;" title="${item.note}">${item.note}</td>
+      </tr>
+    `).join('');
+
+    renderPaginationControls({
+      containerId: 'contracts-pagination-container',
+      currentPage: contractsCurrentPage,
+      totalItems: totalCount,
+      pageSize: CONTRACTS_PAGE_SIZE,
+      onPageChangeName: 'changeContractsPage'
     });
   }
 
