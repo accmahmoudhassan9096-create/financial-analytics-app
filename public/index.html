@@ -3447,7 +3447,8 @@
         <ul class="sidebar-menu">
           <li data-section-name="fleet"><a class="sidebar-item" onclick="switchSection('fleet', this)"><i class="fa-solid fa-car-side" style="color: #34d399;"></i><span>أسطول الشركة والأسعار</span><span id="badge-fleet-count" class="sidebar-badge" style="display:none;">0</span></a></li>
           <li data-section-name="contracts"><a class="sidebar-item" onclick="switchSection('contracts', this)"><i class="fa-solid fa-file-contract" style="color: #60a5fa;"></i><span>تحليل العقود والتشغيل</span></a></li>
-          <li data-section-name="branches"><a class="sidebar-item" onclick="switchSection('branches', this)"><i class="fa-solid fa-building" style="color: #2dd4bf;"></i><span>مقارنة الفروع</span></a></li>
+                    <li data-section-name="branches"><a class="sidebar-item" onclick="switchSection('branches', this)"><i class="fa-solid fa-building" style="color: #2dd4bf;"></i><span>مقارنة الفروع</span></a></li>
+          <li data-section-name="branch-evolution"><a class="sidebar-item" onclick="switchSection('branch-evolution', this)"><i class="fa-solid fa-chart-line" style="color: #38bdf8;"></i><span>مسار وتطور الفرع</span><span class="sidebar-badge" style="background:#0284c7;color:#fff;font-size:0.65rem;">جديد</span></a></li>
         </ul>
       </div>
 
@@ -6964,7 +6965,7 @@
       icon: 'fa-shield-halved',
       allowedSections: [
         'dashboard', 'trial-balance', 'comparisons', 'forecast', 'opportunity',
-        'fleet', 'contracts', 'branches',
+        'fleet', 'contracts', 'branches', 'branch-evolution',
         'reports', 'revenue', 'expense', 'cashflow', 'debts', 'discounts',
         'table', 'users', 'settings', 'help'
       ],
@@ -7008,7 +7009,7 @@
       color: '#f59e0b',
       icon: 'fa-car-side',
       allowedSections: [
-        'dashboard', 'fleet', 'contracts', 'branches', 'table', 'help'
+        'dashboard', 'fleet', 'contracts', 'branches', 'branch-evolution', 'table', 'help'
       ],
       canUploadDaily: false,
       canUploadFleet: true,
@@ -7886,6 +7887,7 @@
       'section-forecast',
       'section-opportunity',
       'section-branches',
+      'section-branch-evolution',
       'section-contracts',
       'section-fleet',
       'section-reports',
@@ -7907,8 +7909,10 @@
     });
 
     const setHero = (t, s) => {
-      document.getElementById('hero-title').innerText = t;
-      document.getElementById('hero-subtitle').innerText = s;
+      const ht = document.getElementById('hero-title');
+      const hs = document.getElementById('hero-subtitle');
+      if (ht) ht.innerText = t;
+      if (hs) hs.innerText = s;
     };
 
     // Hero Banner visibility: Trial Balance is completely independent
@@ -7919,106 +7923,576 @@
       if (heroBanner) heroBanner.style.display = 'flex';
     }
 
-    if (section === 'trial-balance') {
-      const tbEl = document.getElementById('section-trial-balance');
-      if (tbEl) tbEl.style.display = 'flex';
-      setHero('التحليل المالي الاستراتيجي لميزان المراجعة', 'تشخيص شامل للوضع المالي وهيكل الديون والسيولة والتنبؤ المستقبلي');
-      if (typeof renderTrialBalanceView === 'function') {
-        renderTrialBalanceView();
-      }
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    } else if (section === 'users') {
-      const uEl = document.getElementById('section-users');
-      if (uEl) uEl.style.display = 'flex';
-      setHero('إدارة المستخدمين والصلاحيات والوصول الأمني', 'التحكم في أدوار الفريق، تقييد صلاحيات الفروع، وحوكمة العمليات المالية');
-      renderUsersManagementView();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    } else if (section === 'fleet') {
-      const fltEl = document.getElementById('section-fleet');
-      if (fltEl) fltEl.style.display = 'flex';
-      setHero('منظومة أسطول سيارات الشركة والأسعار اليومية', 'متابعة كفاءة التشغيل، الفارق بين الإيجار المستهدف والمحصل الفعلي، والسيارات المتوقفة (Idle Fleet)');
-      renderFleetView();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    } else if (section === 'dashboard') {
-      document.getElementById('section-dashboard').style.display = 'block';
-      setHero('Financial Intelligence & Executive Decisions', 'Executive overview of operations, cash flows, and performance KPIs');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    } else if (section === 'comparisons') {
-      document.getElementById('section-comparisons').style.display = 'flex';
-      setHero('المقارنات الزمنية وأداء الفترات (Time-Series Comparisons)', 'مقارنة أداء اليوم بالأمس (DoD)، والأسبوع السابق (WoW)، ومزيج السداد');
-      renderComparisonsView();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    } else if (section === 'forecast') {
-      document.getElementById('section-forecast').style.display = 'flex';
-      setHero('التوقعات المالية والذكاء التنبؤي (Predictive Analytics)', 'توقع إيرادات الشهر، واستمرار تمديدات العقود، ومحاكي السيناريوهات الذكي');
-      renderForecastView();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    } else if (section === 'opportunity') {
-      document.getElementById('section-opportunity').style.display = 'flex';
-      setHero('Opportunity Cost & Idle Revenue Analytics', 'Simulating potential revenue by activating idle vehicles and maximizing fleet utilization');
-      renderOpportunityView();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    } else if (section === 'branches') {
-      document.getElementById('section-branches').style.display = 'flex';
-      setHero('مقارنة وترتيب أداء الفروع ومؤشر الزخم', 'تحليل الفروع الصاعدة والنازلة، ونسب المساهمة المالية، وبطاقة الفرع 360°');
-      renderBranchesView();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    } else if (section === 'contracts') {
-      document.getElementById('section-contracts').style.display = 'flex';
-      setHero('تقرير دورة حياة العقود والتشغيل', 'تحليل تفصيلي: العقود المفتوحة جديداً، عقود التمديد، والعقود المغلقة والمصفاة');
-      renderContractsView();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    } else if (section === 'reports') {
-      document.getElementById('section-reports').style.display = 'flex';
-      setHero('قائمة الدخل والأداء المالي التشغيلي (P&L)', 'تقرير الإيرادات والمصروفات وصافي الربح التشغيلي المعتمد ومحضر الإقفال');
-      renderPnlView(getActiveDataset());
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    } else if (section === 'revenue') {
-      document.getElementById('section-revenue').style.display = 'flex';
-      setHero('تحليل مصادر وتدفق الإيرادات', 'تحليل تفصيلي: تمديد العقود، العقود الجديدة، تسويات العقود، والتحصيلات الكبرى');
-      renderRevenueView(getActiveDataset());
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    } else if (section === 'expense') {
-      document.getElementById('section-expense').style.display = 'flex';
-      setHero('تحليل المصروفات والتدفقات الخارجة', 'تدقيق مبالغ الاستردادات المصروفة للعملاء، وسندات الخصم، ومصروفات التشغيل');
-      renderExpenseView(getActiveDataset());
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    } else if (section === 'cashflow') {
-      document.getElementById('section-cashflow').style.display = 'flex';
-      setHero('حركة التدفقات النقدية والسيولة والصناديق', 'تدقيق حركة الكاش المقبوض، المودع للمشرفين، وأرصدة البنوك والشبكة');
-      renderCashflowView(getActiveDataset());
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    } else if (section === 'debts') {
-      document.getElementById('section-debts').style.display = 'flex';
-      setHero('تحليل المديونيات وقضايا التنفيذ القضائي', 'متابعة المبالغ المحصلة عبر محاكم التنفيذ، والعقود المحولة للمديونيات');
-      renderDebtsView(getActiveDataset());
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    } else if (section === 'discounts') {
-      document.getElementById('section-discounts').style.display = 'flex';
-      setHero('تدقيق الخصومات والفاقد المالي', 'كشف الخصومات الاستثنائية، سقف الصلاحيات لكل موظف، وحماية أرباح الشركة');
-      renderDiscountsAuditView(getActiveDataset());
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    } else if (section === 'table') {
-      document.getElementById('section-table').style.display = 'flex';
-      setHero('سجل العمليات والتحصيلات اليومية المباشرة', 'جدول الحركات المالية التفصيلي مع محرك البحث والتصفية والتصدير');
-      renderTable(currentFilteredData.length ? currentFilteredData : globalData);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    } else if (section === 'settings') {
-      document.getElementById('section-settings').style.display = 'flex';
-      setHero('إعدادات المنصة وقاعدة البيانات', 'إدارة المظهر والوضع الليلي، والربط السحابي مع Supabase');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    } else if (section === 'help') {
-      document.getElementById('section-help',
-      'section-users').style.display = 'flex';
-      setHero('دليل ومساعدة المنصة', 'شرح سريع لكيفية استخدام التحليلات المالية ورفع الشيت اليومي');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    } else {
-      document.getElementById('section-dashboard').style.display = 'block';
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+    // INSTANT DISPLAY: Display target section immediately (0ms DOM transition)
+    const targetSectionEl = document.getElementById('section-' + section);
+    if (targetSectionEl) {
+      targetSectionEl.style.display = (section === 'dashboard') ? 'block' : 'flex';
     }
+    window.scrollTo(0, 0);
+
+    // Update Hero Titles
+    if (section === 'branch-evolution') {
+      setHero('مسار وتطور أداء الفرع عبر الزمن (Branch Evolution)', 'تتبع منحنى نمو الفرع يوماً بيوم أو شهراً بشهر مع نسب التغير والكاش والعقود');
+    } else if (section === 'trial-balance') {
+      setHero('التحليل المالي الاستراتيجي لميزان المراجعة', 'تشخيص شامل للوضع المالي وهيكل الديون والسيولة والتنبؤ المستقبلي');
+    } else if (section === 'users') {
+      setHero('إدارة المستخدمين والصلاحيات والوصول الأمني', 'التحكم في أدوار الفريق، تقييد صلاحيات الفروع، وحوكمة العمليات المالية');
+    } else if (section === 'fleet') {
+      setHero('منظومة أسطول سيارات الشركة والأسعار اليومية', 'متابعة كفاءة التشغيل، الفارق بين الإيجار المستهدف والمحصل الفعلي، والسيارات المتوقفة (Idle Fleet)');
+    } else if (section === 'dashboard') {
+      setHero('Financial Intelligence & Executive Decisions', 'Executive overview of operations, cash flows, and performance KPIs');
+    } else if (section === 'comparisons') {
+      setHero('المقارنات الزمنية وأداء الفترات (Time-Series Comparisons)', 'مقارنة أداء اليوم بالأمس (DoD)، والأسبوع السابق (WoW)، ومزيج السداد');
+    } else if (section === 'forecast') {
+      setHero('التوقعات المالية والذكاء التنبؤي (Predictive Analytics)', 'توقع إيرادات الشهر، واستمرار تمديدات العقود، ومحاكي السيناريوهات الذكي');
+    } else if (section === 'opportunity') {
+      setHero('Opportunity Cost & Idle Revenue Analytics', 'Simulating potential revenue by activating idle vehicles and maximizing fleet utilization');
+    } else if (section === 'branches') {
+      setHero('مقارنة وترتيب أداء الفروع ومؤشر الزخم', 'تحليل الفروع الصاعدة والنازلة، ونسب المساهمة المالية، وبطاقة الفرع 360°');
+    } else if (section === 'contracts') {
+      setHero('تقرير دورة حياة العقود والتشغيل', 'تحليل تفصيلي: العقود المفتوحة جديداً، عقود التمديد، والعقود المغلقة والمصفاة');
+    } else if (section === 'reports') {
+      setHero('قائمة الدخل والأداء المالي التشغيلي (P&L)', 'تقرير الإيرادات والمصروفات وصافي الربح التشغيلي المعتمد ومحضر الإقفال');
+    } else if (section === 'revenue') {
+      setHero('تحليل مصادر وتدفق الإيرادات', 'تحليل تفصيلي: تمديد العقود، العقود الجديدة، تسويات العقود، والتحصيلات الكبرى');
+    } else if (section === 'expense') {
+      setHero('تحليل المصروفات والتدفقات الخارجة', 'تدقيق مبالغ الاستردادات المصروفة للعملاء، وسندات الخصم، ومصروفات التشغيل');
+    } else if (section === 'cashflow') {
+      setHero('حركة التدفقات النقدية والسيولة والصناديق', 'تدقيق حركة الكاش المقبوض، المودع للمشرفين، وأرصدة البنوك والشبكة');
+    } else if (section === 'debts') {
+      setHero('تحليل المديونيات وقضايا التنفيذ القضائي', 'متابعة المبالغ المحصلة عبر محاكم التنفيذ، والعقود المحولة للمديونيات');
+    } else if (section === 'discounts') {
+      setHero('تدقيق الخصومات والفاقد المالي', 'كشف الخصومات الاستثنائية، سقف الصلاحيات لكل موظف، وحماية أرباح الشركة');
+    } else if (section === 'table') {
+      setHero('سجل العمليات والتحصيلات اليومية المباشرة', 'جدول الحركات المالية التفصيلي مع محرك البحث والتصفية والتصدير');
+    } else if (section === 'settings') {
+      setHero('إعدادات المنصة وقاعدة البيانات', 'إدارة المظهر والوضع الليلي، والربط السحابي مع Supabase');
+    } else if (section === 'help') {
+      setHero('دليل ومساعدة المنصة', 'شرح سريع لكيفية استخدام التحليلات المالية ورفع الشيت اليومي');
+    }
+
+    // CHECK CACHE: If this view was already rendered for the current data version, RETURN IMMEDIATELY (0ms delay)!
+    if (window.__tabRenderCache && window.__tabRenderCache[section] === window.__currentDatasetVersion) {
+      return;
+    }
+
+    // Non-blocking lazy render via requestAnimationFrame to guarantee instant tab display
+    requestAnimationFrame(() => {
+      try {
+        if (section === 'branch-evolution') {
+          renderBranchEvolutionView();
+        } else if (section === 'trial-balance') {
+          if (typeof renderTrialBalanceView === 'function') renderTrialBalanceView();
+        } else if (section === 'users') {
+          renderUsersManagementView();
+        } else if (section === 'fleet') {
+          renderFleetView();
+        } else if (section === 'comparisons') {
+          renderComparisonsView();
+        } else if (section === 'forecast') {
+          renderForecastView();
+        } else if (section === 'opportunity') {
+          renderOpportunityView();
+        } else if (section === 'branches') {
+          renderBranchesView();
+        } else if (section === 'contracts') {
+          renderContractsView();
+        } else if (section === 'reports') {
+          renderPnlView(getActiveDataset());
+        } else if (section === 'revenue') {
+          renderRevenueView(getActiveDataset());
+        } else if (section === 'expense') {
+          renderExpenseView(getActiveDataset());
+        } else if (section === 'cashflow') {
+          renderCashflowView(getActiveDataset());
+        } else if (section === 'debts') {
+          renderDebtsView(getActiveDataset());
+        } else if (section === 'discounts') {
+          renderDiscountsAuditView(getActiveDataset());
+        } else if (section === 'table') {
+          renderTable(currentFilteredData && currentFilteredData.length ? currentFilteredData : globalData);
+        }
+
+        if (window.__tabRenderCache) {
+          window.__tabRenderCache[section] = window.__currentDatasetVersion;
+        }
+      } catch (err) {
+        console.warn(`Error rendering tab ${section}:`, err);
+      }
+    });
+  }
+
+// ===================== HIGH-PERFORMANCE TAB RENDER CACHE & SUITE =====================
+  window.__tabRenderCache = {};
+  window.__currentDatasetVersion = 1;
+
+  function invalidateTabRenderCache() {
+    window.__tabRenderCache = {};
+    window.__currentDatasetVersion++;
+  }
+
+  // ===================== BRANCH EVOLUTION & PROGRESSION ENGINE =====================
+  let branchEvolutionChartInstance = null;
+  let bevGranularity = 'day';     // 'day' or 'month'
+  let bevMetric = 'revenue';       // 'revenue', 'expenses', 'net', 'cash', 'contracts'
+  let cachedBevTimeline = [];
+
+  function setBevGranularity(gran) {
+    bevGranularity = gran;
+    document.querySelectorAll('#bev-gran-day, #bev-gran-month').forEach(b => b.classList.remove('active'));
+    const activeBtn = document.getElementById(gran === 'day' ? 'bev-gran-day' : 'bev-gran-month');
+    if (activeBtn) activeBtn.classList.add('active');
+    renderBranchEvolutionView();
+  }
+
+  function setBevMetric(met, btn) {
+    bevMetric = met;
+    if (btn) {
+      document.querySelectorAll('#bev-metric-pills .period-pill').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+    updateBranchEvolutionChart();
+  }
+
+  function openBranchEvolutionFor(branchName) {
+    if (!branchName) return;
+    switchSection('branch-evolution');
+    setTimeout(() => {
+      const select = document.getElementById('bev-branch-select');
+      if (select) {
+        select.value = branchName;
+        renderBranchEvolutionView();
+      }
+    }, 60);
+  }
+
+  function renderBranchEvolutionView() {
+    const dataset = (typeof getActiveDataset === 'function') ? getActiveDataset() : (currentFilteredData || globalData || []);
+    const select = document.getElementById('bev-branch-select');
+    if (!dataset || dataset.length === 0) {
+      if (select) select.innerHTML = '<option value="">لا توجد بيانات متاحة</option>';
+      const tbody = document.getElementById('bev-evolution-tbody');
+      if (tbody) tbody.innerHTML = '<tr><td colspan="10" style="text-align: center; padding: 2rem; color: #94a3b8;">يرجى رفع ملف اليوميات لتفعيل كشف تطور الفرع</td></tr>';
+      return;
+    }
+
+    // 1. Gather all unique branch names from active dataset
+    const uniqueBranches = Array.from(new Set(dataset.map(r => String(r['اسم الفرع'] || r['الفرع'] || '').trim()).filter(Boolean))).sort();
+    if (uniqueBranches.length === 0) uniqueBranches.push('الفرع الرئيسي');
+
+    if (select) {
+      const curVal = select.value;
+      select.innerHTML = '';
+      uniqueBranches.forEach(b => {
+        const opt = document.createElement('option');
+        opt.value = b;
+        opt.innerText = b;
+        select.appendChild(opt);
+      });
+      if (curVal && uniqueBranches.includes(curVal)) {
+        select.value = curVal;
+      } else {
+        // Default to the highest revenue branch
+        select.value = uniqueBranches[0];
+      }
+    }
+
+    const selectedBranch = select ? select.value : uniqueBranches[0];
+    if (!selectedBranch) return;
+
+    // 2. Filter rows for selected branch
+    const branchRows = dataset.filter(r => String(r['اسم الفرع'] || r['الفرع'] || '').trim() === selectedBranch.trim());
+
+    // 3. Group by Day or Month
+    const groups = {}; // key -> { inVal, outVal, net, cash, handover, newC, extC, closedC, discounts, dateObj, label }
+    const rangeLimit = document.getElementById('bev-range-select') ? document.getElementById('bev-range-select').value : 'all';
+
+    branchRows.forEach(r => {
+      const inVal = parseFloat(String(r['قبض'] || r['inflow'] || 0).replace(/[^\d.-]/g, '')) || 0;
+      const outVal = parseFloat(String(r['صرف'] || r['outflow'] || 0).replace(/[^\d.-]/g, '')) || 0;
+      const act = String(r['نوع الحركة'] || '');
+      const note = String(r['البــيـان'] || '');
+      const payStr = (String(r['طريقة الدفع'] || '') + ' ' + String(r['نوع العملية'] || '') + ' ' + String(r['من حساب'] || '')).toLowerCase();
+
+      const dObj = (typeof extractRowDate === 'function') ? extractRowDate(r) : null;
+      let key = 'غير محدد';
+      let sortTs = 0;
+      let label = 'غير محدد';
+
+      if (dObj && dObj.rawDate) {
+        if (bevGranularity === 'month') {
+          key = dObj.yearMonth || 'شهر غير محدد';
+          sortTs = new Date(key + '-01').getTime() || 0;
+          label = 'شهر ' + key;
+        } else {
+          key = dObj.fullDate || 'يوم غير محدد';
+          sortTs = dObj.rawDate.getTime() || 0;
+          const dayName = ['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'][dObj.rawDate.getDay()] || '';
+          label = `${dayName} ${key}`;
+        }
+      }
+
+      if (!groups[key]) {
+        groups[key] = {
+          key,
+          sortTs,
+          label,
+          inflow: 0,
+          outflow: 0,
+          net: 0,
+          cash: 0,
+          handover: 0,
+          newC: 0,
+          extC: 0,
+          closedC: 0,
+          discounts: 0,
+          transCount: 0
+        };
+      }
+
+      groups[key].inflow += inVal;
+      groups[key].outflow += outVal;
+      groups[key].net += (inVal - outVal);
+      groups[key].transCount++;
+
+      if (payStr.includes('نقد') || payStr.includes('كاش')) groups[key].cash += inVal;
+      if (act.includes('إيداع') || note.includes('تسليم') || note.includes('مشرف')) groups[key].handover += outVal;
+
+      if (act.includes('مقدم') || note.includes('مقدم')) groups[key].newC++;
+      else if (act.includes('تمديد') || note.includes('تمديد')) groups[key].extC++;
+      else if (act.includes('تصفية') || note.includes('تصفية')) groups[key].closedC++;
+
+      if (act.includes('خصم') || note.includes('خصم')) {
+        const m = note.match(/بقيمة\s*\(?([\d,.]+)\)?/);
+        groups[key].discounts += m ? (parseFloat(m[1].replace(/,/g, '')) || 0) : outVal;
+      }
+    });
+
+    // 4. Sort chronologically (oldest to newest for timeline calculation)
+    let timeline = Object.values(groups).sort((a, b) => a.sortTs - b.sortTs);
+
+    // Apply Range limit if set
+    if (rangeLimit !== 'all') {
+      const n = parseInt(rangeLimit, 10);
+      if (!isNaN(n) && n > 0 && timeline.length > n) {
+        timeline = timeline.slice(-n);
+      }
+    }
+
+    // Calculate Day-over-Day (DoD) growth %
+    for (let i = 0; i < timeline.length; i++) {
+      if (i === 0) {
+        timeline[i].dodGrowth = 0;
+      } else {
+        const prevInflow = timeline[i - 1].inflow;
+        timeline[i].dodGrowth = prevInflow > 0 ? (((timeline[i].inflow - prevInflow) / prevInflow) * 100) : (timeline[i].inflow > 0 ? 100 : 0);
+      }
+    }
+
+    cachedBevTimeline = timeline;
+
+    // 5. Calculate Aggregate KPIs
+    let totalIn = 0, totalOut = 0, totalCash = 0, totalNew = 0, totalExt = 0, totalClosed = 0, totalDiscs = 0, totalTrans = 0;
+    let peakDay = { label: '-', inflow: 0 };
+    let lowestDay = { label: '-', inflow: Infinity };
+
+    timeline.forEach(t => {
+      totalIn += t.inflow;
+      totalOut += t.outflow;
+      totalCash += t.cash;
+      totalNew += t.newC;
+      totalExt += t.extC;
+      totalClosed += t.closedC;
+      totalDiscs += t.discounts;
+      totalTrans += t.transCount;
+
+      if (t.inflow > peakDay.inflow) {
+        peakDay = { label: t.label, inflow: t.inflow };
+      }
+      if (t.inflow < lowestDay.inflow && t.inflow > 0) {
+        lowestDay = { label: t.label, inflow: t.inflow };
+      }
+    });
+    if (lowestDay.inflow === Infinity) lowestDay = { label: '-', inflow: 0 };
+
+    const activeDaysCount = timeline.length;
+    const avgDailyInflow = activeDaysCount > 0 ? (totalIn / activeDaysCount) : 0;
+    const netProfit = totalIn - totalOut;
+
+    // Calculate Trend Growth Rate (First Half vs Second Half)
+    let trendGrowthPct = 0;
+    if (timeline.length >= 2) {
+      const firstIn = timeline[0].inflow;
+      const lastIn = timeline[timeline.length - 1].inflow;
+      trendGrowthPct = firstIn > 0 ? (((lastIn - firstIn) / firstIn) * 100) : (lastIn > 0 ? 100 : 0);
+    }
+
+    // Company-wide share
+    let companyTotalIn = 0;
+    dataset.forEach(r => {
+      companyTotalIn += (parseFloat(String(r['قبض'] || r['inflow'] || 0).replace(/[^\d.-]/g, '')) || 0);
+    });
+    const sharePct = companyTotalIn > 0 ? ((totalIn / companyTotalIn) * 100) : 0;
+
+    // 6. Update KPI DOM Elements
+    const fmtM = n => (n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ر.س';
+    const fmtI = n => (n || 0).toLocaleString('en-US');
+
+    document.getElementById('bev-total-inflow').innerText = fmtM(totalIn);
+    document.getElementById('bev-inflow-share').innerText = `مساهمة ${sharePct.toFixed(1)}% من إجمالي مبيعات الشركة (${fmtI(dataset.length)} حركة)`;
+    document.getElementById('bev-trans-count').innerText = `${fmtI(totalTrans)} حركة مقيدة في هذا الفرع`;
+
+    document.getElementById('bev-avg-daily').innerText = fmtM(avgDailyInflow);
+    document.getElementById('bev-avg-sub').innerText = `متوسط دخل الـ (${bevGranularity === 'day' ? 'يوم' : 'شهر'}) الفعلي`;
+    document.getElementById('bev-active-days-count').innerText = `${activeDaysCount} ${bevGranularity === 'day' ? 'أيام نشطة' : 'شهور مسجلة'}`;
+
+    document.getElementById('bev-peak-val').innerText = fmtM(peakDay.inflow);
+    document.getElementById('bev-peak-date').innerText = `📅 ${peakDay.label}`;
+    document.getElementById('bev-lowest-sub').innerText = `أقل فترة: ${lowestDay.label} (${fmtM(lowestDay.inflow)})`;
+
+    document.getElementById('bev-net-val').innerText = fmtM(netProfit);
+    document.getElementById('bev-growth-rate').innerHTML = `مسار النمو: <span style="font-weight:800; color:${trendGrowthPct >= 0 ? '#10b981' : '#ef4444'};">${trendGrowthPct >= 0 ? '+' : ''}${trendGrowthPct.toFixed(1)}% ${trendGrowthPct >= 0 ? '🟢 صاعد' : '🔴 متراجع'}</span>`;
+    document.getElementById('bev-contracts-sub').innerText = `${fmtI(totalNew)} جديد • ${fmtI(totalExt)} تمديد • ${fmtI(totalClosed)} تصفية`;
+
+    document.getElementById('bev-active-records-badge').innerHTML = `<i class="fa-solid fa-chart-simple"></i> ${activeDaysCount} ${bevGranularity === 'day' ? 'يوم نشط' : 'شهر مسجل'} (${selectedBranch})`;
+
+    // 7. Render Chart
+    updateBranchEvolutionChart();
+
+    // 8. Render Table (Newest to oldest)
+    renderBranchEvolutionTable([...timeline].reverse());
+  }
+
+  function updateBranchEvolutionChart() {
+    const canvas = document.getElementById('branchEvolutionChart');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+
+    if (branchEvolutionChartInstance) {
+      branchEvolutionChartInstance.destroy();
+      branchEvolutionChartInstance = null;
+    }
+
+    const timeline = cachedBevTimeline || [];
+    if (timeline.length === 0) return;
+
+    const labels = timeline.map(t => t.label);
+
+    let datasets = [];
+
+    if (bevMetric === 'revenue') {
+      datasets = [
+        {
+          label: 'المقبوضات (ر.س)',
+          data: timeline.map(t => t.inflow),
+          borderColor: '#0284c7',
+          backgroundColor: 'rgba(2, 132, 199, 0.12)',
+          borderWidth: 2.5,
+          tension: 0.35,
+          fill: true,
+          pointRadius: 4,
+          pointHoverRadius: 7
+        },
+        {
+          label: 'المصروفات (ر.س)',
+          data: timeline.map(t => t.outflow),
+          borderColor: '#ef4444',
+          backgroundColor: 'rgba(239, 68, 68, 0.08)',
+          borderWidth: 2,
+          tension: 0.35,
+          fill: true,
+          pointRadius: 3,
+          pointHoverRadius: 6
+        }
+      ];
+    } else if (bevMetric === 'expenses') {
+      datasets = [
+        {
+          label: 'المصروفات التشغيلية (ر.س)',
+          data: timeline.map(t => t.outflow),
+          borderColor: '#ef4444',
+          backgroundColor: 'rgba(239, 68, 68, 0.15)',
+          borderWidth: 2.5,
+          tension: 0.35,
+          fill: true,
+          pointRadius: 4,
+          pointHoverRadius: 7
+        }
+      ];
+    } else if (bevMetric === 'net') {
+      datasets = [
+        {
+          label: 'صافي الأرباح (ر.س)',
+          data: timeline.map(t => t.net),
+          borderColor: '#10b981',
+          backgroundColor: 'rgba(16, 185, 129, 0.15)',
+          borderWidth: 2.5,
+          tension: 0.35,
+          fill: true,
+          pointRadius: 4,
+          pointHoverRadius: 7
+        }
+      ];
+    } else if (bevMetric === 'cash') {
+      datasets = [
+        {
+          label: 'الكاش المقبوض (ر.س)',
+          data: timeline.map(t => t.cash),
+          borderColor: '#f59e0b',
+          backgroundColor: 'rgba(245, 158, 11, 0.15)',
+          borderWidth: 2.5,
+          tension: 0.35,
+          fill: true,
+          pointRadius: 4,
+          pointHoverRadius: 7
+        },
+        {
+          label: 'الكاش المورد للمشرفين (ر.س)',
+          data: timeline.map(t => t.handover),
+          borderColor: '#8b5cf6',
+          backgroundColor: 'rgba(139, 92, 246, 0.10)',
+          borderWidth: 2,
+          tension: 0.35,
+          fill: true,
+          pointRadius: 3,
+          pointHoverRadius: 6
+        }
+      ];
+    } else if (bevMetric === 'contracts') {
+      datasets = [
+        {
+          label: 'عقود جديدة',
+          data: timeline.map(t => t.newC),
+          backgroundColor: '#0284c7',
+          borderRadius: 4
+        },
+        {
+          label: 'تمديد عقود',
+          data: timeline.map(t => t.extC),
+          backgroundColor: '#10b981',
+          borderRadius: 4
+        },
+        {
+          label: 'تصفية عقود',
+          data: timeline.map(t => t.closedC),
+          backgroundColor: '#f59e0b',
+          borderRadius: 4
+        }
+      ];
+    }
+
+    const chartType = (bevMetric === 'contracts') ? 'bar' : 'line';
+
+    branchEvolutionChartInstance = new Chart(ctx, {
+      type: chartType,
+      data: {
+        labels: labels,
+        datasets: datasets
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: {
+          mode: 'index',
+          intersect: false
+        },
+        plugins: {
+          legend: {
+            position: 'top',
+            rtl: true,
+            labels: { font: { family: 'Cairo', weight: '700' } }
+          },
+          tooltip: {
+            rtl: true,
+            callbacks: {
+              label: ctx => ` ${ctx.dataset.label}: ${ctx.raw.toLocaleString('en-US')} ${bevMetric === 'contracts' ? 'عقد' : 'ر.س'}`
+            }
+          }
+        },
+        scales: {
+          x: {
+            grid: { display: false },
+            ticks: { font: { family: 'Cairo' } }
+          },
+          y: {
+            grid: { color: '#f1f5f9' },
+            ticks: {
+              callback: v => v.toLocaleString() + (bevMetric === 'contracts' ? '' : ' ر.س'),
+              font: { family: 'Cairo' }
+            }
+          }
+        }
+      }
+    });
+  }
+
+  function renderBranchEvolutionTable(rows) {
+    const tbody = document.getElementById('bev-evolution-tbody');
+    if (!tbody) return;
+    tbody.innerHTML = '';
+
+    if (!rows || rows.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="10" style="text-align: center; padding: 2rem; color: #94a3b8;">لا توجد بيانات مطابقة</td></tr>';
+      return;
+    }
+
+    rows.forEach((r, idx) => {
+      const tr = document.createElement('tr');
+      const dodColor = r.dodGrowth >= 0 ? '#10b981' : '#ef4444';
+      const dodIcon = r.dodGrowth >= 0 ? 'fa-arrow-trend-up' : 'fa-arrow-trend-down';
+      const dodBadge = idx === rows.length - 1 ? '<span style="color:#94a3b8; font-size:0.75rem;">(البداية)</span>' :
+        `<span style="color:${dodColor}; font-weight:800; font-size:0.78rem; display:inline-flex; align-items:center; gap:4px;">
+           <i class="fa-solid ${dodIcon}"></i> ${r.dodGrowth >= 0 ? '+' : ''}${r.dodGrowth.toFixed(1)}%
+         </span>`;
+
+      // Smart Daily Pulse Tag
+      let pulseTag = '';
+      if (r.inflow >= 50000) {
+        pulseTag = '<span class="status-badge" style="background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;"><i class="fa-solid fa-bolt"></i> ذروة أداء 🚀</span>';
+      } else if (r.inflow >= 20000) {
+        pulseTag = '<span class="status-badge" style="background:#f0f9ff;color:#0284c7;border:1px solid #bae6fd;"><i class="fa-solid fa-circle-check"></i> نشاط قوي 🟢</span>';
+      } else if (r.inflow > 0) {
+        pulseTag = '<span class="status-badge" style="background:#fefce8;color:#a16207;border:1px solid #fef08a;"><i class="fa-solid fa-clock"></i> متوسط 🟡</span>';
+      } else {
+        pulseTag = '<span class="status-badge" style="background:#fef2f2;color:#b91c1c;border:1px solid #fecaca;"><i class="fa-solid fa-moon"></i> ركود 🔴</span>';
+      }
+
+      tr.innerHTML = `
+        <td style="font-weight:700; color:#94a3b8;">#${idx + 1}</td>
+        <td style="font-weight:800; color:#0284c7;">
+          <i class="fa-regular fa-calendar" style="margin-left:6px; color:#64748b;"></i>
+          <span>${r.label}</span>
+        </td>
+        <td style="font-weight:800; color:#10b981;">${r.inflow.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2})} ر.س</td>
+        <td style="font-weight:700; color:#ef4444;">${r.outflow.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2})} ر.س</td>
+        <td style="font-weight:800; color:#0f172a;">${r.net.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2})} ر.س</td>
+        <td>${dodBadge}</td>
+        <td style="font-weight:700; color:#0284c7;">${r.cash.toLocaleString('en-US')} ر.س</td>
+        <td>
+          <span style="background:#e0f2fe; color:#0369a1; padding:2px 7px; border-radius:6px; font-weight:700; font-size:0.72rem;">${r.newC} ج</span>
+          <span style="background:#ecfdf5; color:#047857; padding:2px 7px; border-radius:6px; font-weight:700; font-size:0.72rem; margin:0 3px;">${r.extC} ت</span>
+          <span style="background:#fef3c7; color:#92400e; padding:2px 7px; border-radius:6px; font-weight:700; font-size:0.72rem;">${r.closedC} ص</span>
+        </td>
+        <td style="color:#d97706; font-weight:700;">${r.discounts > 0 ? (r.discounts.toLocaleString('en-US') + ' ر.س') : '-'}</td>
+        <td>${pulseTag}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function filterBevTable(query) {
+    const q = (query || '').trim().toLowerCase();
+    const rows = cachedBevTimeline ? [...cachedBevTimeline].reverse() : [];
+    if (!q) {
+      renderBranchEvolutionTable(rows);
+      return;
+    }
+    const filtered = rows.filter(r => r.label.toLowerCase().includes(q) || r.key.toLowerCase().includes(q));
+    renderBranchEvolutionTable(filtered);
   }
 
   // ===================== TIME COMPARISONS ENGINE =====================
+
   function setCompareMode(mode) {
     currentCompareMode = mode;
     document.querySelectorAll('.period-pill').forEach(b => b.classList.remove('active'));
@@ -8293,6 +8767,7 @@
       elFcCash.innerText = displayCash.toLocaleString('en-US') + ' ر.س';
     }
 
+    if (predictiveChartInstance) { predictiveChartInstance.destroy(); predictiveChartInstance = null; }
     predictiveChartInstance = new Chart(ctxFc, {
       type: 'line',
       data: {
@@ -8720,9 +9195,13 @@
           </div>
         </td>
         <td>
-          <button class="btn-glow" style="padding: 3px 10px; font-size: 0.75rem;" onclick="openBranchDeepDive('${b.name}')">
+          <button class="btn-glow" style="padding: 3px 8px; font-size: 0.72rem; margin-left: 4px;" onclick="openBranchDeepDive('${b.name}')" title="لوحة الفرع 360°">
             <i class="fa-solid fa-chart-pie"></i>
             <span>لوحة الفرع</span>
+          </button>
+          <button class="btn-glow" style="padding: 3px 8px; font-size: 0.72rem; background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);" onclick="openBranchEvolutionFor('${b.name}')" title="مسار وتطور أداء الفرع">
+            <i class="fa-solid fa-chart-line"></i>
+            <span>المسار</span>
           </button>
         </td>
       `;
@@ -10927,6 +11406,43 @@
     const dataset = (typeof getActiveDataset === 'function') ? getActiveDataset() : (currentFilteredData || globalData || []);
     const filterInfo = `عدد السجلات المحددة: ${dataset.length} حركة`;
 
+    if (active === 'branch-evolution') {
+      const select = document.getElementById('bev-branch-select');
+      const bName = select ? select.value : 'الفرع';
+      const timeline = (typeof cachedBevTimeline !== 'undefined' && cachedBevTimeline) ? [...cachedBevTimeline].reverse() : [];
+      let totIn = 0, totOut = 0, totCash = 0, totNew = 0, totExt = 0;
+      timeline.forEach(t => { totIn += t.inflow; totOut += t.outflow; totCash += t.cash; totNew += t.newC; totExt += t.extC; });
+      const kpis = [
+        { label: 'إجمالي المقبوضات', value: totIn.toLocaleString('en-US', {maximumFractionDigits:2}) + ' ر.س', color: '#10b981' },
+        { label: 'إجمالي المصروفات', value: totOut.toLocaleString('en-US', {maximumFractionDigits:2}) + ' ر.س', color: '#ef4444' },
+        { label: 'صافي الأرباح', value: (totIn - totOut).toLocaleString('en-US', {maximumFractionDigits:2}) + ' ر.س', color: '#0284c7' },
+        { label: 'الكاش المقبوض', value: totCash.toLocaleString('en-US', {maximumFractionDigits:2}) + ' ر.س', color: '#f59e0b' },
+        { label: 'العقود المبرمة', value: `${totNew + totExt} عقد`, color: '#8b5cf6' }
+      ];
+      const tableData = timeline.map((r, i) => [
+        String(i + 1),
+        r.label,
+        r.inflow.toLocaleString('en-US', {maximumFractionDigits:2}) + ' ر.س',
+        r.outflow.toLocaleString('en-US', {maximumFractionDigits:2}) + ' ر.س',
+        r.net.toLocaleString('en-US', {maximumFractionDigits:2}) + ' ر.س',
+        (r.dodGrowth >= 0 ? '+' : '') + r.dodGrowth.toFixed(1) + '%',
+        r.cash.toLocaleString('en-US') + ' ر.س',
+        `${r.newC} ج | ${r.extC} ت`
+      ]);
+      buildProfessionalPDFReport({
+        title: `تقرير مسار وتطور أداء ${bName} عبر الزمن`,
+        subtitle: `تحليل زمني تراكمي ومعدلات النمو الدوري لـ ${bName}`,
+        filterText: `الفترات المحللة: ${timeline.length} فترات`,
+        kpis: kpis,
+        tables: [{
+          title: `سجل تطور الإيرادات والمصروفات والعمليات (${bName})`,
+          headers: ['#', 'التاريخ / اليوم', 'المقبوضات', 'المصروفات', 'صافي الربح', 'النمو DoD', 'الكاش', 'العقود'],
+          rows: tableData
+        }]
+      });
+      return;
+    }
+
     if (active === 'dashboard') {
       generateDailyClosingPDF();
       return;
@@ -11872,6 +12388,7 @@
   function initDefaultCharts() {
     // 12 Months / Category Bar & Line
     const ctxPerf = document.getElementById('performanceChart').getContext('2d');
+    if (perfChartInstance) { perfChartInstance.destroy(); perfChartInstance = null; }
     perfChartInstance = new Chart(ctxPerf, {
       type: 'bar',
       data: {
@@ -11916,6 +12433,7 @@
 
     // Donut Chart
     const ctxDonut = document.getElementById('expenseDonutChart').getContext('2d');
+    if (donutChartInstance) { donutChartInstance.destroy(); donutChartInstance = null; }
     donutChartInstance = new Chart(ctxDonut, {
       type: 'doughnut',
       data: {
@@ -13835,6 +14353,7 @@ function processFile(file) {
   }
 
   function applyGlobalFilters() {
+    if (typeof invalidateTabRenderCache === 'function') invalidateTabRenderCache();
     const baseSource = getActiveMasterData();
     if (!baseSource || baseSource.length === 0) {
       currentFilteredData = [];
