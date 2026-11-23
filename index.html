@@ -9361,6 +9361,208 @@
     bevCurrentPage = 1;
     renderBranchEvolutionTable([...timeline].reverse(), 1);
   }
+
+  function updateBranchEvolutionChart() {
+    const canvas = document.getElementById('branchEvolutionChart');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+
+    if (branchEvolutionChartInstance) {
+      try { branchEvolutionChartInstance.destroy(); } catch (e) {}
+      branchEvolutionChartInstance = null;
+    }
+    const existingChart = (typeof Chart !== 'undefined' && Chart.getChart) ? Chart.getChart(canvas) : null;
+    if (existingChart) {
+      try { existingChart.destroy(); } catch (e) {}
+    }
+
+    const timeline = (typeof cachedBevTimeline !== 'undefined' && cachedBevTimeline) ? cachedBevTimeline : [];
+    if (timeline.length === 0) return;
+
+    const labels = timeline.map(t => t.label);
+    let datasets = [];
+
+    if (bevMetric === 'revenue') {
+      datasets = [
+        {
+          label: 'المقبوضات (الإيراد) ر.س',
+          data: timeline.map(t => t.inflow),
+          borderColor: '#0284c7',
+          backgroundColor: 'rgba(2, 132, 199, 0.14)',
+          borderWidth: 3,
+          tension: 0.3,
+          fill: true,
+          pointRadius: 5,
+          pointHoverRadius: 8,
+          pointBackgroundColor: '#0284c7',
+          pointBorderColor: '#ffffff',
+          pointBorderWidth: 2
+        },
+        {
+          label: 'المصروفات (ر.س)',
+          data: timeline.map(t => t.outflow),
+          borderColor: '#ef4444',
+          backgroundColor: 'rgba(239, 68, 68, 0.08)',
+          borderWidth: 2,
+          tension: 0.3,
+          fill: true,
+          pointRadius: 4,
+          pointHoverRadius: 7,
+          pointBackgroundColor: '#ef4444',
+          pointBorderColor: '#ffffff',
+          pointBorderWidth: 1.5
+        }
+      ];
+    } else if (bevMetric === 'expenses') {
+      datasets = [
+        {
+          label: 'المصروفات التشغيلية (ر.س)',
+          data: timeline.map(t => t.outflow),
+          borderColor: '#ef4444',
+          backgroundColor: 'rgba(239, 68, 68, 0.15)',
+          borderWidth: 3,
+          tension: 0.3,
+          fill: true,
+          pointRadius: 5,
+          pointHoverRadius: 8,
+          pointBackgroundColor: '#ef4444',
+          pointBorderColor: '#ffffff',
+          pointBorderWidth: 2
+        }
+      ];
+    } else if (bevMetric === 'net') {
+      datasets = [
+        {
+          label: 'صافي الأرباح (ر.س)',
+          data: timeline.map(t => t.net),
+          borderColor: '#10b981',
+          backgroundColor: 'rgba(16, 185, 129, 0.15)',
+          borderWidth: 3,
+          tension: 0.3,
+          fill: true,
+          pointRadius: 5,
+          pointHoverRadius: 8,
+          pointBackgroundColor: '#10b981',
+          pointBorderColor: '#ffffff',
+          pointBorderWidth: 2
+        }
+      ];
+    } else if (bevMetric === 'cash') {
+      datasets = [
+        {
+          label: 'الكاش المقبوض (ر.س)',
+          data: timeline.map(t => t.cash),
+          borderColor: '#f59e0b',
+          backgroundColor: 'rgba(245, 158, 11, 0.15)',
+          borderWidth: 3,
+          tension: 0.3,
+          fill: true,
+          pointRadius: 5,
+          pointHoverRadius: 8,
+          pointBackgroundColor: '#f59e0b',
+          pointBorderColor: '#ffffff',
+          pointBorderWidth: 2
+        },
+        {
+          label: 'الكاش المورد للمشرفين (ر.س)',
+          data: timeline.map(t => t.handover),
+          borderColor: '#8b5cf6',
+          backgroundColor: 'rgba(139, 92, 246, 0.10)',
+          borderWidth: 2,
+          tension: 0.3,
+          fill: true,
+          pointRadius: 4,
+          pointHoverRadius: 7,
+          pointBackgroundColor: '#8b5cf6',
+          pointBorderColor: '#ffffff',
+          pointBorderWidth: 1.5
+        }
+      ];
+    } else if (bevMetric === 'contracts') {
+      datasets = [
+        {
+          label: 'عقود جديدة',
+          data: timeline.map(t => t.newC),
+          backgroundColor: '#10b981',
+          borderRadius: 6
+        },
+        {
+          label: 'تمديد عقود',
+          data: timeline.map(t => t.extC),
+          backgroundColor: '#0284c7',
+          borderRadius: 6
+        },
+        {
+          label: 'تصفية عقود',
+          data: timeline.map(t => t.closedC),
+          backgroundColor: '#f59e0b',
+          borderRadius: 6
+        }
+      ];
+    }
+
+    const chartType = (bevMetric === 'contracts') ? 'bar' : 'line';
+
+    branchEvolutionChartInstance = new Chart(ctx, {
+      type: chartType,
+      data: {
+        labels: labels,
+        datasets: datasets
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: {
+          mode: 'index',
+          intersect: false
+        },
+        plugins: {
+          legend: {
+            position: 'top',
+            rtl: true,
+            labels: { font: { family: 'Cairo', weight: '700' } }
+          },
+          tooltip: {
+            rtl: true,
+            callbacks: {
+              title: (items) => {
+                if (!items || !items.length) return '';
+                const idx = items[0].dataIndex;
+                const item = timeline[idx];
+                return item ? `${item.label} [${item.key}]` : '';
+              },
+              label: ctx => ` ${ctx.dataset.label}: ${parseFloat(ctx.raw || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${bevMetric === 'contracts' ? 'عقد' : 'ر.س'}`
+            }
+          }
+        },
+        scales: {
+          x: {
+            grid: { display: false },
+            ticks: {
+              font: { family: 'Cairo', size: 11, weight: '600' },
+              maxRotation: 45,
+              minRotation: 0,
+              autoSkip: true,
+              maxTicksLimit: 31
+            }
+          },
+          y: {
+            grid: { color: '#f1f5f9' },
+            ticks: {
+              callback: v => {
+                if (bevMetric === 'contracts') return v.toLocaleString();
+                if (Math.abs(v) >= 1000000) return (v / 1000000).toFixed(1) + 'M ر.س';
+                if (Math.abs(v) >= 1000) return (v / 1000).toFixed(0) + 'K ر.س';
+                return v.toLocaleString() + ' ر.س';
+              },
+              font: { family: 'Cairo' }
+            }
+          }
+        }
+      }
+    });
+  }
+
   function renderBranchEvolutionTable(rows, page = 1) {
     const tbody = document.getElementById('bev-evolution-tbody');
     if (!tbody) return;
