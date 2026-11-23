@@ -11316,15 +11316,18 @@
     }
   });
 
-  function toggleStethoscopeModal() {
+  window.toggleStethoscopeModal = function() {
     const modal = document.getElementById('stethoscope-modal');
     if (!modal) return;
-    const isHidden = modal.style.display === 'none' || !modal.style.display;
+    const isHidden = (modal.style.display === 'none' || !modal.style.display);
     modal.style.display = isHidden ? 'flex' : 'none';
     if (isHidden) {
-      updateStethoscopeVitals();
-      Stethoscope.renderLogs();
+      try { updateStethoscopeVitals(); } catch (e) { console.warn('Stethoscope vitals error:', e); }
+      try { if (typeof Stethoscope !== 'undefined') Stethoscope.renderLogs(); } catch (e) { console.warn('Stethoscope logs error:', e); }
     }
+  };
+  function toggleStethoscopeModal() {
+    window.toggleStethoscopeModal();
   }
 
   function switchStethoscopeTab(tab) {
@@ -18101,7 +18104,7 @@ function handleFleetFileSelect(e) {
       } catch (err) {
         console.error('Error reading fleet file:', err);
         Stethoscope.log(`خطأ أثناء قراءة ملف الأسطول: ${err.message}`, 'error');
-        showToast('خطأ أثناء قراءة ملف الأسطول: ' + err.message + ' (يمكنك استخدام سماعة الطبيب 🩺 لتشخيص الملف)', 'error', 9000);
+        showToast('خطأ أثناء قراءة ملف الأسطول: ' + err.message + ' <button onclick="toggleStethoscopeModal()" style="background:rgba(255,255,255,0.2); border:1px solid rgba(255,255,255,0.4); color:#fff; border-radius:6px; padding:2px 8px; cursor:pointer; font-weight:bold; margin-right:6px;">فتح سماعة الطبيب 🩺</button>', 'error', 10000);
       }
     };
     reader.readAsArrayBuffer(file);
@@ -18183,6 +18186,30 @@ function handleFleetFileSelect(e) {
     return '<span class="status-badge" style="background:#f8fafc;color:#94a3b8;">— لا بيانات</span>';
   }
   function fmtExpiryDateJS(d) { if (!d) return '—'; return d.toLocaleDateString('en-GB'); }
+
+  function parseFleetDate(v) {
+    if (v === undefined || v === null) return '';
+    if (typeof parseExpiryDateJS === 'function') {
+      const d = parseExpiryDateJS(v);
+      if (d && !isNaN(d.getTime())) {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      }
+    }
+    if (typeof v === 'number' && v > 30000 && v < 70000) {
+      const d = new Date(Date.UTC(1899, 11, 30) + v * 86400000);
+      const y = d.getUTCFullYear();
+      const m = String(d.getUTCMonth() + 1).padStart(2, '0');
+      const day = String(d.getUTCDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+    const s = String(v).trim();
+    if (!s || s === '-' || s.toLowerCase() === 'nan') return '';
+    return s;
+  }
+
 
   // ⚠️ دالة قديمة للتوافق فقط — تقريرا الجاهزية وحركة التشغيل لا يستخدمانها:
   // كل الفروع داخلة بما فيها فرع 0 والإدارة الرئيسية.
