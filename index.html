@@ -5505,41 +5505,109 @@
           </div>
         </div>
 
-        <!-- Controls Bar: Branch Selector, Granularity, Date Range -->
-        <div class="dashboard-card" style="padding: 14px 18px; border: 1px solid #cbd5e1; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px;">
+        <!-- Controls Bar: Branch Multi-Select, Granularity, Period/Days Multi-Select -->
+        <div class="dashboard-card" style="padding: 12px 18px; border: 1px solid #cbd5e1; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; background: #ffffff;">
           <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
-            <label style="font-weight: 800; font-size: 0.85rem; color: #0284c7; display: flex; align-items: center; gap: 6px;">
-              <i class="fa-solid fa-building"></i> الفرع المستهدف:
-            </label>
-            <select id="bev-branch-select" onchange="renderBranchEvolutionView()" style="padding: 7px 14px; border-radius: 10px; border: 1.5px solid #0284c7; font-family: Cairo; font-size: 0.85rem; font-weight: 700; color: #0369a1; background: #f0f9ff; cursor: pointer; min-width: 220px;">
-              <option value="">جاري تحميل الفروع...</option>
-            </select>
-
-            <span style="color: #cbd5e1;">|</span>
-
-            <label style="font-weight: 800; font-size: 0.85rem; color: #475569; display: flex; align-items: center; gap: 6px;">
-              <i class="fa-solid fa-calendar-week"></i> التدريج:
-            </label>
-            <div style="display: inline-flex; background: #f1f5f9; border-radius: 8px; padding: 2px; border: 1px solid #e2e8f0;">
-              <button type="button" id="bev-gran-day" class="period-pill active" onclick="setBevGranularity('day')" style="border-radius: 6px; font-size: 0.78rem; padding: 4px 12px;">
-                <i class="fa-solid fa-calendar-day"></i> يومي (يوم بيوم)
-              </button>
-              <button type="button" id="bev-gran-month" class="period-pill" onclick="setBevGranularity('month')" style="border-radius: 6px; font-size: 0.78rem; padding: 4px 12px;">
-                <i class="fa-solid fa-calendar"></i> شهري (شهر بشهر)
-              </button>
+            
+            <!-- Branch Multi-Select Filter -->
+            <div style="display: flex; align-items: center; gap: 6px;">
+              <label style="font-weight: 800; font-size: 0.85rem; color: #0284c7; display: flex; align-items: center; gap: 5px; margin: 0;">
+                <i class="fa-solid fa-building"></i> الفرع:
+              </label>
+              <div class="ms-dropdown-container" id="ms-container-bev-branch" style="position: relative;">
+                <button type="button" class="ms-dropdown-btn" id="ms-btn-bev-branch" onclick="toggleBevBranchMultiDropdown(event)" style="padding: 5px 12px; font-size: 0.82rem; border-radius: 8px; height: 32px; background: #f0f9ff; border: 1.5px solid #0284c7; color: #0369a1; font-weight: 700;">
+                  <i class="fa-solid fa-building-columns ms-icon" style="color: #0284c7;"></i>
+                  <span class="ms-btn-label" id="ms-label-bev-branch">الفروع (الكل)</span>
+                  <span class="ms-badge" id="ms-badge-bev-branch" style="display: none;">0</span>
+                  <i class="fa-solid fa-chevron-down ms-chevron"></i>
+                </button>
+                <div class="ms-dropdown-menu" id="ms-menu-bev-branch" style="display: none; min-width: 250px; z-index: 10001; right: 0;">
+                  <div class="ms-menu-header">
+                    <span class="ms-menu-title"><i class="fa-solid fa-building" style="color: #0284c7;"></i> تحديد الفروع</span>
+                    <div class="ms-menu-actions">
+                      <button type="button" class="ms-quick-btn" onclick="selectAllBevBranchOptions(true)">الكل</button>
+                      <span class="ms-divider">|</span>
+                      <button type="button" class="ms-quick-btn" onclick="selectAllBevBranchOptions(false)">إلغاء</button>
+                      <span class="ms-divider">|</span>
+                      <button type="button" class="ms-quick-btn" onclick="closeAllMultiSelectDropdowns()" style="color:#ef4444; font-weight:800;" title="إغلاق">✕</button>
+                    </div>
+                  </div>
+                  <div class="ms-search-wrap" style="padding: 6px;">
+                    <input type="text" class="ms-search-input" id="ms-search-bev-branch" placeholder="بحث بالفروع..." oninput="filterBevBranchList(this.value)" autocomplete="off" />
+                  </div>
+                  <div class="ms-list" id="ms-list-bev-branch" style="max-height: 220px; overflow-y: auto;"></div>
+                  <div class="ms-menu-footer" style="padding: 6px 8px 4px; border-top: 1px solid #e2e8f0; margin-top: 4px;">
+                    <button type="button" class="btn btn-sm btn-primary" onclick="closeAllMultiSelectDropdowns()" style="width: 100%; padding: 5px 10px; font-size: 0.75rem; font-weight: 700; border-radius: 6px; display: flex; align-items: center; justify-content: center; gap: 6px;">
+                      <i class="fa-solid fa-check"></i> تطبيق وإغلاق
+                    </button>
+                  </div>
+                </div>
+              </div>
             </div>
 
             <span style="color: #cbd5e1;">|</span>
 
-            <label style="font-weight: 800; font-size: 0.85rem; color: #475569; display: flex; align-items: center; gap: 6px;">
-              <i class="fa-solid fa-filter"></i> النطاق:
-            </label>
-            <select id="bev-range-select" onchange="renderBranchEvolutionView()" style="padding: 6px 12px; border-radius: 8px; border: 1px solid #cbd5e1; font-family: Cairo; font-size: 0.8rem; font-weight: 600; color: #334155; background: #fff; cursor: pointer;">
-              <option value="all">كافة الفترات المسجلة</option>
-              <option value="7">آخر 7 أيام نشطة</option>
-              <option value="14">آخر 14 يوماً نشطة</option>
-              <option value="30">آخر 30 يوماً نشطة</option>
-            </select>
+            <!-- Granularity: Day / Month -->
+            <div style="display: flex; align-items: center; gap: 6px;">
+              <label style="font-weight: 800; font-size: 0.85rem; color: #475569; display: flex; align-items: center; gap: 5px; margin: 0;">
+                <i class="fa-solid fa-calendar-week"></i> التدريج:
+              </label>
+              <div style="display: inline-flex; background: #f1f5f9; border-radius: 8px; padding: 2px; border: 1px solid #e2e8f0;">
+                <button type="button" id="bev-gran-day" class="period-pill active" onclick="setBevGranularity('day')" style="border-radius: 6px; font-size: 0.78rem; padding: 4px 12px;">
+                  <i class="fa-solid fa-calendar-day"></i> يومي (يوم بيوم)
+                </button>
+                <button type="button" id="bev-gran-month" class="period-pill" onclick="setBevGranularity('month')" style="border-radius: 6px; font-size: 0.78rem; padding: 4px 12px;">
+                  <i class="fa-solid fa-calendar"></i> شهري (شهر بشهر)
+                </button>
+              </div>
+            </div>
+
+            <span style="color: #cbd5e1;">|</span>
+
+            <!-- Period / Days Multi-Select Filter (matching main multi-select filter) -->
+            <div style="display: flex; align-items: center; gap: 6px;">
+              <label style="font-weight: 800; font-size: 0.85rem; color: #475569; display: flex; align-items: center; gap: 5px; margin: 0;">
+                <i class="fa-solid fa-filter"></i> النطاق والفترات:
+              </label>
+              <div class="ms-dropdown-container" id="ms-container-bev-period" style="position: relative;">
+                <button type="button" class="ms-dropdown-btn" id="ms-btn-bev-period" onclick="toggleBevPeriodMultiDropdown(event)" style="padding: 5px 12px; font-size: 0.82rem; border-radius: 8px; height: 32px; background: #ffffff; border: 1.5px solid #0284c7; color: #0f172a; font-weight: 700;">
+                  <i class="fa-solid fa-calendar-days ms-icon ms-icon-day" style="color: #0284c7;"></i>
+                  <span class="ms-btn-label" id="ms-label-bev-period">الأيام (الكل)</span>
+                  <span class="ms-badge" id="ms-badge-bev-period" style="display: none;">0</span>
+                  <i class="fa-solid fa-chevron-down ms-chevron"></i>
+                </button>
+                <div class="ms-dropdown-menu" id="ms-menu-bev-period" style="display: none; min-width: 290px; z-index: 10001; right: 0;">
+                  <div class="ms-menu-header">
+                    <span class="ms-menu-title" id="ms-title-bev-period"><i class="fa-solid fa-calendar-check" style="color: #0284c7;"></i> تصفية الأيام والفترات</span>
+                    <div class="ms-menu-actions">
+                      <button type="button" class="ms-quick-btn" onclick="selectAllBevPeriodOptions(true)">الكل</button>
+                      <span class="ms-divider">|</span>
+                      <button type="button" class="ms-quick-btn" onclick="selectAllBevPeriodOptions(false)">إلغاء</button>
+                      <span class="ms-divider">|</span>
+                      <button type="button" class="ms-quick-btn" onclick="closeAllMultiSelectDropdowns()" style="color:#ef4444; font-weight:800;" title="إغلاق">✕</button>
+                    </div>
+                  </div>
+                  <!-- Quick Presets -->
+                  <div style="display: flex; gap: 4px; padding: 6px 8px; background: #f8fafc; border-bottom: 1px solid #e2e8f0; flex-wrap: wrap;">
+                    <span style="font-size: 0.72rem; color: #64748b; font-weight: 700; display: flex; align-items: center; margin-left: 4px;">سريع:</span>
+                    <button type="button" class="ms-quick-btn" onclick="selectBevPeriodPreset('all')" style="background: #e2e8f0; padding: 2px 8px; border-radius: 4px; font-size: 0.72rem;">الكل</button>
+                    <button type="button" class="ms-quick-btn" onclick="selectBevPeriodPreset(7)" style="background: #e0f2fe; color: #0284c7; padding: 2px 8px; border-radius: 4px; font-size: 0.72rem; font-weight: 700;">آخر 7 أيام</button>
+                    <button type="button" class="ms-quick-btn" onclick="selectBevPeriodPreset(14)" style="background: #e0f2fe; color: #0284c7; padding: 2px 8px; border-radius: 4px; font-size: 0.72rem; font-weight: 700;">آخر 14 يوم</button>
+                    <button type="button" class="ms-quick-btn" onclick="selectBevPeriodPreset(30)" style="background: #e0f2fe; color: #0284c7; padding: 2px 8px; border-radius: 4px; font-size: 0.72rem; font-weight: 700;">آخر 30 يوم</button>
+                  </div>
+                  <div class="ms-search-wrap" style="padding: 6px;">
+                    <input type="text" class="ms-search-input" id="ms-search-bev-period" placeholder="بحث بالأيام والشهور..." oninput="filterBevPeriodList(this.value)" autocomplete="off" />
+                  </div>
+                  <div class="ms-list" id="ms-list-bev-period" style="max-height: 220px; overflow-y: auto;"></div>
+                  <div class="ms-menu-footer" style="padding: 6px 8px 4px; border-top: 1px solid #e2e8f0; margin-top: 4px;">
+                    <button type="button" class="btn btn-sm btn-primary" onclick="closeAllMultiSelectDropdowns()" style="width: 100%; padding: 5px 10px; font-size: 0.75rem; font-weight: 700; border-radius: 6px; display: flex; align-items: center; justify-content: center; gap: 6px;">
+                      <i class="fa-solid fa-check"></i> تطبيق وإغلاق
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
           </div>
 
           <div style="display: flex; align-items: center; gap: 8px;">
@@ -8838,7 +8906,7 @@
     });
   }
 
-  // ===================== BRANCH EVOLUTION ENGINE (UPGRADED WITH PAGINATION & AUTO-BRANCH) =====================
+  // ===================== BRANCH EVOLUTION ENGINE (UPGRADED WITH MULTI-SELECT FILTERS) =====================
   let branchEvolutionChartInstance = null;
   let bevGranularity = 'day';     // 'day' or 'month'
   let bevMetric = 'revenue';       // 'revenue', 'expenses', 'net', 'cash', 'contracts'
@@ -8846,54 +8914,147 @@
   let bevCurrentPage = 1;
   const BEV_PAGE_SIZE = 50;
 
-  window.changeBevPage = function(p) {
-    const rows = cachedBevTimeline ? [...cachedBevTimeline].reverse() : [];
-    renderBranchEvolutionTable(rows, p);
-    const tblEl = document.getElementById('bev-evolution-tbody');
-    if (tblEl) {
-      const card = tblEl.closest('.dashboard-card');
-      if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  let bevSelectedBranches = [];   // Array of branch names
+  let bevSelectedPeriods = [];    // Array of day strings or month strings
+  let cachedBevPeriodOptions = [];
+  let cachedBevBranchOptions = [];
+
+  window.toggleBevBranchMultiDropdown = function(event) {
+    if (event) event.stopPropagation();
+    const menu = document.getElementById('ms-menu-bev-branch');
+    const btn = document.getElementById('ms-btn-bev-branch');
+    if (!menu || !btn) return;
+    const isCurrentlyOpen = (menu.style.display === 'block');
+    closeAllMultiSelectDropdowns();
+    if (!isCurrentlyOpen) {
+      menu.style.display = 'block';
+      btn.classList.add('open');
+      const searchInp = document.getElementById('ms-search-bev-branch');
+      if (searchInp) setTimeout(() => searchInp.focus(), 50);
     }
   };
 
-  function setBevGranularity(gran) {
+  window.toggleBevPeriodMultiDropdown = function(event) {
+    if (event) event.stopPropagation();
+    const menu = document.getElementById('ms-menu-bev-period');
+    const btn = document.getElementById('ms-btn-bev-period');
+    if (!menu || !btn) return;
+    const isCurrentlyOpen = (menu.style.display === 'block');
+    closeAllMultiSelectDropdowns();
+    if (!isCurrentlyOpen) {
+      menu.style.display = 'block';
+      btn.classList.add('open');
+      const searchInp = document.getElementById('ms-search-bev-period');
+      if (searchInp) setTimeout(() => searchInp.focus(), 50);
+    }
+  };
+
+  window.filterBevBranchList = function(query) {
+    const q = (query || '').trim().toLowerCase();
+    const list = document.getElementById('ms-list-bev-branch');
+    if (!list) return;
+    list.querySelectorAll('.ms-item-row').forEach(row => {
+      const searchStr = (row.getAttribute('data-search') || '').toLowerCase();
+      row.style.display = searchStr.includes(q) ? 'flex' : 'none';
+    });
+  };
+
+  window.filterBevPeriodList = function(query) {
+    const q = (query || '').trim().toLowerCase();
+    const list = document.getElementById('ms-list-bev-period');
+    if (!list) return;
+    list.querySelectorAll('.ms-item-row').forEach(row => {
+      const searchStr = (row.getAttribute('data-search') || '').toLowerCase();
+      row.style.display = searchStr.includes(q) ? 'flex' : 'none';
+    });
+  };
+
+  window.toggleBevBranchOption = function(branchName, isChecked) {
+    if (isChecked) {
+      if (!bevSelectedBranches.includes(branchName)) bevSelectedBranches.push(branchName);
+    } else {
+      bevSelectedBranches = bevSelectedBranches.filter(b => b !== branchName);
+    }
+    bevSelectedPeriods = [];
+    renderBranchEvolutionView(true);
+  };
+
+  window.selectAllBevBranchOptions = function(selectAll) {
+    if (selectAll) {
+      bevSelectedBranches = cachedBevBranchOptions.map(b => b.id);
+    } else {
+      bevSelectedBranches = [];
+    }
+    bevSelectedPeriods = [];
+    renderBranchEvolutionView(true);
+  };
+
+  window.toggleBevPeriodOption = function(periodKey, isChecked) {
+    if (isChecked) {
+      if (!bevSelectedPeriods.includes(periodKey)) bevSelectedPeriods.push(periodKey);
+    } else {
+      bevSelectedPeriods = bevSelectedPeriods.filter(p => p !== periodKey);
+    }
+    renderBranchEvolutionView(false);
+  };
+
+  window.selectAllBevPeriodOptions = function(selectAll) {
+    if (selectAll) {
+      bevSelectedPeriods = cachedBevPeriodOptions.map(p => p.id);
+    } else {
+      bevSelectedPeriods = [];
+    }
+    renderBranchEvolutionView(false);
+  };
+
+  window.selectBevPeriodPreset = function(preset) {
+    if (preset === 'all') {
+      bevSelectedPeriods = [];
+    } else {
+      const n = parseInt(preset, 10);
+      if (!isNaN(n) && cachedBevPeriodOptions.length > 0) {
+        const sliced = cachedBevPeriodOptions.slice(-n);
+        bevSelectedPeriods = sliced.map(p => p.id);
+      }
+    }
+    renderBranchEvolutionView(false);
+  };
+
+  window.setBevGranularity = function(gran) {
     bevGranularity = gran;
     document.querySelectorAll('#bev-gran-day, #bev-gran-month').forEach(b => b.classList.remove('active'));
     const activeBtn = document.getElementById(gran === 'day' ? 'bev-gran-day' : 'bev-gran-month');
     if (activeBtn) activeBtn.classList.add('active');
-    renderBranchEvolutionView();
-  }
+    bevSelectedPeriods = [];
+    renderBranchEvolutionView(true);
+  };
 
-  function setBevMetric(met, btn) {
+  window.setBevMetric = function(met, btn) {
     bevMetric = met;
     if (btn) {
       document.querySelectorAll('#bev-metric-pills .period-pill').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
     }
     updateBranchEvolutionChart();
-  }
+  };
 
-  function openBranchEvolutionFor(branchName) {
+  window.openBranchEvolutionFor = function(branchName) {
     if (!branchName) return;
+    bevSelectedBranches = [branchName];
+    bevSelectedPeriods = [];
     switchSection('branch-evolution');
     setTimeout(() => {
-      const select = document.getElementById('bev-branch-select');
-      if (select) {
-        select.value = branchName;
-        renderBranchEvolutionView();
-      }
+      renderBranchEvolutionView(true);
     }, 60);
-  }
+  };
 
-  function renderBranchEvolutionView() {
+  function renderBranchEvolutionView(rebuildPeriods = true) {
     const master = (typeof masterOriginalData !== 'undefined' && masterOriginalData && masterOriginalData.length > 0)
       ? masterOriginalData
       : (typeof globalData !== 'undefined' && globalData && globalData.length > 0 ? globalData : []);
     const dataset = (typeof getActiveDataset === 'function') ? getActiveDataset() : (currentFilteredData || master);
-    const select = document.getElementById('bev-branch-select');
 
     if (!master || master.length === 0) {
-      if (select) select.innerHTML = '<option value="">لا توجد بيانات متاحة</option>';
       const tbody = document.getElementById('bev-evolution-tbody');
       if (tbody) tbody.innerHTML = '<tr><td colspan="10" style="text-align: center; padding: 2rem; color: #94a3b8;">يرجى رفع ملف اليوميات لتفعيل كشف تطور الفرع</td></tr>';
       return;
@@ -8903,50 +9064,69 @@
     const uniqueBranches = Array.from(new Set(master.map(r => String(r['اسم الفرع'] || r['الفرع'] || '').trim()).filter(Boolean))).sort();
     if (uniqueBranches.length === 0) uniqueBranches.push('الفرع الرئيسي');
 
-    if (select) {
-      const curVal = select.value;
-      select.innerHTML = '';
-      uniqueBranches.forEach(b => {
-        const opt = document.createElement('option');
-        opt.value = b;
-        opt.innerText = b;
-        select.appendChild(opt);
-      });
-
-      // Preserve existing user selection in dropdown if valid; otherwise fallback to active global filter branch or first
+    // Default branch selection
+    if (bevSelectedBranches.length === 0) {
       const activeFilterBranch = (typeof msFilterState !== 'undefined' && msFilterState.branch && msFilterState.branch.length > 0) ? msFilterState.branch[0] : null;
-      if (curVal && uniqueBranches.includes(curVal)) {
-        select.value = curVal;
-      } else if (activeFilterBranch && uniqueBranches.includes(activeFilterBranch)) {
-        select.value = activeFilterBranch;
+      if (activeFilterBranch && uniqueBranches.includes(activeFilterBranch)) {
+        bevSelectedBranches = [activeFilterBranch];
       } else {
-        select.value = uniqueBranches[0];
+        bevSelectedBranches = [uniqueBranches[0]];
       }
     }
 
-    const selectedBranch = select ? select.value : uniqueBranches[0];
-    if (!selectedBranch) return;
+    // Update Branch Multi-Select Dropdown UI
+    cachedBevBranchOptions = uniqueBranches.map(b => {
+      const count = master.filter(r => String(r['اسم الفرع'] || r['الفرع'] || '').trim() === b).length;
+      return { id: b, text: b, count: count };
+    });
 
-    // 2. Fetch rows for selected branch from master dataset
-    let branchRows = master.filter(r => String(r['اسم الفرع'] || r['الفرع'] || '').trim() === selectedBranch.trim());
+    const bLabel = document.getElementById('ms-label-bev-branch');
+    const bBadge = document.getElementById('ms-badge-bev-branch');
+    if (bLabel && bBadge) {
+      if (bevSelectedBranches.length === uniqueBranches.length) {
+        bLabel.innerText = 'الفروع (الكل)';
+        bBadge.style.display = 'none';
+      } else if (bevSelectedBranches.length === 1) {
+        bLabel.innerText = bevSelectedBranches[0];
+        bBadge.style.display = 'none';
+      } else if (bevSelectedBranches.length === 0) {
+        bLabel.innerText = 'الفروع (لا يوجد)';
+        bBadge.style.display = 'none';
+      } else {
+        bLabel.innerText = `الفروع (${bevSelectedBranches.length})`;
+        bBadge.innerText = bevSelectedBranches.length;
+        bBadge.style.display = 'inline-flex';
+      }
+    }
+
+    const bList = document.getElementById('ms-list-bev-branch');
+    if (bList) {
+      bList.innerHTML = cachedBevBranchOptions.map(opt => {
+        const isChecked = bevSelectedBranches.includes(opt.id);
+        return `
+          <div class="ms-item-row${isChecked ? ' selected' : ''}" data-id="${opt.id}" data-search="${opt.id}" onclick="event.stopPropagation(); const cb = this.querySelector('input'); cb.checked = !cb.checked; toggleBevBranchOption('${opt.id}', cb.checked);">
+            <input type="checkbox" class="ms-checkbox" ${isChecked ? 'checked' : ''} onclick="event.stopPropagation(); toggleBevBranchOption('${opt.id}', this.checked);" />
+            <span class="ms-item-text" title="${opt.text}"><i class="fa-solid fa-building" style="margin-left:5px; color:#94a3b8;"></i>${opt.text}</span>
+            <span class="ms-item-count">${opt.count}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // 2. Fetch rows for selected branches from master dataset
+    let branchRows = master.filter(r => {
+      const bName = String(r['اسم الفرع'] || r['الفرع'] || '').trim();
+      return bevSelectedBranches.includes(bName);
+    });
     if (branchRows.length === 0 && dataset && dataset.length > 0) {
-      branchRows = dataset.filter(r => String(r['اسم الفرع'] || r['الفرع'] || '').trim() === selectedBranch.trim());
-    }
-
-    // If granularity is daily and user selected specific months in global filter, respect that month to view its days
-    if (bevGranularity === 'day' && typeof msFilterState !== 'undefined' && msFilterState.month && msFilterState.month.length > 0) {
-      const filteredByMonth = branchRows.filter(r => {
-        const dObj = (typeof extractRowDate === 'function') ? extractRowDate(r) : null;
-        return dObj && msFilterState.month.includes(dObj.yearMonth);
+      branchRows = dataset.filter(r => {
+        const bName = String(r['اسم الفرع'] || r['الفرع'] || '').trim();
+        return bevSelectedBranches.includes(bName);
       });
-      if (filteredByMonth.length > 0) {
-        branchRows = filteredByMonth;
-      }
     }
 
     // 3. Group chronologically by Day or Month
     const groups = {};
-    const rangeLimit = document.getElementById('bev-range-select') ? document.getElementById('bev-range-select').value : 'all';
 
     branchRows.forEach(r => {
       const inVal = parseFloat(String(r['قبض'] || r['inflow'] || 0).replace(/[^\d.-]/g, '')) || 0;
@@ -9031,16 +9211,66 @@
       }
     });
 
-    // 4. Sort chronologically and exclude orphan undefined group if real days exist
-    let timeline = Object.values(groups)
+    // All available periods sorted chronologically
+    let allTimeline = Object.values(groups)
       .filter(g => g.key !== 'غير محدد' || Object.keys(groups).length === 1)
       .sort((a, b) => a.sortTs - b.sortTs);
 
-    if (rangeLimit !== 'all') {
-      const n = parseInt(rangeLimit, 10);
-      if (!isNaN(n) && n > 0 && timeline.length > n) {
-        timeline = timeline.slice(-n);
+    if (rebuildPeriods) {
+      cachedBevPeriodOptions = allTimeline.map(t => ({
+        id: t.key,
+        text: t.label,
+        count: t.transCount,
+        sortTs: t.sortTs
+      }));
+    }
+
+    // 4. Update Period Multi-Select Dropdown UI
+    const pLabel = document.getElementById('ms-label-bev-period');
+    const pBadge = document.getElementById('ms-badge-bev-period');
+    const titlePeriod = document.getElementById('ms-title-bev-period');
+    const searchInp = document.getElementById('ms-search-bev-period');
+
+    if (titlePeriod) {
+      titlePeriod.innerHTML = bevGranularity === 'day'
+        ? '<i class="fa-solid fa-calendar-day" style="color: #0284c7;"></i> تصفية الأيام'
+        : '<i class="fa-solid fa-calendar" style="color: #0284c7;"></i> تصفية الشهور';
+    }
+    if (searchInp) {
+      searchInp.placeholder = bevGranularity === 'day' ? 'بحث بالأيام والتواريخ...' : 'بحث بالشهور...';
+    }
+
+    const isAllPeriods = (bevSelectedPeriods.length === 0 || bevSelectedPeriods.length === cachedBevPeriodOptions.length);
+    if (pLabel && pBadge) {
+      if (isAllPeriods) {
+        pLabel.innerText = (bevGranularity === 'day' ? 'الأيام (الكل)' : 'الشهور (الكل)');
+        pBadge.style.display = 'none';
+      } else {
+        pLabel.innerText = (bevGranularity === 'day' ? `الأيام (${bevSelectedPeriods.length})` : `الشهور (${bevSelectedPeriods.length})`);
+        pBadge.innerText = bevSelectedPeriods.length;
+        pBadge.style.display = 'inline-flex';
       }
+    }
+
+    const pList = document.getElementById('ms-list-bev-period');
+    if (pList) {
+      pList.innerHTML = cachedBevPeriodOptions.map(opt => {
+        const isChecked = isAllPeriods || bevSelectedPeriods.includes(opt.id);
+        const iconClass = bevGranularity === 'day' ? 'fa-regular fa-calendar' : 'fa-regular fa-calendar-days';
+        return `
+          <div class="ms-item-row${isChecked ? ' selected' : ''}" data-id="${opt.id}" data-search="${opt.id} ${opt.text}" onclick="event.stopPropagation(); const cb = this.querySelector('input'); cb.checked = !cb.checked; toggleBevPeriodOption('${opt.id}', cb.checked);">
+            <input type="checkbox" class="ms-checkbox" ${isChecked ? 'checked' : ''} onclick="event.stopPropagation(); toggleBevPeriodOption('${opt.id}', this.checked);" />
+            <span class="ms-item-text" title="${opt.text}"><i class="${iconClass}" style="margin-left:5px; color:#94a3b8;"></i>${opt.text}</span>
+            <span class="ms-item-count">${opt.count}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // 5. Filter timeline according to user's selected periods
+    let timeline = allTimeline;
+    if (bevSelectedPeriods.length > 0) {
+      timeline = allTimeline.filter(t => bevSelectedPeriods.includes(t.key));
     }
 
     // Calculate Day-over-Day (DoD) growth %
@@ -9055,7 +9285,7 @@
 
     cachedBevTimeline = timeline;
 
-    // 5. Aggregate KPIs
+    // 6. Aggregate KPIs
     let totalIn = 0, totalOut = 0, totalCash = 0, totalNew = 0, totalExt = 0, totalClosed = 0, totalDiscs = 0, totalTrans = 0;
     let peakDay = { label: '-', inflow: 0 };
     let lowestDay = { label: '-', inflow: Infinity };
@@ -9096,7 +9326,7 @@
     });
     const sharePct = companyTotalIn > 0 ? ((totalIn / companyTotalIn) * 100) : 0;
 
-    // 6. Update DOM
+    // 7. Update DOM
     const fmtM = n => (n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ر.س';
     const fmtI = n => (n || 0).toLocaleString('en-US');
 
@@ -9129,12 +9359,13 @@
     if (elCntSub) elCntSub.innerText = `${fmtI(totalNew)} جديد • ${fmtI(totalExt)} تمديد • ${fmtI(totalClosed)} تصفية`;
 
     const elBadge = document.getElementById('bev-active-records-badge');
-    if (elBadge) elBadge.innerHTML = `<i class="fa-solid fa-chart-simple"></i> ${activeDaysCount} ${bevGranularity === 'day' ? 'يوم نشط' : 'شهر مسجل'} (${selectedBranch})`;
+    const branchTitleStr = bevSelectedBranches.length > 2 ? `${bevSelectedBranches[0]} و ${bevSelectedBranches.length - 1} فروع أخرى` : bevSelectedBranches.join('، ');
+    if (elBadge) elBadge.innerHTML = `<i class="fa-solid fa-chart-simple"></i> ${activeDaysCount} ${bevGranularity === 'day' ? 'يوم نشط' : 'شهر مسجل'} (${branchTitleStr})`;
 
-    // 7. Render Chart
+    // 8. Render Chart
     updateBranchEvolutionChart();
 
-    // 8. Render Table with pagination (50 per page)
+    // 9. Render Table with pagination (50 per page)
     bevCurrentPage = 1;
     renderBranchEvolutionTable([...timeline].reverse(), 1);
   }
@@ -12049,6 +12280,58 @@
       XLSX.writeFile(wb, "تقرير_المقارنات_الزمنية_المتعددة.xlsx");
       showToast('تم تصدير تقرير المقارنات بنجاح!', 'success');
 
+    } else if (active === 'branch-evolution') {
+      const timeline = (typeof cachedBevTimeline !== 'undefined' && cachedBevTimeline) ? cachedBevTimeline : [];
+      const bName = (typeof bevSelectedBranches !== 'undefined' && bevSelectedBranches.length > 0) ? bevSelectedBranches.join('، ') : 'الفرع';
+
+      let totIn = 0, totOut = 0, totCash = 0, totNew = 0, totExt = 0, totClosed = 0, totDiscs = 0;
+      timeline.forEach(t => {
+        totIn += t.inflow;
+        totOut += t.outflow;
+        totCash += t.cash;
+        totNew += t.newC;
+        totExt += t.extC;
+        totClosed += t.closedC;
+        totDiscs += t.discounts;
+      });
+
+      const summarySheet = [
+        { 'المؤشر': 'الفرع / الفروع المستهدفة', 'القيمة': bName },
+        { 'المؤشر': 'التدريج الزمني', 'القيمة': (typeof bevGranularity !== 'undefined' && bevGranularity === 'month' ? 'شهري' : 'يومي') },
+        { 'المؤشر': 'عدد الفترات المسجلة', 'القيمة': timeline.length },
+        { 'المؤشر': 'إجمالي المقبوضات (ر.س)', 'القيمة': totIn },
+        { 'المؤشر': 'إجمالي المصروفات (ر.س)', 'القيمة': totOut },
+        { 'المؤشر': 'صافي الأرباح (ر.س)', 'القيمة': totIn - totOut },
+        { 'المؤشر': 'هامش الربحية %', 'القيمة': totIn > 0 ? (((totIn - totOut) / totIn) * 100).toFixed(1) + '%' : '0%' },
+        { 'المؤشر': 'إجمالي الكاش المحصل (ر.س)', 'القيمة': totCash },
+        { 'المؤشر': 'إجمالي العقود الجديدة', 'القيمة': totNew },
+        { 'المؤشر': 'إجمالي تمديدات العقود', 'القيمة': totExt },
+        { 'المؤشر': 'إجمالي تصفيات العقود', 'القيمة': totClosed },
+        { 'المؤشر': 'إجمالي الخصومات الممنوحة (ر.س)', 'القيمة': totDiscs }
+      ];
+
+      const ledgerSheet = timeline.map((r, idx) => ({
+        '#': idx + 1,
+        'الفترة / التاريخ': r.label,
+        'رمز التاريخ': r.key,
+        'المقبوضات (ر.س)': r.inflow,
+        'المصروفات (ر.س)': r.outflow,
+        'صافي الربح (ر.س)': r.net,
+        'نسبة التغير (DoD %)': (r.dodGrowth >= 0 ? '+' : '') + r.dodGrowth.toFixed(1) + '%',
+        'الكاش المحصل (ر.س)': r.cash,
+        'الكاش المورد للمشرفين (ر.س)': r.handover,
+        'عقود جديدة': r.newC,
+        'تمديد عقود': r.extC,
+        'تصفية عقود': r.closedC,
+        'الخصومات (ر.س)': r.discounts,
+        'عدد الحركات': r.transCount
+      }));
+
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(summarySheet), "ملخص_تطور_الفرع");
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(ledgerSheet.length ? ledgerSheet : [{ 'تنبيه': 'لا توجد بيانات مسجلة' }]), "سجل_المسار_الزمني");
+      XLSX.writeFile(wb, `تقرير_مسار_وتطور_${bName.replace(/[\/\\?%*:|"<>]/g, '_')}.xlsx`);
+      showToast('تم تصدير تقرير مسار الفرع إلى Excel بنجاح!', 'success');
+
     } else if (active === 'branches') {
       const branchStats = {};
       let totalAllIn = 0;
@@ -12296,8 +12579,7 @@
     const filterInfo = `عدد السجلات المحددة: ${dataset.length} حركة`;
 
     if (active === 'branch-evolution') {
-      const select = document.getElementById('bev-branch-select');
-      const bName = select ? select.value : 'الفرع';
+      const bName = (typeof bevSelectedBranches !== 'undefined' && bevSelectedBranches.length > 0) ? bevSelectedBranches.join('، ') : 'الفرع';
       const timeline = (typeof cachedBevTimeline !== 'undefined' && cachedBevTimeline) ? [...cachedBevTimeline].reverse() : [];
       let totIn = 0, totOut = 0, totCash = 0, totNew = 0, totExt = 0;
       timeline.forEach(t => { totIn += t.inflow; totOut += t.outflow; totCash += t.cash; totNew += t.newC; totExt += t.extC; });
