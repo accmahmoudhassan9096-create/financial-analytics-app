@@ -5506,41 +5506,34 @@
         </div>
 
         <!-- Controls Bar: Branch Multi-Select, Granularity, Period/Days Multi-Select -->
-        <div class="dashboard-card" style="padding: 12px 18px; border: 1px solid #cbd5e1; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; background: #ffffff;">
+        <div class="dashboard-card" style="padding: 10px 18px; border: 1px solid #cbd5e1; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; background: #ffffff;">
           <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
             
             <!-- Branch Multi-Select Filter -->
             <div style="display: flex; align-items: center; gap: 6px;">
               <label style="font-weight: 800; font-size: 0.85rem; color: #0284c7; display: flex; align-items: center; gap: 5px; margin: 0;">
-                <i class="fa-solid fa-building"></i> الفرع:
+                <i class="fa-solid fa-building"></i> الفرع المستهدف:
               </label>
               <div class="ms-dropdown-container" id="ms-container-bev-branch" style="position: relative;">
-                <button type="button" class="ms-dropdown-btn" id="ms-btn-bev-branch" onclick="toggleBevBranchMultiDropdown(event)" style="padding: 5px 12px; font-size: 0.82rem; border-radius: 8px; height: 32px; background: #f0f9ff; border: 1.5px solid #0284c7; color: #0369a1; font-weight: 700;">
-                  <i class="fa-solid fa-building-columns ms-icon" style="color: #0284c7;"></i>
+                <button type="button" class="ms-dropdown-btn" id="ms-btn-bev-branch" onclick="toggleBevBranchMultiDropdown(event)" style="padding: 4px 12px; font-size: 0.82rem; border-radius: 8px; height: 32px; background: #f8fafc; border: 1px solid #cbd5e1; color: #0f172a; font-weight: 700;">
+                  <i class="fa-solid fa-building-columns ms-icon" style="color: #10b981;"></i>
                   <span class="ms-btn-label" id="ms-label-bev-branch">الفروع (الكل)</span>
                   <span class="ms-badge" id="ms-badge-bev-branch" style="display: none;">0</span>
                   <i class="fa-solid fa-chevron-down ms-chevron"></i>
                 </button>
-                <div class="ms-dropdown-menu" id="ms-menu-bev-branch" style="display: none; min-width: 250px; z-index: 10001; right: 0;">
+                <div class="ms-dropdown-menu" id="ms-menu-bev-branch" style="display: none; min-width: 240px; z-index: 10001; right: 0;">
                   <div class="ms-menu-header">
-                    <span class="ms-menu-title"><i class="fa-solid fa-building" style="color: #0284c7;"></i> تحديد الفروع</span>
+                    <span class="ms-menu-title"><i class="fa-solid fa-building-columns" style="color: #10b981;"></i> تصفية الفروع</span>
                     <div class="ms-menu-actions">
                       <button type="button" class="ms-quick-btn" onclick="selectAllBevBranchOptions(true)">الكل</button>
                       <span class="ms-divider">|</span>
                       <button type="button" class="ms-quick-btn" onclick="selectAllBevBranchOptions(false)">إلغاء</button>
-                      <span class="ms-divider">|</span>
-                      <button type="button" class="ms-quick-btn" onclick="closeAllMultiSelectDropdowns()" style="color:#ef4444; font-weight:800;" title="إغلاق">✕</button>
                     </div>
                   </div>
                   <div class="ms-search-wrap" style="padding: 6px;">
                     <input type="text" class="ms-search-input" id="ms-search-bev-branch" placeholder="بحث بالفروع..." oninput="filterBevBranchList(this.value)" autocomplete="off" />
                   </div>
                   <div class="ms-list" id="ms-list-bev-branch" style="max-height: 220px; overflow-y: auto;"></div>
-                  <div class="ms-menu-footer" style="padding: 6px 8px 4px; border-top: 1px solid #e2e8f0; margin-top: 4px;">
-                    <button type="button" class="btn btn-sm btn-primary" onclick="closeAllMultiSelectDropdowns()" style="width: 100%; padding: 5px 10px; font-size: 0.75rem; font-weight: 700; border-radius: 6px; display: flex; align-items: center; justify-content: center; gap: 6px;">
-                      <i class="fa-solid fa-check"></i> تطبيق وإغلاق
-                    </button>
-                  </div>
                 </div>
               </div>
             </div>
@@ -5564,46 +5557,31 @@
 
             <span style="color: #cbd5e1;">|</span>
 
-            <!-- Period / Days Multi-Select Filter (matching main multi-select filter) -->
+            <!-- Period / Days Multi-Select Filter (matching user's screenshots exactly) -->
             <div style="display: flex; align-items: center; gap: 6px;">
               <label style="font-weight: 800; font-size: 0.85rem; color: #475569; display: flex; align-items: center; gap: 5px; margin: 0;">
-                <i class="fa-solid fa-filter"></i> النطاق والفترات:
+                <i class="fa-solid fa-filter"></i> النطاق:
               </label>
               <div class="ms-dropdown-container" id="ms-container-bev-period" style="position: relative;">
-                <button type="button" class="ms-dropdown-btn" id="ms-btn-bev-period" onclick="toggleBevPeriodMultiDropdown(event)" style="padding: 5px 12px; font-size: 0.82rem; border-radius: 8px; height: 32px; background: #ffffff; border: 1.5px solid #0284c7; color: #0f172a; font-weight: 700;">
-                  <i class="fa-solid fa-calendar-days ms-icon ms-icon-day" style="color: #0284c7;"></i>
+                <button type="button" class="ms-dropdown-btn" id="ms-btn-bev-period" onclick="toggleBevPeriodMultiDropdown(event)" style="padding: 4px 12px; font-size: 0.82rem; border-radius: 8px; height: 32px; background: #ffffff; border: 1px solid #cbd5e1; color: #0f172a; font-weight: 700;">
+                  <i class="fa-solid fa-calendar-day ms-icon ms-icon-day" id="ms-icon-bev-period" style="color: #0284c7;"></i>
                   <span class="ms-btn-label" id="ms-label-bev-period">الأيام (الكل)</span>
                   <span class="ms-badge" id="ms-badge-bev-period" style="display: none;">0</span>
                   <i class="fa-solid fa-chevron-down ms-chevron"></i>
                 </button>
-                <div class="ms-dropdown-menu" id="ms-menu-bev-period" style="display: none; min-width: 290px; z-index: 10001; right: 0;">
+                <div class="ms-dropdown-menu" id="ms-menu-bev-period" style="display: none; min-width: 250px; z-index: 10001; right: 0;">
                   <div class="ms-menu-header">
-                    <span class="ms-menu-title" id="ms-title-bev-period"><i class="fa-solid fa-calendar-check" style="color: #0284c7;"></i> تصفية الأيام والفترات</span>
+                    <span class="ms-menu-title" id="ms-title-bev-period"><i class="fa-solid fa-calendar-day" style="color: #0284c7;"></i> تصفية الأيام</span>
                     <div class="ms-menu-actions">
                       <button type="button" class="ms-quick-btn" onclick="selectAllBevPeriodOptions(true)">الكل</button>
                       <span class="ms-divider">|</span>
                       <button type="button" class="ms-quick-btn" onclick="selectAllBevPeriodOptions(false)">إلغاء</button>
-                      <span class="ms-divider">|</span>
-                      <button type="button" class="ms-quick-btn" onclick="closeAllMultiSelectDropdowns()" style="color:#ef4444; font-weight:800;" title="إغلاق">✕</button>
                     </div>
                   </div>
-                  <!-- Quick Presets -->
-                  <div style="display: flex; gap: 4px; padding: 6px 8px; background: #f8fafc; border-bottom: 1px solid #e2e8f0; flex-wrap: wrap;">
-                    <span style="font-size: 0.72rem; color: #64748b; font-weight: 700; display: flex; align-items: center; margin-left: 4px;">سريع:</span>
-                    <button type="button" class="ms-quick-btn" onclick="selectBevPeriodPreset('all')" style="background: #e2e8f0; padding: 2px 8px; border-radius: 4px; font-size: 0.72rem;">الكل</button>
-                    <button type="button" class="ms-quick-btn" onclick="selectBevPeriodPreset(7)" style="background: #e0f2fe; color: #0284c7; padding: 2px 8px; border-radius: 4px; font-size: 0.72rem; font-weight: 700;">آخر 7 أيام</button>
-                    <button type="button" class="ms-quick-btn" onclick="selectBevPeriodPreset(14)" style="background: #e0f2fe; color: #0284c7; padding: 2px 8px; border-radius: 4px; font-size: 0.72rem; font-weight: 700;">آخر 14 يوم</button>
-                    <button type="button" class="ms-quick-btn" onclick="selectBevPeriodPreset(30)" style="background: #e0f2fe; color: #0284c7; padding: 2px 8px; border-radius: 4px; font-size: 0.72rem; font-weight: 700;">آخر 30 يوم</button>
-                  </div>
                   <div class="ms-search-wrap" style="padding: 6px;">
-                    <input type="text" class="ms-search-input" id="ms-search-bev-period" placeholder="بحث بالأيام والشهور..." oninput="filterBevPeriodList(this.value)" autocomplete="off" />
+                    <input type="text" class="ms-search-input" id="ms-search-bev-period" placeholder="بحث بالأيام..." oninput="filterBevPeriodList(this.value)" autocomplete="off" />
                   </div>
-                  <div class="ms-list" id="ms-list-bev-period" style="max-height: 220px; overflow-y: auto;"></div>
-                  <div class="ms-menu-footer" style="padding: 6px 8px 4px; border-top: 1px solid #e2e8f0; margin-top: 4px;">
-                    <button type="button" class="btn btn-sm btn-primary" onclick="closeAllMultiSelectDropdowns()" style="width: 100%; padding: 5px 10px; font-size: 0.75rem; font-weight: 700; border-radius: 6px; display: flex; align-items: center; justify-content: center; gap: 6px;">
-                      <i class="fa-solid fa-check"></i> تطبيق وإغلاق
-                    </button>
-                  </div>
+                  <div class="ms-list" id="ms-list-bev-period" style="max-height: 230px; overflow-y: auto;"></div>
                 </div>
               </div>
             </div>
@@ -5616,7 +5594,6 @@
             </span>
           </div>
         </div>
-
         <!-- KPI Scorecards -->
         <div class="compare-card-grid">
           <div class="kpi-card" style="border-top: 3px solid #10b981;">
@@ -9007,19 +8984,6 @@
     renderBranchEvolutionView(false);
   };
 
-  window.selectBevPeriodPreset = function(preset) {
-    if (preset === 'all') {
-      bevSelectedPeriods = [];
-    } else {
-      const n = parseInt(preset, 10);
-      if (!isNaN(n) && cachedBevPeriodOptions.length > 0) {
-        const sliced = cachedBevPeriodOptions.slice(-n);
-        bevSelectedPeriods = sliced.map(p => p.id);
-      }
-    }
-    renderBranchEvolutionView(false);
-  };
-
   window.setBevGranularity = function(gran) {
     bevGranularity = gran;
     document.querySelectorAll('#bev-gran-day, #bev-gran-month').forEach(b => b.classList.remove('active'));
@@ -9059,6 +9023,8 @@
       if (tbody) tbody.innerHTML = '<tr><td colspan="10" style="text-align: center; padding: 2rem; color: #94a3b8;">يرجى رفع ملف اليوميات لتفعيل كشف تطور الفرع</td></tr>';
       return;
     }
+
+    const mNames = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
 
     // 1. Gather all unique branch names from master data
     const uniqueBranches = Array.from(new Set(master.map(r => String(r['اسم الفرع'] || r['الفرع'] || '').trim()).filter(Boolean))).sort();
@@ -9139,6 +9105,7 @@
       let key = 'غير محدد';
       let sortTs = 0;
       let label = 'غير محدد';
+      let standardDropdownText = 'غير محدد';
 
       if (dObj && (dObj.fullDate || dObj.yearMonth || dObj.rawDate)) {
         if (bevGranularity === 'month') {
@@ -9146,10 +9113,12 @@
           const pts = key.split('-');
           const y = pts[0] || '';
           const m = pts[1] || '';
-          const arMonths = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
-          const mName = (m && parseInt(m, 10) >= 1 && parseInt(m, 10) <= 12) ? arMonths[parseInt(m, 10) - 1] : '';
+          const mIdx = (m && parseInt(m, 10) >= 1 && parseInt(m, 10) <= 12) ? (parseInt(m, 10) - 1) : -1;
+          const mName = mIdx >= 0 ? mNames[mIdx] : '';
           sortTs = new Date(key + '-01T00:00:00').getTime() || 0;
           label = mName ? `شهر ${m} (${mName} ${y})` : `شهر ${key}`;
+          // Format exactly matching screenshot: شهر 11-2026 (نوفمبر 2026)
+          standardDropdownText = mName ? `شهر ${m}-${y} (${mName} ${y})` : `شهر ${key}`;
         } else {
           key = dObj.fullDate || 'يوم غير محدد';
           let dt = null;
@@ -9167,10 +9136,16 @@
             const dayName = dayNames[dt.getDay()] || '';
             const dStr = dObj.day || (dt.getDate() < 10 ? '0' + dt.getDate() : String(dt.getDate()));
             const mStr = dObj.month || ((dt.getMonth() + 1) < 10 ? '0' + (dt.getMonth() + 1) : String(dt.getMonth() + 1));
+            const yStr = dObj.year || String(dt.getFullYear());
+            const mIdx = parseInt(mStr, 10) - 1;
+            const mName = (mIdx >= 0 && mIdx < 12) ? mNames[mIdx] : '';
             label = `${dayName} (${dStr}-${mStr})`;
+            // Format exactly matching screenshot: يوم 22-11-2026 (22 نوفمبر)
+            standardDropdownText = `يوم ${dStr}-${mStr}-${yStr} (${parseInt(dStr, 10)} ${mName})`;
           } else {
             sortTs = 0;
             label = key;
+            standardDropdownText = key;
           }
         }
       }
@@ -9180,6 +9155,7 @@
           key,
           sortTs,
           label,
+          dropdownText: standardDropdownText,
           inflow: 0,
           outflow: 0,
           net: 0,
@@ -9211,18 +9187,21 @@
       }
     });
 
-    // All available periods sorted chronologically
+    // All available periods sorted chronologically for chart & table
     let allTimeline = Object.values(groups)
       .filter(g => g.key !== 'غير محدد' || Object.keys(groups).length === 1)
       .sort((a, b) => a.sortTs - b.sortTs);
 
+    // For the dropdown menu: sort DESCENDING (latest date / newest first) exactly like screenshot!
     if (rebuildPeriods) {
-      cachedBevPeriodOptions = allTimeline.map(t => ({
-        id: t.key,
-        text: t.label,
-        count: t.transCount,
-        sortTs: t.sortTs
-      }));
+      cachedBevPeriodOptions = [...allTimeline]
+        .sort((a, b) => b.sortTs - a.sortTs)
+        .map(t => ({
+          id: t.key,
+          text: t.dropdownText || t.label,
+          count: t.transCount,
+          sortTs: t.sortTs
+        }));
     }
 
     // 4. Update Period Multi-Select Dropdown UI
@@ -9230,14 +9209,19 @@
     const pBadge = document.getElementById('ms-badge-bev-period');
     const titlePeriod = document.getElementById('ms-title-bev-period');
     const searchInp = document.getElementById('ms-search-bev-period');
+    const pIcon = document.getElementById('ms-icon-bev-period');
 
     if (titlePeriod) {
       titlePeriod.innerHTML = bevGranularity === 'day'
         ? '<i class="fa-solid fa-calendar-day" style="color: #0284c7;"></i> تصفية الأيام'
-        : '<i class="fa-solid fa-calendar" style="color: #0284c7;"></i> تصفية الشهور';
+        : '<i class="fa-solid fa-calendar-days" style="color: #6366f1;"></i> تصفية الشهور';
+    }
+    if (pIcon) {
+      pIcon.className = bevGranularity === 'day' ? 'fa-solid fa-calendar-day ms-icon ms-icon-day' : 'fa-solid fa-calendar-days ms-icon ms-icon-month';
+      pIcon.style.color = bevGranularity === 'day' ? '#0284c7' : '#6366f1';
     }
     if (searchInp) {
-      searchInp.placeholder = bevGranularity === 'day' ? 'بحث بالأيام والتواريخ...' : 'بحث بالشهور...';
+      searchInp.placeholder = bevGranularity === 'day' ? 'بحث بالأيام...' : 'بحث بالشهور...';
     }
 
     const isAllPeriods = (bevSelectedPeriods.length === 0 || bevSelectedPeriods.length === cachedBevPeriodOptions.length);
@@ -9252,15 +9236,15 @@
       }
     }
 
+    // Render Dropdown List with checkbox on right, text in center, and count badge on left (exact layout)
     const pList = document.getElementById('ms-list-bev-period');
     if (pList) {
       pList.innerHTML = cachedBevPeriodOptions.map(opt => {
         const isChecked = isAllPeriods || bevSelectedPeriods.includes(opt.id);
-        const iconClass = bevGranularity === 'day' ? 'fa-regular fa-calendar' : 'fa-regular fa-calendar-days';
         return `
           <div class="ms-item-row${isChecked ? ' selected' : ''}" data-id="${opt.id}" data-search="${opt.id} ${opt.text}" onclick="event.stopPropagation(); const cb = this.querySelector('input'); cb.checked = !cb.checked; toggleBevPeriodOption('${opt.id}', cb.checked);">
             <input type="checkbox" class="ms-checkbox" ${isChecked ? 'checked' : ''} onclick="event.stopPropagation(); toggleBevPeriodOption('${opt.id}', this.checked);" />
-            <span class="ms-item-text" title="${opt.text}"><i class="${iconClass}" style="margin-left:5px; color:#94a3b8;"></i>${opt.text}</span>
+            <span class="ms-item-text" title="${opt.text}">${opt.text}</span>
             <span class="ms-item-count">${opt.count}</span>
           </div>
         `;
@@ -9369,204 +9353,6 @@
     bevCurrentPage = 1;
     renderBranchEvolutionTable([...timeline].reverse(), 1);
   }
-
-  function updateBranchEvolutionChart() {
-    const canvas = document.getElementById('branchEvolutionChart');
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-
-    if (branchEvolutionChartInstance) {
-      branchEvolutionChartInstance.destroy();
-      branchEvolutionChartInstance = null;
-    }
-
-    const timeline = cachedBevTimeline || [];
-    if (timeline.length === 0) return;
-
-    const labels = timeline.map(t => t.label);
-    let datasets = [];
-
-    if (bevMetric === 'revenue') {
-      datasets = [
-        {
-          label: 'المقبوضات (الإيراد) ر.س',
-          data: timeline.map(t => t.inflow),
-          borderColor: '#0284c7',
-          backgroundColor: 'rgba(2, 132, 199, 0.14)',
-          borderWidth: 3,
-          tension: 0.3,
-          fill: true,
-          pointRadius: 5,
-          pointHoverRadius: 8,
-          pointBackgroundColor: '#0284c7',
-          pointBorderColor: '#ffffff',
-          pointBorderWidth: 2
-        },
-        {
-          label: 'المصروفات (ر.س)',
-          data: timeline.map(t => t.outflow),
-          borderColor: '#ef4444',
-          backgroundColor: 'rgba(239, 68, 68, 0.08)',
-          borderWidth: 2,
-          tension: 0.3,
-          fill: true,
-          pointRadius: 4,
-          pointHoverRadius: 7,
-          pointBackgroundColor: '#ef4444',
-          pointBorderColor: '#ffffff',
-          pointBorderWidth: 1.5
-        }
-      ];
-    } else if (bevMetric === 'expenses') {
-      datasets = [
-        {
-          label: 'المصروفات التشغيلية (ر.س)',
-          data: timeline.map(t => t.outflow),
-          borderColor: '#ef4444',
-          backgroundColor: 'rgba(239, 68, 68, 0.15)',
-          borderWidth: 3,
-          tension: 0.3,
-          fill: true,
-          pointRadius: 5,
-          pointHoverRadius: 8,
-          pointBackgroundColor: '#ef4444',
-          pointBorderColor: '#ffffff',
-          pointBorderWidth: 2
-        }
-      ];
-    } else if (bevMetric === 'net') {
-      datasets = [
-        {
-          label: 'صافي الأرباح (ر.س)',
-          data: timeline.map(t => t.net),
-          borderColor: '#10b981',
-          backgroundColor: 'rgba(16, 185, 129, 0.15)',
-          borderWidth: 3,
-          tension: 0.3,
-          fill: true,
-          pointRadius: 5,
-          pointHoverRadius: 8,
-          pointBackgroundColor: '#10b981',
-          pointBorderColor: '#ffffff',
-          pointBorderWidth: 2
-        }
-      ];
-    } else if (bevMetric === 'cash') {
-      datasets = [
-        {
-          label: 'الكاش المقبوض (ر.س)',
-          data: timeline.map(t => t.cash),
-          borderColor: '#f59e0b',
-          backgroundColor: 'rgba(245, 158, 11, 0.15)',
-          borderWidth: 3,
-          tension: 0.3,
-          fill: true,
-          pointRadius: 5,
-          pointHoverRadius: 8,
-          pointBackgroundColor: '#f59e0b',
-          pointBorderColor: '#ffffff',
-          pointBorderWidth: 2
-        },
-        {
-          label: 'الكاش المورد للمشرفين (ر.س)',
-          data: timeline.map(t => t.handover),
-          borderColor: '#8b5cf6',
-          backgroundColor: 'rgba(139, 92, 246, 0.10)',
-          borderWidth: 2,
-          tension: 0.3,
-          fill: true,
-          pointRadius: 4,
-          pointHoverRadius: 7,
-          pointBackgroundColor: '#8b5cf6',
-          pointBorderColor: '#ffffff',
-          pointBorderWidth: 1.5
-        }
-      ];
-    } else if (bevMetric === 'contracts') {
-      datasets = [
-        {
-          label: 'عقود جديدة',
-          data: timeline.map(t => t.newC),
-          backgroundColor: '#10b981',
-          borderRadius: 6
-        },
-        {
-          label: 'تمديد عقود',
-          data: timeline.map(t => t.extC),
-          backgroundColor: '#0284c7',
-          borderRadius: 6
-        },
-        {
-          label: 'تصفية عقود',
-          data: timeline.map(t => t.closedC),
-          backgroundColor: '#f59e0b',
-          borderRadius: 6
-        }
-      ];
-    }
-
-    const chartType = (bevMetric === 'contracts') ? 'bar' : 'line';
-
-    branchEvolutionChartInstance = new Chart(ctx, {
-      type: chartType,
-      data: {
-        labels: labels,
-        datasets: datasets
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        interaction: {
-          mode: 'index',
-          intersect: false
-        },
-        plugins: {
-          legend: {
-            position: 'top',
-            rtl: true,
-            labels: { font: { family: 'Cairo', weight: '700' } }
-          },
-          tooltip: {
-            rtl: true,
-            callbacks: {
-              title: (items) => {
-                if (!items || !items.length) return '';
-                const idx = items[0].dataIndex;
-                const item = timeline[idx];
-                return item ? `${item.label} [${item.key}]` : '';
-              },
-              label: ctx => ` ${ctx.dataset.label}: ${parseFloat(ctx.raw || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${bevMetric === 'contracts' ? 'عقد' : 'ر.س'}`
-            }
-          }
-        },
-        scales: {
-          x: {
-            grid: { display: false },
-            ticks: {
-              font: { family: 'Cairo', size: 11, weight: '600' },
-              maxRotation: 45,
-              minRotation: 0,
-              autoSkip: true,
-              maxTicksLimit: 31
-            }
-          },
-          y: {
-            grid: { color: '#f1f5f9' },
-            ticks: {
-              callback: v => {
-                if (bevMetric === 'contracts') return v.toLocaleString();
-                if (Math.abs(v) >= 1000000) return (v / 1000000).toFixed(1) + 'M ر.س';
-                if (Math.abs(v) >= 1000) return (v / 1000).toFixed(0) + 'K ر.س';
-                return v.toLocaleString() + ' ر.س';
-              },
-              font: { family: 'Cairo' }
-            }
-          }
-        }
-      }
-    });
-  }
-
   function renderBranchEvolutionTable(rows, page = 1) {
     const tbody = document.getElementById('bev-evolution-tbody');
     if (!tbody) return;
