@@ -8947,6 +8947,7 @@
   };
 
   window.toggleBevBranchOption = function(branchName, isChecked) {
+    if (!bevSelectedBranches) bevSelectedBranches = [];
     if (isChecked) {
       if (!bevSelectedBranches.includes(branchName)) bevSelectedBranches.push(branchName);
     } else {
@@ -8967,6 +8968,7 @@
   };
 
   window.toggleBevPeriodOption = function(periodKey, isChecked) {
+    if (!bevSelectedPeriods) bevSelectedPeriods = [];
     if (isChecked) {
       if (!bevSelectedPeriods.includes(periodKey)) bevSelectedPeriods.push(periodKey);
     } else {
@@ -9030,8 +9032,8 @@
     const uniqueBranches = Array.from(new Set(master.map(r => String(r['اسم الفرع'] || r['الفرع'] || '').trim()).filter(Boolean))).sort();
     if (uniqueBranches.length === 0) uniqueBranches.push('الفرع الرئيسي');
 
-    // Default branch selection
-    if (bevSelectedBranches.length === 0) {
+    // Default branch selection: if empty, default to active filter branch or first
+    if (!bevSelectedBranches || bevSelectedBranches.length === 0) {
       const activeFilterBranch = (typeof msFilterState !== 'undefined' && msFilterState.branch && msFilterState.branch.length > 0) ? msFilterState.branch[0] : null;
       if (activeFilterBranch && uniqueBranches.includes(activeFilterBranch)) {
         bevSelectedBranches = [activeFilterBranch];
@@ -9070,10 +9072,10 @@
       bList.innerHTML = cachedBevBranchOptions.map(opt => {
         const isChecked = bevSelectedBranches.includes(opt.id);
         return `
-          <div class="ms-item-row${isChecked ? ' selected' : ''}" data-id="${opt.id}" data-search="${opt.id}" onclick="event.stopPropagation(); const cb = this.querySelector('input'); cb.checked = !cb.checked; toggleBevBranchOption('${opt.id}', cb.checked);">
-            <input type="checkbox" class="ms-checkbox" ${isChecked ? 'checked' : ''} onclick="event.stopPropagation(); toggleBevBranchOption('${opt.id}', this.checked);" />
-            <span class="ms-item-text" title="${opt.text}"><i class="fa-solid fa-building" style="margin-left:5px; color:#94a3b8;"></i>${opt.text}</span>
-            <span class="ms-item-count">${opt.count}</span>
+          <div class="ms-item-row${isChecked ? ' selected' : ''}" data-id="${opt.id}" data-search="${opt.id}">
+            <input type="checkbox" class="ms-checkbox" ${isChecked ? 'checked' : ''} onchange="toggleBevBranchOption('${opt.id}', this.checked);" />
+            <span class="ms-item-text" title="${opt.text}" onclick="toggleBevBranchOption('${opt.id}', !${isChecked});"><i class="fa-solid fa-building" style="margin-left:5px; color:#94a3b8;"></i>${opt.text}</span>
+            <span class="ms-item-count" onclick="toggleBevBranchOption('${opt.id}', !${isChecked});">${opt.count}</span>
           </div>
         `;
       }).join('');
@@ -9117,7 +9119,7 @@
           const mName = mIdx >= 0 ? mNames[mIdx] : '';
           sortTs = new Date(key + '-01T00:00:00').getTime() || 0;
           label = mName ? `شهر ${m} (${mName} ${y})` : `شهر ${key}`;
-          // Format exactly matching screenshot: شهر 11-2026 (نوفمبر 2026)
+          // Format exactly matching user screenshot: شهر 11-2026 (نوفمبر 2026)
           standardDropdownText = mName ? `شهر ${m}-${y} (${mName} ${y})` : `شهر ${key}`;
         } else {
           key = dObj.fullDate || 'يوم غير محدد';
@@ -9140,7 +9142,7 @@
             const mIdx = parseInt(mStr, 10) - 1;
             const mName = (mIdx >= 0 && mIdx < 12) ? mNames[mIdx] : '';
             label = `${dayName} (${dStr}-${mStr})`;
-            // Format exactly matching screenshot: يوم 22-11-2026 (22 نوفمبر)
+            // Format exactly matching user screenshot: يوم 22-11-2026 (22 نوفمبر)
             standardDropdownText = `يوم ${dStr}-${mStr}-${yStr} (${parseInt(dStr, 10)} ${mName})`;
           } else {
             sortTs = 0;
@@ -9192,7 +9194,7 @@
       .filter(g => g.key !== 'غير محدد' || Object.keys(groups).length === 1)
       .sort((a, b) => a.sortTs - b.sortTs);
 
-    // For the dropdown menu: sort DESCENDING (latest date / newest first) exactly like screenshot!
+    // For the dropdown menu: sort DESCENDING (latest date first) exactly matching screenshot
     if (rebuildPeriods) {
       cachedBevPeriodOptions = [...allTimeline]
         .sort((a, b) => b.sortTs - a.sortTs)
@@ -9224,11 +9226,17 @@
       searchInp.placeholder = bevGranularity === 'day' ? 'بحث بالأيام...' : 'بحث بالشهور...';
     }
 
+    // If bevSelectedPeriods is empty, all periods are implicitly shown
     const isAllPeriods = (bevSelectedPeriods.length === 0 || bevSelectedPeriods.length === cachedBevPeriodOptions.length);
     if (pLabel && pBadge) {
       if (isAllPeriods) {
         pLabel.innerText = (bevGranularity === 'day' ? 'الأيام (الكل)' : 'الشهور (الكل)');
         pBadge.style.display = 'none';
+      } else if (bevSelectedPeriods.length === 1) {
+        const found = cachedBevPeriodOptions.find(o => o.id === bevSelectedPeriods[0]);
+        pLabel.innerText = found ? found.text : (bevGranularity === 'day' ? 'يوم محدد' : 'شهر محدد');
+        pBadge.innerText = '1';
+        pBadge.style.display = 'inline-flex';
       } else {
         pLabel.innerText = (bevGranularity === 'day' ? `الأيام (${bevSelectedPeriods.length})` : `الشهور (${bevSelectedPeriods.length})`);
         pBadge.innerText = bevSelectedPeriods.length;
@@ -9240,12 +9248,12 @@
     const pList = document.getElementById('ms-list-bev-period');
     if (pList) {
       pList.innerHTML = cachedBevPeriodOptions.map(opt => {
-        const isChecked = isAllPeriods || bevSelectedPeriods.includes(opt.id);
+        const isChecked = bevSelectedPeriods.includes(opt.id);
         return `
-          <div class="ms-item-row${isChecked ? ' selected' : ''}" data-id="${opt.id}" data-search="${opt.id} ${opt.text}" onclick="event.stopPropagation(); const cb = this.querySelector('input'); cb.checked = !cb.checked; toggleBevPeriodOption('${opt.id}', cb.checked);">
-            <input type="checkbox" class="ms-checkbox" ${isChecked ? 'checked' : ''} onclick="event.stopPropagation(); toggleBevPeriodOption('${opt.id}', this.checked);" />
-            <span class="ms-item-text" title="${opt.text}">${opt.text}</span>
-            <span class="ms-item-count">${opt.count}</span>
+          <div class="ms-item-row${isChecked ? ' selected' : ''}" data-id="${opt.id}" data-search="${opt.id} ${opt.text}">
+            <input type="checkbox" class="ms-checkbox" ${isChecked ? 'checked' : ''} onchange="toggleBevPeriodOption('${opt.id}', this.checked);" />
+            <span class="ms-item-text" title="${opt.text}" onclick="toggleBevPeriodOption('${opt.id}', !${isChecked});">${opt.text}</span>
+            <span class="ms-item-count" onclick="toggleBevPeriodOption('${opt.id}', !${isChecked});">${opt.count}</span>
           </div>
         `;
       }).join('');
