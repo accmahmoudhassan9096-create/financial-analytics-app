@@ -8886,18 +8886,21 @@
   }
 
   function renderBranchEvolutionView() {
-    const dataset = (typeof getActiveDataset === 'function') ? getActiveDataset() : (currentFilteredData || globalData || []);
+    const master = (typeof masterOriginalData !== 'undefined' && masterOriginalData && masterOriginalData.length > 0)
+      ? masterOriginalData
+      : (typeof globalData !== 'undefined' && globalData && globalData.length > 0 ? globalData : []);
+    const dataset = (typeof getActiveDataset === 'function') ? getActiveDataset() : (currentFilteredData || master);
     const select = document.getElementById('bev-branch-select');
-    if (!dataset || dataset.length === 0) {
+
+    if (!master || master.length === 0) {
       if (select) select.innerHTML = '<option value="">لا توجد بيانات متاحة</option>';
       const tbody = document.getElementById('bev-evolution-tbody');
       if (tbody) tbody.innerHTML = '<tr><td colspan="10" style="text-align: center; padding: 2rem; color: #94a3b8;">يرجى رفع ملف اليوميات لتفعيل كشف تطور الفرع</td></tr>';
       return;
     }
 
-    // 1. Gather all unique branch names from active dataset or globalData
-    const sourceForBranches = (globalData && globalData.length) ? globalData : dataset;
-    const uniqueBranches = Array.from(new Set(sourceForBranches.map(r => String(r['اسم الفرع'] || r['الفرع'] || '').trim()).filter(Boolean))).sort();
+    // 1. Gather all unique branch names from master data
+    const uniqueBranches = Array.from(new Set(master.map(r => String(r['اسم الفرع'] || r['الفرع'] || '').trim()).filter(Boolean))).sort();
     if (uniqueBranches.length === 0) uniqueBranches.push('الفرع الرئيسي');
 
     if (select) {
@@ -8910,13 +8913,12 @@
         select.appendChild(opt);
       });
 
-      // Smart branch auto-selection:
-      // A. If global filter has branch selected, prefer it!
+      // Preserve existing user selection in dropdown if valid; otherwise fallback to active global filter branch or first
       const activeFilterBranch = (typeof msFilterState !== 'undefined' && msFilterState.branch && msFilterState.branch.length > 0) ? msFilterState.branch[0] : null;
-      if (activeFilterBranch && uniqueBranches.includes(activeFilterBranch)) {
-        select.value = activeFilterBranch;
-      } else if (curVal && uniqueBranches.includes(curVal)) {
+      if (curVal && uniqueBranches.includes(curVal)) {
         select.value = curVal;
+      } else if (activeFilterBranch && uniqueBranches.includes(activeFilterBranch)) {
+        select.value = activeFilterBranch;
       } else {
         select.value = uniqueBranches[0];
       }
@@ -8925,13 +8927,24 @@
     const selectedBranch = select ? select.value : uniqueBranches[0];
     if (!selectedBranch) return;
 
-    // 2. Filter rows for selected branch from dataset (or globalData if filtered dataset has 0)
-    let branchRows = dataset.filter(r => String(r['اسم الفرع'] || r['الفرع'] || '').trim() === selectedBranch.trim());
-    if (branchRows.length === 0 && globalData && globalData.length > 0) {
-      branchRows = globalData.filter(r => String(r['اسم الفرع'] || r['الفرع'] || '').trim() === selectedBranch.trim());
+    // 2. Fetch rows for selected branch from master dataset
+    let branchRows = master.filter(r => String(r['اسم الفرع'] || r['الفرع'] || '').trim() === selectedBranch.trim());
+    if (branchRows.length === 0 && dataset && dataset.length > 0) {
+      branchRows = dataset.filter(r => String(r['اسم الفرع'] || r['الفرع'] || '').trim() === selectedBranch.trim());
     }
 
-    // 3. Group by Day or Month
+    // If granularity is daily and user selected specific months in global filter, respect that month to view its days
+    if (bevGranularity === 'day' && typeof msFilterState !== 'undefined' && msFilterState.month && msFilterState.month.length > 0) {
+      const filteredByMonth = branchRows.filter(r => {
+        const dObj = (typeof extractRowDate === 'function') ? extractRowDate(r) : null;
+        return dObj && msFilterState.month.includes(dObj.yearMonth);
+      });
+      if (filteredByMonth.length > 0) {
+        branchRows = filteredByMonth;
+      }
+    }
+
+    // 3. Group chronologically by Day or Month
     const groups = {};
     const rangeLimit = document.getElementById('bev-range-select') ? document.getElementById('bev-range-select').value : 'all';
 
@@ -8947,16 +8960,38 @@
       let sortTs = 0;
       let label = 'غير محدد';
 
-      if (dObj && dObj.rawDate) {
+      if (dObj && (dObj.fullDate || dObj.yearMonth || dObj.rawDate)) {
         if (bevGranularity === 'month') {
           key = dObj.yearMonth || 'شهر غير محدد';
-          sortTs = new Date(key + '-01').getTime() || 0;
-          label = 'شهر ' + key;
+          const pts = key.split('-');
+          const y = pts[0] || '';
+          const m = pts[1] || '';
+          const arMonths = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+          const mName = (m && parseInt(m, 10) >= 1 && parseInt(m, 10) <= 12) ? arMonths[parseInt(m, 10) - 1] : '';
+          sortTs = new Date(key + '-01T00:00:00').getTime() || 0;
+          label = mName ? `شهر ${m} (${mName} ${y})` : `شهر ${key}`;
         } else {
           key = dObj.fullDate || 'يوم غير محدد';
-          sortTs = dObj.rawDate.getTime() || 0;
-          const dayName = ['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'][dObj.rawDate.getDay()] || '';
-          label = `${dayName} ${key}`;
+          let dt = null;
+          if (dObj.rawDate instanceof Date && !isNaN(dObj.rawDate.getTime())) {
+            dt = dObj.rawDate;
+          } else if (dObj.fullDate) {
+            const pts = dObj.fullDate.split('-');
+            if (pts.length === 3) {
+              dt = new Date(parseInt(pts[0], 10), parseInt(pts[1], 10) - 1, parseInt(pts[2], 10));
+            }
+          }
+          if (dt && !isNaN(dt.getTime())) {
+            sortTs = dt.getTime();
+            const dayNames = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+            const dayName = dayNames[dt.getDay()] || '';
+            const dStr = dObj.day || (dt.getDate() < 10 ? '0' + dt.getDate() : String(dt.getDate()));
+            const mStr = dObj.month || ((dt.getMonth() + 1) < 10 ? '0' + (dt.getMonth() + 1) : String(dt.getMonth() + 1));
+            label = `${dayName} (${dStr}-${mStr})`;
+          } else {
+            sortTs = 0;
+            label = key;
+          }
         }
       }
 
@@ -8996,8 +9031,10 @@
       }
     });
 
-    // 4. Sort chronologically
-    let timeline = Object.values(groups).sort((a, b) => a.sortTs - b.sortTs);
+    // 4. Sort chronologically and exclude orphan undefined group if real days exist
+    let timeline = Object.values(groups)
+      .filter(g => g.key !== 'غير محدد' || Object.keys(groups).length === 1)
+      .sort((a, b) => a.sortTs - b.sortTs);
 
     if (rangeLimit !== 'all') {
       const n = parseInt(rangeLimit, 10);
@@ -9054,7 +9091,7 @@
     }
 
     let companyTotalIn = 0;
-    dataset.forEach(r => {
+    master.forEach(r => {
       companyTotalIn += (parseFloat(String(r['قبض'] || r['inflow'] || 0).replace(/[^\d.-]/g, '')) || 0);
     });
     const sharePct = companyTotalIn > 0 ? ((totalIn / companyTotalIn) * 100) : 0;
@@ -9066,7 +9103,7 @@
     const elTotIn = document.getElementById('bev-total-inflow');
     if (elTotIn) elTotIn.innerText = fmtM(totalIn);
     const elInShare = document.getElementById('bev-inflow-share');
-    if (elInShare) elInShare.innerText = `مساهمة ${sharePct.toFixed(1)}% من إجمالي مبيعات الشركة (${fmtI(dataset.length)} حركة)`;
+    if (elInShare) elInShare.innerText = `مساهمة ${sharePct.toFixed(1)}% من إجمالي مبيعات الشركة (${fmtI(branchRows.length)} حركة للفرع)`;
     const elTransCnt = document.getElementById('bev-trans-count');
     if (elTransCnt) elTransCnt.innerText = `${fmtI(totalTrans)} حركة مقيدة في هذا الفرع`;
 
@@ -9121,15 +9158,18 @@
     if (bevMetric === 'revenue') {
       datasets = [
         {
-          label: 'المقبوضات (ر.س)',
+          label: 'المقبوضات (الإيراد) ر.س',
           data: timeline.map(t => t.inflow),
           borderColor: '#0284c7',
-          backgroundColor: 'rgba(2, 132, 199, 0.12)',
-          borderWidth: 2.5,
-          tension: 0.35,
+          backgroundColor: 'rgba(2, 132, 199, 0.14)',
+          borderWidth: 3,
+          tension: 0.3,
           fill: true,
-          pointRadius: 4,
-          pointHoverRadius: 7
+          pointRadius: 5,
+          pointHoverRadius: 8,
+          pointBackgroundColor: '#0284c7',
+          pointBorderColor: '#ffffff',
+          pointBorderWidth: 2
         },
         {
           label: 'المصروفات (ر.س)',
@@ -9137,10 +9177,13 @@
           borderColor: '#ef4444',
           backgroundColor: 'rgba(239, 68, 68, 0.08)',
           borderWidth: 2,
-          tension: 0.35,
+          tension: 0.3,
           fill: true,
-          pointRadius: 3,
-          pointHoverRadius: 6
+          pointRadius: 4,
+          pointHoverRadius: 7,
+          pointBackgroundColor: '#ef4444',
+          pointBorderColor: '#ffffff',
+          pointBorderWidth: 1.5
         }
       ];
     } else if (bevMetric === 'expenses') {
@@ -9150,11 +9193,14 @@
           data: timeline.map(t => t.outflow),
           borderColor: '#ef4444',
           backgroundColor: 'rgba(239, 68, 68, 0.15)',
-          borderWidth: 2.5,
-          tension: 0.35,
+          borderWidth: 3,
+          tension: 0.3,
           fill: true,
-          pointRadius: 4,
-          pointHoverRadius: 7
+          pointRadius: 5,
+          pointHoverRadius: 8,
+          pointBackgroundColor: '#ef4444',
+          pointBorderColor: '#ffffff',
+          pointBorderWidth: 2
         }
       ];
     } else if (bevMetric === 'net') {
@@ -9164,11 +9210,14 @@
           data: timeline.map(t => t.net),
           borderColor: '#10b981',
           backgroundColor: 'rgba(16, 185, 129, 0.15)',
-          borderWidth: 2.5,
-          tension: 0.35,
+          borderWidth: 3,
+          tension: 0.3,
           fill: true,
-          pointRadius: 4,
-          pointHoverRadius: 7
+          pointRadius: 5,
+          pointHoverRadius: 8,
+          pointBackgroundColor: '#10b981',
+          pointBorderColor: '#ffffff',
+          pointBorderWidth: 2
         }
       ];
     } else if (bevMetric === 'cash') {
@@ -9178,11 +9227,14 @@
           data: timeline.map(t => t.cash),
           borderColor: '#f59e0b',
           backgroundColor: 'rgba(245, 158, 11, 0.15)',
-          borderWidth: 2.5,
-          tension: 0.35,
+          borderWidth: 3,
+          tension: 0.3,
           fill: true,
-          pointRadius: 4,
-          pointHoverRadius: 7
+          pointRadius: 5,
+          pointHoverRadius: 8,
+          pointBackgroundColor: '#f59e0b',
+          pointBorderColor: '#ffffff',
+          pointBorderWidth: 2
         },
         {
           label: 'الكاش المورد للمشرفين (ر.س)',
@@ -9190,10 +9242,13 @@
           borderColor: '#8b5cf6',
           backgroundColor: 'rgba(139, 92, 246, 0.10)',
           borderWidth: 2,
-          tension: 0.35,
+          tension: 0.3,
           fill: true,
-          pointRadius: 3,
-          pointHoverRadius: 6
+          pointRadius: 4,
+          pointHoverRadius: 7,
+          pointBackgroundColor: '#8b5cf6',
+          pointBorderColor: '#ffffff',
+          pointBorderWidth: 1.5
         }
       ];
     } else if (bevMetric === 'contracts') {
@@ -9202,19 +9257,19 @@
           label: 'عقود جديدة',
           data: timeline.map(t => t.newC),
           backgroundColor: '#10b981',
-          borderRadius: 4
+          borderRadius: 6
         },
         {
           label: 'تمديد عقود',
           data: timeline.map(t => t.extC),
           backgroundColor: '#0284c7',
-          borderRadius: 4
+          borderRadius: 6
         },
         {
           label: 'تصفية عقود',
           data: timeline.map(t => t.closedC),
           backgroundColor: '#f59e0b',
-          borderRadius: 4
+          borderRadius: 6
         }
       ];
     }
@@ -9243,19 +9298,36 @@
           tooltip: {
             rtl: true,
             callbacks: {
-              label: ctx => ` ${ctx.dataset.label}: ${ctx.raw.toLocaleString('en-US')} ${bevMetric === 'contracts' ? 'عقد' : 'ر.س'}`
+              title: (items) => {
+                if (!items || !items.length) return '';
+                const idx = items[0].dataIndex;
+                const item = timeline[idx];
+                return item ? `${item.label} [${item.key}]` : '';
+              },
+              label: ctx => ` ${ctx.dataset.label}: ${parseFloat(ctx.raw || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${bevMetric === 'contracts' ? 'عقد' : 'ر.س'}`
             }
           }
         },
         scales: {
           x: {
             grid: { display: false },
-            ticks: { font: { family: 'Cairo' } }
+            ticks: {
+              font: { family: 'Cairo', size: 11, weight: '600' },
+              maxRotation: 45,
+              minRotation: 0,
+              autoSkip: true,
+              maxTicksLimit: 31
+            }
           },
           y: {
             grid: { color: '#f1f5f9' },
             ticks: {
-              callback: v => v.toLocaleString() + (bevMetric === 'contracts' ? '' : ' ر.س'),
+              callback: v => {
+                if (bevMetric === 'contracts') return v.toLocaleString();
+                if (Math.abs(v) >= 1000000) return (v / 1000000).toFixed(1) + 'M ر.س';
+                if (Math.abs(v) >= 1000) return (v / 1000).toFixed(0) + 'K ر.س';
+                return v.toLocaleString() + ' ر.س';
+              },
               font: { family: 'Cairo' }
             }
           }
@@ -14453,7 +14525,7 @@ function processFile(file) {
       const y = String(dVal.getFullYear());
       const m = String(dVal.getMonth() + 1).padStart(2, '0');
       const d = String(dVal.getDate()).padStart(2, '0');
-      return _store({ fullDate: `${y}-${m}-${d}`, yearMonth: `${y}-${m}`, year: y, month: m, day: d });
+      return _store({ fullDate: `${y}-${m}-${d}`, yearMonth: `${y}-${m}`, year: y, month: m, day: d, rawDate: dVal });
     }
 
     // Case 2: Excel Serial Number (e.g. 46333)
@@ -14466,7 +14538,7 @@ function processFile(file) {
           const y = String(dt.getUTCFullYear());
           const m = String(dt.getUTCMonth() + 1).padStart(2, '0');
           const d = String(dt.getUTCDate()).padStart(2, '0');
-          return _store({ fullDate: `${y}-${m}-${d}`, yearMonth: `${y}-${m}`, year: y, month: m, day: d });
+          return _store({ fullDate: `${y}-${m}-${d}`, yearMonth: `${y}-${m}`, year: y, month: m, day: d, rawDate: dt });
         }
       }
     }
@@ -14479,7 +14551,8 @@ function processFile(file) {
       const y = ymd[1];
       const m = ymd[2].padStart(2, '0');
       const d = ymd[3].padStart(2, '0');
-      return _store({ fullDate: `${y}-${m}-${d}`, yearMonth: `${y}-${m}`, year: y, month: m, day: d });
+      const dt = new Date(parseInt(y, 10), parseInt(m, 10) - 1, parseInt(d, 10));
+      return _store({ fullDate: `${y}-${m}-${d}`, yearMonth: `${y}-${m}`, year: y, month: m, day: d, rawDate: dt });
     }
 
     // Case 4: 2 digits, 2 digits, 4 digits (DD-MM-YYYY or MM-DD-YYYY)
@@ -14499,7 +14572,8 @@ function processFile(file) {
         d = String(p1).padStart(2, '0');
         m = String(p2).padStart(2, '0');
       }
-      return _store({ fullDate: `${y}-${m}-${d}`, yearMonth: `${y}-${m}`, year: y, month: m, day: d });
+      const dt = new Date(parseInt(y, 10), parseInt(m, 10) - 1, parseInt(d, 10));
+      return _store({ fullDate: `${y}-${m}-${d}`, yearMonth: `${y}-${m}`, year: y, month: m, day: d, rawDate: dt });
     }
 
     // Case 5: 2 digits, 2 digits, 2 digits (DD-MM-YY or MM-DD-YY)
@@ -14520,7 +14594,8 @@ function processFile(file) {
         d = String(p1).padStart(2, '0');
         m = String(p2).padStart(2, '0');
       }
-      return _store({ fullDate: `${y}-${m}-${d}`, yearMonth: `${y}-${m}`, year: String(y), month: m, day: d });
+      const dt = new Date(y, parseInt(m, 10) - 1, parseInt(d, 10));
+      return _store({ fullDate: `${y}-${m}-${d}`, yearMonth: `${y}-${m}`, year: String(y), month: m, day: d, rawDate: dt });
     }
 
     // Case 6: DD-MM without year (e.g. '7-11' or '07/11')
@@ -14529,7 +14604,8 @@ function processFile(file) {
       const d = dmOnly[1].padStart(2, '0');
       const m = dmOnly[2].padStart(2, '0');
       const y = '2026';
-      return _store({ fullDate: `${y}-${m}-${d}`, yearMonth: `${y}-${m}`, year: y, month: m, day: d });
+      const dt = new Date(2026, parseInt(m, 10) - 1, parseInt(d, 10));
+      return _store({ fullDate: `${y}-${m}-${d}`, yearMonth: `${y}-${m}`, year: y, month: m, day: d, rawDate: dt });
     }
 
     return _store(null);
