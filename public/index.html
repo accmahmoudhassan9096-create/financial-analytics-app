@@ -13421,8 +13421,12 @@
     });
 
     // Trend Area Curve
-    const ctxTrend = document.getElementById('trendCurveChart').getContext('2d');
-    trendChartInstance = new Chart(ctxTrend, {
+    const canvasTrend = document.getElementById('trendCurveChart');
+    if (canvasTrend) {
+      if (trendChartInstance) { trendChartInstance.destroy(); trendChartInstance = null; }
+      const existingTrend = (typeof Chart !== 'undefined' && Chart.getChart) ? Chart.getChart(canvasTrend) : null;
+      if (existingTrend) existingTrend.destroy();
+      trendChartInstance = new Chart(canvasTrend.getContext('2d'), {
       type: 'line',
       data: {
         labels: ['08:00', '10:00', '12:00', '14:00', '16:00', '18:00', '20:00', '22:00'],
@@ -13447,6 +13451,7 @@
         }
       }
     });
+    }
   }
 
   // Load Real Car Rental Dataset (XML / XLSX) or Stored Persistent Archive
@@ -14104,6 +14109,8 @@ function processFile(file) {
         dashBranchGrowthChartInstance.data.datasets[0].backgroundColor = top8Branches.map((b, i) => i === 0 ? '#0284c7' : (i < 3 ? '#06b6d4' : '#38bdf8'));
         dashBranchGrowthChartInstance.update('none');
       } else {
+        const existingBr = (typeof Chart !== 'undefined' && Chart.getChart) ? Chart.getChart(ctxBr) : null;
+        if (existingBr) existingBr.destroy();
         dashBranchGrowthChartInstance = new Chart(ctxBr.getContext('2d'), {
           type: 'bar',
           data: {
@@ -14162,41 +14169,49 @@ function processFile(file) {
         return Math.round(cum);
       });
 
-      dashIntradayCurveChartInstance = new Chart(ctxCurve.getContext('2d'), {
-        type: 'line',
-        data: {
-          labels: hoursKeys,
-          datasets: [{
-            label: 'الإيراد التراكمي (ر.س)',
-            data: cumData,
-            borderColor: '#10b981',
-            backgroundColor: 'rgba(16, 185, 129, 0.1)',
-            fill: true,
-            borderWidth: 3,
-            tension: 0.35,
-            pointRadius: 4,
-            pointBackgroundColor: '#ffffff',
-            pointBorderColor: '#10b981',
-            pointBorderWidth: 2
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: {
-            legend: { display: false },
-            tooltip: {
-              callbacks: {
-                label: ctx => ` التراكمي: ${ctx.raw.toLocaleString()} ر.س`
-              }
-            }
+      if (dashIntradayCurveChartInstance) {
+        dashIntradayCurveChartInstance.data.labels = hoursKeys;
+        dashIntradayCurveChartInstance.data.datasets[0].data = cumData;
+        dashIntradayCurveChartInstance.update('none');
+      } else {
+        const existingCurve = (typeof Chart !== 'undefined' && Chart.getChart) ? Chart.getChart(ctxCurve) : null;
+        if (existingCurve) existingCurve.destroy();
+        dashIntradayCurveChartInstance = new Chart(ctxCurve.getContext('2d'), {
+          type: 'line',
+          data: {
+            labels: hoursKeys,
+            datasets: [{
+              label: 'الإيراد التراكمي (ر.س)',
+              data: cumData,
+              borderColor: '#10b981',
+              backgroundColor: 'rgba(16, 185, 129, 0.1)',
+              fill: true,
+              borderWidth: 3,
+              tension: 0.35,
+              pointRadius: 4,
+              pointBackgroundColor: '#ffffff',
+              pointBorderColor: '#10b981',
+              pointBorderWidth: 2
+            }]
           },
-          scales: {
-            x: { grid: { display: false } },
-            y: { grid: { color: '#f1f5f9' }, ticks: { callback: v => (v/1000) + 'K' } }
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  label: ctx => ` التراكمي: ${ctx.raw.toLocaleString()} ر.س`
+                }
+              }
+            },
+            scales: {
+              x: { grid: { display: false } },
+              y: { grid: { color: '#f1f5f9' }, ticks: { callback: v => (v/1000) + 'K' } }
+            }
           }
-        }
-      });
+        });
+      }
     }
 
     // 5. Update Growth Engines Progress Bars
