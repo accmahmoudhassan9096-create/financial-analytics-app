@@ -1,0 +1,1187 @@
+// core.js — الوحدة الأساسية: الحالة والتهيئة والدخول وRBAC والمستخدمون وتوجيه الأقسام (app.js 1-1185).
+// Core module: state, init, auth, RBAC, users, section routing. Source: app.js lines 1-1185.
+// app.js — السكربت الرئيسي المستخرج من index.html (Split step 2a — نقل حرفي دون أي تعديل منطقي)
+// Main application script extracted verbatim from index.html. Loaded before executive-report.js.
+const APP_VERSION = 'v5.0.2';
+  // State
+  let globalData = [];
+  let currentFilteredData = [];
+  let masterOriginalData = [];
+
+  function getActiveMasterData() {
+    if (masterOriginalData && Array.isArray(masterOriginalData) && masterOriginalData.length > 0) {
+      return masterOriginalData;
+    }
+    if (globalData && Array.isArray(globalData) && globalData.length > 0) {
+      return globalData;
+    }
+    if (window.masterOriginalData && Array.isArray(window.masterOriginalData) && window.masterOriginalData.length > 0) {
+      return window.masterOriginalData;
+    }
+    if (window.globalData && Array.isArray(window.globalData) && window.globalData.length > 0) {
+      return window.globalData;
+    }
+    return [];
+  }
+
+  function getActiveDataset() {
+    if (isGlobalFilteringActive) {
+      return Array.isArray(currentFilteredData) ? currentFilteredData : [];
+    }
+    if (currentFilteredData && Array.isArray(currentFilteredData) && currentFilteredData.length > 0) {
+      return currentFilteredData;
+    }
+    return getActiveMasterData();
+  }
+  let perfChartInstance = null;
+  let donutChartInstance = null;
+  let trendChartInstance = null;
+  let branchCompareChartInstance = null;
+  // let paymentMixCompareChartInstance = null;
+  let predictiveChartInstance = null;
+  let discBranchChartInstance = null;
+  let discEmployeeChartInstance = null;
+  let currentCompareMode = 'dod';
+  let _lastAutoDailyKey = null;
+  let _isAutoSavingDaily = false;
+
+  // Initialize
+  window.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('#app-version-sidebar, #app-version-hero, #app-version-settings').forEach(el => el.textContent = APP_VERSION);
+    try { console.info('%cمنصة التحليل المالي ' + APP_VERSION, 'color:#0284c7;font-weight:bold;'); } catch (e) {}
+    if (localStorage.getItem('fa_theme') === 'dark') {
+      document.body.classList.add('dark-theme');
+      document.querySelectorAll('[title="المظهر الليلي"] i').forEach(i => i.className = 'fa-regular fa-sun dark-toggle-icon');
+    }
+    initDefaultCharts();
+    loadDefaultData();
+    initCompanyFleet();
+    restoreDailyUploadIndicator();
+    try { const t = document.getElementById('auto-save-toggle'); if (t) t.checked = isAutoSaveEnabled(); } catch (e) {}
+
+    // Strict Authentication Gate Check
+    if (isUserAuthenticated()) {
+      currentUser = getActiveSessionUser();
+      hideLoginGate();
+    const searchInputEl = document.getElementById('gf-search');
+    if (searchInputEl && searchInputEl.value && searchInputEl.value.includes('@')) {
+      searchInputEl.value = '';
+    }
+      applyUserPermissions(currentUser);
+      try {
+        const h = location.hash.replace('#/', '').replace('#', '');
+        if (h && canUserAccessSection(h)) {
+          const el = document.querySelector(`.sidebar-item[onclick*="'${h}'"]`) || document.querySelector(`.sidebar-item[onclick*='"${h}"']`);
+          switchSection(h, el);
+        } else {
+          const fallback = (currentUser && currentUser.role === 'operations') ? 'fleet' : 'dashboard';
+          const el = document.querySelector(`.sidebar-item[onclick*="'${fallback}'"]`);
+          if (el) switchSection(fallback, el);
+        }
+      } catch (e) {}
+    } else {
+      showLoginGate();
+    }
+  });
+
+  window.addEventListener('hashchange', () => {
+    if (!isUserAuthenticated()) {
+      showLoginGate();
+      return;
+    }
+    const h = location.hash.replace('#/', '').replace('#', '');
+    if (!h) {
+      const fallback = (currentUser && currentUser.role === 'operations') ? 'fleet' : 'dashboard';
+      const el = document.querySelector(`.sidebar-item[onclick*="'${fallback}'"]`);
+      switchSection(fallback, el);
+      return;
+    }
+    if (!canUserAccessSection(h)) {
+      showToast('⛔ عذراً، حسابك لا يملك صلاحية الوصول إلى هذا القسم.', 'error');
+      const fallback = (currentUser && currentUser.role === 'operations') ? 'fleet' : 'dashboard';
+      const el = document.querySelector(`.sidebar-item[onclick*="'${fallback}'"]`);
+      switchSection(fallback, el);
+      return;
+    }
+    const el = document.querySelector(`.sidebar-item[onclick*="'${h}'"]`) || document.querySelector(`.sidebar-item[onclick*='"${h}"']`);
+    switchSection(h, el);
+  });
+
+  function toggleSidebar() {
+    document.body.classList.toggle('sidebar-open');
+  }
+
+  // Switch Sections — كل تبويب يعرض شاشة ومحتوى مختلف بالكامل دون تكرار
+  let currentActiveTab = 'dashboard';
+
+  
+  // =========================================================================
+  // RBAC & ROLE-BASED ACCESS CONTROL (نظام الصلاحيات وإدارة المستخدمين)
+  // =========================================================================
+  const ROLES_CONFIG = {
+    admin: {
+      name: 'المدير التنفيذي / المسؤول',
+      nameEn: 'System Administrator',
+      badgeClass: 'badge-admin',
+      badgeLabel: '👑 مدير النظام',
+      color: '#0284c7',
+      icon: 'fa-shield-halved',
+      allowedSections: [
+        'dashboard', 'trial-balance', 'comparisons', 'forecast', 'opportunity',
+        'fleet', 'contracts', 'branches', 'branch-evolution',
+        'reports', 'exec-report', 'revenue', 'expense', 'cashflow', 'debts', 'discounts',
+        'table', 'users', 'settings', 'help'
+      ],
+      canUploadDaily: true,
+      canUploadFleet: true,
+      canSaveCloud: true,
+      canSyncCloud: true,
+      canExportExcel: true,
+      canExportPDF: true,
+      canManageSupabase: true,
+      canManageUsers: true,
+      canViewSensitiveFinancials: true
+    },
+    auditor: {
+      name: 'المدير المالي والمدقق',
+      nameEn: 'Financial Auditor',
+      badgeClass: 'badge-auditor',
+      badgeLabel: '📊 مدقق مالي',
+      color: '#10b981',
+      icon: 'fa-file-invoice-dollar',
+      allowedSections: [
+        'dashboard', 'trial-balance', 'comparisons', 'forecast',
+        'reports', 'exec-report', 'revenue', 'expense', 'cashflow', 'debts', 'discounts',
+        'table', 'help'
+      ],
+      canUploadDaily: true,
+      canUploadFleet: false,
+      canSaveCloud: true,
+      canSyncCloud: true,
+      canExportExcel: true,
+      canExportPDF: true,
+      canManageSupabase: false,
+      canManageUsers: false,
+      canViewSensitiveFinancials: true
+    },
+    operations: {
+      name: 'مدير التشغيل والأسطول',
+      nameEn: 'Operations & Fleet Manager',
+      badgeClass: 'badge-operations',
+      badgeLabel: '🚗 مدير تشغيل',
+      color: '#f59e0b',
+      icon: 'fa-car-side',
+      allowedSections: [
+        'dashboard', 'exec-report', 'fleet', 'contracts', 'branches', 'branch-evolution', 'table', 'help'
+      ],
+      canUploadDaily: false,
+      canUploadFleet: true,
+      canSaveCloud: false,
+      canSyncCloud: true,
+      canExportExcel: true,
+      canExportPDF: false,
+      canManageSupabase: false,
+      canManageUsers: false,
+      canViewSensitiveFinancials: false
+    },
+    viewer: {
+      name: 'مشرف فرع / مشاهد',
+      nameEn: 'Branch Supervisor',
+      badgeClass: 'badge-viewer',
+      badgeLabel: '👁️ مشاهد فرع',
+      color: '#8b5cf6',
+      icon: 'fa-eye',
+      allowedSections: [
+        'dashboard', 'exec-report', 'branches', 'table', 'help'
+      ],
+      canUploadDaily: false,
+      canUploadFleet: false,
+      canSaveCloud: false,
+      canSyncCloud: true,
+      canExportExcel: true,
+      canExportPDF: false,
+      canManageSupabase: false,
+      canManageUsers: false,
+      canViewSensitiveFinancials: false
+    }
+  };
+
+  // Default initial users
+  // Default initial users with secure role-based credentials
+  const DEFAULT_USERS = [
+    {
+      id: 'usr-admin',
+      name: 'محمود حسن (المدير التنفيذي)',
+      username: 'admin',
+      email: 'admin@platform.com',
+      password: 'admin123456',
+      role: 'admin',
+      allowedBranch: null,
+      isActive: true
+    },
+    {
+      id: 'usr-auditor',
+      name: 'سارة الغامدي (المدير المالي)',
+      username: 'sarah',
+      email: 'sarah.auditor@platform.com',
+      password: 'sarah123456',
+      role: 'auditor',
+      allowedBranch: null,
+      isActive: true
+    },
+    {
+      id: 'usr-ops',
+      name: 'خالد العتيبي (مدير التشغيل)',
+      username: 'khalid',
+      email: 'khalid.ops@platform.com',
+      password: 'khalid123456',
+      role: 'operations',
+      allowedBranch: null,
+      isActive: true
+    },
+    {
+      id: 'usr-branch',
+      name: 'فهد الشمري (مشرف فرع)',
+      username: 'fahad',
+      email: 'fahad.branch@platform.com',
+      password: 'fahad123456',
+      role: 'viewer',
+      allowedBranch: 'فرع الرياض',
+      isActive: true
+    }
+  ];
+
+  // Initialize users list with credentials check
+  let currentUsersList = [];
+  try {
+    const stored = JSON.parse(localStorage.getItem('fa_users_list') || 'null');
+    if (Array.isArray(stored) && stored.length > 0) {
+      currentUsersList = stored;
+      // Ensure all default users exist with default credentials if not present
+      DEFAULT_USERS.forEach(defU => {
+        const existing = currentUsersList.find(u => u.id === defU.id || (u.email && u.email.toLowerCase() === defU.email.toLowerCase()) || (u.username && u.username.toLowerCase() === defU.username.toLowerCase()));
+        if (existing) {
+          if (!existing.password) existing.password = defU.password;
+          if (!existing.username) existing.username = defU.username;
+        } else {
+          currentUsersList.push(defU);
+        }
+      });
+    } else {
+      currentUsersList = DEFAULT_USERS.slice();
+    }
+  } catch (e) {
+    currentUsersList = DEFAULT_USERS.slice();
+  }
+  localStorage.setItem('fa_users_list', JSON.stringify(currentUsersList));
+
+  // Current session user (No bypass fallback!)
+  let currentUser = null;
+
+  function isUserAuthenticated() {
+    const token = localStorage.getItem('fa_session_token') || sessionStorage.getItem('fa_session_token');
+    const userStr = localStorage.getItem('fa_active_user') || sessionStorage.getItem('fa_active_user');
+    if (!token || !userStr) return false;
+    try {
+      const u = JSON.parse(userStr);
+      return !!(u && u.id && u.role);
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function getActiveSessionUser() {
+    try {
+      const userStr = localStorage.getItem('fa_active_user') || sessionStorage.getItem('fa_active_user');
+      return userStr ? JSON.parse(userStr) : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function showLoginGate() {
+    document.body.classList.add('app-locked');
+    const gate = document.getElementById('app-login-gate');
+    if (gate) gate.style.display = 'flex';
+    const err = document.getElementById('login-gate-error');
+    if (err) err.style.display = 'none';
+  }
+
+  function hideLoginGate() {
+    document.body.classList.remove('app-locked');
+    const gate = document.getElementById('app-login-gate');
+    if (gate) gate.style.display = 'none';
+  }
+
+  function toggleGatePasswordVisibility() {
+    const inp = document.getElementById('gate-password');
+    const eye = document.getElementById('gate-pwd-eye');
+    if (!inp) return;
+    if (inp.type === 'password') {
+      inp.type = 'text';
+      if (eye) eye.className = 'fa-regular fa-eye-slash';
+    } else {
+      inp.type = 'password';
+      if (eye) eye.className = 'fa-regular fa-eye';
+    }
+  }
+
+  function fillGateCredentials(username, password) {
+    const uInp = document.getElementById('gate-username');
+    const pInp = document.getElementById('gate-password');
+    if (uInp) uInp.value = username;
+    if (pInp) pInp.value = password;
+    const err = document.getElementById('login-gate-error');
+    if (err) err.style.display = 'none';
+  }
+
+  function toggleGateDemoAccounts() {
+    const list = document.getElementById('gate-demo-list');
+    const chev = document.getElementById('gate-demo-chevron');
+    if (!list) return;
+    if (list.style.display === 'none' || list.style.display === '') {
+      list.style.display = 'grid';
+      if (chev) chev.className = 'fa-solid fa-chevron-up';
+    } else {
+      list.style.display = 'none';
+      if (chev) chev.className = 'fa-solid fa-chevron-down';
+    }
+  }
+
+  async function handleGateLogin(e) {
+    if (e) e.preventDefault();
+    const usernameOrEmail = (document.getElementById('gate-username')?.value || '').trim();
+    const password = (document.getElementById('gate-password')?.value || '').trim();
+    const rememberMe = document.getElementById('gate-remember-me')?.checked ?? true;
+    const errBox = document.getElementById('login-gate-error');
+    const errText = document.getElementById('login-gate-error-text');
+    const submitBtn = document.getElementById('btn-gate-submit');
+    const loadingInd = document.getElementById('gate-loading-indicator');
+
+    if (!usernameOrEmail || !password) {
+      if (errBox && errText) {
+        errText.innerText = 'الرجاء إدخال اسم المستخدم وكلمة المرور.';
+        errBox.style.display = 'flex';
+      }
+      return;
+    }
+
+    if (errBox) errBox.style.display = 'none';
+    if (loadingInd) loadingInd.style.display = 'inline-block';
+    if (submitBtn) submitBtn.disabled = true;
+
+    // 1. Try local registered users
+    const matchedUser = currentUsersList.find(u =>
+      (u.username && u.username.toLowerCase() === usernameOrEmail.toLowerCase()) ||
+      (u.email && u.email.toLowerCase() === usernameOrEmail.toLowerCase())
+    );
+
+    if (matchedUser && matchedUser.password === password) {
+      if (matchedUser.isActive === false) {
+        if (errBox && errText) {
+          errText.innerText = '⛔ هذا الحساب معطل حالياً من قبل الإدارة. يرجى مراجعة المسؤول.';
+          errBox.style.display = 'flex';
+        }
+        if (loadingInd) loadingInd.style.display = 'none';
+        if (submitBtn) submitBtn.disabled = false;
+        return;
+      }
+
+      loginSuccess(matchedUser, rememberMe);
+      return;
+    }
+
+    // 2. Try Supabase Auth if client is active
+    if (typeof supabaseClient !== 'undefined' && supabaseClient) {
+      try {
+        const { data, error } = await supabaseClient.auth.signInWithPassword({
+          email: usernameOrEmail,
+          password: password
+        });
+        if (!error && data && data.user) {
+          const { data: profile } = await supabaseClient.from('user_profiles').select('*').eq('id', data.user.id).single();
+          const role = (profile && profile.role) ? profile.role : (data.user.user_metadata?.role || 'admin');
+          const allowedBranch = profile ? profile.allowed_branch : null;
+
+          const authenticatedUser = {
+            id: data.user.id,
+            name: profile?.full_name || data.user.user_metadata?.full_name || usernameOrEmail.split('@')[0],
+            username: usernameOrEmail.split('@')[0],
+            email: data.user.email,
+            password: password,
+            role: role,
+            allowedBranch: allowedBranch,
+            isActive: true,
+            isSupabaseAuth: true
+          };
+
+          const existingIdx = currentUsersList.findIndex(u => u.email.toLowerCase() === authenticatedUser.email.toLowerCase());
+          if (existingIdx >= 0) {
+            currentUsersList[existingIdx] = authenticatedUser;
+          } else {
+            currentUsersList.push(authenticatedUser);
+          }
+          localStorage.setItem('fa_users_list', JSON.stringify(currentUsersList));
+
+          loginSuccess(authenticatedUser, rememberMe);
+          return;
+        }
+      } catch (sbErr) {
+        console.warn('Supabase auth attempt error:', sbErr);
+      }
+    }
+
+    // Authentication Failed
+    if (loadingInd) loadingInd.style.display = 'none';
+    if (submitBtn) submitBtn.disabled = false;
+    if (errBox && errText) {
+      errText.innerText = 'اسم المستخدم أو كلمة المرور غير صحيحة. يرجى التأكد والمحاولة مجدداً.';
+      errBox.style.display = 'flex';
+      const card = document.querySelector('.login-gate-card');
+      if (card) {
+        card.style.animation = 'none';
+        card.offsetHeight;
+        card.style.animation = 'shake 0.4s ease-in-out';
+      }
+    }
+  }
+
+  function loginSuccess(user, rememberMe) {
+    currentUser = user;
+    user.lastLogin = new Date().toISOString();
+    localStorage.setItem('fa_users_list', JSON.stringify(currentUsersList));
+
+    const token = 'fa_session_' + Date.now() + '_' + Math.random().toString(36).substring(2);
+    const safeUser = {
+      id: user.id,
+      name: user.name,
+      username: user.username,
+      email: user.email,
+      role: user.role,
+      allowedBranch: user.allowedBranch,
+      isActive: user.isActive
+    };
+
+    if (rememberMe) {
+      localStorage.setItem('fa_session_token', token);
+      localStorage.setItem('fa_active_user', JSON.stringify(safeUser));
+      sessionStorage.removeItem('fa_session_token');
+      sessionStorage.removeItem('fa_active_user');
+    } else {
+      sessionStorage.setItem('fa_session_token', token);
+      sessionStorage.setItem('fa_active_user', JSON.stringify(safeUser));
+      localStorage.removeItem('fa_session_token');
+      localStorage.removeItem('fa_active_user');
+    }
+
+    hideLoginGate();
+    const searchInputEl = document.getElementById('gf-search');
+    if (searchInputEl && searchInputEl.value && searchInputEl.value.includes('@')) {
+      searchInputEl.value = '';
+    }
+    applyUserPermissions(user);
+
+    const roleName = ROLES_CONFIG[user.role]?.name || user.role;
+    showToast(`مرحباً بك: ${user.name} (${roleName}) - تم تسجيل الدخول بنجاح!`, 'success');
+
+    // Route to permitted section
+    try {
+      const h = location.hash.replace('#/', '').replace('#', '');
+      if (h && canUserAccessSection(h)) {
+        switchSection(h);
+      } else {
+        const fallback = (user.role === 'operations') ? 'fleet' : 'dashboard';
+        switchSection(fallback);
+      }
+    } catch (e) {}
+
+    const submitBtn = document.getElementById('btn-gate-submit');
+    const loadingInd = document.getElementById('gate-loading-indicator');
+    if (submitBtn) submitBtn.disabled = false;
+    if (loadingInd) loadingInd.style.display = 'none';
+  }
+
+  function handleLogout() {
+    localStorage.removeItem('fa_session_token');
+    localStorage.removeItem('fa_active_user');
+    sessionStorage.removeItem('fa_session_token');
+    sessionStorage.removeItem('fa_active_user');
+    currentUser = null;
+
+    if (typeof supabaseClient !== 'undefined' && supabaseClient) {
+      try { supabaseClient.auth.signOut(); } catch (e) {}
+    }
+
+    const pInp = document.getElementById('gate-password');
+    if (pInp) pInp.value = '';
+
+    showLoginGate();
+    showToast('تم تسجيل الخروج وقفل المنظومة بنجاح.', 'info');
+  }
+
+  function toggleUserDropdown(e) {
+    if (e) e.stopPropagation();
+    const dd = document.getElementById('user-dropdown-menu');
+    if (!dd) return;
+    dd.classList.toggle('show');
+  }
+
+  // Close dropdown when clicking outside
+  document.addEventListener('click', (e) => {
+    const dd = document.getElementById('user-dropdown-menu');
+    if (dd && dd.classList.contains('show')) {
+      if (!e.target.closest('#user-profile-wrapper')) {
+        dd.classList.remove('show');
+      }
+    }
+  });
+
+  function applyUserPermissions(user) {
+    if (!user) {
+      if (isUserAuthenticated()) {
+        user = getActiveSessionUser();
+      } else {
+        showLoginGate();
+        return;
+      }
+    }
+    currentUser = user;
+
+    const roleInfo = ROLES_CONFIG[user.role] || ROLES_CONFIG.viewer;
+
+    // 1. Update Header UI
+    const nameEl = document.getElementById('header-user-name');
+    const roleEl = document.getElementById('header-user-role');
+    const avatarEl = document.getElementById('header-user-avatar');
+
+    if (nameEl) nameEl.innerText = user.name;
+    if (roleEl) {
+      roleEl.innerHTML = `${roleInfo.badgeLabel} <i class="fa-solid fa-angle-down" style="font-size: 0.65rem;"></i>`;
+      roleEl.style.color = roleInfo.color;
+    }
+    if (avatarEl) {
+      const parts = (user.name || 'User').split(' ');
+      const initials = parts.length > 1 ? (parts[0][0] + parts[1][0]).toUpperCase() : parts[0].slice(0, 2).toUpperCase();
+      avatarEl.innerText = initials;
+    }
+
+    // 2. Update Dropdown Header UI
+    const ddName = document.getElementById('dd-user-name');
+    const ddEmail = document.getElementById('dd-user-email');
+    const ddAvatar = document.getElementById('dd-user-avatar');
+    const ddBadge = document.getElementById('dd-user-role-badge');
+    const ddBranchBox = document.getElementById('dd-branch-restriction-box');
+    const ddBranchName = document.getElementById('dd-branch-name');
+
+    if (ddName) ddName.innerText = user.name;
+    if (ddEmail) ddEmail.innerText = user.email || (user.username ? user.username + '@platform.com' : '');
+    if (ddAvatar && avatarEl) ddAvatar.innerText = avatarEl.innerText;
+    if (ddBadge) {
+      ddBadge.className = `role-badge ${roleInfo.badgeClass}`;
+      ddBadge.innerHTML = `<i class="fa-solid ${roleInfo.icon}"></i> <span>${roleInfo.name}</span>`;
+    }
+
+    if (user.allowedBranch) {
+      if (ddBranchBox) ddBranchBox.style.display = 'block';
+      if (ddBranchName) ddBranchName.innerText = user.allowedBranch;
+    } else {
+      if (ddBranchBox) ddBranchBox.style.display = 'none';
+    }
+
+    // Update Persona Switcher Buttons Highlight (Only active for Admin)
+    ['admin', 'auditor', 'operations', 'viewer'].forEach(r => {
+      const b = document.getElementById(`btn-persona-${r}`);
+      if (b) {
+        const isCurrent = user.role === r;
+        b.classList.toggle('active', isCurrent);
+        const check = b.querySelector('.check-mark');
+        if (check) check.style.display = isCurrent ? 'inline-block' : 'none';
+      }
+    });
+
+    // 3. Control Sidebar Navigation Visibility
+    document.querySelectorAll('[data-section-name]').forEach(li => {
+      const sName = li.getAttribute('data-section-name');
+      const isAllowed = roleInfo.allowedSections.includes(sName);
+      li.style.display = isAllowed ? 'block' : 'none';
+    });
+
+    // Control User Management Sidebar Link (only admin)
+    const usersSideLink = document.getElementById('sidebar-item-users');
+    if (usersSideLink) {
+      usersSideLink.style.display = (user.role === 'admin') ? 'block' : 'none';
+    }
+    const ddLinkUsers = document.getElementById('dd-link-users');
+    if (ddLinkUsers) {
+      ddLinkUsers.style.display = (user.role === 'admin') ? 'flex' : 'none';
+    }
+
+    // 4. Control Toolbar & Quick Action Buttons
+    const btnUploadDaily = document.getElementById('btn-upload-daily');
+    if (btnUploadDaily) btnUploadDaily.style.display = roleInfo.canUploadDaily ? 'inline-flex' : 'none';
+
+    const btnUploadFleet = document.getElementById('btn-upload-fleet');
+    if (btnUploadFleet) btnUploadFleet.style.display = roleInfo.canUploadFleet ? 'inline-flex' : 'none';
+
+    const btnSaveSb = document.getElementById('btn-save-supabase');
+    if (btnSaveSb) btnSaveSb.style.display = roleInfo.canSaveCloud ? 'inline-flex' : 'none';
+
+    const btnPdf = document.getElementById('btn-pdf-closing');
+    if (btnPdf) btnPdf.style.display = roleInfo.canExportPDF ? 'inline-flex' : 'none';
+
+    const sbPill = document.getElementById('supabase-pill');
+    if (sbPill) sbPill.style.display = (user.role === 'admin') ? 'inline-flex' : 'none';
+
+    // 5. Branch Restriction Handling
+    const branchFilter = document.getElementById('filter-branch');
+    if (branchFilter && user.allowedBranch) {
+      branchFilter.value = user.allowedBranch;
+      branchFilter.disabled = true;
+      if (typeof applyGlobalFilters === 'function') {
+        applyGlobalFilters();
+      }
+    } else if (branchFilter) {
+      branchFilter.disabled = false;
+    }
+
+    // 6. Check Active Section Validity
+    if (typeof currentActiveTab !== 'undefined' && !roleInfo.allowedSections.includes(currentActiveTab)) {
+      const fallback = (user.role === 'operations') ? 'fleet' : 'dashboard';
+      switchSection(fallback);
+    }
+
+    // Refresh Users Management Table if section is open
+    renderUsersManagementView();
+  }
+
+  function canUserAccessSection(section) {
+    if (!isUserAuthenticated() || !currentUser) return false;
+    const roleInfo = ROLES_CONFIG[currentUser.role] || ROLES_CONFIG.viewer;
+    return roleInfo.allowedSections.includes(section);
+  }
+
+  function switchUserPersona(roleKey, branch) {
+    if (!currentUser || currentUser.role !== 'admin') {
+      showToast('⛔ عذراً، محاكاة وتبديل الأدوار متاح فقط للمدير التنفيذي (Admin).', 'error');
+      toggleUserDropdown();
+      return;
+    }
+
+    const roleMatch = currentUsersList.find(u => u.role === roleKey && (!branch || u.allowedBranch === branch));
+    let targetUser = roleMatch;
+
+    if (!targetUser) {
+      targetUser = {
+        id: 'usr-' + Date.now(),
+        name: roleKey === 'admin' ? 'محمود حسن (المدير التنفيذي)' :
+              roleKey === 'auditor' ? 'سارة الغامدي (المدير المالي)' :
+              roleKey === 'operations' ? 'خالد العتيبي (مدير التشغيل)' : 'فهد الشمري (مشرف فرع)',
+        username: roleKey,
+        email: `${roleKey}@platform.com`,
+        password: `${roleKey}123456`,
+        role: roleKey,
+        allowedBranch: branch || (roleKey === 'viewer' ? 'فرع الرياض' : null),
+        isActive: true
+      };
+      currentUsersList.push(targetUser);
+      localStorage.setItem('fa_users_list', JSON.stringify(currentUsersList));
+    }
+
+    loginSuccess(targetUser, true);
+    const roleInfo = ROLES_CONFIG[roleKey];
+    showToast(`تم التبديل بنجاح إلى: ${roleInfo.name} ${targetUser.allowedBranch ? '(' + targetUser.allowedBranch + ')' : ''}`, 'success');
+    toggleUserDropdown();
+  }
+
+  function renderUsersManagementView() {
+    const tbody = document.getElementById('users-management-tbody');
+    if (!tbody) return;
+    tbody.innerHTML = '';
+
+    // Update KPI counts
+    const kTotal = document.getElementById('kpi-total-users');
+    const kAdmin = document.getElementById('kpi-admin-users');
+    const kAuditor = document.getElementById('kpi-auditor-users');
+    const kOps = document.getElementById('kpi-ops-users');
+
+    if (kTotal) kTotal.innerText = currentUsersList.length;
+    if (kAdmin) kAdmin.innerText = currentUsersList.filter(u => u.role === 'admin').length;
+    if (kAuditor) kAuditor.innerText = currentUsersList.filter(u => u.role === 'auditor').length;
+    if (kOps) kOps.innerText = currentUsersList.filter(u => u.role === 'operations' || u.role === 'viewer').length;
+
+    currentUsersList.forEach(u => {
+      const rInfo = ROLES_CONFIG[u.role] || ROLES_CONFIG.viewer;
+      const isCurrent = currentUser && currentUser.id === u.id;
+      const tr = document.createElement('tr');
+      tr.style.borderBottom = '1px solid #f1f5f9';
+      tr.style.background = isCurrent ? '#f0fdf4' : 'transparent';
+
+      tr.innerHTML = `
+        <td style="padding: 10px; font-weight: 700; color: #0f172a;">
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <div style="width: 28px; height: 28px; border-radius: 50%; background: ${rInfo.color}; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 800;">
+              ${(u.name || 'U').slice(0, 1)}
+            </div>
+            <div>
+              <div>${u.name}</div>
+              <div style="font-size: 0.7rem; color: #64748b; font-weight: 400;">يوزر: <code style="color:#0284c7;">${u.username || u.email.split('@')[0]}</code></div>
+            </div>
+            ${isCurrent ? '<span style="font-size: 0.68rem; background: #10b981; color: #fff; padding: 2px 6px; border-radius: 10px; margin-right: 4px;">نشط حالياً</span>' : ''}
+          </div>
+        </td>
+        <td style="padding: 10px; color: #64748b; direction: ltr; text-align: right;">${u.email}</td>
+        <td style="padding: 10px; text-align: center;">
+          <span class="role-badge ${rInfo.badgeClass}">
+            <i class="fa-solid ${rInfo.icon}"></i> ${rInfo.name}
+          </span>
+        </td>
+        <td style="padding: 10px; text-align: center;">
+          ${u.allowedBranch ? `<span style="background: #fef3c7; color: #92400e; padding: 3px 8px; border-radius: 12px; font-size: 0.75rem; font-weight: 700;"><i class="fa-solid fa-location-dot"></i> ${u.allowedBranch}</span>` : '<span style="color: #94a3b8; font-size: 0.75rem;">جميع الفروع</span>'}
+        </td>
+        <td style="padding: 10px; text-align: center;">
+          <div style="display: flex; align-items: center; justify-content: center; gap: 6px;">
+            ${!isCurrent ? `
+            <button class="btn-outline-white" style="padding: 4px 8px; font-size: 0.72rem; color: #0284c7; border-color: #cbd5e1;" onclick="loginSuccess(currentUsersList.find(x => x.id === '${u.id}'), true); showToast('تم التبديل إلى المستخدم: ${u.name}', 'info');">
+              <i class="fa-solid fa-user-check"></i> دخول به
+            </button>
+            <button class="btn-outline-white" style="padding: 4px 8px; font-size: 0.72rem; color: #ef4444; border-color: #fee2e2;" onclick="deleteUser('${u.id}')">
+              <i class="fa-solid fa-trash"></i>
+            </button>` : '<span style="font-size:0.75rem;color:#10b981;font-weight:700;">الحساب النشط</span>'}
+          </div>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function toggleBranchInputOnRole(roleVal) {
+    const grp = document.getElementById('new-user-branch-group');
+    if (!grp) return;
+    grp.style.display = (roleVal === 'viewer') ? 'block' : 'none';
+  }
+
+  function handleCreateUserForm(e) {
+    e.preventDefault();
+    const name = document.getElementById('new-user-fullname').value.trim();
+    const username = (document.getElementById('new-user-username')?.value || '').trim() || name.split(' ')[0].toLowerCase();
+    const email = document.getElementById('new-user-email').value.trim();
+    const password = (document.getElementById('new-user-password')?.value || '').trim() || '123456';
+    const role = document.getElementById('new-user-role').value;
+    const branch = document.getElementById('new-user-branch').value.trim() || null;
+
+    if (!name || !email) {
+      showToast('الرجاء إدخال الاسم والبريد الإلكتروني بشكل صحيح.', 'error');
+      return;
+    }
+
+    if (currentUsersList.some(u => (u.email && u.email.toLowerCase() === email.toLowerCase()) || (u.username && u.username.toLowerCase() === username.toLowerCase()))) {
+      showToast('البريد الإلكتروني أو اسم المستخدم مسجل بالفعل.', 'error');
+      return;
+    }
+
+    const newUser = {
+      id: 'usr-' + Date.now(),
+      name,
+      username,
+      email,
+      password,
+      role,
+      allowedBranch: branch,
+      isActive: true
+    };
+
+    currentUsersList.push(newUser);
+    localStorage.setItem('fa_users_list', JSON.stringify(currentUsersList));
+    renderUsersManagementView();
+    showToast(`تم بنجاح إضافة المستخدم: ${name} وتعيين صلاحية ${ROLES_CONFIG[role].name}`, 'success');
+
+    // Reset form
+    document.getElementById('new-user-fullname').value = '';
+    if (document.getElementById('new-user-username')) document.getElementById('new-user-username').value = '';
+    document.getElementById('new-user-email').value = '';
+    if (document.getElementById('new-user-password')) document.getElementById('new-user-password').value = '';
+    document.getElementById('new-user-branch').value = '';
+  }
+
+  function deleteUser(userId) {
+    if (currentUser && currentUser.id === userId) {
+      showToast('لا يمكنك حذف المستخدم النشط حالياً.', 'error');
+      return;
+    }
+    if (!confirm('هل أنت متأكد من حذف هذا المستخدم؟')) return;
+
+    currentUsersList = currentUsersList.filter(u => u.id !== userId);
+    localStorage.setItem('fa_users_list', JSON.stringify(currentUsersList));
+    renderUsersManagementView();
+    showToast('تم حذف المستخدم بنجاح.', 'success');
+  }
+
+  async function syncUsersFromSupabase() {
+    if (!supabaseClient) {
+      showToast('قم بربط Supabase أولاً لجلب المستخدمين المسجلين في السحابة.', 'info');
+      openSupabaseModal();
+      return;
+    }
+
+    try {
+      showToast('جاري مزامنة المستخدمين من جدول user_profiles في Supabase...', 'info');
+      const { data, error } = await supabaseClient.from('user_profiles').select('*');
+      if (error) throw error;
+
+      if (data && data.length > 0) {
+        data.forEach(sbUser => {
+          const existing = currentUsersList.find(u => u.email === sbUser.email);
+          if (existing) {
+            existing.role = sbUser.role || existing.role;
+            existing.allowedBranch = sbUser.allowed_branch;
+          } else {
+            currentUsersList.push({
+              id: sbUser.id,
+              name: sbUser.full_name || sbUser.email,
+              username: (sbUser.email || '').split('@')[0],
+              email: sbUser.email,
+              password: 'user123456',
+              role: sbUser.role || 'viewer',
+              allowedBranch: sbUser.allowed_branch,
+              isActive: sbUser.is_active !== false
+            });
+          }
+        });
+        localStorage.setItem('fa_users_list', JSON.stringify(currentUsersList));
+        renderUsersManagementView();
+        showToast(`تمت المزامنة بنجاح! تم تحديث ${data.length} مستخدم من السحابة.`, 'success');
+      } else {
+        showToast('جدول user_profiles متصل ولكن لا يحتوي على مستخدمين مسجلين بعد.', 'info');
+      }
+    } catch (err) {
+      console.error(err);
+      showToast(`فشلت المزامنة مع Supabase: ${err.message}`, 'error');
+    }
+  }
+
+  // Auth Modal Handlers
+  function openAuthModal(tab = 'login') {
+    const modal = document.getElementById('auth-modal');
+    if (!modal) return;
+    switchAuthTab(tab);
+    modal.style.display = 'flex';
+  }
+
+  function closeAuthModal() {
+    const modal = document.getElementById('auth-modal');
+    if (modal) modal.style.display = 'none';
+  }
+
+  function closeAuthModalOnOverlay(e) {
+    if (e.target.id === 'auth-modal') closeAuthModal();
+  }
+
+  function switchAuthTab(tab) {
+    const btnL = document.getElementById('auth-tab-login');
+    const btnR = document.getElementById('auth-tab-register');
+    const formL = document.getElementById('auth-login-form');
+    const formR = document.getElementById('auth-register-form');
+    const title = document.getElementById('auth-modal-title');
+
+    if (tab === 'login') {
+      if (btnL) { btnL.className = 'btn-glow'; }
+      if (btnR) { btnR.className = 'btn-outline-white'; btnR.style.color = '#475569'; }
+      if (formL) formL.style.display = 'flex';
+      if (formR) formR.style.display = 'none';
+      if (title) title.innerText = 'تسجيل الدخول إلى المنظومة';
+    } else {
+      if (btnR) { btnR.className = 'btn-glow'; btnR.style.background = 'linear-gradient(135deg, #10b981 0%, #059669 100%)'; }
+      if (btnL) { btnL.className = 'btn-outline-white'; btnL.style.color = '#475569'; }
+      if (formL) formL.style.display = 'none';
+      if (formR) formR.style.display = 'flex';
+      if (title) title.innerText = 'إنشاء حساب جديد في المنظومة';
+    }
+  }
+
+  async function handleAuthLogin(e) {
+    e.preventDefault();
+    const email = document.getElementById('auth-login-email').value.trim();
+    const password = document.getElementById('auth-login-password').value.trim();
+    const status = document.getElementById('auth-login-status');
+
+    status.style.display = 'block';
+    status.style.color = '#0284c7';
+    status.innerText = '⏳ جاري تسجيل الدخول...';
+
+    // 1. If Supabase is connected, try real Supabase Auth
+    if (supabaseClient) {
+      try {
+        const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+
+        // Fetch user profile from database
+        const { data: profile } = await supabaseClient.from('user_profiles').select('*').eq('id', data.user.id).single();
+        const role = (profile && profile.role) ? profile.role : (data.user.user_metadata?.role || 'admin');
+        const allowedBranch = profile ? profile.allowed_branch : null;
+
+        const authenticatedUser = {
+          id: data.user.id,
+          name: profile?.full_name || data.user.user_metadata?.full_name || email.split('@')[0],
+          username: email.split('@')[0],
+          email: data.user.email,
+          password: password,
+          role: role,
+          allowedBranch: allowedBranch,
+          isActive: true,
+          isSupabaseAuth: true
+        };
+
+        const existingIdx = currentUsersList.findIndex(u => u.email.toLowerCase() === authenticatedUser.email.toLowerCase());
+        if (existingIdx >= 0) {
+          currentUsersList[existingIdx] = authenticatedUser;
+        } else {
+          currentUsersList.push(authenticatedUser);
+        }
+        loginSuccess(authenticatedUser, true);
+        status.style.color = '#10b981';
+        status.innerText = '✅ تم تسجيل الدخول بنجاح عبر Supabase!';
+        setTimeout(() => closeAuthModal(), 1000);
+        return;
+      } catch (sbErr) {
+        console.warn('Supabase auth failed or user not on cloud, trying local accounts:', sbErr);
+      }
+    }
+
+    // 2. Local accounts match WITH password verification
+    const found = currentUsersList.find(u =>
+      (u.email && u.email.toLowerCase() === email.toLowerCase()) ||
+      (u.username && u.username.toLowerCase() === email.toLowerCase())
+    );
+
+    if (found && found.password === password) {
+      loginSuccess(found, true);
+      status.style.color = '#10b981';
+      status.innerText = '✅ تم تسجيل الدخول بنجاح!';
+      setTimeout(() => closeAuthModal(), 900);
+    } else {
+      status.style.color = '#ef4444';
+      status.innerText = '⚠️ اسم المستخدم أو كلمة المرور غير صحيحة.';
+    }
+  }
+
+  async function handleAuthRegister(e) {
+    e.preventDefault();
+    const name = document.getElementById('auth-reg-name').value.trim();
+    const email = document.getElementById('auth-reg-email').value.trim();
+    const password = document.getElementById('auth-reg-password').value.trim();
+    const role = document.getElementById('auth-reg-role').value;
+    const status = document.getElementById('auth-reg-status');
+
+    status.style.display = 'block';
+    status.style.color = '#0284c7';
+    status.innerText = '⏳ جاري إنشاء الحساب...';
+
+    // 1. If Supabase is connected, register with Supabase Auth
+    if (supabaseClient) {
+      try {
+        const { data, error } = await supabaseClient.auth.signUp({
+          email,
+          password,
+          options: {
+            data: { full_name: name, role: role }
+          }
+        });
+        if (error) throw error;
+
+        // Try creating profile row
+        if (data.user) {
+          await supabaseClient.from('user_profiles').upsert({
+            id: data.user.id,
+            email: email,
+            full_name: name,
+            role: role
+          });
+        }
+      } catch (err) {
+        console.warn('Supabase register error:', err);
+      }
+    }
+
+    // Local profile registration
+    const newUser = {
+      id: 'usr-' + Date.now(),
+      name,
+      username: email.split('@')[0].toLowerCase(),
+      email,
+      password,
+      role,
+      allowedBranch: null,
+      isActive: true
+    };
+    currentUsersList.push(newUser);
+    localStorage.setItem('fa_users_list', JSON.stringify(currentUsersList));
+    loginSuccess(newUser, true);
+
+    status.style.color = '#10b981';
+    status.innerText = '✅ تم إنشاء الحساب بنجاح وتفعيله!';
+    setTimeout(() => closeAuthModal(), 1000);
+  }
+
+
+  function switchSection(section, element) {
+    if (!isUserAuthenticated()) {
+      showLoginGate();
+      return;
+    }
+    if (!canUserAccessSection(section)) {
+      showToast('⛔ عذراً، حسابك لا يملك صلاحية الوصول إلى هذا القسم.', 'error');
+      return;
+    }
+    document.querySelectorAll('.sidebar-item').forEach(el => el.classList.remove('active'));
+    if (element) {
+      element.classList.add('active');
+    } else {
+      const targetSideItem = document.querySelector(`.sidebar-item[onclick*="'${section}'"]`) || document.querySelector(`.sidebar-item[onclick*='"${section}"']`);
+      if (targetSideItem) targetSideItem.classList.add('active');
+    }
+    document.body.classList.remove('sidebar-open');
+    try { history.replaceState(null, '', '#/' + section); } catch (e) { try { location.hash = '/' + section; } catch (err) {} }
+    currentActiveTab = section;
+
+    const ids = [
+      'section-dashboard',
+      'section-trial-balance',
+      'section-comparisons',
+      'section-forecast',
+      'section-opportunity',
+      'section-branches',
+      'section-branch-evolution',
+      'section-contracts',
+      'section-fleet',
+      'section-reports',
+      'section-revenue',
+      'section-expense',
+      'section-cashflow',
+      'section-debts',
+      'section-discounts',
+      'section-table',
+      'section-settings',
+      'section-help',
+      'section-users'
+    ];
+
+    // إخفاء كافة الأقسام تماماً لضمان عدم التكرار
+    ids.forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.style.display = 'none';
+    });
+
+    const setHero = (t, s) => {
+      const ht = document.getElementById('hero-title');
+      const hs = document.getElementById('hero-subtitle');
+      if (ht) ht.innerText = t;
+      if (hs) hs.innerText = s;
+    };
+
+    // Hero Banner visibility: Trial Balance is completely independent
+    const heroBanner = document.querySelector('.hero-banner');
+    if (section === 'trial-balance') {
+      if (heroBanner) heroBanner.style.display = 'none';
+    } else {
+      if (heroBanner) heroBanner.style.display = 'flex';
+    }
+
+    // INSTANT DISPLAY: Display target section immediately (0ms DOM transition)
+    const targetSectionEl = document.getElementById('section-' + section);
+    if (targetSectionEl) {
+      targetSectionEl.style.display = (section === 'dashboard') ? 'block' : 'flex';
+    }
+    window.scrollTo(0, 0);
+
+    // Update Hero Titles
+    if (section === 'branch-evolution') {
+      setHero('مسار وتطور أداء الفرع عبر الزمن (Branch Evolution)', 'تتبع منحنى نمو الفرع يوماً بيوم أو شهراً بشهر مع نسب التغير والكاش والعقود');
+    } else if (section === 'trial-balance') {
+      setHero('التحليل المالي الاستراتيجي لميزان المراجعة', 'تشخيص شامل للوضع المالي وهيكل الديون والسيولة والتنبؤ المستقبلي');
+    } else if (section === 'users') {
+      setHero('إدارة المستخدمين والصلاحيات والوصول الأمني', 'التحكم في أدوار الفريق، تقييد صلاحيات الفروع، وحوكمة العمليات المالية');
+    } else if (section === 'fleet') {
+      setHero('منظومة أسطول سيارات الشركة والأسعار اليومية', 'متابعة كفاءة التشغيل، الفارق بين الإيجار المستهدف والمحصل الفعلي، والسيارات المتوقفة (Idle Fleet)');
+    } else if (section === 'dashboard') {
+      setHero('Financial Intelligence & Executive Decisions', 'Executive overview of operations, cash flows, and performance KPIs');
+    } else if (section === 'comparisons') {
+      setHero('المقارنات الزمنية وأداء الفترات (Time-Series Comparisons)', 'مقارنة أداء اليوم بالأمس (DoD)، والأسبوع السابق (WoW)، ومزيج السداد');
+    } else if (section === 'forecast') {
+      setHero('التوقعات المالية والذكاء التنبؤي (Predictive Analytics)', 'توقع إيرادات الشهر، واستمرار تمديدات العقود، ومحاكي السيناريوهات الذكي');
+    } else if (section === 'opportunity') {
+      setHero('Opportunity Cost & Idle Revenue Analytics', 'Simulating potential revenue by activating idle vehicles and maximizing fleet utilization');
+    } else if (section === 'branches') {
+      setHero('مقارنة وترتيب أداء الفروع ومؤشر الزخم', 'تحليل الفروع الصاعدة والنازلة، ونسب المساهمة المالية، وبطاقة الفرع 360°');
+    } else if (section === 'contracts') {
+      setHero('تقرير دورة حياة العقود والتشغيل', 'تحليل تفصيلي: العقود المفتوحة جديداً، عقود التمديد، والعقود المغلقة والمصفاة');
+    } else if (section === 'reports') {
+      setHero('قائمة الدخل والأداء المالي التشغيلي (P&L)', 'تقرير الإيرادات والمصروفات وصافي الربح التشغيلي المعتمد ومحضر الإقفال');
+    } else if (section === 'revenue') {
+      setHero('تحليل مصادر وتدفق الإيرادات', 'تحليل تفصيلي: تمديد العقود، العقود الجديدة، تسويات العقود، والتحصيلات الكبرى');
+    } else if (section === 'expense') {
+      setHero('تحليل المصروفات والتدفقات الخارجة', 'تدقيق مبالغ الاستردادات المصروفة للعملاء، وسندات الخصم، ومصروفات التشغيل');
+    } else if (section === 'cashflow') {
+      setHero('حركة التدفقات النقدية والسيولة والصناديق', 'تدقيق حركة الكاش المقبوض، المودع للمشرفين، وأرصدة البنوك والشبكة');
+    } else if (section === 'debts') {
+      setHero('تحليل المديونيات وقضايا التنفيذ القضائي', 'متابعة المبالغ المحصلة عبر محاكم التنفيذ، والعقود المحولة للمديونيات');
+    } else if (section === 'discounts') {
+      setHero('تدقيق الخصومات والفاقد المالي', 'كشف الخصومات الاستثنائية، سقف الصلاحيات لكل موظف، وحماية أرباح الشركة');
+    } else if (section === 'table') {
+      setHero('سجل العمليات والتحصيلات اليومية المباشرة', 'جدول الحركات المالية التفصيلي مع محرك البحث والتصفية والتصدير');
+    } else if (section === 'settings') {
+      setHero('إعدادات المنصة وقاعدة البيانات', 'إدارة المظهر والوضع الليلي، والربط السحابي مع Supabase');
+    } else if (section === 'help') {
+      setHero('دليل ومساعدة المنصة', 'شرح سريع لكيفية استخدام التحليلات المالية ورفع الشيت اليومي');
+    }
+
+    // CHECK CACHE: If this view was already rendered for the current data version, RETURN IMMEDIATELY (0ms delay)!
+    if (window.__tabRenderCache && window.__tabRenderCache[section] === window.__currentDatasetVersion) {
+      return;
+    }
+
+    // Non-blocking lazy render via requestAnimationFrame to guarantee instant tab display
+    requestAnimationFrame(() => {
+      try {
+        if (section === 'branch-evolution') {
+          renderBranchEvolutionView();
+        } else if (section === 'trial-balance') {
+          if (typeof renderTrialBalanceView === 'function') renderTrialBalanceView();
+        } else if (section === 'users') {
+          renderUsersManagementView();
+        } else if (section === 'fleet') {
+          renderFleetView();
+        } else if (section === 'comparisons') {
+          renderComparisonsView();
+        } else if (section === 'forecast') {
+          renderForecastView();
+        } else if (section === 'opportunity') {
+          renderOpportunityView();
+        } else if (section === 'branches') {
+          renderBranchesView();
+        } else if (section === 'contracts') {
+          renderContractsView();
+        } else if (section === 'reports') {
+          renderPnlView(getActiveDataset());
+        } else if (section === 'revenue') {
+          renderRevenueView(getActiveDataset());
+        } else if (section === 'expense') {
+          renderExpenseView(getActiveDataset());
+        } else if (section === 'cashflow') {
+          renderCashflowView(getActiveDataset());
+        } else if (section === 'debts') {
+          renderDebtsView(getActiveDataset());
+        } else if (section === 'discounts') {
+          renderDiscountsAuditView(getActiveDataset());
+        } else if (section === 'table') {
+          renderTable(currentFilteredData && currentFilteredData.length ? currentFilteredData : globalData);
+        }
+
+        if (window.__tabRenderCache) {
+          window.__tabRenderCache[section] = window.__currentDatasetVersion;
+        }
+      } catch (err) {
+        console.warn(`Error rendering tab ${section}:`, err);
+      }
+    });
+  }
+

@@ -1,0 +1,1586 @@
+  // filters.js — وحدة الفلاتر: الفلاتر العامة والإشعارات والتخزين المقطّع والأرشيف التراكمي (app.js 7608-9191).
+// Filters module: global filters, notifications, chunked storage, cumulative archive. Source: app.js lines 7608-9191.
+// ===================== UNIVERSAL GLOBAL FILTERS ENGINE (يعمل عبر كل التبويبات) =====================
+  let isGlobalFilteringActive = false;
+
+// Smart Date Parser handles ISO strings, dates with timestamps, slashes, etc.
+  function extractRowDate(r) {
+    if (!r || typeof r !== 'object') return null;
+    if (r._parsedDate !== undefined) return r._parsedDate;
+
+    const _store = (val) => {
+      try { r._parsedDate = val; } catch(e) {}
+      return val;
+    };
+
+    if (!r || typeof r !== 'object') return null;
+
+    // Prioritized transaction date keys
+    const priorityDateKeys = [
+      'التاريخ والوقت', 'تاريخ الحركة', 'تاريخ السند', 'التاريخ', 'تاريخ العملية',
+      'txn_date', 'date', 'datetime', 'trans_date', 'transaction_date',
+      'تاريخ الإضافة', 'created_at', 'created'
+    ];
+
+    let dVal = null;
+    for (const pk of priorityDateKeys) {
+      if (r[pk] !== undefined && r[pk] !== null && String(r[pk]).trim() !== '' && String(r[pk]).trim() !== 'nan') {
+        dVal = r[pk];
+        break;
+      }
+    }
+
+    // Fallback: check other date keys excluding update/modification timestamps
+    if (dVal === undefined || dVal === null || String(dVal).trim() === '' || String(dVal).trim() === 'nan') {
+      for (let k of Object.keys(r)) {
+        if (/تاريخ|وقت|date|time/i.test(k) && !/تعديل|updated|modified/i.test(k)) {
+          const v = r[k];
+          if (v !== undefined && v !== null && String(v).trim() !== '' && String(v).trim() !== 'nan') {
+            dVal = v;
+            break;
+          }
+        }
+      }
+    }
+
+    // Fallback 2: check values directly for Date object, Excel serial number, or date string
+    if (dVal === undefined || dVal === null || String(dVal).trim() === '' || String(dVal).trim() === 'nan') {
+      for (let k of Object.keys(r)) {
+        const v = r[k];
+        if (v instanceof Date && !isNaN(v.getTime())) {
+          dVal = v;
+          break;
+        }
+        if (typeof v === 'number' && v > 30000 && v < 70000) {
+          dVal = v;
+          break;
+        }
+        const sVal = String(v || '').trim();
+        if (/^\d{1,4}[-/]\d{1,2}[-/]\d{1,4}/.test(sVal) || /^\d{1,2}[-/]\d{1,2}$/.test(sVal)) {
+          dVal = v;
+          break;
+        }
+      }
+    }
+
+    if (dVal === undefined || dVal === null || String(dVal).trim() === '' || String(dVal).trim() === 'nan') return _store(null);
+
+    // Case 1: Javascript Date object
+    if (dVal instanceof Date && !isNaN(dVal.getTime())) {
+      const y = String(dVal.getFullYear());
+      const m = String(dVal.getMonth() + 1).padStart(2, '0');
+      const d = String(dVal.getDate()).padStart(2, '0');
+      return _store({ fullDate: `${y}-${m}-${d}`, yearMonth: `${y}-${m}`, year: y, month: m, day: d, rawDate: dVal });
+    }
+
+    // Case 2: Excel Serial Number (e.g. 46333)
+    if (typeof dVal === 'number' || (/^\d{5}(\.\d+)?$/.test(String(dVal).trim()))) {
+      const num = parseFloat(dVal);
+      if (!isNaN(num) && num > 30000 && num < 70000) {
+        const ms = Math.round((num - 25569) * 86400 * 1000);
+        const dt = new Date(ms);
+        if (!isNaN(dt.getTime())) {
+          const y = String(dt.getUTCFullYear());
+          const m = String(dt.getUTCMonth() + 1).padStart(2, '0');
+          const d = String(dt.getUTCDate()).padStart(2, '0');
+          return _store({ fullDate: `${y}-${m}-${d}`, yearMonth: `${y}-${m}`, year: y, month: m, day: d, rawDate: dt });
+        }
+      }
+    }
+
+    const s = String(dVal).trim();
+
+    // Case 3: YYYY-MM-DD or YYYY/MM/DD (with optional time or T)
+    const ymd = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+    if (ymd) {
+      const y = ymd[1];
+      const m = ymd[2].padStart(2, '0');
+      const d = ymd[3].padStart(2, '0');
+      const dt = new Date(parseInt(y, 10), parseInt(m, 10) - 1, parseInt(d, 10));
+      return _store({ fullDate: `${y}-${m}-${d}`, yearMonth: `${y}-${m}`, year: y, month: m, day: d, rawDate: dt });
+    }
+
+    // Case 4: 2 digits, 2 digits, 4 digits (DD-MM-YYYY or MM-DD-YYYY)
+    const dmy = s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})/);
+    if (dmy) {
+      const p1 = parseInt(dmy[1], 10);
+      const p2 = parseInt(dmy[2], 10);
+      const y = dmy[3];
+      let d, m;
+      if (p1 > 12 && p2 <= 12) {
+        d = String(p1).padStart(2, '0');
+        m = String(p2).padStart(2, '0');
+      } else if (p2 > 12 && p1 <= 12) {
+        m = String(p1).padStart(2, '0');
+        d = String(p2).padStart(2, '0');
+      } else {
+        d = String(p1).padStart(2, '0');
+        m = String(p2).padStart(2, '0');
+      }
+      const dt = new Date(parseInt(y, 10), parseInt(m, 10) - 1, parseInt(d, 10));
+      return _store({ fullDate: `${y}-${m}-${d}`, yearMonth: `${y}-${m}`, year: y, month: m, day: d, rawDate: dt });
+    }
+
+    // Case 5: 2 digits, 2 digits, 2 digits (DD-MM-YY or MM-DD-YY)
+    const dmyShort = s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{2})/);
+    if (dmyShort) {
+      const p1 = parseInt(dmyShort[1], 10);
+      const p2 = parseInt(dmyShort[2], 10);
+      let y = parseInt(dmyShort[3], 10);
+      y = y < 50 ? 2000 + y : 1900 + y;
+      let d, m;
+      if (p1 > 12 && p2 <= 12) {
+        d = String(p1).padStart(2, '0');
+        m = String(p2).padStart(2, '0');
+      } else if (p2 > 12 && p1 <= 12) {
+        m = String(p1).padStart(2, '0');
+        d = String(p2).padStart(2, '0');
+      } else {
+        d = String(p1).padStart(2, '0');
+        m = String(p2).padStart(2, '0');
+      }
+      const dt = new Date(y, parseInt(m, 10) - 1, parseInt(d, 10));
+      return _store({ fullDate: `${y}-${m}-${d}`, yearMonth: `${y}-${m}`, year: String(y), month: m, day: d, rawDate: dt });
+    }
+
+    // Case 6: DD-MM without year (e.g. '7-11' or '07/11')
+    const dmOnly = s.match(/^(\d{1,2})[-/](\d{1,2})$/);
+    if (dmOnly) {
+      const d = dmOnly[1].padStart(2, '0');
+      const m = dmOnly[2].padStart(2, '0');
+      const y = '2026';
+      const dt = new Date(2026, parseInt(m, 10) - 1, parseInt(d, 10));
+      return _store({ fullDate: `${y}-${m}-${d}`, yearMonth: `${y}-${m}`, year: y, month: m, day: d, rawDate: dt });
+    }
+
+    return _store(null);
+  }
+
+  // ===================== MODERN MULTI-SELECT SYSTEM ENGINE =====================
+  const msFilterState = {
+    month: [],
+    day: [],
+    branch: [],
+    action: [],
+    payment: [],
+    employee: []
+  };
+
+  const msFilterOptions = {
+    month: [],
+    day: [],
+    branch: [],
+    action: [],
+    payment: [],
+    employee: []
+  };
+
+  const msDefaultLabels = {
+    month: 'الشهور (الكل)',
+    day: 'الأيام (الكل)',
+    branch: 'الفروع (الكل)',
+    action: 'نوع الحركة (الكل)',
+    payment: 'وسائل الدفع (الكل)',
+    employee: 'الموظفون (الكل)'
+  };
+
+  function toggleMultiSelectDropdown(type, event) {
+    if (event) {
+      event.stopPropagation();
+      event.preventDefault();
+    }
+    const menu = document.getElementById(`ms-menu-${type}`);
+    const btn = document.getElementById(`ms-btn-${type}`);
+    if (!menu || !btn) return;
+
+    const isOpen = menu.style.display !== 'none';
+    closeAllMultiSelectDropdowns();
+
+    if (!isOpen) {
+      menu.style.display = 'block';
+      btn.classList.add('open');
+      const searchInp = menu.querySelector('.ms-search-input');
+      if (searchInp) {
+        searchInp.value = '';
+        filterMultiDropdownList(type, '');
+        setTimeout(() => searchInp.focus(), 60);
+      }
+    }
+  }
+
+  function closeAllMultiSelectDropdowns() {
+    document.querySelectorAll('.ms-dropdown-menu').forEach(m => m.style.display = 'none');
+    document.querySelectorAll('.ms-dropdown-btn').forEach(b => b.classList.remove('open'));
+  }
+
+  // ===================== NOTIFICATIONS ENGINE =====================
+  let systemNotifications = [
+    {
+      id: 'notif_archive_safe',
+      title: 'الأرشيف التراكمي آمن ومثبت',
+      message: 'تم تفعيل التخزين المحلي التراكمي بنجاح (IndexedDB v3). حركاتك وبياناتك التاريخية لن تضيع أبداً عند إعادة تحميل الصفحة.',
+      time: 'منذ قليل',
+      type: 'success',
+      icon: 'fa-solid fa-database',
+      read: false,
+      actionName: 'فحص الأرشيف',
+      actionFn: "showCumulativeArchiveStatus()"
+    },
+    {
+      id: 'notif_multiselect_ready',
+      title: 'ميزة جديدة: فلاتر متعددة ذكية',
+      message: 'يمكنك الآن تصفية المنظومة باختيار عدة شهور، عدة أيام، عدة فروع، أو عدة موظفين معاً في نفس الوقت.',
+      time: 'اليوم',
+      type: 'feature',
+      icon: 'fa-solid fa-sliders',
+      read: false,
+      actionName: 'تجربة الفلاتر',
+      actionFn: "scrollToFilters()"
+    },
+    {
+      id: 'notif_contracts_leaders',
+      title: 'أبطال العقود بالفروع متوفرة الآن',
+      message: 'تم تدشين مؤشرات الفروع الأكثر فتحاً للعقود الجديدة والأكثر تمديداً للعقود مع فلاتر تصفية سريعة بنقرة واحدة.',
+      time: 'اليوم',
+      type: 'warning',
+      icon: 'fa-solid fa-trophy',
+      read: false,
+      actionName: 'عرض الفروع',
+      actionFn: "switchSection('branches')"
+    },
+    {
+      id: 'notif_supabase_cloud',
+      title: 'المزامنة السحابية (Supabase)',
+      message: 'قاعدة بيانات PostgreSQL السحابية جاهزة للربط لحفظ شيتات التأجير اليومية والوصول إليها من أي جهاز.',
+      time: 'أمس',
+      type: 'supabase',
+      icon: 'fa-solid fa-cloud-arrow-up',
+      read: false,
+      actionName: 'إعدادات السحابة',
+      actionFn: "openSupabaseModal()"
+    }
+  ];
+
+  function toggleNotificationsPanel(event) {
+    if (event) {
+      event.stopPropagation();
+      event.preventDefault();
+    }
+    const panel = document.getElementById('notifications-panel');
+    if (!panel) return;
+
+    const isOpen = panel.style.display !== 'none';
+    if (isOpen) {
+      panel.style.display = 'none';
+    } else {
+      closeAllMultiSelectDropdowns();
+      renderNotificationsUI();
+      panel.style.display = 'flex';
+    }
+  }
+
+  function closeNotificationsPanel() {
+    const panel = document.getElementById('notifications-panel');
+    if (panel) panel.style.display = 'none';
+  }
+
+  function renderNotificationsUI() {
+    const list = document.getElementById('notif-items-list');
+    const badge = document.getElementById('notif-unread-badge');
+    const panelBadge = document.getElementById('notif-panel-badge');
+    if (!list) return;
+
+    const unreadCount = systemNotifications.filter(n => !n.read).length;
+
+    // Update Badges
+    if (badge) {
+      if (unreadCount > 0) {
+        badge.innerText = unreadCount;
+        badge.style.display = 'flex';
+      } else {
+        badge.style.display = 'none';
+      }
+    }
+
+    if (panelBadge) {
+      panelBadge.innerText = unreadCount > 0 ? `${unreadCount} جديدة` : 'لا توجد جديدة';
+      panelBadge.style.display = unreadCount > 0 ? 'inline-block' : 'none';
+    }
+
+    if (systemNotifications.length === 0) {
+      list.innerHTML = `
+        <div class="notif-empty-state">
+          <i class="fa-regular fa-bell-slash notif-empty-icon"></i>
+          <div class="notif-empty-text">لا توجد تنبيهات حالياً</div>
+          <p style="font-size: 0.72rem; color: #94a3b8; margin-top: 4px;">كافة العمليات والإشعارات تمت معالجتها بسلاسة 👍</p>
+        </div>
+      `;
+      return;
+    }
+
+    list.innerHTML = systemNotifications.map(n => {
+      const iconClass = n.type === 'success' ? 'notif-icon-success' :
+                        n.type === 'warning' ? 'notif-icon-warning' :
+                        n.type === 'supabase' ? 'notif-icon-supabase' :
+                        n.type === 'feature' ? 'notif-icon-feature' : 'notif-icon-info';
+
+      const actionBtn = n.actionName ? `
+        <button type="button" class="notif-action-pill" onclick="event.stopPropagation(); handleNotificationAction('${n.id}', '${n.actionFn}')">
+          <span>${n.actionName}</span>
+          <i class="fa-solid fa-arrow-left" style="font-size: 0.62rem;"></i>
+        </button>
+      ` : '';
+
+      const unreadDot = !n.read ? '<span class="notif-unread-dot"></span>' : '';
+
+      return `
+        <div class="notif-item ${!n.read ? 'unread' : ''}" onclick="markNotificationAsRead('${n.id}')">
+          <div class="notif-icon-box ${iconClass}">
+            <i class="${n.icon}"></i>
+          </div>
+          <div class="notif-body">
+            <div class="notif-title-row">
+              <span class="notif-title">${n.title}</span>
+              <span class="notif-time">${n.time}</span>
+            </div>
+            <div class="notif-desc">${n.message}</div>
+            ${actionBtn}
+          </div>
+          ${unreadDot}
+        </div>
+      `;
+    }).join('');
+  }
+
+  function markNotificationAsRead(id) {
+    const notif = systemNotifications.find(n => n.id === id);
+    if (notif) {
+      notif.read = true;
+      renderNotificationsUI();
+    }
+  }
+
+  function markAllNotificationsAsRead() {
+    systemNotifications.forEach(n => n.read = true);
+    renderNotificationsUI();
+    showToast('تم تحديد جميع التنبيهات كمقروءة', 'info');
+  }
+
+  function clearAllNotifications() {
+    systemNotifications = [];
+    renderNotificationsUI();
+    showToast('تم مسح قائمة التنبيهات', 'info');
+  }
+
+  function handleNotificationAction(id, fnString) {
+    markNotificationAsRead(id);
+    closeNotificationsPanel();
+    if (fnString) {
+      try {
+        eval(fnString);
+      } catch (err) {
+        console.error('Error executing notification action:', err);
+      }
+    }
+  }
+
+  function refreshNotificationsData() {
+    if (typeof globalData !== 'undefined' && globalData.length > 0) {
+      const txCount = globalData.length;
+      if (!systemNotifications.some(n => n.id === 'notif_live_tx')) {
+        systemNotifications.unshift({
+          id: 'notif_live_tx',
+          title: 'البيانات الحالية محملة بالكامل',
+          message: `تم تحميل ${txCount} حركة مالية وتشغيلية في المنظومة وجاهزة للتحليل الفوري.`,
+          time: 'الآن',
+          type: 'info',
+          icon: 'fa-solid fa-chart-line',
+          read: false,
+          actionName: 'لوحة القيادة',
+          actionFn: "switchSection('dashboard')"
+        });
+      }
+    }
+    renderNotificationsUI();
+    showToast('تم تحديث قائمة التنبيهات', 'success');
+  }
+
+  function scrollToFilters() {
+    const el = document.getElementById('universal-filter-bar');
+    if (el) el.scrollIntoView({ behavior: 'smooth' });
+    switchSection('dashboard');
+  }
+
+  function showCumulativeArchiveStatus() {
+    const count = (masterOriginalData || globalData || []).length;
+    showToast(`الأرشيف التراكمي آمن: مسجل حالياً ${count} حركة محفوظة محلياً في IndexedDB v3`, 'info');
+  }
+
+  // Initial render of notifications
+  setTimeout(() => {
+    if (typeof renderNotificationsUI === 'function') renderNotificationsUI();
+  }, 50);
+
+  // Global click outside listener
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.ms-dropdown-container')) {
+      closeAllMultiSelectDropdowns();
+    }
+    if (!e.target.closest('#notif-bell-container')) {
+      closeNotificationsPanel();
+    }
+  });
+
+  // ESC key listener
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      closeAllMultiSelectDropdowns();
+      closeNotificationsPanel();
+    }
+  });
+
+  function filterMultiDropdownList(type, query) {
+    const list = document.getElementById(`ms-list-${type}`);
+    if (!list) return;
+    const q = (query || '').trim().toLowerCase();
+    const rows = list.querySelectorAll('.ms-item-row');
+    let visibleCount = 0;
+    rows.forEach(r => {
+      const txt = (r.getAttribute('data-search') || '').toLowerCase();
+      if (!q || txt.includes(q)) {
+        r.style.display = 'flex';
+        visibleCount++;
+      } else {
+        r.style.display = 'none';
+      }
+    });
+
+    let emptyNotice = list.querySelector('.ms-empty-notice');
+    if (visibleCount === 0) {
+      if (!emptyNotice) {
+        emptyNotice = document.createElement('div');
+        emptyNotice.className = 'ms-empty-notice';
+        emptyNotice.innerText = 'لا توجد نتائج مطابقة';
+        list.appendChild(emptyNotice);
+      }
+      emptyNotice.style.display = 'block';
+    } else if (emptyNotice) {
+      emptyNotice.style.display = 'none';
+    }
+  }
+
+  function toggleMultiOption(type, id, isChecked) {
+    if (!msFilterState[type]) msFilterState[type] = [];
+    if (isChecked) {
+      if (!msFilterState[type].includes(id)) msFilterState[type].push(id);
+    } else {
+      msFilterState[type] = msFilterState[type].filter(x => x !== id);
+    }
+
+    if (type === 'month') {
+      updateMultiDaysOptions();
+    }
+
+    syncMultiSelectUI(type);
+    applyGlobalFilters();
+  }
+
+  function selectAllMultiOptions(type, selectAll) {
+    if (selectAll) {
+      const opts = msFilterOptions[type] || [];
+      msFilterState[type] = opts.map(o => o.id);
+    } else {
+      msFilterState[type] = [];
+    }
+
+    if (type === 'month') {
+      updateMultiDaysOptions();
+    }
+
+    syncMultiSelectUI(type);
+    applyGlobalFilters();
+  }
+
+  function syncMultiSelectUI(type) {
+    const selected = msFilterState[type] || [];
+    const btn = document.getElementById(`ms-btn-${type}`);
+    const label = document.getElementById(`ms-label-${type}`);
+    const badge = document.getElementById(`ms-badge-${type}`);
+    const hiddenInp = document.getElementById(`gf-${type}`);
+
+    if (hiddenInp) {
+      hiddenInp.value = selected.length > 0 ? selected[0] : '';
+    }
+
+    if (btn) {
+      btn.classList.toggle('active', selected.length > 0);
+    }
+
+    if (label) {
+      if (selected.length === 0) {
+        label.innerText = msDefaultLabels[type] || 'الكل';
+      } else if (selected.length === 1) {
+        const itemObj = (msFilterOptions[type] || []).find(o => o.id === selected[0]);
+        let txt = itemObj ? itemObj.text : selected[0];
+        if (txt.length > 18) {
+          txt = txt.substring(0, 16) + '...';
+        }
+        label.innerText = txt;
+      } else {
+        const baseNames = {
+          month: 'الشهور',
+          day: 'الأيام',
+          branch: 'الفروع',
+          action: 'الحركات',
+          payment: 'الدفع',
+          employee: 'الموظفون'
+        };
+        const baseName = baseNames[type] || 'المحدد';
+        label.innerText = `${baseName} (${selected.length})`;
+      }
+    }
+
+    if (badge) {
+      if (selected.length > 1) {
+        badge.innerText = selected.length;
+        badge.style.display = 'inline-flex';
+      } else {
+        badge.style.display = 'none';
+      }
+    }
+
+    // Sync Checkboxes in menu list
+    const list = document.getElementById(`ms-list-${type}`);
+    if (list) {
+      const rows = list.querySelectorAll('.ms-item-row');
+      rows.forEach(r => {
+        const id = r.getAttribute('data-id');
+        const cb = r.querySelector('.ms-checkbox');
+        const isSel = selected.includes(id);
+        if (cb) cb.checked = isSel;
+        r.classList.toggle('selected', isSel);
+      });
+    }
+  }
+
+  function renderMultiList(type) {
+    const list = document.getElementById(`ms-list-${type}`);
+    if (!list) return;
+    list.innerHTML = '';
+
+    const opts = msFilterOptions[type] || [];
+    const selected = msFilterState[type] || [];
+
+    if (opts.length === 0) {
+      list.innerHTML = '<div class="ms-empty-notice">لا توجد بيانات متاحة</div>';
+      return;
+    }
+
+    opts.forEach(opt => {
+      const row = document.createElement('div');
+      row.className = 'ms-item-row' + (selected.includes(opt.id) ? ' selected' : '');
+      row.setAttribute('data-id', opt.id);
+      row.setAttribute('data-search', `${opt.id} ${opt.text}`);
+
+      const cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.className = 'ms-checkbox';
+      cb.checked = selected.includes(opt.id);
+      cb.onclick = (e) => {
+        e.stopPropagation();
+        toggleMultiOption(type, opt.id, cb.checked);
+      };
+
+      const txt = document.createElement('span');
+      txt.className = 'ms-item-text';
+      txt.innerText = opt.text;
+      txt.title = opt.text;
+
+      row.appendChild(cb);
+      row.appendChild(txt);
+
+      if (opt.count !== undefined) {
+        const cnt = document.createElement('span');
+        cnt.className = 'ms-item-count';
+        cnt.innerText = opt.count;
+        row.appendChild(cnt);
+      }
+
+      row.onclick = () => {
+        cb.checked = !cb.checked;
+        toggleMultiOption(type, opt.id, cb.checked);
+      };
+
+      list.appendChild(row);
+    });
+  }
+
+  function updateMultiDaysOptions() {
+    const targetList = getActiveMasterData();
+    const mNames = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+    const daysMap = new Map();
+    const selMonths = msFilterState.month || [];
+
+    targetList.forEach(r => {
+      const dObj = extractRowDate(r);
+      if (dObj) {
+        if (selMonths.length === 0 || selMonths.includes(dObj.yearMonth)) {
+          if (!daysMap.has(dObj.fullDate)) {
+            const mIdx = parseInt(dObj.month, 10) - 1;
+            daysMap.set(dObj.fullDate, {
+              id: dObj.fullDate,
+              text: `يوم ${dObj.day}-${dObj.month}-${dObj.year} (${dObj.day} ${mNames[mIdx] || ''})`,
+              count: 0
+            });
+          }
+          daysMap.get(dObj.fullDate).count++;
+        }
+      }
+    });
+
+    msFilterOptions.day = Array.from(daysMap.values()).sort((a,b) => b.id.localeCompare(a.id));
+    const validDayIds = new Set(msFilterOptions.day.map(o => o.id));
+    msFilterState.day = (msFilterState.day || []).filter(d => validDayIds.has(d));
+    renderMultiList('day');
+    syncMultiSelectUI('day');
+  }
+
+  
+  function populateGlobalFilterOptions(isFreshUpload = false) {
+    try {
+      const targetList = getActiveMasterData();
+      if (!targetList || !Array.isArray(targetList) || targetList.length === 0) return;
+
+      const mNames = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+      const monthsMap = new Map();
+      const branchesMap = new Map();
+      const actionsMap = new Map();
+      const paymentsMap = new Map();
+      const employeesMap = new Map();
+
+      targetList.forEach(r => {
+        // Date
+        const dObj = extractRowDate(r);
+        if (dObj && !monthsMap.has(dObj.yearMonth)) {
+          const mIdx = parseInt(dObj.month, 10) - 1;
+          monthsMap.set(dObj.yearMonth, {
+            id: dObj.yearMonth,
+            text: `شهر ${dObj.month}-${dObj.year} (${mNames[mIdx] || ''} ${dObj.year})`,
+            count: 0
+          });
+        }
+        if (dObj) monthsMap.get(dObj.yearMonth).count++;
+
+        // Branch
+        const b = String(r['اسم الفرع'] || r['الفرع'] || '').trim();
+        if (b && b !== '-') {
+          branchesMap.set(b, (branchesMap.get(b) || 0) + 1);
+        }
+
+        // Action
+        const act = String(r['نوع الحركة'] || '').trim();
+        if (act && act !== '-') {
+          actionsMap.set(act, (actionsMap.get(act) || 0) + 1);
+        }
+
+        // Payment
+        const pay = String(r['طريقة الدفع'] || r['نوع العملية'] || r['من حساب'] || '').trim();
+        if (pay && pay !== '-') {
+          let pStandard = pay;
+          if (pay.includes('مدى') || pay.includes('شبكة')) pStandard = 'بطاقة مدى (شبكة)';
+          else if (pay.includes('تحويل') || pay.includes('الراجحى') || pay.includes('بنك')) pStandard = 'تحويل بنكي';
+          else if (pay.includes('تابي')) pStandard = 'تابي (تقسيط)';
+          else if (pay.includes('نقد') || pay.includes('كاش')) pStandard = 'نقداً (كاش)';
+          paymentsMap.set(pStandard, (paymentsMap.get(pStandard) || 0) + 1);
+        }
+
+        // Employee
+        const emp = String(r['أضيف بواسطة'] || '').split('SysVR')[0].trim();
+        if (emp && emp !== '-' && emp !== 'عام') {
+          employeesMap.set(emp, (employeesMap.get(emp) || 0) + 1);
+        }
+      });
+
+      // Populate options
+      msFilterOptions.month = Array.from(monthsMap.values()).sort((a,b) => b.id.localeCompare(a.id));
+      msFilterOptions.branch = Array.from(branchesMap.entries()).sort((a,b) => a[0].localeCompare(b[0])).map(([k, count]) => ({ id: k, text: k, count }));
+      msFilterOptions.action = Array.from(actionsMap.entries()).sort((a,b) => a[0].localeCompare(b[0])).map(([k, count]) => ({ id: k, text: k, count }));
+      msFilterOptions.payment = Array.from(paymentsMap.entries()).sort((a,b) => a[0].localeCompare(b[0])).map(([k, count]) => ({ id: k, text: k, count }));
+      msFilterOptions.employee = Array.from(employeesMap.entries()).sort((a,b) => a[0].localeCompare(b[0])).map(([k, count]) => ({ id: k, text: k, count }));
+
+      if (isFreshUpload) {
+        msFilterState.month = [];
+        msFilterState.day = [];
+        msFilterState.branch = [];
+        msFilterState.action = [];
+        msFilterState.payment = [];
+        msFilterState.employee = [];
+      } else {
+        ['month', 'branch', 'action', 'payment', 'employee'].forEach(t => {
+          const validIds = new Set((msFilterOptions[t] || []).map(o => o.id));
+          msFilterState[t] = (msFilterState[t] || []).filter(id => validIds.has(id));
+        });
+      }
+
+      // Render lists & sync UI
+      ['month', 'branch', 'action', 'payment', 'employee'].forEach(t => {
+        renderMultiList(t);
+        syncMultiSelectUI(t);
+      });
+
+      // Update days list according to selected months
+      updateMultiDaysOptions();
+
+      if (typeof populateComparisonDropdowns === 'function') {
+        populateComparisonDropdowns();
+      }
+    } catch (err) {
+      console.error('Error in populateGlobalFilterOptions:', err);
+    }
+  }
+
+  function refreshAllReportViews(dataset) {
+    const ds = (dataset !== undefined && Array.isArray(dataset)) ? dataset : getActiveDataset();
+    const active = (typeof currentActiveTab !== 'undefined' && currentActiveTab) ? currentActiveTab : 'dashboard';
+    try {
+      if (active === 'reports' && typeof renderPnlView === 'function') renderPnlView(ds);
+      else if (active === 'revenue' && typeof renderRevenueView === 'function') renderRevenueView(ds);
+      else if (active === 'expense' && typeof renderExpenseView === 'function') renderExpenseView(ds);
+      else if (active === 'cashflow' && typeof renderCashflowView === 'function') renderCashflowView(ds);
+      else if (active === 'debts' && typeof renderDebtsView === 'function') renderDebtsView(ds);
+      else if (active === 'discounts' && typeof renderDiscountsAuditView === 'function') renderDiscountsAuditView(ds);
+      else if (active === 'contracts' && typeof renderContractsView === 'function') renderContractsView(ds);
+      else if (active === 'branches' && typeof renderBranchesView === 'function') renderBranchesView(ds);
+      else if (active === 'fleet' && typeof renderFleetView === 'function') renderFleetView(ds);
+      else if (active === 'comparisons' && typeof runPeriodComparison === 'function') runPeriodComparison();
+      else if (active === 'forecast' && typeof renderForecastView === 'function') renderForecastView(ds);
+      else if (active === 'opportunity' && typeof renderOpportunityView === 'function') renderOpportunityView(ds);
+      else if (active === 'table' && typeof renderTable === 'function') renderTable(ds);
+    } catch (err) {
+      console.warn('Error refreshing active view:', err);
+    }
+  }
+
+  let _filterDebounceTimer = null;
+    function clearGlobalSearchInput() {
+    const el = document.getElementById('gf-search');
+    if (el) el.value = '';
+    const clearBtn = document.getElementById('gf-search-clear-btn');
+    if (clearBtn) clearBtn.style.display = 'none';
+    applyGlobalFilters();
+  }
+
+  function handleGlobalSearchInput() {
+    const el = document.getElementById('gf-search');
+    const clearBtn = document.getElementById('gf-search-clear-btn');
+    if (el && clearBtn) {
+      clearBtn.style.display = el.value.trim() ? 'inline-block' : 'none';
+    }
+    debounceApplyGlobalFilters(180);
+  }
+
+  function debounceApplyGlobalFilters(delay = 180) {
+    if (_filterDebounceTimer) clearTimeout(_filterDebounceTimer);
+    _filterDebounceTimer = setTimeout(() => {
+      applyGlobalFilters();
+    }, delay);
+  }
+
+  function applyGlobalFilters() {
+    if (typeof invalidateTabRenderCache === 'function') invalidateTabRenderCache();
+    const baseSource = getActiveMasterData();
+    if (!baseSource || baseSource.length === 0) {
+      currentFilteredData = [];
+      processRawJsonData([], false);
+      refreshAllReportViews([]);
+      return;
+    }
+
+    const mList = msFilterState.month || [];
+    const dList = msFilterState.day || [];
+    const bList = msFilterState.branch || [];
+    const aList = msFilterState.action || [];
+    const pList = msFilterState.payment || [];
+    const eList = msFilterState.employee || [];
+    const searchInp = document.getElementById('gf-search');
+    let qVal = searchInp ? searchInp.value.trim().toLowerCase() : '';
+    // Guard against browser autofill populating user email into search input
+    if (qVal && qVal.includes('@') && (qVal.endsWith('.com') || qVal.endsWith('.net') || qVal.endsWith('.org') || qVal.endsWith('.sa') || qVal.endsWith('.edu'))) {
+      if (searchInp) searchInp.value = '';
+      qVal = '';
+    }
+    const clearBtn = document.getElementById('gf-search-clear-btn');
+    if (clearBtn) clearBtn.style.display = qVal ? 'inline-block' : 'none';
+
+    isGlobalFilteringActive = Boolean(mList.length || dList.length || bList.length || aList.length || pList.length || eList.length || qVal);
+
+    let filtered = baseSource;
+    if (isGlobalFilteringActive) {
+      const mSet = mList.length > 0 ? new Set(mList) : null;
+      const dSet = dList.length > 0 ? new Set(dList) : null;
+      const bSet = bList.length > 0 ? new Set(bList) : null;
+      const aSet = aList.length > 0 ? new Set(aList) : null;
+      const eSet = eList.length > 0 ? new Set(eList) : null;
+
+      filtered = baseSource.filter(r => {
+        // 1. Months & Days (O(1) Set lookup)
+        if (mSet || dSet) {
+          const dObj = extractRowDate(r);
+          if (!dObj) return false;
+          if (mSet && !mSet.has(dObj.yearMonth)) return false;
+          if (dSet && !dSet.has(dObj.fullDate)) return false;
+        }
+
+        // 2. Branches (O(1) Set lookup)
+        if (bSet) {
+          const b = String(r['اسم الفرع'] || r['الفرع'] || '').trim();
+          if (!bSet.has(b)) return false;
+        }
+
+        // 3. Actions (O(1) Set lookup)
+        if (aSet) {
+          const act = String(r['نوع الحركة'] || '').trim();
+          if (!aSet.has(act)) return false;
+        }
+
+        // 4. Payments
+        if (pList.length > 0) {
+          const payStr = (String(r['طريقة الدفع'] || '') + ' ' + String(r['نوع العملية'] || '') + ' ' + String(r['من حساب'] || '')).toLowerCase();
+          const matchesAnyPayment = pList.some(pVal => {
+            if (pVal === 'بطاقة مدى (شبكة)') return payStr.includes('مدى') || payStr.includes('شبكة');
+            if (pVal === 'تحويل بنكي') return payStr.includes('تحويل') || payStr.includes('الراجحى') || payStr.includes('بنك');
+            if (pVal === 'تابي (تقسيط)') return payStr.includes('تابي');
+            if (pVal === 'نقداً (كاش)') return payStr.includes('نقد') || payStr.includes('كاش');
+            return payStr.includes(pVal.toLowerCase());
+          });
+          if (!matchesAnyPayment) return false;
+        }
+
+        // 5. Employees (O(1) Set lookup)
+        if (eSet) {
+          const emp = String(r['أضيف بواسطة'] || '').split('SysVR')[0].trim();
+          if (!eSet.has(emp)) return false;
+        }
+
+        // 6. Fast Text Search
+        if (qVal) {
+          let found = false;
+          for (const k in r) {
+            if (k === '_parsedDate') continue;
+            if (String(r[k] || '').toLowerCase().includes(qVal)) {
+              found = true;
+              break;
+            }
+          }
+          if (!found) return false;
+        }
+
+        return true;
+      });
+    }
+
+    currentFilteredData = filtered;
+
+    // Update Filter Counter Badge
+    const badge = document.getElementById('gf-status-badge');
+    const txt = document.getElementById('gf-count-text');
+    if (badge && txt) {
+      if (isGlobalFilteringActive) {
+        badge.classList.add('filtered');
+        txt.innerText = `مصفى: ${filtered.length} من ${baseSource.length} حركة`;
+      } else {
+        badge.classList.remove('filtered');
+        txt.innerText = `كافة البيانات: ${baseSource.length} حركة`;
+      }
+    }
+
+    // Process & calculate metrics on the filtered dataset
+    processRawJsonData(filtered, false);
+    refreshAllReportViews(filtered);
+    if (typeof updateLeaderBtnActiveState === 'function') updateLeaderBtnActiveState();
+  }
+
+  function resetGlobalFilters() {
+    activeLeaderFilter = null;
+    msFilterState.month = [];
+    msFilterState.day = [];
+    msFilterState.branch = [];
+    msFilterState.action = [];
+    msFilterState.payment = [];
+    msFilterState.employee = [];
+
+    ['month', 'day', 'branch', 'action', 'payment', 'employee'].forEach(t => {
+      syncMultiSelectUI(t);
+    });
+
+    const searchInp = document.getElementById('gf-search');
+    if (searchInp) searchInp.value = '';
+
+    updateMultiDaysOptions();
+    applyGlobalFilters();
+    if (typeof updateLeaderBtnActiveState === 'function') updateLeaderBtnActiveState();
+    showToast('تمت إعادة ضبط كافة الفلاتر وعرض كافة السجلات', 'info');
+  }
+
+
+  // Process Dataset & Calculate Metrics (مع دعم التصفية الشاملة لكافة التبويبات)
+  // Toggle Auto-save daily sheet (v5.0.0)
+  function isAutoSaveEnabled() {
+    try { return localStorage.getItem('fa_auto_save_daily') !== '0'; } catch (e) { return true; }
+  }
+  function toggleAutoSaveDaily(enabled) {
+    try { localStorage.setItem('fa_auto_save_daily', enabled ? '1' : '0'); } catch (e) {}
+    showToast(enabled ? 'التسجيل التلقائي مفتوح: سيُحفظ الشيت اليومي في Supabase فور الرفع.' : 'التسجيل التلقائي معطّل: استخدم زر الحفظ اليدوي.', enabled ? 'info' : 'info');
+  }
+
+  // ===================== PERSISTENT CUMULATIVE TRANSACTIONS ARCHIVE =====================
+  const TRANSACTIONS_DB_NAME = 'FinancialAnalyticsDB_v3';
+  const TRANSACTIONS_DB_VERSION = 1;
+  const TRANSACTIONS_STORE_NAME = 'cumulative_transactions';
+
+  function openTransactionsDB() {
+    return new Promise((resolve) => {
+      if (!window.indexedDB) {
+        resolve(null);
+        return;
+      }
+      try {
+        const req = indexedDB.open(TRANSACTIONS_DB_NAME, TRANSACTIONS_DB_VERSION);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(TRANSACTIONS_STORE_NAME)) {
+            db.createObjectStore(TRANSACTIONS_STORE_NAME, { keyPath: 'id' });
+          }
+        };
+        req.onsuccess = (e) => resolve(e.target.result);
+        req.onerror = (e) => {
+          console.warn('IndexedDB open error:', e);
+          resolve(null);
+        };
+      } catch (err) {
+        console.warn('IndexedDB exception:', err);
+        resolve(null);
+      }
+    });
+  }
+
+  // Safe chunked localStorage helpers
+  function saveChunkedLocalStorage(prefix, dataString, chunkSize = 1000000) {
+    try {
+      clearChunkedLocalStorage(prefix);
+      const total = Math.ceil(dataString.length / chunkSize);
+      localStorage.setItem(prefix + 'count', String(total));
+      for (let i = 0; i < total; i++) {
+        localStorage.setItem(prefix + i, dataString.slice(i * chunkSize, (i + 1) * chunkSize));
+      }
+    } catch (e) {
+      console.warn('Chunked localStorage save error:', e);
+    }
+  }
+
+  function readChunkedLocalStorage(prefix) {
+    try {
+      const countStr = localStorage.getItem(prefix + 'count');
+      if (!countStr) return null;
+      const total = parseInt(countStr, 10);
+      if (isNaN(total) || total <= 0) return null;
+      let combined = '';
+      for (let i = 0; i < total; i++) {
+        const chunk = localStorage.getItem(prefix + i);
+        if (chunk === null) return null;
+        combined += chunk;
+      }
+      return combined;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function clearChunkedLocalStorage(prefix) {
+    try {
+      const countStr = localStorage.getItem(prefix + 'count');
+      const total = parseInt(countStr, 10) || 20;
+      for (let i = 0; i < total; i++) {
+        localStorage.removeItem(prefix + i);
+      }
+      localStorage.removeItem(prefix + 'count');
+    } catch (e) {}
+  }
+
+async function persistCumulativeTransactions(records) {
+    if (!records || !Array.isArray(records)) return false;
+
+    let savedIndexedDB = false;
+    // 1. Primary storage: IndexedDB (FinancialAnalyticsDB_v3)
+    try {
+      const db = await openTransactionsDB();
+      if (db && db.objectStoreNames.contains(TRANSACTIONS_STORE_NAME)) {
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(TRANSACTIONS_STORE_NAME, 'readwrite');
+          const store = tx.objectStore(TRANSACTIONS_STORE_NAME);
+          const putReq = store.put({
+            id: 'archive_master',
+            records: records,
+            count: records.length,
+            savedAt: new Date().toISOString()
+          });
+          putReq.onsuccess = () => resolve();
+          putReq.onerror = (err) => reject(err);
+          tx.oncomplete = () => resolve();
+          tx.onerror = (err) => reject(err);
+        });
+        savedIndexedDB = true;
+      }
+    } catch (err) {
+      console.warn('IndexedDB persist error:', err);
+      Stethoscope.log('تنبيه: تعذر الحفظ في IndexedDB: ' + err.message, 'warn');
+    }
+
+    // 2. Safe lightweight localStorage metadata (avoids 15MB synchronous freeze)
+    try {
+      localStorage.setItem('fa_has_stored_archive', '1');
+      localStorage.setItem('fa_archive_records_count', String(records.length));
+      localStorage.setItem('fa_archive_saved_at', new Date().toISOString());
+    } catch (err) {
+      console.warn('localStorage metadata backup error:', err);
+    }
+
+    return savedIndexedDB;
+  }
+
+  async function retrieveCumulativeTransactions() {
+    // 1. Primary: IndexedDB (FinancialAnalyticsDB_v3)
+    try {
+      const db = await openTransactionsDB();
+      if (db && db.objectStoreNames.contains(TRANSACTIONS_STORE_NAME)) {
+        const records = await new Promise((resolve) => {
+          const tx = db.transaction(TRANSACTIONS_STORE_NAME, 'readonly');
+          const store = tx.objectStore(TRANSACTIONS_STORE_NAME);
+          const req = store.get('archive_master');
+          req.onsuccess = () => resolve(req.result ? req.result.records : null);
+          req.onerror = () => resolve(null);
+        });
+        if (records && Array.isArray(records) && records.length > 0) {
+          return records;
+        }
+      }
+    } catch (err) {
+      console.warn('IndexedDB read error:', err);
+    }
+
+    // 2. Secondary: Check legacy IndexedDB (FinancialAnalyticsDB)
+    try {
+      const legacyDB = await new Promise((resolve) => {
+        if (!window.indexedDB) return resolve(null);
+        const req = indexedDB.open('FinancialAnalyticsDB');
+        req.onsuccess = (e) => resolve(e.target.result);
+        req.onerror = () => resolve(null);
+      });
+      if (legacyDB && legacyDB.objectStoreNames.contains('cumulative_transactions')) {
+        const legRecords = await new Promise((resolve) => {
+          const tx = legacyDB.transaction('cumulative_transactions', 'readonly');
+          const store = tx.objectStore('cumulative_transactions');
+          const req = store.get('archive_master');
+          req.onsuccess = () => resolve(req.result ? req.result.records : null);
+          req.onerror = () => resolve(null);
+        });
+        if (legRecords && Array.isArray(legRecords) && legRecords.length > 0) {
+          persistCumulativeTransactions(legRecords);
+          return legRecords;
+        }
+      }
+    } catch (e) {}
+
+    // 3. Fallback: localStorage single key
+    try {
+      const raw = localStorage.getItem('fa_cumulative_transactions');
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          persistCumulativeTransactions(parsed);
+          return parsed;
+        }
+      }
+    } catch (e) {}
+
+    // 4. Fallback: chunked localStorage
+    try {
+      const chunked = readChunkedLocalStorage('fa_cumulative_part_');
+      if (chunked) {
+        const parsed = JSON.parse(chunked);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          persistCumulativeTransactions(parsed);
+          return parsed;
+        }
+      }
+    } catch (e) {}
+
+    return null;
+  }
+
+  function getTransactionDeduplicationKey(r) {
+    if (!r || typeof r !== 'object') return Math.random().toString();
+    const voucher = String(r['رقم السند'] || r['سند'] || r['السند'] || '').trim();
+    const branch = String(r['اسم الفرع'] || r['الفرع'] || '').trim();
+    const branchSeq = String(r['تسلسل الفرع'] || '').trim();
+    const dObj = extractRowDate(r);
+    const dateKey = dObj ? dObj.fullDate : String(r['التاريخ'] || r['التاريخ والوقت'] || '').trim();
+    const debit = String(r['قبض'] || r['القبض'] || '0').trim();
+    const credit = String(r['صرف'] || r['الصرف'] || '0').trim();
+    const contract = String(r['رقم العقد'] || r['العقد'] || '').trim();
+    const plate = String(r['رقم اللوحة'] || r['اللوحة'] || '').trim();
+    const desc = String(r['البــيـان'] || r['البيان'] || '').trim();
+
+    // نضمن دائماً تضمين التاريخ في المفتاح حتى لا يتكرر السند ذو نفس الرقم بين أيام مختلفة فيمسح اليوم السابق!
+    if (voucher && voucher !== '-' && voucher !== '0') {
+      return 'V_' + dateKey + '_' + voucher + '_' + branch;
+    }
+    if (branchSeq && branchSeq !== '-' && branchSeq !== '0') {
+      return 'B_' + dateKey + '_' + branch + '_' + branchSeq;
+    }
+    return 'C_' + dateKey + '_' + branch + '_' + contract + '_' + plate + '_' + debit + '_' + credit + '_' + desc.slice(0, 35);
+  }
+
+  // ===================== DAILY UPLOAD VISUAL CONFIRMATION SYSTEM =====================
+  function setDailyUploadSuccessIndicator(fileName, recordsCount, daysCount, addedCount, updatedCount) {
+    // 1. Update Upload Button to Glowing Green with Checkmark & Tooltip (Compact Icon)
+    const btn = document.getElementById('btn-upload-daily');
+    const label = document.getElementById('btn-daily-label');
+    const icon = document.getElementById('btn-daily-icon');
+    if (btn) {
+      btn.style.background = 'linear-gradient(135deg, #10b981 0%, #059669 100%)';
+      btn.style.boxShadow = '0 4px 16px rgba(16, 185, 129, 0.45)';
+      if (icon) icon.className = 'fa-solid fa-circle-check';
+      const cleanName = String(fileName || 'الشيت').replace(/\.[^/.]+$/, '').slice(0, 16);
+      const tipText = `تم رفع ${cleanName} (${recordsCount.toLocaleString('en-US')} حركة ✓)`;
+      if (label) {
+        label.innerText = tipText;
+        label.style.display = 'none';
+      }
+      btn.setAttribute('data-tooltip', tipText);
+      btn.title = tipText;
+      const bBadge = document.getElementById('btn-daily-badge');
+      if (bBadge) {
+        bBadge.textContent = recordsCount > 999 ? (recordsCount/1000).toFixed(1) + 'k' : recordsCount;
+        bBadge.style.display = 'inline-flex';
+      }
+    }
+
+    // 2. Show prominent Verification Banner above filter bar
+    const banner = document.getElementById('daily-sheet-success-banner');
+    const bannerTitle = document.getElementById('banner-sheet-title');
+    const bannerDetails = document.getElementById('banner-sheet-details');
+    if (banner && bannerTitle && bannerDetails) {
+      banner.style.display = 'flex';
+      bannerTitle.innerText = `تم بنجاح رفع وتأكيد الشيت اليومي (${fileName}) ✓`;
+      bannerDetails.innerText = `تم تسجيل ${recordsCount.toLocaleString('en-US')} حركة مالية (أضيف ${addedCount || recordsCount} حركة جديدة${updatedCount > 0 ? `، وحُدث ${updatedCount}` : ''}). الأرشيف يحتوي الآن على ${daysCount || 1} أيام مسجلة، وتم تحديث الفلاتر والتقارير تلقائياً.`;
+    }
+
+    // 3. Persist to localStorage
+    try {
+      localStorage.setItem('fa_last_daily_sheet', JSON.stringify({
+        name: fileName,
+        count: recordsCount,
+        days: daysCount,
+        time: new Date().toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' })
+      }));
+    } catch (e) {}
+  }
+
+  function restoreDailyUploadIndicator() {
+    try {
+      const raw = localStorage.getItem('fa_last_daily_sheet');
+      if (raw) {
+        const data = JSON.parse(raw);
+        const btn = document.getElementById('btn-upload-daily');
+        const label = document.getElementById('btn-daily-label');
+        const icon = document.getElementById('btn-daily-icon');
+        if (btn && data && data.name) {
+          btn.style.background = 'linear-gradient(135deg, #10b981 0%, #059669 100%)';
+          btn.style.boxShadow = '0 4px 16px rgba(16, 185, 129, 0.45)';
+          if (icon) icon.className = 'fa-solid fa-circle-check';
+          const cleanName = String(data.name).replace(/\.[^/.]+$/, '').slice(0, 16);
+          const tipText = `تم رفع ${cleanName} (${(data.count || 0).toLocaleString('en-US')} حركة ✓)`;
+          if (label) {
+            label.innerText = tipText;
+            label.style.display = 'none';
+          }
+          btn.setAttribute('data-tooltip', tipText);
+          btn.title = tipText;
+          const bBadge = document.getElementById('btn-daily-badge');
+          if (bBadge && data.count) {
+            bBadge.textContent = data.count > 999 ? (data.count/1000).toFixed(1) + 'k' : data.count;
+            bBadge.style.display = 'inline-flex';
+          }
+        }
+      }
+    } catch (e) {}
+  }
+
+  async function mergeAndStoreDailyTransactions(newRecords, fileName) {
+    if (!newRecords || !Array.isArray(newRecords) || newRecords.length === 0) return;
+
+    let currentArchive = masterOriginalData || [];
+    if (window.isUsingSampleTransactions || !currentArchive || currentArchive.length === 0) {
+      currentArchive = [];
+      window.isUsingSampleTransactions = false;
+    }
+
+    const recordMap = new Map();
+    currentArchive.forEach(r => {
+      recordMap.set(getTransactionDeduplicationKey(r), r);
+    });
+
+    let addedCount = 0;
+    let updatedCount = 0;
+
+    newRecords.forEach(r => {
+      const key = getTransactionDeduplicationKey(r);
+      if (recordMap.has(key)) {
+        recordMap.set(key, r);
+        updatedCount++;
+      } else {
+        recordMap.set(key, r);
+        addedCount++;
+      }
+    });
+
+    const mergedArchive = Array.from(recordMap.values());
+
+    await persistCumulativeTransactions(mergedArchive);
+
+    masterOriginalData = mergedArchive;
+    globalData = mergedArchive;
+
+    const distinctDays = new Set();
+    mergedArchive.forEach(r => {
+      const d = extractRowDate(r);
+      if (d) distinctDays.add(d.fullDate);
+    });
+
+    // Populate global filters with ALL accumulated days and months
+    populateGlobalFilterOptions(false);
+
+    // Auto-purge any sold or scrap car identified in operations
+    purgeSoldCarsFromOperations(mergedArchive);
+
+    // Apply filters to display all days by default
+    applyGlobalFilters();
+    updateArchiveBadge();
+    setDailyUploadSuccessIndicator(fileName || 'الشيت اليومي', mergedArchive.length, distinctDays.size, addedCount, updatedCount);
+
+    const fileLabel = fileName ? ' (' + fileName + ')' : '';
+    if (addedCount > 0 && updatedCount > 0) {
+      showToast('تم بنجاح حفظ ودمج الشيت' + fileLabel + ': أضيف ' + addedCount + ' حركة جديدة وحُدث ' + updatedCount + '. إجمالي الأرشيف الآن: ' + mergedArchive.length.toLocaleString('en-US') + ' حركة عبر ' + distinctDays.size + ' أيام مسجلة.', 'success', 8000);
+    } else if (addedCount > 0) {
+      showToast('تم بنجاح حفظ ودمج الشيت' + fileLabel + ': أضيف ' + addedCount + ' حركة جديدة. إجمالي الأرشيف: ' + mergedArchive.length.toLocaleString('en-US') + ' حركة عبر ' + distinctDays.size + ' أيام مسجلة.', 'success', 8000);
+    } else {
+      showToast('تمت مراجعة الشيت' + fileLabel + ': جميع الحركات (' + newRecords.length + ') مسجلة بالفعل في الأرشيف (' + mergedArchive.length + ' حركة عبر ' + distinctDays.size + ' أيام).', 'info', 7000);
+    }
+
+    if (isAutoSaveEnabled() && window.supabaseClient) {
+      try { autoSaveDailySheet(mergedArchive); } catch (e) {}
+    }
+  }
+
+  async function clearCumulativeTransactionsArchive() {
+    const count = (masterOriginalData || []).length;
+    if (!confirm('هل أنت متأكد من مسح جميع الحركات اليومية المخزنة في الأرشيف (' + count.toLocaleString('en-US') + ' حركة)؟\n\nسيتم مسح الأرشيف التراكمي وإعادة ضبط الفلاتر لتتمكن من رفع شيتات جديدة من البداية.')) {
+      return;
+    }
+
+    try {
+      const db = await openTransactionsDB();
+      if (db) {
+        const tx = db.transaction(TRANSACTIONS_STORE_NAME, 'readwrite');
+        tx.objectStore(TRANSACTIONS_STORE_NAME).clear();
+      }
+    } catch (e) {}
+
+    try {
+      localStorage.removeItem('fa_cumulative_transactions');
+      localStorage.removeItem('fa_has_stored_archive');
+      localStorage.removeItem('fa_archive_records_count');
+      localStorage.removeItem('fa_archive_saved_at');
+      clearChunkedLocalStorage('fa_cumulative_part_');
+    } catch (e) {}
+
+    masterOriginalData = [];
+    globalData = [];
+    currentFilteredData = [];
+    window.isUsingSampleTransactions = false;
+
+    populateGlobalFilterOptions(false);
+    resetGlobalFilters();
+    updateArchiveBadge();
+
+    const btn = document.getElementById('btn-upload-daily');
+    const label = document.getElementById('btn-daily-label');
+    const icon = document.getElementById('btn-daily-icon');
+    if (btn && label) {
+      btn.style.background = '';
+      btn.style.boxShadow = '';
+      if (icon) icon.className = 'fa-solid fa-file-excel';
+      label.innerText = 'رفع الشيت اليومي';
+      btn.setAttribute('data-tooltip', 'رفع الشيت اليومي');
+      btn.title = 'رفع الشيت اليومي';
+      const bBadge = document.getElementById('btn-daily-badge');
+      if (bBadge) bBadge.style.display = 'none';
+    }
+    const banner = document.getElementById('daily-sheet-success-banner');
+    if (banner) banner.style.display = 'none';
+    try { localStorage.removeItem('fa_last_daily_sheet'); } catch (e) {}
+    showToast('تم بنجاح تفريغ أرشيف الحركات اليومية بالكامل. يمكنك الآن رفع شيتات جديدة.', 'info', 6000);
+  }
+
+  function purgeSoldCarsFromOperations(data) {
+    if (!data || !Array.isArray(data)) return;
+    const soldPlates = new Set();
+    data.forEach(r => {
+      const text = normalizeFleetArabic(String(r['رقم اللوحة'] || '') + ' ' + String(r['البــيـان'] || '') + ' ' + String(r['نوع الحركة'] || '') + ' ' + String(r['ملاحظات'] || '') + ' ' + String(r['الحالة'] || ''));
+      const p = String(r['رقم اللوحة'] || '').trim();
+      if (p && (
+        text.includes('بيع سيار') || text.includes('مباع') || text.includes('هلاك كلي') || text.includes('تالف') || text.includes('شطب') || text.includes('تشليح')
+      )) {
+        soldPlates.add(p);
+      }
+    });
+    if (soldPlates.size > 0 && window.companyFleet && window.companyFleet.length > 0) {
+      const bCount = window.companyFleet.length;
+      window.companyFleet = window.companyFleet.filter(c => !soldPlates.has(c.plate));
+      if (window.companyFleet.length !== bCount) {
+        try { localStorage.setItem('fa_company_fleet', JSON.stringify(window.companyFleet)); } catch (e) {}
+        updateFleetBadges();
+      }
+    }
+  }
+
+  function updateArchiveBadge() {
+    const badge = document.getElementById('gf-status-badge');
+    const txt = document.getElementById('gf-count-text');
+    const total = (masterOriginalData || globalData || []).length;
+
+    const distinctDays = new Set();
+    (masterOriginalData || globalData || []).forEach(r => {
+      const d = extractRowDate(r);
+      if (d) distinctDays.add(d.fullDate);
+    });
+
+    if (badge && txt) {
+      if (isGlobalFilteringActive) {
+        badge.classList.add('filtered');
+        txt.innerHTML = 'مصفى: <strong>' + (currentFilteredData || []).length + '</strong> من <strong>' + total + '</strong> حركة';
+      } else {
+        badge.classList.remove('filtered');
+        txt.innerHTML = 'الأرشيف التراكمي: <strong>' + total + '</strong> حركة (' + distinctDays.size + ' أيام)';
+      }
+    }
+  }
+
+  function processRawJsonData(data, isInitialLoad = true) {
+    if (!data || !Array.isArray(data)) return;
+
+    if (data.length === 0) {
+      currentFilteredData = [];
+      const revEl = document.getElementById('kpi-revenue'); if (revEl) revEl.innerText = '0.00';
+      const expEl = document.getElementById('kpi-expense'); if (expEl) expEl.innerText = '0.00';
+      const profEl = document.getElementById('kpi-profit'); if (profEl) profEl.innerText = '0.00';
+      const margEl = document.getElementById('kpi-margin'); if (margEl) margEl.innerText = '0.0%';
+      const cashEl = document.getElementById('stat-cashflow'); if (cashEl) cashEl.innerText = '0K';
+      const assetEl = document.getElementById('stat-assets'); if (assetEl) assetEl.innerText = '0 فروع';
+      const grwEl = document.getElementById('stat-growth'); if (grwEl) grwEl.innerText = '0x';
+      const roiEl = document.getElementById('stat-roi'); if (roiEl) roiEl.innerText = '0K خصم';
+      const tbody = document.getElementById('table-body');
+      if (tbody) tbody.innerHTML = '<tr><td colspan="10" style="text-align:center; padding:2rem; color:#64748b;">لا توجد حركات مطابقة للفلاتر المحددة</td></tr>';
+      const cntEl = document.getElementById('record-count-badge'); if (cntEl) cntEl.innerText = '0 حركة مسجلة';
+      const alertBanner = document.getElementById('filter-empty-alert');
+      if (alertBanner) alertBanner.style.display = isGlobalFilteringActive ? 'flex' : 'none';
+      updateArchiveBadge();
+      if (typeof updateAIExecutiveBriefing === 'function') {
+        updateAIExecutiveBriefing([], {}, 0, 0, 0, 0);
+      }
+      const elActBr = document.getElementById('pulse-active-branches'); if (elActBr) elActBr.innerText = '0 فروع';
+      const elTopBr = document.getElementById('pulse-top-branch'); if (elTopBr) elTopBr.innerText = '-';
+      const elHandovers = document.getElementById('pulse-handovers-val'); if (elHandovers) elHandovers.innerText = '0 ر.س';
+      const elPeak = document.getElementById('peak-badge'); if (elPeak) elPeak.innerText = 'لا توجد بيانات';
+      if (typeof perfChartInstance !== 'undefined' && perfChartInstance) {
+        perfChartInstance.data.labels = [];
+        perfChartInstance.data.datasets[0].data = [];
+        perfChartInstance.data.datasets[1].data = [];
+        perfChartInstance.update('none');
+      }
+      return;
+    }
+
+    const alertBanner = document.getElementById('filter-empty-alert');
+    if (alertBanner) alertBanner.style.display = 'none';
+
+    if (isInitialLoad) {
+      masterOriginalData = data;
+      globalData = data;
+      window.masterOriginalData = data;
+      window.globalData = data;
+      populateGlobalFilterOptions(false);
+      updateArchiveBadge();
+    }
+    currentFilteredData = data;
+    globalData = masterOriginalData && masterOriginalData.length > 0 ? masterOriginalData : data;
+    window.masterOriginalData = masterOriginalData;
+    window.globalData = globalData;
+
+    // Auto-purge any sold or scrap car identified in daily operations
+    if (data && Array.isArray(data)) {
+      const soldPlates = new Set();
+      data.forEach(r => {
+        const text = normalizeFleetArabic(`${r['رقم اللوحة'] || ''} ${r['البــيـان'] || ''} ${r['نوع الحركة'] || ''} ${r['ملاحظات'] || ''} ${r['الحالة'] || ''}`);
+        const p = String(r['رقم اللوحة'] || '').trim();
+        if (p && (
+          text.includes('بيع سيار') || text.includes('مباع') || text.includes('هلاك كلي') || text.includes('تالف') || text.includes('شطب') || text.includes('تشليح')
+        )) {
+          soldPlates.add(p);
+        }
+      });
+      if (soldPlates.size > 0 && window.companyFleet && window.companyFleet.length > 0) {
+        const bCount = window.companyFleet.length;
+        window.companyFleet = window.companyFleet.filter(c => !soldPlates.has(c.plate));
+        if (window.companyFleet.length !== bCount) {
+          try { localStorage.setItem('fa_company_fleet', JSON.stringify(window.companyFleet)); } catch (e) {}
+          updateFleetBadges();
+        }
+      }
+    }
+
+    let totalInflow = 0;
+    let totalOutflow = 0;
+    let totalDiscounts = 0;
+    let totalHandovers = 0;
+
+    const branchInflow = {};
+    const paymentMethods = {
+      'بطاقة مدى (شبكة)': 0,
+      'تحويل بنكي': 0,
+      'نقداً (كاش)': 0,
+      'تابي (تقسيط)': 0,
+      'أخرى': 0
+    };
+
+    data.forEach(row => {
+      const inVal = parseFloat(String(row['قبض'] || row['inflow'] || row['المبلغ'] || 0).replace(/[^\d.-]/g, '')) || 0;
+      const outVal = parseFloat(String(row['صرف'] || row['outflow'] || 0).replace(/[^\d.-]/g, '')) || 0;
+      totalInflow += inVal;
+      totalOutflow += outVal;
+
+      // Extract discounts
+      const note = String(row['البــيـان'] || '');
+      const action = String(row['نوع الحركة'] || '');
+      if (action.includes('خصم') || note.includes('خصم')) {
+        const match = note.match(/بقيمة\s*\(?([\d,.]+)\)?/);
+        if (match) {
+          totalDiscounts += parseFloat(match[1].replace(/,/g, '')) || 0;
+        } else if (outVal > 0) {
+          totalDiscounts += outVal;
+        }
+      }
+
+      // Extract branch handovers
+      if (action.includes('إيداع نقدي') || note.includes('تسليم')) {
+        totalHandovers += outVal;
+      }
+
+      // Branch
+      const branch = String(row['اسم الفرع'] || row['الفرع'] || 'عام').trim();
+      branchInflow[branch] = (branchInflow[branch] || 0) + inVal;
+
+      // Payment Category
+      const payStr = (String(row['طريقة الدفع'] || '') + ' ' + String(row['نوع العملية'] || '') + ' ' + String(row['من حساب'] || '')).toLowerCase();
+      if (payStr.includes('مدى') || payStr.includes('شبكة') || payStr.includes('بطاقة')) {
+        paymentMethods['بطاقة مدى (شبكة)'] += inVal;
+      } else if (payStr.includes('تحويل') || payStr.includes('الراجحى') || payStr.includes('بنك')) {
+        paymentMethods['تحويل بنكي'] += inVal;
+      } else if (payStr.includes('تابي')) {
+        paymentMethods['تابي (تقسيط)'] += inVal;
+      } else if (payStr.includes('نقد') || payStr.includes('كاش')) {
+        paymentMethods['نقداً (كاش)'] += inVal;
+      } else if (inVal > 0) {
+        paymentMethods['أخرى'] += inVal;
+      }
+    });
+
+    const netProfit = totalInflow - totalOutflow;
+    const margin = totalInflow > 0 ? (netProfit / totalInflow * 100) : 0;
+
+    // Update UI Cards
+    document.getElementById('kpi-revenue').innerText = totalInflow.toLocaleString('en-US', { maximumFractionDigits: 2 });
+    document.getElementById('kpi-expense').innerText = totalOutflow.toLocaleString('en-US', { maximumFractionDigits: 2 });
+    document.getElementById('kpi-profit').innerText = netProfit.toLocaleString('en-US', { maximumFractionDigits: 2 });
+    document.getElementById('kpi-margin').innerText = margin.toFixed(1) + '%';
+
+    document.getElementById('stat-cashflow').innerText = (totalInflow / 1000).toFixed(1) + 'K';
+    document.getElementById('stat-assets').innerText = Object.keys(branchInflow).length + ' فروع';
+    document.getElementById('stat-growth').innerText = ((totalInflow / (totalOutflow || 1))).toFixed(1) + 'x';
+    document.getElementById('stat-roi').innerText = (totalDiscounts / 1000).toFixed(1) + 'K خصم';
+
+    // Update Performance Chart (Branches)
+    if (typeof updateDashboardPerformanceChart === 'function') {
+      updateDashboardPerformanceChart(data);
+    }
+
+    // Update Donut Chart
+    const payLabels = Object.keys(paymentMethods).filter(k => paymentMethods[k] > 0);
+    const payVals = payLabels.map(k => paymentMethods[k]);
+    if (payVals.length > 0 && typeof donutChartInstance !== 'undefined' && donutChartInstance) {
+      donutChartInstance.data.labels = payLabels;
+      donutChartInstance.data.datasets[0].data = payVals;
+      donutChartInstance.update('none');
+    }
+
+    // Call Home Dashboard Power Analytics Engine
+    if (typeof renderHomeDashboardPowerAnalytics === 'function') {
+      renderHomeDashboardPowerAnalytics(data, branchInflow, totalInflow, totalOutflow, totalDiscounts, totalHandovers);
+    }
+    if (typeof updateAIExecutiveBriefing === 'function') {
+      updateAIExecutiveBriefing(data, branchInflow, totalInflow, totalOutflow, totalDiscounts, totalHandovers);
+    }
+
+    // Render Table
+    renderTable(data);
+
+    // Refresh all linked subsystem views so the new sheet reflects across the entire platform!
+    try {
+      if (typeof renderFleetView === 'function') renderFleetView();
+      if (typeof renderContractsView === 'function') renderContractsView();
+      if (typeof renderBranchesView === 'function') renderBranchesView();
+      if (typeof populateComparisonDropdowns === 'function') populateComparisonDropdowns();
+      if (typeof runPeriodComparison === 'function') runPeriodComparison();
+      if (typeof renderForecastView === 'function') renderForecastView();
+    } catch (e) {
+      console.warn('Subsystem view refresh error:', e);
+    }
+
+    // Auto-save daily sheet to Supabase immediately after upload (v5.0.0)
+    if (isInitialLoad && data && data.length > 0) {
+      autoSaveDailySheet(data);
+    }
+  }
+
+  async function autoSaveDailySheet(data) {
+    try {
+      if (!isAutoSaveEnabled()) return;
+      if (!supabaseClient) {
+        // Keep silent when Supabase not connected; local analysis still runs.
+        return;
+      }
+      if (_isAutoSavingDaily) return;
+      const fingerprint = `${data.length}|${data[0]?.['رقم السند'] || ''}|${data[data.length - 1]?.['رقم السند'] || ''}|${data[0]?.['التاريخ والوقت'] || ''}`;
+      if (fingerprint === _lastAutoDailyKey) return;
+      _lastAutoDailyKey = fingerprint;
+      _isAutoSavingDaily = true;
+      try {
+        showToast('التسجيل التلقائي: جارٍ حفظ الشيت اليومي في Supabase...', 'info');
+      } catch (e) {}
+      await saveToSupabase(true);
+    } finally {
+      _isAutoSavingDaily = false;
+    }
+  }
+
