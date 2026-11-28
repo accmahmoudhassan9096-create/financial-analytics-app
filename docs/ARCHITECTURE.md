@@ -22,4 +22,7 @@
 - `styles.css` — الأنماط الرئيسية المستخرجة من `index.html` (خطوة التقسيم 1)؛ يُحمَّل قبل `premium.css`.
 - `premium.css` — طبقة التلميع البصري (تُحمَّل أخيرة).
 - `executive-report.js` — وحدة التقرير التنفيذي الشامل؛ تُحمَّل بعد السكربت الرئيسي وتقرأ البيانات عبر `getActiveDataset()`.
-- القاعدة الذهبية تسري عليها جميعاً: نسختان متطابقتان (الجذر و `public/`).
+- - القاعدة الذهبية تسري عليها جميعاً: نسختان متطابقتان (الجذر و `public/`).
+
+### وحدات JavaScript (منذ v4.2.0)
+حُذف `app.js` الأحادي وقُسّم إلى: core.js، dashboard.js، branches.js، comparisons.js، forecast.js، contracts.js، services.js، data-io.js، filters.js، trial-balance.js، fleet.js — تُحمَّل بهذا الترتيب من `index.html` ثم `executive-report.js`. ترتيب التحميل مهم: `core.js` أولاً (يسجّل تهيئة DOMContentLoaded الرئيسية) و`data-io.js` بعده (تهيئة Supabase). خريطة المناطق الأصلية في `docs/APP-JS-MAP.md`.: نسختان متطابقتان (الجذر و `public/`).
