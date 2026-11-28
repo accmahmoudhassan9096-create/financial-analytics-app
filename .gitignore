@@ -26,3 +26,30 @@ dist/
 # OS generated files
 .DS_Store
 Thumbs.db
+
+# Cloudflare / Wrangler
+.wrangler/
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+
+# Environment files
+.env.*
+!.env.example
+
+# Node (if tooling is added)
+node_modules/
+
+# Editors
+.vscode/
+.idea/
+
+
+
+
+
+
+
+
+
+
