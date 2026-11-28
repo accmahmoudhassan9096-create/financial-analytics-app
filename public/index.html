@@ -186,7 +186,8 @@
         <div class="sidebar-heading">التقارير والتحليل المالي</div>
         <ul class="sidebar-menu">
           <li data-section-name="reports"><a class="sidebar-item" onclick="switchSection('reports', this)"><i class="fa-solid fa-chart-column" style="color: #f472b6;"></i><span>التقارير المالية</span></a></li>
-          <li data-section-name="revenue"><a class="sidebar-item" onclick="switchSection('revenue', this)"><i class="fa-solid fa-chart-line" style="color: #10b981;"></i><span>تحليل الإيرادات</span></a></li>
+          <li data-section-name="exec-report"><a class="sidebar-item" onclick="switchSection('exec-report', this)"><i class="fa-solid fa-crown" style="color: #c9a227;"></i><span>التقرير التنفيذي الشامل</span></a></li>
+<li data-section-name="revenue"><a class="sidebar-item" onclick="switchSection('revenue', this)"><i class="fa-solid fa-chart-line" style="color: #10b981;"></i><span>تحليل الإيرادات</span></a></li>
           <li data-section-name="expense"><a class="sidebar-item" onclick="switchSection('expense', this)"><i class="fa-solid fa-wallet" style="color: #f87171;"></i><span>تحليل المصروفات</span></a></li>
           <li data-section-name="cashflow"><a class="sidebar-item" onclick="switchSection('cashflow', this)"><i class="fa-solid fa-arrow-right-arrow-left" style="color: #38bdf8;"></i><span>التدفقات النقدية</span></a></li>
           <li data-section-name="debts"><a class="sidebar-item" onclick="switchSection('debts', this)"><i class="fa-solid fa-users-gear" style="color: #fb923c;"></i><span>تحليل المديونيات</span></a></li>
@@ -1752,6 +1753,21 @@
           </div>
         </div>
       </div> <!-- End #section-reports -->
+<div id="section-exec-report" style="display: none; flex-direction: column; gap: 14px;">
+  <div class="dashboard-card">
+    <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
+      <h2 style="font-size: 1.15rem; font-weight: 800; color: #0f172a; display: flex; align-items: center; gap: 10px; margin: 0;">
+        <i class="fa-solid fa-crown" style="color: #c9a227;"></i>
+        <span>التقرير التنفيذي الشامل</span>
+      </h2>
+      <button type="button" class="btn-glow" style="padding: 6px 14px; font-size: 0.78rem; background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); display: inline-flex; align-items: center; gap: 6px;" onclick="renderExecReport()">
+        <i class="fa-solid fa-rotate"></i>
+        <span>تحديث التقرير</span>
+      </button>
+    </div> <!-- /header row -->
+    <div id="exec-report-content"></div>
+  </div> <!-- /dashboard-card -->
+</div> <!-- End #section-exec-report -->
 
       <!-- ================= OPPORTUNITY COST & IDLE FLEET SECTION ================= -->
       <div id="section-opportunity" style="display: none; flex-direction: column; gap: 14px;">
@@ -4000,7 +4016,7 @@
       allowedSections: [
         'dashboard', 'trial-balance', 'comparisons', 'forecast', 'opportunity',
         'fleet', 'contracts', 'branches', 'branch-evolution',
-        'reports', 'revenue', 'expense', 'cashflow', 'debts', 'discounts',
+        'reports', 'exec-report', 'revenue', 'expense', 'cashflow', 'debts', 'discounts',
         'table', 'users', 'settings', 'help'
       ],
       canUploadDaily: true,
@@ -4022,7 +4038,7 @@
       icon: 'fa-file-invoice-dollar',
       allowedSections: [
         'dashboard', 'trial-balance', 'comparisons', 'forecast',
-        'reports', 'revenue', 'expense', 'cashflow', 'debts', 'discounts',
+        'reports', 'exec-report', 'revenue', 'expense', 'cashflow', 'debts', 'discounts',
         'table', 'help'
       ],
       canUploadDaily: true,
@@ -4043,7 +4059,7 @@
       color: '#f59e0b',
       icon: 'fa-car-side',
       allowedSections: [
-        'dashboard', 'fleet', 'contracts', 'branches', 'branch-evolution', 'table', 'help'
+        'dashboard', 'exec-report', 'fleet', 'contracts', 'branches', 'branch-evolution', 'table', 'help'
       ],
       canUploadDaily: false,
       canUploadFleet: true,
@@ -4063,7 +4079,7 @@
       color: '#8b5cf6',
       icon: 'fa-eye',
       allowedSections: [
-        'dashboard', 'branches', 'table', 'help'
+        'dashboard', 'exec-report', 'branches', 'table', 'help'
       ],
       canUploadDaily: false,
       canUploadFleet: false,
@@ -17097,6 +17113,7 @@ function handleFleetFileSelect(e) {
 
 
 </script>
+<script src="executive-report.js"></script>
 
 <!-- Supabase Configuration Modal -->
 <div class="modal-overlay" id="supabase-modal" onclick="closeSupabaseModalOnOverlay(event)">
