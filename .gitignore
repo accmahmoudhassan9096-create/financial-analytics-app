@@ -7,7 +7,7 @@ ENV/
 # Python cache
 __pycache__/
 *.py[cod]
-*$py.class
+*.py.class
 *.so
 
 # Streamlit local settings & secrets
@@ -43,13 +43,3 @@ node_modules/
 # Editors
 .vscode/
 .idea/
-
-
-
-
-
-
-
-
-
-
