@@ -1,0 +1,98 @@
+/* ============================================================
+   منصة التحليل — Premium Theme Overrides
+   طبقة تلميع بصرية فقط: لا تغيّر أي وظيفة، وتُحمَّل بعد الأنماط
+   الأصلية لتتقدّم عليها. للتراجع: احذف سطر ربط هذا الملف فقط.
+   ============================================================ */
+
+:root {
+  --premium-navy: #0b1f3a;
+  --premium-navy-2: #10294d;
+  --premium-emerald: #0e7a5f;
+  --premium-gold: #c9a227;
+  --premium-gold-soft: #e7cf7a;
+  --premium-bg: #f4f6fa;
+  --premium-card: #ffffff;
+  --premium-text: #14213d;
+  --premium-muted: #64748b;
+  --premium-border: #e3e9f2;
+  --premium-radius: 16px;
+  --premium-shadow: 0 10px 30px rgba(11, 31, 58, 0.08);
+  --premium-shadow-hover: 0 16px 40px rgba(11, 31, 58, 0.14);
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: linear-gradient(180deg, #eef2f8 0%, var(--premium-bg) 220px);
+  color: var(--premium-text);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+header, .app-header, .main-header, .topbar, .top-navbar, .hero-banner {
+  background: linear-gradient(120deg, var(--premium-navy) 0%, var(--premium-navy-2) 60%, #14365f 100%) !important;
+  color: #fff !important;
+  border-bottom: 3px solid var(--premium-gold);
+  box-shadow: var(--premium-shadow);
+}
+header h1, .app-header h1, .main-header h1, .topbar h1, .hero-banner h1, .top-navbar h2 { color: #fff !important; letter-spacing: 0.2px; }
+header h1::after, .app-header h1::after, .hero-banner h1::after {
+  content: ""; display: block; width: 64px; height: 3px; margin-top: 8px;
+  border-radius: 99px; background: linear-gradient(90deg, var(--premium-gold), var(--premium-gold-soft));
+}
+
+.card, .kpi-card, .metric-card, .stat-card, .dashboard-card,
+.stMetric, div[data-testid="stMetric"], .stat-tile, .opp-kpi-card, .fmr-card, .cta-card {
+  background: var(--premium-card) !important;
+  border: 1px solid var(--premium-border) !important;
+  border-radius: var(--premium-radius) !important;
+  box-shadow: var(--premium-shadow) !important;
+  transition: transform .25s ease, box-shadow .25s ease;
+}
+.card:hover, .kpi-card:hover, .metric-card:hover, .stat-card:hover,
+div[data-testid="stMetric"]:hover, .dashboard-card:hover, .stat-tile:hover, .opp-kpi-card:hover, .fmr-card:hover { transform: translateY(-3px); box-shadow: var(--premium-shadow-hover) !important; }
+
+.kpi-value, .metric-value, .stat-value, div[data-testid="stMetricValue"], .stat-tile-val, .opp-card-number, .fmr-val {
+  font-weight: 800 !important; color: var(--premium-navy) !important; letter-spacing: -0.3px;
+}
+.kpi-label, .metric-label, div[data-testid="stMetricLabel"], .kpi-title, .stat-tile-lbl, .opp-card-title, .fmr-lab { color: var(--premium-muted) !important; font-weight: 600; }
+
+button, .btn, .stButton > button, div[data-testid="stDownloadButton"] > button, .btn-glow, .btn-outline-white, .hero-icon-btn, .icon-btn, .supabase-btn, .period-pill, .ms-dropdown-btn {
+  border-radius: 12px !important; font-weight: 700 !important;
+  transition: transform .2s ease, box-shadow .2s ease, background .2s ease;
+}
+button:hover, .btn:hover, .stButton > button:hover, .btn-glow:hover, .btn-outline-white:hover, .hero-icon-btn:hover, .icon-btn:hover, .supabase-btn:hover, .period-pill:hover, .ms-dropdown-btn:hover { transform: translateY(-1px); box-shadow: 0 8px 20px rgba(11, 31, 58, 0.16); }
+.btn-primary, button.primary, .stButton > button[kind="primary"], .btn-glow {
+  background: linear-gradient(120deg, var(--premium-emerald), #0a5f4a) !important; border: none !important; color: #fff !important;
+}
+
+.tab, .tabs button, div[data-testid="stTabs"] button, .nav-link, .period-pill, .stethoscope-tab-btn, .sidebar-item { border-radius: 12px 12px 0 0; font-weight: 700; transition: color .2s ease, background .2s ease; }
+.tab.active, .tabs button[aria-selected="true"], div[data-testid="stTabs"] button[aria-selected="true"], .nav-link.active, .period-pill.active, .stethoscope-tab-btn.active, .sidebar-item.active {
+  color: var(--premium-navy) !important; border-bottom: 3px solid var(--premium-gold) !important;
+}
+
+table, .data-table, .perm-matrix-table { border-collapse: separate; border-spacing: 0; overflow: hidden; border-radius: 12px; }
+thead th, table th, .data-table th, .perm-matrix-table th { background: var(--premium-navy) !important; color: #fff !important; font-weight: 700; border: none !important; }
+tbody tr { transition: background .15s ease; }
+tbody tr:hover { background: #f0f4fa !important; }
+tbody td { border-color: var(--premium-border) !important; }
+
+input, select, textarea, .stSelectbox, div[data-testid="stFileUploader"], .filter-select, .ms-search-input, .filter-search-input, .search-box input { border-radius: 12px !important; }
+div[data-testid="stFileUploader"], #drop-overlay .drop-box, .stethoscope-dropzone { border: 1.5px dashed var(--premium-gold) !important; background: #fffdf4 !important; }
+
+aside, .sidebar, section[data-testid="stSidebar"] {
+  background: linear-gradient(180deg, #ffffff, #f2f5fa) !important; border-inline-end: 1px solid var(--premium-border);
+}
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: #edf1f7; }
+::-webkit-scrollbar-thumb { background: #b8c4d6; border-radius: 99px; border: 2px solid #edf1f7; }
+::-webkit-scrollbar-thumb:hover { background: var(--premium-gold); }
+
+@keyframes premiumFadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.card, .kpi-card, div[data-testid="stMetric"], main, .main, .dashboard-card, .stat-tile, .opp-kpi-card, .fmr-card, .main-wrapper { animation: premiumFadeUp .45s ease both; }
+
+@media (max-width: 768px) {
+  :root { --premium-radius: 12px; }
+  .card, .kpi-card, div[data-testid="stMetric"], .dashboard-card, .stat-tile, .opp-kpi-card { box-shadow: 0 6px 18px rgba(11,31,58,.07) !important; }
+}
