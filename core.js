@@ -1106,6 +1106,14 @@ function refreshDataHub() {
     const badge = document.getElementById('gf-status-badge');
     const status = document.getElementById('data-hub-archive-status');
     if (status) status.textContent = badge ? (badge.textContent || '—') : '—';
+    /* إعادة عكس حالة الأرشيف بعد تحميله: شارة الأرشيف تتحدث بشكل غير متزامن عند فتح الصفحة */
+    setTimeout(function () {
+      try {
+        var b2 = document.getElementById('gf-status-badge');
+        var s2 = document.getElementById('data-hub-archive-status');
+        if (s2 && b2 && b2.textContent) s2.textContent = b2.textContent;
+      } catch (e2) {}
+    }, 2500);
   } catch (e) {}
 }
 
@@ -1153,7 +1161,7 @@ function switchSection(section, element) {
       'section-table',
       'section-settings',
       'section-help',
-      'section-users', 'section-operations', 'section-analytics', 'section-finance', 'section-data-hub', 'section-admin'
+      'section-users', 'section-exec-report', 'section-operations', 'section-analytics', 'section-finance', 'section-data-hub', 'section-admin'
     ];
 
     // إخفاء كافة الأقسام تماماً لضمان عدم التكرار
