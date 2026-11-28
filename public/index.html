@@ -25,7 +25,7 @@
   <!-- Supabase JS Client v2 -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-<link rel="stylesheet" href="styles.css">>
+<link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="premium.css">
 </head>
 <body>
@@ -150,65 +150,19 @@
       </div>
     </div>
 
-    <div class="sidebar-nav">
-      <!-- 1. لوحة القيادة والذكاء الاستراتيجي -->
-      <div class="sidebar-group">
-        <div class="sidebar-heading">لوحة القيادة والذكاء</div>
-        <ul class="sidebar-menu">
-          <li data-section-name="dashboard"><a class="sidebar-item active" onclick="switchSection('dashboard', this)"><i class="fa-solid fa-house" style="color: #38bdf8;"></i><span>الرئيسية</span></a></li>
-          <li data-section-name="comparisons"><a class="sidebar-item" onclick="switchSection('comparisons', this)"><i class="fa-solid fa-scale-balanced" style="color: #818cf8;"></i><span>المقارنات الزمنية</span></a></li>
-          <li data-section-name="forecast"><a class="sidebar-item" onclick="switchSection('forecast', this)"><i class="fa-solid fa-wand-magic-sparkles" style="color: #c084fc;"></i><span>التوقعات المالية</span></a></li>
-          <li data-section-name="opportunity"><a class="sidebar-item" onclick="switchSection('opportunity', this)"><i class="fa-solid fa-lightbulb" style="color: #fbbf24;"></i><span>تكلفة الفرصة البديلة</span></a></li>
-        </ul>
-      </div>
-
-      <!-- 2. العمليات والأسطول والفروع -->
-      <div class="sidebar-group">
-        <div class="sidebar-heading">العمليات والأسطول</div>
-        <ul class="sidebar-menu">
-          <li data-section-name="fleet"><a class="sidebar-item" onclick="switchSection('fleet', this)"><i class="fa-solid fa-car-side" style="color: #34d399;"></i><span>أسطول الشركة والأسعار</span><span id="badge-fleet-count" class="sidebar-badge" style="display:none;">0</span></a></li>
-          <li data-section-name="contracts"><a class="sidebar-item" onclick="switchSection('contracts', this)"><i class="fa-solid fa-file-contract" style="color: #60a5fa;"></i><span>تحليل العقود والتشغيل</span></a></li>
-                    <li data-section-name="branches"><a class="sidebar-item" onclick="switchSection('branches', this)"><i class="fa-solid fa-building" style="color: #2dd4bf;"></i><span>مقارنة الفروع</span></a></li>
-          <li data-section-name="branch-evolution"><a class="sidebar-item" onclick="switchSection('branch-evolution', this)"><i class="fa-solid fa-chart-line" style="color: #38bdf8;"></i><span>مسار وتطور الفرع</span><span class="sidebar-badge" style="background:#0284c7;color:#fff;font-size:0.65rem;">جديد</span></a></li>
-        </ul>
-      </div>
-
-      <!-- 3. ميزان المراجعة (قطاع مستقل ومنفصل تماماً) -->
-      <div class="sidebar-group" style="background: rgba(6, 182, 212, 0.08); border-radius: 10px; padding: 6px 8px; margin: 8px 4px; border: 1px solid rgba(6, 182, 212, 0.25);">
-        <div class="sidebar-heading" style="color: #38bdf8; font-weight: 800;"><i class="fa-solid fa-scale-balanced"></i> ميزان المراجعة (منفصل)</div>
-        <ul class="sidebar-menu">
-          <li data-section-name="trial-balance"><a class="sidebar-item" onclick="switchSection('trial-balance', this)" style="font-weight: 800;"><i class="fa-solid fa-scale-balanced" style="color: #38bdf8;"></i><span>تحليل ميزان المراجعة</span><span class="sidebar-badge" style="background:#0284c7;color:#fff;font-size:0.65rem;">منفصل</span></a></li>
-        </ul>
-      </div>
-
-      <!-- 4. التقارير والتحليل المالي -->
-      <div class="sidebar-group">
-        <div class="sidebar-heading">التقارير والتحليل المالي</div>
-        <ul class="sidebar-menu">
-          <li data-section-name="reports"><a class="sidebar-item" onclick="switchSection('reports', this)"><i class="fa-solid fa-chart-column" style="color: #f472b6;"></i><span>التقارير المالية</span></a></li>
-          <li data-section-name="exec-report"><a class="sidebar-item" onclick="switchSection('exec-report', this)"><i class="fa-solid fa-crown" style="color: #c9a227;"></i><span>التقرير التنفيذي الشامل</span></a></li>
-<li data-section-name="revenue"><a class="sidebar-item" onclick="switchSection('revenue', this)"><i class="fa-solid fa-chart-line" style="color: #10b981;"></i><span>تحليل الإيرادات</span></a></li>
-          <li data-section-name="expense"><a class="sidebar-item" onclick="switchSection('expense', this)"><i class="fa-solid fa-wallet" style="color: #f87171;"></i><span>تحليل المصروفات</span></a></li>
-          <li data-section-name="cashflow"><a class="sidebar-item" onclick="switchSection('cashflow', this)"><i class="fa-solid fa-arrow-right-arrow-left" style="color: #38bdf8;"></i><span>التدفقات النقدية</span></a></li>
-          <li data-section-name="debts"><a class="sidebar-item" onclick="switchSection('debts', this)"><i class="fa-solid fa-users-gear" style="color: #fb923c;"></i><span>تحليل المديونيات</span></a></li>
-          <li data-section-name="discounts"><a class="sidebar-item" onclick="switchSection('discounts', this)"><i class="fa-solid fa-tags" style="color: #a78bfa;"></i><span>تدقيق الخصومات</span></a></li>
-          <li data-section-name="table"><a class="sidebar-item" onclick="switchSection('table', this)"><i class="fa-solid fa-table-list" style="color: #94a3b8;"></i><span>سجل العمليات اليومية</span></a></li>
-        </ul>
-      </div>
-
-      <!-- 4. النظام والدعم -->
-      <div class="sidebar-group">
-        <div class="sidebar-heading">النظام والدعم</div>
-        <ul class="sidebar-menu">
-          <li id="sidebar-item-users" data-section-name="users"><a class="sidebar-item" onclick="switchSection('users', this)"><i class="fa-solid fa-user-shield" style="color: #f59e0b;"></i><span>إدارة الصلاحيات</span></a></li>
-          <li data-section-name="settings"><a class="sidebar-item" onclick="switchSection('settings', this)"><i class="fa-solid fa-gear" style="color: #94a3b8;"></i><span>الإعدادات</span></a></li>
-          <li data-section-name="help"><a class="sidebar-item" onclick="switchSection('help', this)"><i class="fa-solid fa-circle-question" style="color: #38bdf8;"></i><span>المساعدة</span></a></li>
-        </ul>
-      </div>
+      <div class="sidebar-nav">
+    <ul class="sidebar-menu">
+      <li data-section-name="dashboard"><a class="sidebar-item active" onclick="switchSection('dashboard', this)"><i class="fa-solid fa-house" style="color: #38bdf8;"></i><span>الرئيسية</span></a></li>
+      <li data-section-name="operations"><a class="sidebar-item" onclick="switchSection('operations', this)"><i class="fa-solid fa-list-check" style="color: #60a5fa;"></i><span>العمليات</span></a></li>
+      <li data-section-name="analytics"><a class="sidebar-item" onclick="switchSection('analytics', this)"><i class="fa-solid fa-chart-line" style="color: #818cf8;"></i><span>التحليلات</span></a></li>
+      <li data-section-name="fleet"><a class="sidebar-item" onclick="switchSection('fleet', this)"><i class="fa-solid fa-car-side" style="color: #34d399;"></i><span>أسطول الشركة والفروع</span><span id="badge-fleet-count" class="sidebar-badge" style="display:none;">0</span></a></li>
+      <li data-section-name="finance"><a class="sidebar-item" onclick="switchSection('finance', this)"><i class="fa-solid fa-scale-balanced" style="color: #10b981;"></i><span>المالية والتقارير</span></a></li>
+      <li data-section-name="data-hub"><a class="sidebar-item" onclick="switchSection('data-hub', this)"><i class="fa-solid fa-cloud-arrow-up" style="color: #38bdf8;"></i><span>البيانات والرفع</span></a></li>
+      <li data-section-name="admin"><a class="sidebar-item" onclick="switchSection('admin', this)"><i class="fa-solid fa-user-shield" style="color: #f59e0b;"></i><span>الإدارة</span></a></li>
+    </ul>
     </div>
 
     <div class="sidebar-footer">
-      <a class="sidebar-item" onclick="triggerFileUpload()" style="color: #38bdf8;"><i class="fa-solid fa-cloud-arrow-up"></i><span>رفع شيت جديد</span></a>
       <a class="sidebar-item" onclick="handleLogout()" style="color: #f87171; cursor: pointer;"><i class="fa-solid fa-arrow-right-from-bracket"></i><span id="sidebar-logout-text">تسجيل الخروج وقفل المنظومة</span></a>
       <div class="version-row"><span>الإصدار</span><b id="app-version-sidebar">v5.0.0</b><span>Nov 2026</span></div>
     </div>
@@ -289,10 +243,6 @@
 
           <!-- Dropdown Navigation Links -->
           <div style="padding: 6px 0;">
-            <div class="user-dropdown-item" id="dd-link-users" onclick="switchSection('users'); toggleUserDropdown();">
-              <i class="fa-solid fa-user-shield" style="color: #f59e0b;"></i>
-              <span>إدارة الصلاحيات والمستخدمين</span>
-            </div>
             <div class="user-dropdown-item" onclick="openAuthModal(); toggleUserDropdown();">
               <i class="fa-solid fa-cloud" style="color: #0284c7;"></i>
               <span id="dd-auth-action-text">ربط حساب Supabase السحابي</span>
@@ -309,9 +259,6 @@
       <div class="nav-actions">
         <button class="icon-btn" onclick="handleLogout()" data-tooltip="تسجيل الخروج وقفل المنظومة" data-tooltip-pos="down" style="color: #ef4444; font-size: 1.05rem;" aria-label="Logout">
           <i class="fa-solid fa-arrow-right-from-bracket"></i>
-        </button>
-        <button class="icon-btn" onclick="switchSection('users')" data-tooltip="إدارة الصلاحيات والمستخدمين (RBAC)" data-tooltip-pos="down" style="color: #f59e0b; font-size: 1.05rem;">
-          <i class="fa-solid fa-user-shield"></i>
         </button>
         <button class="supabase-btn icon-btn" id="supabase-pill" onclick="openSupabaseModal()" data-tooltip="إعدادات وحالة قاعدة بيانات Supabase" data-tooltip-pos="down" aria-label="Supabase Status" style="position:relative;">
           <span class="supabase-pulse-dot"></span>
@@ -422,7 +369,7 @@
         </button>
 
         <!-- Upload Daily Sheet -->
-        <button class="hero-icon-btn btn-upload" onclick="triggerFileUpload()" id="btn-upload-daily" data-tooltip="Upload Daily Sheet / رفع الشيت اليومي" aria-label="Upload Daily Sheet">
+        <button class="hero-icon-btn btn-upload" onclick="switchSection('data-hub')" id="btn-upload-daily" data-tooltip="مركز البيانات والرفع / Data Hub" aria-label="مركز البيانات والرفع / Data Hub">
           <i class="fa-solid fa-file-excel" id="btn-daily-icon"></i>
           <span id="btn-daily-badge" class="hero-icon-badge" style="display:none;">✓</span>
           <span id="btn-daily-label" style="display:none !important;"></span>
@@ -430,7 +377,7 @@
 
         <!-- Upload Company Fleet & Rates -->
         <input type="file" id="fleet-file-input" accept=".xlsx,.xls,.xml,.csv,.txt" style="display:none;" onchange="handleFleetFileSelect(event)" />
-        <button class="hero-icon-btn btn-fleet" onclick="triggerFleetUpload()" id="btn-upload-fleet" data-tooltip="Company Fleet & Rates / أسطول السيارات" aria-label="Company Fleet">
+        <button class="hero-icon-btn btn-fleet" onclick="switchSection('data-hub')" id="btn-upload-fleet" data-tooltip="مركز البيانات والرفع / Data Hub" aria-label="مركز البيانات والرفع / Data Hub">
           <i class="fa-solid fa-car"></i>
           <span id="btn-fleet-badge" class="hero-icon-badge" style="display:none; background:#0284c7;">0</span>
           <span id="btn-fleet-label" style="display:none !important;"></span>
@@ -2047,8 +1994,8 @@
               </div>
             </div>
             <div style="display: flex; align-items: center; gap: 8px;">
-              <button type="button" class="btn-glow" onclick="triggerFileUpload()" style="padding: 7px 16px; font-size: 0.82rem; background: #0284c7;">
-                <i class="fa-solid fa-cloud-arrow-up"></i> <span>رفع شيتات اليوميات الآن</span>
+              <button type="button" class="btn-glow" onclick="switchSection('data-hub')" style="padding: 7px 16px; font-size: 0.82rem; background: #0284c7;">
+                <i class="fa-solid fa-cloud-arrow-up"></i> <span>مركز البيانات والرفع</span>
               </button>
               <button type="button" class="btn-outline-white" onclick="loadSampleDataDirectly()" style="padding: 7px 14px; font-size: 0.82rem; color: #78350f; border-color: #f59e0b; background: #fff;">
                 <i class="fa-solid fa-flask"></i> <span>تحميل بيانات تجريبية</span>
@@ -2598,7 +2545,7 @@
             <span id="fleet-active-badge" style="background: #ecfdf5; border: 1px solid #a7f3d0; color: #047857; padding: 5px 12px; border-radius: 20px; font-weight: 700; font-size: 0.8rem;">
               <i class="fa-solid fa-circle-check"></i> <span id="fleet-badge-text">جاري فحص الأسطول...</span>
             </span>
-            <button class="btn-glow" onclick="triggerFleetUpload()"><i class="fa-solid fa-cloud-arrow-up"></i> رفع ملف أسطول جديد</button>
+            <button class="btn-glow" onclick="switchSection('data-hub')"><i class="fa-solid fa-cloud-arrow-up"></i> مركز البيانات والرفع</button>
             <button class="btn-outline-white" style="color:#0284c7; border-color:#cbd5e1; background:#fff;" onclick="downloadFleetTemplate()"><i class="fa-solid fa-file-excel"></i> تحميل نموذج إكسل</button>
             <button class="btn-outline-white" style="color:#0f172a; border-color:#cbd5e1; background:#fff;" onclick="exportFleetPerformanceToExcel()"><i class="fa-solid fa-download"></i> تصدير التقرير Excel</button>
             <button class="btn-outline-white" style="color:#b91c1c; border-color:#fca5a5; background:#fff; font-weight:700;" onclick="purgeSoldAndTotalLossCars()" title="فحص الأسطول وحذف أي سيارة مباعة أو هلاك كلي فوراً"><i class="fa-solid fa-broom"></i> تنظيف وحذف المباعة والتالفة</button>
@@ -3093,16 +3040,135 @@
         </div>
       </div> <!-- End #section-cashflow -->
 
+      <div id="section-operations" style="display: none; flex-direction: column; gap: 14px;">
+        <div class="dashboard-card">
+          <div class="card-title-row"><h3><i class="fa-solid fa-table-list"></i><span>سجل العمليات</span></h3></div>
+          <p style="font-size: 0.8rem; color: #64748b; margin-bottom: 12px;">كل حركات العمليات اليومية مع البحث والترقيم والتصدير.</p>
+          <button class="btn-glow" onclick="switchSection('table')"><i class="fa-solid fa-table-list"></i> فتح سجل العمليات</button>
+        </div>
+        <div class="dashboard-card">
+          <div class="card-title-row"><h3><i class="fa-solid fa-file-contract"></i><span>تحليل العقود</span></h3></div>
+          <p style="font-size: 0.8rem; color: #64748b; margin-bottom: 12px;">تحليل العقود والتغييرات ومعدلات الاستمرار والتمديد.</p>
+          <button class="btn-glow" onclick="switchSection('contracts')"><i class="fa-solid fa-file-contract"></i> فتح تحليل العقود</button>
+        </div>
+      </div>
+      <div id="section-analytics" style="display: none; flex-direction: column; gap: 14px;">
+        <div class="dashboard-card">
+          <div class="card-title-row"><h3><i class="fa-solid fa-scale-balanced"></i><span>المقارنات الزمنية</span></h3></div>
+          <p style="font-size: 0.8rem; color: #64748b; margin-bottom: 12px;">قارن الفترات والأشهر والفروع جنبًا إلى جنب.</p>
+          <button class="btn-glow" onclick="switchSection('comparisons')"><i class="fa-solid fa-scale-balanced"></i> فتح المقارنات الزمنية</button>
+        </div>
+        <div class="dashboard-card">
+          <div class="card-title-row"><h3><i class="fa-solid fa-building"></i><span>مقارنة الفروع</span></h3></div>
+          <p style="font-size: 0.8rem; color: #64748b; margin-bottom: 12px;">مقارنة أداء الفروع بالإيرادات والمصروفات والصافي.</p>
+          <button class="btn-glow" onclick="switchSection('branches')"><i class="fa-solid fa-building"></i> فتح مقارنة الفروع</button>
+        </div>
+        <div class="dashboard-card">
+          <div class="card-title-row"><h3><i class="fa-solid fa-chart-line"></i><span>تطور الفرع</span></h3></div>
+          <p style="font-size: 0.8rem; color: #64748b; margin-bottom: 12px;">تتبع تطور أداء فرع واحد عبر الزمن.</p>
+          <button class="btn-glow" onclick="switchSection('branch-evolution')"><i class="fa-solid fa-chart-line"></i> فتح تطور الفرع</button>
+        </div>
+        <div class="dashboard-card">
+          <div class="card-title-row"><h3><i class="fa-solid fa-wand-magic-sparkles"></i><span>التوقعات المالية</span></h3></div>
+          <p style="font-size: 0.8rem; color: #64748b; margin-bottom: 12px;">توقعات مالية للأشهر القادمة وبناء السيناريوهات.</p>
+          <button class="btn-glow" onclick="switchSection('forecast')"><i class="fa-solid fa-wand-magic-sparkles"></i> فتح التوقعات المالية</button>
+        </div>
+        <div class="dashboard-card">
+          <div class="card-title-row"><h3><i class="fa-solid fa-lightbulb"></i><span>تكلفة الفرصة البديلة</span></h3></div>
+          <p style="font-size: 0.8rem; color: #64748b; margin-bottom: 12px;">تكلفة الفرصة البديلة للسيارات المتوقفة والفاقد.</p>
+          <button class="btn-glow" onclick="switchSection('opportunity')"><i class="fa-solid fa-lightbulb"></i> فتح تكلفة الفرصة البديلة</button>
+        </div>
+      </div>
+      <div id="section-finance" style="display: none; flex-direction: column; gap: 14px;">
+        <div class="dashboard-card">
+          <div class="card-title-row"><h3><i class="fa-solid fa-scale-balanced"></i><span>ميزان المراجعة</span></h3></div>
+          <p style="font-size: 0.8rem; color: #64748b; margin-bottom: 12px;">تشخيص ميزان المراجعة والتنبؤ 12 شهرًا.</p>
+          <button class="btn-glow" onclick="switchSection('trial-balance')"><i class="fa-solid fa-scale-balanced"></i> فتح ميزان المراجعة</button>
+        </div>
+        <div class="dashboard-card">
+          <div class="card-title-row"><h3><i class="fa-solid fa-chart-column"></i><span>التقارير المالية</span></h3></div>
+          <p style="font-size: 0.8rem; color: #64748b; margin-bottom: 12px;">التقارير المالية: الدخل والميزانية والتدفقات.</p>
+          <button class="btn-glow" onclick="switchSection('reports')"><i class="fa-solid fa-chart-column"></i> فتح التقارير المالية</button>
+        </div>
+        <div class="dashboard-card">
+          <div class="card-title-row"><h3><i class="fa-solid fa-crown"></i><span>التقرير التنفيذي الشامل</span></h3></div>
+          <p style="font-size: 0.8rem; color: #64748b; margin-bottom: 12px;">ملخص تنفيذي شامل يُبنى لحظيًا من البيانات النشطة.</p>
+          <button class="btn-glow" onclick="switchSection('exec-report')"><i class="fa-solid fa-crown"></i> فتح التقرير التنفيذي الشامل</button>
+        </div>
+        <div class="dashboard-card">
+          <div class="card-title-row"><h3><i class="fa-solid fa-chart-line"></i><span>الإيرادات</span></h3></div>
+          <p style="font-size: 0.8rem; color: #64748b; margin-bottom: 12px;">تحليل الإيرادات حسب الفرع والموظف والفترة.</p>
+          <button class="btn-glow" onclick="switchSection('revenue')"><i class="fa-solid fa-chart-line"></i> فتح الإيرادات</button>
+        </div>
+        <div class="dashboard-card">
+          <div class="card-title-row"><h3><i class="fa-solid fa-wallet"></i><span>المصروفات</span></h3></div>
+          <p style="font-size: 0.8rem; color: #64748b; margin-bottom: 12px;">تحليل المصروفات حسب التصنيف ومركز التكلفة.</p>
+          <button class="btn-glow" onclick="switchSection('expense')"><i class="fa-solid fa-wallet"></i> فتح المصروفات</button>
+        </div>
+        <div class="dashboard-card">
+          <div class="card-title-row"><h3><i class="fa-solid fa-arrow-right-arrow-left"></i><span>التدفقات النقدية</span></h3></div>
+          <p style="font-size: 0.8rem; color: #64748b; margin-bottom: 12px;">التدفقات النقدية: المقبوضات والمدفوعات والرصيد.</p>
+          <button class="btn-glow" onclick="switchSection('cashflow')"><i class="fa-solid fa-arrow-right-arrow-left"></i> فتح التدفقات النقدية</button>
+        </div>
+        <div class="dashboard-card">
+          <div class="card-title-row"><h3><i class="fa-solid fa-users-gear"></i><span>المديونيات</span></h3></div>
+          <p style="font-size: 0.8rem; color: #64748b; margin-bottom: 12px;">متابعة المديونيات والذمم المدينة والدائنة.</p>
+          <button class="btn-glow" onclick="switchSection('debts')"><i class="fa-solid fa-users-gear"></i> فتح المديونيات</button>
+        </div>
+        <div class="dashboard-card">
+          <div class="card-title-row"><h3><i class="fa-solid fa-tags"></i><span>تدقيق الخصومات</span></h3></div>
+          <p style="font-size: 0.8rem; color: #64748b; margin-bottom: 12px;">تدقيق الخصومات الممنوحة ومطابقتها.</p>
+          <button class="btn-glow" onclick="switchSection('discounts')"><i class="fa-solid fa-tags"></i> فتح تدقيق الخصومات</button>
+        </div>
+      </div>
+      <div id="section-data-hub" style="display: none; flex-direction: column; gap: 14px;">
+        <div class="dashboard-card" id="hub-card-daily">
+          <div class="card-title-row"><h3><i class="fa-solid fa-cloud-arrow-up"></i><span>رفع الشيت اليومي</span></h3></div>
+          <p style="font-size: 0.8rem; color: #64748b; margin-bottom: 12px;">ارفع شيت العمليات اليومي (Excel أو CSV) لتغذية لوحة المعلومات والأرشيف.</p>
+          <button class="btn-glow" onclick="triggerFileUpload()"><i class="fa-solid fa-cloud-arrow-up"></i> اختيار ملف الشيت اليومي</button>
+        </div>
+        <div class="dashboard-card" id="hub-card-fleet">
+          <div class="card-title-row"><h3><i class="fa-solid fa-car-side"></i><span>رفع ملف الأسطول</span></h3></div>
+          <p style="font-size: 0.8rem; color: #64748b; margin-bottom: 12px;">ارفع ملف أسطول الشركة وأسعار الإيجار اليومية.</p>
+          <button class="btn-glow" onclick="triggerFleetUpload()"><i class="fa-solid fa-car-side"></i> اختيار ملف الأسطول</button>
+        </div>
+        <div class="dashboard-card" id="hub-card-tb">
+          <div class="card-title-row"><h3><i class="fa-solid fa-scale-balanced"></i><span>رفع ميزان المراجعة</span></h3></div>
+          <p style="font-size: 0.8rem; color: #64748b; margin-bottom: 12px;">ارفع ملف ميزان المراجعة (Excel أو XML أو CSV) للتشخيص والتنبؤ.</p>
+          <button class="btn-glow" onclick="triggerTrialBalanceUpload()"><i class="fa-solid fa-scale-balanced"></i> اختيار ملف ميزان المراجعة</button>
+        </div>
+        <div class="dashboard-card">
+          <div class="card-title-row"><h3><i class="fa-solid fa-database"></i><span>الأرشيف التراكمي</span></h3></div>
+          <p style="font-size: 0.8rem; color: #64748b; margin-bottom: 12px;">حالة الأرشيف التراكمي المحفوظ: <span id="data-hub-archive-status">—</span></p>
+          <button class="btn-glow" onclick="clearCumulativeTransactionsArchive()"><i class="fa-solid fa-trash"></i> تفريغ الأرشيف التراكمي</button>
+        </div>
+      </div>
+      <div id="section-admin" style="display: none; flex-direction: column; gap: 14px;">
+        <div class="dashboard-card">
+          <div class="card-title-row"><h3><i class="fa-solid fa-user-shield"></i><span>إدارة المستخدمين والصلاحيات</span></h3></div>
+          <p style="font-size: 0.8rem; color: #64748b; margin-bottom: 12px;">قائمة المستخدمين المسجلين وتعيين الأدوار والصلاحيات.</p>
+          <button class="btn-glow" onclick="switchSection('users')"><i class="fa-solid fa-user-shield"></i> فتح إدارة المستخدمين والصلاحيات</button>
+        </div>
+        <div class="dashboard-card">
+          <div class="card-title-row"><h3><i class="fa-solid fa-gear"></i><span>الإعدادات</span></h3></div>
+          <p style="font-size: 0.8rem; color: #64748b; margin-bottom: 12px;">المظهر والبيانات والقاعدة السحابية وإعدادات المنصة.</p>
+          <button class="btn-glow" onclick="switchSection('settings')"><i class="fa-solid fa-gear"></i> فتح الإعدادات</button>
+        </div>
+        <div class="dashboard-card">
+          <div class="card-title-row"><h3><i class="fa-solid fa-circle-question"></i><span>المساعدة</span></h3></div>
+          <p style="font-size: 0.8rem; color: #64748b; margin-bottom: 12px;">دليل استخدام المنصة والأسئلة الشائعة.</p>
+          <button class="btn-glow" onclick="switchSection('help')"><i class="fa-solid fa-circle-question"></i> فتح المساعدة</button>
+        </div>
+      </div>
       <!-- ================= SETTINGS & HELP SECTIONS ================= -->
       <div id="section-settings" style="display: none; flex-direction: column; gap: 12px;">
         <div class="dashboard-card">
           <div class="card-title-row"><h3><i class="fa-solid fa-gear"></i><span>إعدادات المنصة</span></h3></div>
           <p style="font-size: 0.8rem; color: #64748b; margin-bottom: 12px;">تحكم في المظهر والبيانات والقاعدة السحابية من هنا.</p>
           <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
-            <button class="btn-glow" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);" onclick="switchSection('users')"><i class="fa-solid fa-user-shield"></i><span>إدارة الصلاحيات والمستخدمين</span></button>
             <button class="btn-outline-white" style="color:#0f172a;border-color:#cbd5e1;background:#fff;" onclick="toggleDarkMode()"><i class="fa-solid fa-moon"></i><span>الوضع الليلي</span></button>
             <button class="btn-outline-white" style="color:#0f172a;border-color:#cbd5e1;background:#fff;" onclick="openSupabaseModal()"><i class="fa-solid fa-database"></i><span>ربط Supabase</span></button>
-            <button class="btn-outline-white" style="color:#0f172a;border-color:#cbd5e1;background:#fff;" onclick="triggerFileUpload()"><i class="fa-solid fa-cloud-arrow-up"></i><span>رفع شيت</span></button>
+            <button class="btn-outline-white" style="color:#0f172a;border-color:#cbd5e1;background:#fff;" onclick="switchSection('data-hub')"><i class="fa-solid fa-cloud-arrow-up"></i><span>مركز البيانات والرفع</span></button>
             <button class="btn-glow" onclick="exportToExcel()"><i class="fa-solid fa-download"></i><span>تصدير Excel</span></button>
           </div>
           <label style="display:flex; align-items:center; gap:10px; margin-top:14px; background:#f8fafc; border:1px solid #e2e8f0; padding:10px 14px; border-radius:10px; cursor:pointer;">
@@ -3138,9 +3204,9 @@
             <!-- Upload & Action Buttons -->
             <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
               <input type="file" id="tb-file-input" accept=".xml,.xlsx,.xls,.csv" onchange="handleTrialBalanceUpload(event)" style="display: none;" />
-              <button class="btn-glow" style="background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);" onclick="triggerTrialBalanceUpload()">
+              <button class="btn-glow" style="background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);" onclick="switchSection('data-hub')">
                 <i class="fa-solid fa-cloud-arrow-up"></i>
-                <span>رفع ميزان مراجعة جديد</span>
+                <span>مركز البيانات والرفع</span>
               </button>
               <button class="btn-outline-white" style="border-color: rgba(255,255,255,0.4);" onclick="loadSampleTrialBalance()">
                 <i class="fa-solid fa-bolt"></i>
@@ -3156,14 +3222,14 @@
         </div>
 
                 <!-- Prominent Upload Drop Zone for Trial Balance -->
-        <div style="background: #ffffff; border: 2px dashed #0284c7; border-radius: 16px; padding: 24px; text-align: center; cursor: pointer; transition: all 0.25s; box-shadow: 0 4px 15px rgba(2, 132, 199, 0.06);" onclick="triggerTrialBalanceUpload()" ondragover="event.preventDefault(); this.style.borderColor='#10b981'; this.style.background='#f0fdf4';" ondragleave="this.style.borderColor='#0284c7'; this.style.background='#ffffff';" ondrop="handleTbFileDrop(event)">
+        <div style="background: #ffffff; border: 2px dashed #0284c7; border-radius: 16px; padding: 24px; text-align: center; cursor: pointer; transition: all 0.25s; box-shadow: 0 4px 15px rgba(2, 132, 199, 0.06);" onclick="switchSection('data-hub')">
           <div style="width: 56px; height: 56px; margin: 0 auto 12px; border-radius: 50%; background: #e0f2fe; color: #0284c7; display: flex; align-items: center; justify-content: center; font-size: 1.6rem;">
             <i class="fa-solid fa-cloud-arrow-up"></i>
           </div>
-          <h3 style="font-size: 1.15rem; font-weight: 800; color: #0f172a; margin: 0 0 6px;">📂 اضغط هنا لاختيار أو إسقاط ملف ميزان المراجعة (Excel أو XML أو CSV)</h3>
+          <h3 style="font-size: 1.15rem; font-weight: 800; color: #0f172a; margin: 0 0 6px;">📂 انتقل إلى مركز البيانات والرفع لرفع ملف ميزان المراجعة (Excel أو XML أو CSV)</h3>
           <p style="font-size: 0.85rem; color: #64748b; margin: 0 0 14px;">يقوم النظام فوراً بقراءة وتصنيف شجرة الحسابات واستخراج كافة التقارير التشخيصية والتنبؤ المستقبلي</p>
           <div style="display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap;">
-            <button class="btn-glow" style="padding: 6px 16px; font-size: 0.82rem;" onclick="event.stopPropagation(); triggerTrialBalanceUpload();"><i class="fa-solid fa-file-circle-plus"></i> اختر ملف من جهازك</button>
+            <button class="btn-glow" style="padding: 6px 16px; font-size: 0.82rem;" onclick="event.stopPropagation(); switchSection('data-hub');"><i class="fa-solid fa-file-circle-plus"></i> مركز البيانات والرفع</button>
             <button class="btn-outline-white" style="color: #0284c7; border-color: #cbd5e1; background: #f8fafc; padding: 6px 16px; font-size: 0.82rem;" onclick="event.stopPropagation(); loadSampleTrialBalance();"><i class="fa-solid fa-bolt"></i> فحص الميزان الفعلي المرفق مباشرة</button>
           </div>
         </div>

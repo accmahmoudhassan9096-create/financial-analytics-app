@@ -130,7 +130,8 @@ const APP_VERSION = 'v5.0.2';
         'dashboard', 'trial-balance', 'comparisons', 'forecast', 'opportunity',
         'fleet', 'contracts', 'branches', 'branch-evolution',
         'reports', 'exec-report', 'revenue', 'expense', 'cashflow', 'debts', 'discounts',
-        'table', 'users', 'settings', 'help'
+        'table', 'users', 'settings', 'help',
+        'operations', 'analytics', 'finance', 'data-hub', 'admin'
       ],
       canUploadDaily: true,
       canUploadFleet: true,
@@ -152,7 +153,7 @@ const APP_VERSION = 'v5.0.2';
       allowedSections: [
         'dashboard', 'trial-balance', 'comparisons', 'forecast',
         'reports', 'exec-report', 'revenue', 'expense', 'cashflow', 'debts', 'discounts',
-        'table', 'help'
+        'table', 'help', 'operations', 'analytics', 'finance', 'data-hub', 'admin'
       ],
       canUploadDaily: true,
       canUploadFleet: false,
@@ -172,7 +173,7 @@ const APP_VERSION = 'v5.0.2';
       color: '#f59e0b',
       icon: 'fa-car-side',
       allowedSections: [
-        'dashboard', 'exec-report', 'fleet', 'contracts', 'branches', 'branch-evolution', 'table', 'help'
+        'dashboard', 'exec-report', 'fleet', 'contracts', 'branches', 'branch-evolution', 'table', 'help', 'operations', 'analytics', 'finance', 'data-hub', 'admin'
       ],
       canUploadDaily: false,
       canUploadFleet: true,
@@ -192,7 +193,7 @@ const APP_VERSION = 'v5.0.2';
       color: '#8b5cf6',
       icon: 'fa-eye',
       allowedSections: [
-        'dashboard', 'exec-report', 'branches', 'table', 'help'
+        'dashboard', 'exec-report', 'branches', 'table', 'help', 'operations', 'analytics', 'finance', 'admin'
       ],
       canUploadDaily: false,
       canUploadFleet: false,
@@ -1023,7 +1024,92 @@ const APP_VERSION = 'v5.0.2';
   }
 
 
-  function switchSection(section, element) {
+  // ======== تجميع بنية المعلومات — المرحلة 2A: مجموعات الأقسام والتبويبات الفرعية ========
+// SECTION_GROUPS: كل مجموعة لها قسم مركز (hub) وأقسام فرعية. الأقسام المفردة
+// (dashboard, fleet, data-hub) ليست هنا لأنها بلا تبويبات فرعية.
+const SECTION_GROUPS = {
+  operations: { label: 'العمليات', icon: 'fa-list-check', children: [
+    { id: 'table', label: 'سجل العمليات', icon: 'fa-table-list' },
+    { id: 'contracts', label: 'تحليل العقود', icon: 'fa-file-contract' }
+  ] },
+  analytics: { label: 'التحليلات', icon: 'fa-chart-line', children: [
+    { id: 'comparisons', label: 'المقارنات الزمنية', icon: 'fa-scale-balanced' },
+    { id: 'branches', label: 'مقارنة الفروع', icon: 'fa-building' },
+    { id: 'branch-evolution', label: 'تطور الفرع', icon: 'fa-chart-line' },
+    { id: 'forecast', label: 'التوقعات المالية', icon: 'fa-wand-magic-sparkles' },
+    { id: 'opportunity', label: 'تكلفة الفرصة البديلة', icon: 'fa-lightbulb' }
+  ] },
+  finance: { label: 'المالية والتقارير', icon: 'fa-scale-balanced', children: [
+    { id: 'trial-balance', label: 'ميزان المراجعة', icon: 'fa-scale-balanced' },
+    { id: 'reports', label: 'التقارير المالية', icon: 'fa-chart-column' },
+    { id: 'exec-report', label: 'التقرير التنفيذي الشامل', icon: 'fa-crown' },
+    { id: 'revenue', label: 'الإيرادات', icon: 'fa-chart-line' },
+    { id: 'expense', label: 'المصروفات', icon: 'fa-wallet' },
+    { id: 'cashflow', label: 'التدفقات النقدية', icon: 'fa-arrow-right-arrow-left' },
+    { id: 'debts', label: 'المديونيات', icon: 'fa-users-gear' },
+    { id: 'discounts', label: 'تدقيق الخصومات', icon: 'fa-tags' }
+  ] },
+  admin: { label: 'الإدارة', icon: 'fa-user-shield', children: [
+    { id: 'users', label: 'إدارة المستخدمين والصلاحيات', icon: 'fa-user-shield' },
+    { id: 'settings', label: 'الإعدادات', icon: 'fa-gear' },
+    { id: 'help', label: 'المساعدة', icon: 'fa-circle-question' }
+  ] }
+};
+// خريطة القسم ← مجموعته (تشمل المركز نفسه).
+const SECTION_GROUP_OF = { 'operations': 'operations', 'table': 'operations', 'contracts': 'operations', 'analytics': 'analytics', 'comparisons': 'analytics', 'branches': 'analytics', 'branch-evolution': 'analytics', 'forecast': 'analytics', 'opportunity': 'analytics', 'finance': 'finance', 'trial-balance': 'finance', 'reports': 'finance', 'exec-report': 'finance', 'revenue': 'finance', 'expense': 'finance', 'cashflow': 'finance', 'debts': 'finance', 'discounts': 'finance', 'admin': 'admin', 'users': 'admin', 'settings': 'admin', 'help': 'admin' };
+function roleCan(cap) {
+  try {
+    if (!currentUser) return false;
+    const r = ROLES_CONFIG[currentUser.role] || ROLES_CONFIG.viewer;
+    return !!r[cap];
+  } catch (e) { return false; }
+}
+function ensureGroupSubTabs(section) {
+  try {
+    const groupId = SECTION_GROUP_OF[section];
+    if (!groupId) return;
+    const group = SECTION_GROUPS[groupId];
+    if (!group) return;
+    const host = document.getElementById('section-' + section);
+    if (!host) return;
+    let bar = host.querySelector('.group-subtabs');
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.className = 'group-subtabs';
+      const tabs = [{ id: groupId, label: 'نظرة عامة', icon: group.icon }].concat(group.children);
+      tabs.forEach(function (t) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'group-subtab';
+        b.dataset.section = t.id;
+        b.innerHTML = '<i class="fa-solid ' + t.icon + '"></i><span>' + t.label + '</span>';
+        b.addEventListener('click', function () { switchSection(t.id); });
+        bar.appendChild(b);
+      });
+      host.insertBefore(bar, host.firstChild);
+    }
+    bar.querySelectorAll('.group-subtab').forEach(function (b) {
+      const target = b.dataset.section;
+      b.classList.toggle('active', target === section);
+      b.style.display = (typeof canUserAccessSection === 'function' && canUserAccessSection(target)) ? '' : 'none';
+    });
+  } catch (e) { /* التبويبات الفرعية تحسين تدريجي؛ لا تكسر التنقل أبداً */ }
+}
+function refreshDataHub() {
+  try {
+    const daily = document.getElementById('hub-card-daily');
+    if (daily) daily.style.display = roleCan('canUploadDaily') ? '' : 'none';
+    const fleet = document.getElementById('hub-card-fleet');
+    if (fleet) fleet.style.display = roleCan('canUploadFleet') ? '' : 'none';
+    const tb = document.getElementById('hub-card-tb');
+    if (tb) tb.style.display = (typeof canUserAccessSection === 'function' && canUserAccessSection('trial-balance')) ? '' : 'none';
+    const badge = document.getElementById('gf-status-badge');
+    const status = document.getElementById('data-hub-archive-status');
+    if (status) status.textContent = badge ? (badge.textContent || '—') : '—';
+  } catch (e) {}
+}
+
+function switchSection(section, element) {
     if (!isUserAuthenticated()) {
       showLoginGate();
       return;
@@ -1039,7 +1125,12 @@ const APP_VERSION = 'v5.0.2';
       const targetSideItem = document.querySelector(`.sidebar-item[onclick*="'${section}'"]`) || document.querySelector(`.sidebar-item[onclick*='"${section}"']`);
       if (targetSideItem) targetSideItem.classList.add('active');
     }
-    document.body.classList.remove('sidebar-open');
+    const groupId = SECTION_GROUP_OF[section];
+  if (groupId && groupId !== section) {
+    const groupItem = document.querySelector(`.sidebar-item[onclick*="'${groupId}'"]`);
+    if (groupItem) groupItem.classList.add('active');
+  }
+  document.body.classList.remove('sidebar-open');
     try { history.replaceState(null, '', '#/' + section); } catch (e) { try { location.hash = '/' + section; } catch (err) {} }
     currentActiveTab = section;
 
@@ -1062,7 +1153,7 @@ const APP_VERSION = 'v5.0.2';
       'section-table',
       'section-settings',
       'section-help',
-      'section-users'
+      'section-users', 'section-operations', 'section-analytics', 'section-finance', 'section-data-hub', 'section-admin'
     ];
 
     // إخفاء كافة الأقسام تماماً لضمان عدم التكرار
@@ -1091,10 +1182,12 @@ const APP_VERSION = 'v5.0.2';
     if (targetSectionEl) {
       targetSectionEl.style.display = (section === 'dashboard') ? 'block' : 'flex';
     }
+        ensureGroupSubTabs(section);
+      if (section === 'data-hub') refreshDataHub();
     window.scrollTo(0, 0);
 
     // Update Hero Titles
-    if (section === 'branch-evolution') {
+    if (section === 'operations') { setHero('العمليات', 'سجل العمليات اليومية وتحليل العقود في مكان واحد'); } else if (section === 'analytics') { setHero('التحليلات', 'المقارنات ومقارنة الفروع وتطور الفرع والتوقعات والفرصة البديلة'); } else if (section === 'finance') { setHero('المالية والتقارير', 'ميزان المراجعة والتقارير المالية والمديونيات والخصومات والتقرير التنفيذي'); } else if (section === 'data-hub') { setHero('مركز البيانات والرفع', 'رفع شيتات العمليات والأسطول وميزان المراجعة ومتابعة الأرشيف التراكمي'); } else if (section === 'admin') { setHero('الإدارة', 'إدارة المستخدمين والصلاحيات وإعدادات المنصة والمساعدة'); } else if (section === 'branch-evolution') {
       setHero('مسار وتطور أداء الفرع عبر الزمن (Branch Evolution)', 'تتبع منحنى نمو الفرع يوماً بيوم أو شهراً بشهر مع نسب التغير والكاش والعقود');
     } else if (section === 'trial-balance') {
       setHero('التحليل المالي الاستراتيجي لميزان المراجعة', 'تشخيص شامل للوضع المالي وهيكل الديون والسيولة والتنبؤ المستقبلي');
