@@ -8250,11 +8250,7 @@ function processFile(file) {
     syncMultiSelectUI('day');
   }
 
-  function handleMonthFilterChange() {
-    updateMultiDaysOptions();
-    applyGlobalFilters();
-  }
-
+  
   function populateGlobalFilterOptions(isFreshUpload = false) {
     try {
       const targetList = getActiveMasterData();
