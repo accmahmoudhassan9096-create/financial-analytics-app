@@ -1627,65 +1627,7 @@ const APP_VERSION = 'v5.0.2';
     }
   };
 
-  function renderTable(data, page = 1) {
-    const tbody = document.getElementById('table-body');
-    if (!tbody) return;
-    tbody.innerHTML = '';
-    operationsCurrentPage = page || 1;
-
-    const totalCount = data.length;
-    const badge = document.getElementById('record-count-badge');
-    if (badge) badge.innerText = `${totalCount.toLocaleString('en-US')} حركة مسجلة`;
-
-    if (totalCount === 0) {
-      tbody.innerHTML = '<tr><td colspan="10" style="text-align:center; padding:24px; color:#94a3b8;">لا توجد حركات مسجلة تطابق التصفية</td></tr>';
-      renderPaginationControls({
-        containerId: 'table-pagination-container',
-        currentPage: 1,
-        totalItems: 0,
-        pageSize: OPERATIONS_PAGE_SIZE,
-        onPageChangeName: 'changeOperationsPage'
-      });
-      return;
-    }
-
-    const totalPages = Math.max(1, Math.ceil(totalCount / OPERATIONS_PAGE_SIZE));
-    if (operationsCurrentPage > totalPages) operationsCurrentPage = totalPages;
-    if (operationsCurrentPage < 1) operationsCurrentPage = 1;
-
-    const startIdx = (operationsCurrentPage - 1) * OPERATIONS_PAGE_SIZE;
-    const pagedData = data.slice(startIdx, startIdx + OPERATIONS_PAGE_SIZE);
-
-    const rowsHtml = pagedData.map(row => {
-      const inVal = parseFloat(String(row['قبض'] || row['inflow'] || row['المبلغ'] || 0).replace(/[^\d.-]/g, '')) || 0;
-      const outVal = parseFloat(String(row['صرف'] || row['outflow'] || 0).replace(/[^\d.-]/g, '')) || 0;
-      return `
-        <tr>
-          <td style="font-weight:700; color:#0284c7;">#${row['رقم السند'] || row['voucher'] || '-'}</td>
-          <td style="font-weight:700;">#${row['رقم العقد'] || row['contract'] || '-'}</td>
-          <td style="font-weight:600; color:#0f172a;">${row['اسم العميل'] || row['client'] || '-'}</td>
-          <td style="font-weight:700;">${row['رقم اللوحة'] || row['plate'] || '-'}</td>
-          <td><span style="background:#f1f5f9; padding:2px 8px; border-radius:6px; font-weight:700;">${row['اسم الفرع'] || row['الفرع'] || row['branch'] || '-'}</span></td>
-          <td style="font-weight:700; color:#64748b;">${row['نوع الحركة'] || row['action'] || '-'}</td>
-          <td style="font-weight:800; color:#10b981;">${inVal > 0 ? (inVal.toLocaleString('en-US', {minimumFractionDigits:2}) + ' ر.س') : '-'}</td>
-          <td style="font-weight:700; color:#ef4444;">${outVal > 0 ? (outVal.toLocaleString('en-US', {minimumFractionDigits:2}) + ' ر.س') : '-'}</td>
-          <td style="color:#64748b; font-size:0.75rem;">${row['أضيف بواسطة'] || row['user'] || '-'}</td>
-          <td style="font-size:0.75rem; color:#64748b; max-width:240px;" title="${row['البــيـان'] || row['note'] || ''}">${row['البــيـان'] || row['note'] || '-'}</td>
-        </tr>
-      `;
-    }).join('');
-
-    tbody.innerHTML = rowsHtml;
-
-    renderPaginationControls({
-      containerId: 'table-pagination-container',
-      currentPage: operationsCurrentPage,
-      totalItems: totalCount,
-      pageSize: OPERATIONS_PAGE_SIZE,
-      onPageChangeName: 'changeOperationsPage'
-    });
-  }
-
+  
   // ===================== BRANCH EVOLUTION ENGINE (UPGRADED WITH MULTI-SELECT FILTERS) =====================
   let branchEvolutionChartInstance = null;
   let bevGranularity = 'day';     // 'day' or 'month'
