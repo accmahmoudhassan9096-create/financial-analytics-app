@@ -7,7 +7,7 @@ ENV/
 # Python cache
 __pycache__/
 *.py[cod]
-*$py.class
+*.py.class
 *.so
 
 # Streamlit local settings & secrets
@@ -26,3 +26,20 @@ dist/
 # OS generated files
 .DS_Store
 Thumbs.db
+
+# Cloudflare / Wrangler
+.wrangler/
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+
+# Environment files
+.env.*
+!.env.example
+
+# Node (if tooling is added)
+node_modules/
+
+# Editors
+.vscode/
+.idea/
