@@ -121,3 +121,57 @@ aside, .sidebar, section[data-testid="stSidebar"] {
     height: 22px;
   }
 }
+/* تحسينات الجولة 2 — v4.1.0 */
+/* (1) أزرار الفلاتر وحبوب التبويبات: خلفية بيضاء وحدّ فاخر ونص كحلي،
+   والحالة النشطة كحلية مع لمسة ذهبية سفلية. آلية التنشيط هي الصنف
+   .active (لا يوجد [aria-selected] على هذه العناصر). */
+.ms-dropdown-btn,
+.filter-select,
+.filter-search-input,
+.ms-search-input,
+.filter-btn-reset-icon {
+  background: #ffffff !important;
+  border: 1px solid var(--premium-border) !important;
+  color: var(--premium-navy) !important;
+  font-weight: 700;
+}
+.period-pill {
+  background: #ffffff !important;
+  border: 1px solid var(--premium-border) !important;
+  color: var(--premium-navy) !important;
+  border-radius: 20px !important;
+  font-weight: 700;
+}
+.period-pill.active,
+.ms-dropdown-btn.active,
+.filter-select.active {
+  background: linear-gradient(120deg, var(--premium-navy), var(--premium-navy-2)) !important;
+  color: #ffffff !important;
+  border-color: var(--premium-navy) !important;
+  border-bottom: 3px solid var(--premium-gold) !important;
+}
+/* (2) إصلاح تداخل شارة ⌘K مع نص البحث: الشارة عند left: 14px وعرضها
+   نحو 27px (تنتهي عند ~41px)، بينما قلّص التجميع المضغوط v5.0.0 الحشوة
+   اليسرى الأصلية (50px) إلى 12px فصار النص تحت الشارة. هذه الحشوة على
+   جهة الشارة (اليسار) تُبقي النص بعيداً عنها. */
+.search-box input {
+  padding-left: 52px !important;
+}
+/* (3) وصف بطاقة التقرير السفلية: كان #bae6fd (أزرق باهت) على بطاقة
+   بيضاء بعد أن أعاد premium.css طلاءها، فصار شبه غير مقروء؛ والعنوان
+   كان أبيض على أبيض (غير مرئي) للسبب نفسه — يُصحَّح الاثنان هنا. */
+.cta-desc {
+  color: #475569 !important;
+}
+.cta-title {
+  color: var(--premium-navy) !important;
+}
+/* (4) بطاقات الموجز التنفيذي الأربع: تبقى داكنة كما هي (دون إعادة طلاء
+   بالأبيض) مع توحيد نصف القطر وظل فاخر وحدّ ذهبي علوي خفيف. البطاقات
+   بلا صنف (أنماط مضمّنة)، لذا يحدَّدها #ai-briefing-content > div،
+   و !important ضروري للتغلب على الأنماط المضمّنة. */
+#ai-briefing-content > div {
+  border-radius: 16px !important;
+  box-shadow: var(--premium-shadow) !important;
+  border-top: 3px solid var(--premium-gold) !important;
+}
