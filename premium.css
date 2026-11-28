@@ -175,3 +175,7 @@ aside, .sidebar, section[data-testid="stSidebar"] {
   box-shadow: var(--premium-shadow) !important;
   border-top: 3px solid var(--premium-gold) !important;
 }
+/* إصلاح قصّ نص البحث — v4.1.1 */
+/* الوضع المضغوط v5.0.0 يضبط .search-box على 240px بمحدد عادي بلا !important،
+   فيُقصّ نص العنصر النائب؛ هذه القاعدة بـ !important توسّع الحقل إلى 330px (سقف 45vw). */
+.search-box { width: 330px !important; max-width: 45vw !important; }
