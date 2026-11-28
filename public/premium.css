@@ -96,3 +96,28 @@ aside, .sidebar, section[data-testid="stSidebar"] {
   :root { --premium-radius: 12px; }
   .card, .kpi-card, div[data-testid="stMetric"], .dashboard-card, .stat-tile, .opp-kpi-card { box-shadow: 0 6px 18px rgba(11,31,58,.07) !important; }
 }
+/* إصلاح قصّ سطر المقارنة في بطاقات KPI — v4.0.1 */
+/* السبب: .kpi-wave-svg مثبّت مطلقاً عند أسفل البطاقة (bottom: 0) فوق سطر
+   .kpi-delta مباشرةً دون مساحة سفلية، و .kpi-card لها overflow: hidden،
+   فيعبر خط الموجة نص المقارنة ويُخفى نصفه السفلي عند حافة البطاقة.
+   الحل: حشوة سفلية كافية تُبقي سطر المقارنة فوق منطقة الموجة، مع رفع
+   السطر فوق الموجة في ترتيب الرسم، دون تغيير الأنماط أو JS الأصلية. */
+.kpi-card:has(> .kpi-wave-svg) {
+  padding-bottom: 40px !important;
+}
+.kpi-card .kpi-delta {
+  position: relative;
+  z-index: 1;
+}
+.kpi-card .kpi-wave-svg {
+  height: 28px;
+  z-index: 0;
+}
+@media (max-width: 768px) {
+  .kpi-card:has(> .kpi-wave-svg) {
+    padding-bottom: 34px !important;
+  }
+  .kpi-card .kpi-wave-svg {
+    height: 22px;
+  }
+}
