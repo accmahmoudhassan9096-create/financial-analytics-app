@@ -877,7 +877,9 @@ body.dark-theme .ms-icon { filter: drop-shadow(0 0 5px currentColor); }
 .section-enter {
   animation: luxurySectionEnter .36s cubic-bezier(.22,.8,.25,1) both;
   transform-origin: 50% 0;
+  contain: layout paint style;
 }
+.dashboard-card, .kpi-card, .table-container, .stat-tile, .risk-kpi-card { contain: layout paint; }
 .section-enter .dashboard-card,
 .section-enter .kpi-card,
 .section-enter .card,

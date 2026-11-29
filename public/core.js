@@ -1134,6 +1134,8 @@ function switchSection(section, element) {
       showToast('⛔ عذراً، حسابك لا يملك صلاحية الوصول إلى هذا القسم.', 'error');
       return;
     }
+    const alreadyActive = currentActiveTab === section && document.getElementById('section-' + section)?.style.display !== 'none';
+    if (alreadyActive && !element) return;
     document.querySelectorAll('.sidebar-item').forEach(el => el.classList.remove('active'));
     if (element) {
       element.classList.add('active');
@@ -1172,11 +1174,12 @@ function switchSection(section, element) {
       'section-users', 'section-exec-report', 'section-operations', 'section-analytics', 'section-risk', 'section-finance', 'section-data-hub', 'section-admin'
     ];
 
-    // إخفاء كافة الأقسام تماماً لضمان عدم التكرار
-    ids.forEach(id => {
-      const el = document.getElementById(id);
-      if (el) el.style.display = 'none';
-    });
+    // الاحتفاظ بعناصر الأقسام: نخفي القسم السابق فقط بدل إعادة فحص DOM الكبير كاملًا.
+    let sectionElements = window.__sectionElements;
+    if (!sectionElements) {
+      sectionElements = window.__sectionElements = ids.map(id => document.getElementById(id)).filter(Boolean);
+      sectionElements.forEach(el => { if (el.id !== 'section-' + section) el.style.display = 'none'; });
+    }
 
     const setHero = (t, s) => {
       const ht = document.getElementById('hero-title');
@@ -1196,10 +1199,13 @@ function switchSection(section, element) {
     // عرض القسم فورًا مع إعادة تشغيل حركة دخول خفيفة عند كل انتقال
     const targetSectionEl = document.getElementById('section-' + section);
     if (targetSectionEl) {
+      const previousSectionEl = window.__activeSectionElement;
+      if (previousSectionEl && previousSectionEl !== targetSectionEl) previousSectionEl.style.display = 'none';
       targetSectionEl.classList.remove('section-enter');
       targetSectionEl.style.display = (section === 'dashboard') ? 'block' : 'flex';
       void targetSectionEl.offsetWidth;
       targetSectionEl.classList.add('section-enter');
+      window.__activeSectionElement = targetSectionEl;
     }
         ensureGroupSubTabs(section);
       if (section === 'data-hub') refreshDataHub();
@@ -1252,8 +1258,12 @@ function switchSection(section, element) {
       return;
     }
 
-    // Non-blocking lazy render via requestAnimationFrame to guarantee instant tab display
-    requestAnimationFrame(() => {
+    // تأجيل الرسم الثقيل إلى ما بعد أول paint، مع إلغاء أي طلب قديم عند النقر السريع.
+    const renderToken = (window.__tabRenderToken || 0) + 1;
+    window.__tabRenderToken = renderToken;
+    const scheduleIdle = window.requestIdleCallback || function (callback) { return setTimeout(callback, 40); };
+    requestAnimationFrame(() => scheduleIdle(() => {
+      if (renderToken !== window.__tabRenderToken || currentActiveTab !== section) return;
       try {
         if (section === 'branch-evolution') {
           renderBranchEvolutionView();
@@ -1295,7 +1305,7 @@ function switchSection(section, element) {
       } catch (err) {
         console.warn(`Error rendering tab ${section}:`, err);
       }
-    });
+    }, { timeout: 220 }));
   }
 
 
