@@ -570,3 +570,113 @@ img[alt="Financial Analytics"] { display: none !important; }
   border: 1px solid rgba(201, 169, 106, 0.45) !important;
 }
 .brand-logo-icon { background: url("favicon.svg") center / cover no-repeat !important; }
+
+
+/* ============================================================
+   SIGNATURE LUXURY PASS — v5.1.0
+   كحلي عميق + ذهبي شامبانيا + مساحات هادئة للتنقل التنفيذي
+   ============================================================ */
+:root {
+  --signature-ink: #0b1020;
+  --signature-navy: #121a30;
+  --signature-gold: #c9a96a;
+  --signature-gold-bright: #e4c789;
+  --signature-gold-soft: rgba(201, 169, 106, .12);
+  --signature-line: rgba(11, 16, 32, .08);
+}
+body {
+  background: radial-gradient(circle at 12% 0%, rgba(201,169,106,.08), transparent 28%), linear-gradient(135deg, #fbfaf7 0%, #f5f2eb 100%) !important;
+}
+.sidebar {
+  width: 272px !important;
+  background: linear-gradient(180deg, #0b1020 0%, #111a31 58%, #0d1528 100%) !important;
+  border-inline-start: 1px solid rgba(201,169,106,.22) !important;
+  box-shadow: -18px 0 45px rgba(11,16,32,.10) !important;
+}
+.sidebar-brand {
+  min-height: 82px;
+  padding: 18px 16px !important;
+  background: linear-gradient(135deg, rgba(201,169,106,.13), rgba(255,255,255,.02)) !important;
+  border-bottom-color: rgba(201,169,106,.16) !important;
+}
+.sidebar-brand .brand-icon, .brand-logo-icon {
+  background: linear-gradient(135deg, #c9a96a, #8d6f35) !important;
+  color: #0b1020 !important;
+  box-shadow: 0 8px 22px rgba(201,169,106,.22) !important;
+}
+.sidebar-brand .brand-title { color: #f8fafc !important; }
+.sidebar-brand .brand-badge { color: var(--signature-gold-bright) !important; }
+.sidebar-nav { padding: 14px 10px !important; }
+.sidebar-menu { gap: 2px !important; }
+.sidebar-section-label {
+  list-style: none;
+  padding: 15px 12px 7px;
+  color: rgba(228,199,137,.72);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+.sidebar-section-label:not(:first-child) { margin-top: 6px; }
+.sidebar-section-label::after {
+  content: '';
+  display: block;
+  width: 30px;
+  height: 1px;
+  margin-top: 6px;
+  background: rgba(201,169,106,.35);
+}
+.sidebar .sidebar-item {
+  min-height: 42px;
+  margin: 2px 0 !important;
+  padding: 10px 12px !important;
+  border: 1px solid transparent !important;
+  border-radius: 12px !important;
+  color: rgba(226,232,240,.70) !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+}
+.sidebar .sidebar-item i:first-child { color: rgba(228,199,137,.82) !important; }
+.sidebar .sidebar-item:hover {
+  color: #fff !important;
+  background: rgba(201,169,106,.08) !important;
+  border-color: rgba(201,169,106,.14) !important;
+  transform: translateX(-2px);
+}
+.sidebar .sidebar-item.active {
+  color: #f7e4b1 !important;
+  background: linear-gradient(90deg, rgba(201,169,106,.20), rgba(201,169,106,.06)) !important;
+  border-color: rgba(201,169,106,.28) !important;
+  border-right: 3px solid var(--signature-gold-bright) !important;
+  box-shadow: inset 0 0 20px rgba(201,169,106,.04), 0 8px 18px rgba(0,0,0,.12) !important;
+}
+.sidebar .sidebar-item.active i:first-child, .sidebar .sidebar-item.active .nav-chevron { color: var(--signature-gold-bright) !important; }
+.nav-chevron { margin-right: auto; width: auto !important; font-size: 9px !important; opacity: .4; }
+.sidebar .sidebar-item.active .nav-chevron { opacity: 1; }
+.sidebar-footer { background: rgba(0,0,0,.12) !important; border-top-color: rgba(201,169,106,.16) !important; }
+.sidebar-footer .sidebar-item { color: #e6a7aa !important; }
+.version-row { background: rgba(201,169,106,.08) !important; border-color: rgba(201,169,106,.16) !important; }
+.version-row b { color: var(--signature-gold-bright) !important; }
+.main-wrapper { margin-right: 272px !important; width: calc(100% - 272px) !important; max-width: calc(100% - 272px) !important; }
+.top-navbar { background: rgba(251,250,247,.82) !important; border-bottom-color: var(--signature-line) !important; box-shadow: 0 10px 30px rgba(11,16,32,.035) !important; }
+.brand-pro-tag { background: var(--signature-gold-soft) !important; border-color: rgba(201,169,106,.35) !important; color: #967536 !important; letter-spacing: .08em !important; }
+.search-box input, .profile-pill, .supabase-btn { background: rgba(255,255,255,.72) !important; border-color: var(--signature-line) !important; }
+.search-box input:focus { border-color: var(--signature-gold) !important; box-shadow: 0 0 0 3px rgba(201,169,106,.15) !important; }
+.icon-btn:hover { color: #967536 !important; background: var(--signature-gold-soft) !important; }
+.dashboard-card, .kpi-card, .table-container, .stat-tile, .card { border-color: var(--signature-line) !important; box-shadow: 0 10px 28px rgba(11,16,32,.045) !important; }
+.dashboard-card:hover, .kpi-card:hover, .table-container:hover, .card:hover { border-color: rgba(201,169,106,.38) !important; box-shadow: 0 16px 36px rgba(11,16,32,.08) !important; }
+.btn-glow { background: linear-gradient(135deg, #c9a96a 0%, #9b7939 100%) !important; color: #101522 !important; box-shadow: 0 8px 18px rgba(155,121,57,.22) !important; }
+.btn-glow:hover { box-shadow: 0 12px 24px rgba(155,121,57,.30) !important; }
+.btn-outline-white { color: #80642f !important; border-color: rgba(201,169,106,.45) !important; background: rgba(255,255,255,.46) !important; }
+.btn-outline-white:hover { background: var(--signature-gold-soft) !important; }
+.card-title-row h3 i, .kpi-card--featured .kpi-value--gold { color: #a8833d !important; }
+body.dark-theme { background: #0b1020 !important; }
+body.dark-theme .top-navbar { background: rgba(11,16,32,.88) !important; }
+body.dark-theme .search-box input, body.dark-theme .profile-pill, body.dark-theme .supabase-btn { background: rgba(18,26,48,.88) !important; border-color: rgba(201,169,106,.16) !important; }
+body.dark-theme .dashboard-card, body.dark-theme .kpi-card, body.dark-theme .table-container, body.dark-theme .stat-tile, body.dark-theme .card { border-color: rgba(201,169,106,.14) !important; }
+body.dark-theme .btn-outline-white { color: #e4c789 !important; background: rgba(201,169,106,.08) !important; }
+@media (max-width: 768px) {
+  .sidebar { width: 280px !important; }
+  .main-wrapper { margin-right: 0 !important; width: 100% !important; max-width: 100% !important; }
+  .sidebar-section-label { padding-top: 12px; }
+}
