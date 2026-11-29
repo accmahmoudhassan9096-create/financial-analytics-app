@@ -1139,7 +1139,7 @@ function handleFleetFileSelect(e) {
     merged.forEach(c => branchSet.add(c.branch));
     const branchFilter = document.getElementById('flt-branch-filter');
     if (branchFilter) {
-      const currentVal = branchFilter.value;
+      const currentVals = (window.modernMsValues ? window.modernMsValues(branchFilter) : (branchFilter.value && branchFilter.value !== 'all' ? [branchFilter.value] : []));
       branchFilter.innerHTML = '<option value="all">كل الفروع</option>';
       Array.from(branchSet).sort().forEach(b => {
         const opt = document.createElement('option');
@@ -1147,7 +1147,7 @@ function handleFleetFileSelect(e) {
         opt.textContent = b;
         branchFilter.appendChild(opt);
       });
-      branchFilter.value = currentVal || 'all';
+      currentVals.forEach(function (v) { var o = branchFilter.querySelector('option[value="' + v + '"]'); if (o) o.selected = true; }); if (!currentVals.length) branchFilter.value = 'all';
     }
 
     renderFleetCharts(merged);
