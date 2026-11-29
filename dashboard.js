@@ -506,7 +506,7 @@
     const icon = document.getElementById('icon-toggle-briefing');
     if (!content) return;
     const isHidden = content.style.display === 'none';
-    content.style.display = isHidden ? 'grid' : 'none';
+    content.style.display = isHidden ? 'block' : 'none';
     if (icon) {
       icon.className = isHidden ? 'fa-solid fa-chevron-up' : 'fa-solid fa-chevron-down';
     }

@@ -920,6 +920,7 @@
     // Process & calculate metrics on the filtered dataset
     processRawJsonData(filtered, false);
     refreshAllReportViews(filtered);
+    if (typeof renderActiveFilterChips === 'function') renderActiveFilterChips();
     if (typeof updateLeaderBtnActiveState === 'function') updateLeaderBtnActiveState();
   }
 
@@ -1533,11 +1534,11 @@ async function persistCumulativeTransactions(records) {
     const netProfit = totalInflow - totalOutflow;
     const margin = totalInflow > 0 ? (netProfit / totalInflow * 100) : 0;
 
-    // Update UI Cards
-    document.getElementById('kpi-revenue').innerText = totalInflow.toLocaleString('en-US', { maximumFractionDigits: 2 });
-    document.getElementById('kpi-expense').innerText = totalOutflow.toLocaleString('en-US', { maximumFractionDigits: 2 });
-    document.getElementById('kpi-profit').innerText = netProfit.toLocaleString('en-US', { maximumFractionDigits: 2 });
-    document.getElementById('kpi-margin').innerText = margin.toFixed(1) + '%';
+    // Update UI Cards with smooth 600ms count-up
+    animateKpiNumber(document.getElementById('kpi-revenue'), totalInflow, '', 2);
+    animateKpiNumber(document.getElementById('kpi-expense'), totalOutflow, '', 2);
+    animateKpiNumber(document.getElementById('kpi-profit'), netProfit, '', 2);
+    animateKpiNumber(document.getElementById('kpi-margin'), margin, '%', 1);
 
     document.getElementById('stat-cashflow').innerText = (totalInflow / 1000).toFixed(1) + 'K';
     document.getElementById('stat-assets').innerText = Object.keys(branchInflow).length + ' فروع';
@@ -1744,3 +1745,64 @@ async function persistCumulativeTransactions(records) {
       }
     } catch (e) {}
   }
+
+  // ===================== 600ms KPI COUNT-UP & REMOVABLE FILTER CHIPS =====================
+  function animateKpiNumber(el, targetVal, suffix = '', decimals = 0) {
+    if (!el) return;
+    const prev = parseFloat(String(el.getAttribute('data-val') || '0')) || 0;
+    const end = parseFloat(targetVal) || 0;
+    el.setAttribute('data-val', String(end));
+    if (Math.abs(end - prev) < 0.01) {
+      el.innerText = end.toLocaleString('en-US', { maximumFractionDigits: decimals }) + suffix;
+      return;
+    }
+    const startTs = performance.now();
+    const dur = 600;
+    function step(now) {
+      const p = Math.min(1, (now - startTs) / dur);
+      const eased = 1 - Math.pow(1 - p, 3);
+      const cur = prev + (end - prev) * eased;
+      el.innerText = cur.toLocaleString('en-US', { maximumFractionDigits: decimals }) + suffix;
+      if (p < 1) requestAnimationFrame(step);
+      else el.innerText = end.toLocaleString('en-US', { maximumFractionDigits: decimals }) + suffix;
+    }
+    requestAnimationFrame(step);
+  }
+
+  function renderActiveFilterChips() {
+    const wrap = document.getElementById('gf-active-chips');
+    if (!wrap) return;
+    const chips = [];
+    const labels = { month: 'شهر', day: 'يوم', branch: 'فرع', action: 'حركة', payment: 'دفع', employee: 'موظف' };
+    ['month', 'day', 'branch', 'action', 'payment', 'employee'].forEach(k => {
+      (msFilterState[k] || []).forEach(val => {
+        chips.push({ key: k, val, text: `${labels[k]}: ${val}` });
+      });
+    });
+    const advCount = (msFilterState.action.length + msFilterState.payment.length + msFilterState.employee.length);
+    const advBadge = document.getElementById('gf-adv-count');
+    if (advBadge) {
+      advBadge.innerText = advCount;
+      advBadge.style.display = advCount > 0 ? 'inline-flex' : 'none';
+    }
+    if (chips.length === 0) {
+      wrap.style.display = 'none';
+      wrap.innerHTML = '';
+      return;
+    }
+    wrap.style.display = 'flex';
+    wrap.innerHTML = chips.map(c => {
+      const safeVal = String(c.val).replace(/'/g, "\\'");
+      return `<span class="gf-active-chip"><span>${c.text}</span><button type="button" onclick="removeFilterChip('${c.key}','${safeVal}')" title="إزالة">&times;</button></span>`;
+    }).join('');
+  }
+  window.renderActiveFilterChips = renderActiveFilterChips;
+
+  function removeFilterChip(key, val) {
+    if (!msFilterState[key]) return;
+    msFilterState[key] = msFilterState[key].filter(v => v !== val);
+    if (typeof syncMultiSelectUI === 'function') syncMultiSelectUI(key);
+    if (key === 'month' && typeof updateMultiDaysOptions === 'function') updateMultiDaysOptions();
+    applyGlobalFilters();
+  }
+  window.removeFilterChip = removeFilterChip;

@@ -1,7 +1,9 @@
   // Global Chart.js performance & typography defaults
   if (typeof Chart !== 'undefined' && Chart.defaults) {
-    Chart.defaults.font.family = "'Cairo', sans-serif";
-    Chart.defaults.animation = { duration: 180 };
+    Chart.defaults.font.family = "'IBM Plex Sans Arabic', 'Cairo', sans-serif";
+    Chart.defaults.animation = { duration: 600 };
+    if (Chart.defaults.elements && Chart.defaults.elements.line) { Chart.defaults.elements.line.borderWidth = 2; }
+    if (Chart.defaults.scale && Chart.defaults.scale.grid) { Chart.defaults.scale.grid.color = 'rgba(148,163,184,0.08)'; }
   }
 
 // core.js — الوحدة الأساسية: الحالة والتهيئة والدخول وRBAC والمستخدمون وتوجيه الأقسام (app.js 1-1185).
@@ -1558,3 +1560,78 @@ function switchSection(section, element) {
     });
   }
   document.addEventListener('DOMContentLoaded', injectQuickTableToolbars);
+
+  // ===================== LUXURY HEADER GREETING, ACTIONS MENU, SIDEBAR COLLAPSE & INSIGHTS =====================
+  function updateLuxGreeting() {
+    try {
+      const hr = new Date().getHours();
+      const greetWord = hr < 12 ? 'صباح الخير' : 'مساء الخير';
+      const userEl = document.getElementById('nav-user-name');
+      let firstName = 'محمود';
+      if (userEl && userEl.innerText) {
+        const raw = userEl.innerText.split('(')[0].trim();
+        if (raw && !raw.includes('جاري')) firstName = raw.split(' ')[0];
+      }
+      const gLine = document.getElementById('lux-greeting-line');
+      if (gLine) gLine.innerText = `${greetWord}، ${firstName}`;
+      const gDate = document.getElementById('lux-greeting-date');
+      if (gDate) {
+        const formatted = new Intl.DateTimeFormat('ar-SA-u-nu-latn', {
+          weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+        }).format(new Date());
+        gDate.innerText = formatted;
+      }
+    } catch (e) {}
+  }
+  window.updateLuxGreeting = updateLuxGreeting;
+  document.addEventListener('DOMContentLoaded', updateLuxGreeting);
+
+  function toggleSidebarCollapse() {
+    const collapsed = document.body.classList.toggle('sidebar-collapsed');
+    try { localStorage.setItem('fa_sidebar_collapsed', collapsed ? '1' : '0'); } catch (e) {}
+  }
+  window.toggleSidebarCollapse = toggleSidebarCollapse;
+  document.addEventListener('DOMContentLoaded', function () {
+    try {
+      if (localStorage.getItem('fa_sidebar_collapsed') === '1') {
+        document.body.classList.add('sidebar-collapsed');
+      }
+    } catch (e) {}
+  });
+
+  function toggleActionsDropdown(e) {
+    if (e) { e.stopPropagation(); e.preventDefault(); }
+    const menu = document.getElementById('lux-actions-menu');
+    if (!menu) return;
+    menu.style.display = (menu.style.display === 'none' || !menu.style.display) ? 'flex' : 'none';
+  }
+  window.toggleActionsDropdown = toggleActionsDropdown;
+
+  function closeActionsDropdown() {
+    const menu = document.getElementById('lux-actions-menu');
+    if (menu) menu.style.display = 'none';
+  }
+  window.closeActionsDropdown = closeActionsDropdown;
+  document.addEventListener('click', function (e) {
+    const wrap = document.querySelector('.lux-actions-dropdown-wrap');
+    if (wrap && !wrap.contains(e.target)) closeActionsDropdown();
+  });
+
+  function switchSmartInsightTab(paneKey, btn) {
+    document.querySelectorAll('.lux-insight-tab').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    document.querySelectorAll('.lux-insight-pane').forEach(p => {
+      p.style.display = (p.getAttribute('data-insight-pane') === paneKey) ? 'block' : 'none';
+    });
+  }
+  window.switchSmartInsightTab = switchSmartInsightTab;
+
+  function toggleAdvancedFiltersPanel() {
+    const panel = document.getElementById('gf-advanced-panel');
+    const btn = document.getElementById('gf-adv-toggle-btn');
+    if (!panel) return;
+    const show = (panel.style.display === 'none' || !panel.style.display);
+    panel.style.display = show ? 'inline-flex' : 'none';
+    if (btn) btn.classList.toggle('active', show);
+  }
+  window.toggleAdvancedFiltersPanel = toggleAdvancedFiltersPanel;

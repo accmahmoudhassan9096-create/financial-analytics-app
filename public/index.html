@@ -18,7 +18,7 @@
   <!-- Google Font: Cairo -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   
   <!-- Chart.js & SheetJS for full client-side parsing and rendering -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -26,8 +26,8 @@
   <!-- Supabase JS Client v2 -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-<link rel="stylesheet" href="styles.css?v=4.3.5">
-<link rel="stylesheet" href="premium.css?v=4.3.5">
+<link rel="stylesheet" href="styles.css?v=4.4.0">
+<link rel="stylesheet" href="premium.css?v=4.4.0">
 </head>
 <body>
 <div id="toast-wrap" aria-live="polite"></div>
@@ -149,6 +149,9 @@
           <span>نسخة المؤسسات</span>
         </div>
       </div>
+      <button type="button" id="sidebar-collapse-btn" class="sidebar-collapse-btn" onclick="toggleSidebarCollapse()" title="طي أو توسيع القائمة الجانبية" aria-label="طي القائمة">
+        <i class="fa-solid fa-angles-right"></i>
+      </button>
     </div>
 
       <div class="sidebar-nav">
@@ -339,55 +342,61 @@
       </div>
     </header>
 
-    <!-- Hero Panoramic Banner (Compact Modern Icon Dock) -->
-    <section class="hero-banner">
-      <div class="hero-text">
-        <h1><span id="hero-title">منصة الذكاء المالي واتخاذ القرار</span><span class="version-badge" id="app-version-hero">v5.0.2</span></h1>
-        <p id="hero-subtitle">تحليل فوري للإيرادات، التدفقات النقدية، وأداء الفروع والأسطول</p>
+    <!-- Clean Executive Greeting & Actions Bar (No car image, no duplicate title) -->
+    <section class="hero-banner lux-greeting-bar">
+      <div class="hero-text lux-greeting-text">
+        <h1 style="display:flex; align-items:center; gap:10px; margin:0;">
+          <span id="lux-greeting-line">مساء الخير، محمود</span>
+          <span class="version-badge" id="app-version-hero">v5.0.2</span>
+        </h1>
+        <p id="lux-greeting-date" style="margin:2px 0 0;">نظرة هادئة على الأداء المالي والتشغيلي</p>
+        <span id="hero-title" style="display:none;">منصة الذكاء المالي واتخاذ القرار</span>
+        <span id="hero-subtitle" style="display:none;"></span>
       </div>
-      <div class="hero-controls" role="toolbar" aria-label="Executive Quick Actions">
+
+      <div class="hero-controls lux-actions-bar" role="toolbar" aria-label="Executive Quick Actions">
         <input type="file" id="file-input" accept=".xlsx,.xls,.xml,.csv" multiple onchange="handleFileSelect(event)" style="display:none;" />
-        
-        <!-- Save to Supabase -->
-        <button class="hero-icon-btn btn-save" onclick="saveToSupabase()" id="btn-save-supabase" data-tooltip="Save to Supabase / حفظ في Supabase" aria-label="Save to Supabase">
-          <i class="fa-solid fa-cloud-arrow-up"></i>
-        </button>
+        <input type="file" id="fleet-file-input" accept=".xlsx,.xls,.xml,.csv,.txt" style="display:none;" onchange="handleFleetFileSelect(event)" />
 
-        <!-- Sync from Supabase -->
-        <button class="hero-icon-btn btn-sync" onclick="syncFromSupabase()" id="btn-sync-supabase" data-tooltip="Sync from Supabase / جلب من Supabase" aria-label="Sync from Supabase">
-          <i class="fa-solid fa-arrows-rotate"></i>
-        </button>
-
-        <!-- Daily Closing PDF -->
-        <!-- Diagnostic Stethoscope Tool -->
-        <button class="hero-icon-btn btn-stethoscope" onclick="toggleStethoscopeModal()" id="btn-stethoscope-tool" data-tooltip="سماعة الطبيب 🩺 / تشخيص وفحص النظام والملفات" aria-label="Stethoscope Diagnostic Tool" style="background: linear-gradient(135deg, #0284c7 0%, #06b6d4 100%); color: #fff; position: relative;">
-          <i class="fa-solid fa-stethoscope"></i>
-          <span id="stethoscope-health-dot" style="position: absolute; top: 4px; right: 4px; width: 8px; height: 8px; border-radius: 50%; background: #10b981; border: 1.5px solid #fff; box-shadow: 0 0 6px #10b981;"></span>
-        </button>
-
-        <button class="hero-icon-btn btn-pdf" onclick="exportCurrentTabPDF()" id="btn-pdf-closing" data-tooltip="تصدير تقرير التبويب الحالي PDF" aria-label="Closing PDF">
-          <i class="fa-solid fa-file-pdf"></i>
-        </button>
-
-        <!-- Upload Daily Sheet -->
-        <button class="hero-icon-btn btn-upload" onclick="switchSection('data-hub')" id="btn-upload-daily" data-tooltip="مركز البيانات والرفع / Data Hub" aria-label="مركز البيانات والرفع / Data Hub">
-          <i class="fa-solid fa-file-excel" id="btn-daily-icon"></i>
+        <!-- Primary Frameless Actions -->
+        <button class="hero-icon-btn btn-upload" onclick="switchSection('data-hub')" id="btn-upload-daily" data-tooltip="مركز البيانات والرفع" aria-label="مركز البيانات والرفع">
+          <i class="fa-solid fa-cloud-arrow-up" id="btn-daily-icon"></i>
           <span id="btn-daily-badge" class="hero-icon-badge" style="display:none;">✓</span>
           <span id="btn-daily-label" style="display:none !important;"></span>
         </button>
 
-        <!-- Upload Company Fleet & Rates -->
-        <input type="file" id="fleet-file-input" accept=".xlsx,.xls,.xml,.csv,.txt" style="display:none;" onchange="handleFleetFileSelect(event)" />
-        <button class="hero-icon-btn btn-fleet" onclick="switchSection('data-hub')" id="btn-upload-fleet" data-tooltip="مركز البيانات والرفع / Data Hub" aria-label="مركز البيانات والرفع / Data Hub">
-          <i class="fa-solid fa-car"></i>
-          <span id="btn-fleet-badge" class="hero-icon-badge" style="display:none; background:#0284c7;">0</span>
-          <span id="btn-fleet-label" style="display:none !important;"></span>
+        <button class="hero-icon-btn btn-stethoscope" onclick="toggleStethoscopeModal()" id="btn-stethoscope-tool" data-tooltip="سماعة الطبيب 🩺" aria-label="Stethoscope Diagnostic Tool" style="position:relative;">
+          <i class="fa-solid fa-stethoscope"></i>
+          <span id="stethoscope-health-dot" style="position:absolute; top:4px; right:4px; width:7px; height:7px; border-radius:50%; background:#3FB68B;"></span>
         </button>
 
-        <!-- Export Report to Excel -->
-        <button class="hero-icon-btn btn-export" onclick="exportCurrentTabExcel()" id="btn-export-excel" data-tooltip="Export Report (Excel) / تصدير التقرير" aria-label="Export Report">
-          <i class="fa-solid fa-download"></i>
-        </button>
+        <!-- Actions Dropdown (Export, Sync, Fleet) -->
+        <div class="lux-actions-dropdown-wrap" style="position:relative;">
+          <button type="button" class="lux-actions-trigger" id="lux-actions-trigger" onclick="toggleActionsDropdown(event)">
+            <i class="fa-solid fa-ellipsis-vertical"></i>
+            <span>إجراءات</span>
+            <i class="fa-solid fa-chevron-down" style="font-size:11px; opacity:0.7;"></i>
+          </button>
+          <div class="lux-actions-menu" id="lux-actions-menu" style="display:none;">
+            <button type="button" id="btn-pdf-closing" onclick="closeActionsDropdown(); exportCurrentTabPDF()">
+              <i class="fa-solid fa-file-pdf"></i> <span>تصدير التبويب PDF</span>
+            </button>
+            <button type="button" id="btn-export-excel" onclick="closeActionsDropdown(); exportCurrentTabExcel()">
+              <i class="fa-solid fa-file-excel"></i> <span>تصدير التقرير Excel</span>
+            </button>
+            <button type="button" id="btn-upload-fleet" onclick="closeActionsDropdown(); switchSection('data-hub')">
+              <i class="fa-solid fa-car"></i> <span>بيانات الأسطول</span>
+              <span id="btn-fleet-badge" class="hero-icon-badge" style="display:none; position:static !important;">0</span>
+              <span id="btn-fleet-label" style="display:none !important;"></span>
+            </button>
+            <button type="button" id="btn-save-supabase" onclick="closeActionsDropdown(); saveToSupabase()">
+              <i class="fa-solid fa-database"></i> <span>حفظ في Supabase</span>
+            </button>
+            <button type="button" id="btn-sync-supabase" onclick="closeActionsDropdown(); syncFromSupabase()">
+              <i class="fa-solid fa-arrows-rotate"></i> <span>مزامنة من Supabase</span>
+            </button>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -497,6 +506,15 @@
             </div>
           </div>
 
+          <!-- Advanced Filters Toggle -->
+          <button type="button" id="gf-adv-toggle-btn" class="gf-adv-toggle-btn" onclick="toggleAdvancedFiltersPanel()" title="إظهار أو إخفاء الفلاتر المتقدمة">
+            <i class="fa-solid fa-sliders"></i>
+            <span>فلاتر متقدمة</span>
+            <span id="gf-adv-count" class="gf-adv-count" style="display:none;">0</span>
+          </button>
+
+          <!-- Collapsible Advanced Filters Drawer -->
+          <div id="gf-advanced-panel" class="gf-advanced-panel" style="display:none;">
           <!-- Action Multi-Select Filter -->
           <div class="ms-dropdown-container" id="ms-container-action" data-filter="action">
             <input type="hidden" id="gf-action" value="" />
@@ -582,6 +600,7 @@
             <i id="gf-search-clear-btn" class="fa-solid fa-circle-xmark" style="position: absolute; left: 8px; font-size: 0.75rem; color: #94a3b8; cursor: pointer; display: none;" onclick="clearGlobalSearchInput()" title="مسح نص البحث"></i>
           </div>
 
+          </div>
           <!-- Save Filter Preset & Reset -->
           <button type="button" class="gf-preset-save-btn" onclick="saveCurrentFilterPreset()" data-tooltip="حفظ الفلتر الحالي كاختصار سريع" title="حفظ الفلتر">
             <i class="fa-solid fa-bookmark"></i>
@@ -606,6 +625,9 @@
             <i class="fa-solid fa-trash-can"></i>
           </button>
         </div>
+
+        <!-- Active Filter Chips -->
+        <div id="gf-active-chips" class="gf-active-chips" style="display:none;"></div>
 
         <!-- Saved Filter Presets Bar -->
         <div id="gf-presets-bar" class="gf-presets-bar" style="display:none;"></div>
@@ -678,119 +700,98 @@
           </div>
         </div>
 
-        <!-- AI Smart Executive Daily Briefing Card -->
-        <div id="ai-executive-briefing-card" class="dashboard-card" style="margin-bottom: 14px; background: linear-gradient(135deg, #091e3a 0%, #0f2d59 50%, #083344 100%); color: #fff; border: 1.5px solid #1e4976; border-radius: 16px; padding: 18px 22px; box-shadow: 0 12px 30px rgba(9, 30, 58, 0.25); position: relative; overflow: hidden;">
-          <div style="position: absolute; top: -60px; left: -60px; width: 180px; height: 180px; background: radial-gradient(circle, rgba(56, 189, 248, 0.18) 0%, transparent 70%); pointer-events: none;"></div>
-          
-          <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; border-bottom: 1px solid rgba(255,255,255,0.12); padding-bottom: 12px;">
-            <div style="display: flex; align-items: center; gap: 12px;">
-              <div style="width: 42px; height: 42px; border-radius: 12px; background: linear-gradient(135deg, #0284c7, #06b6d4); display: flex; align-items: center; justify-content: center; font-size: 1.25rem; box-shadow: 0 4px 12px rgba(2, 132, 199, 0.4);">
-                <i class="fa-solid fa-wand-magic-sparkles" style="color: #fff;"></i>
-              </div>
+        <!-- AI Smart Executive Insights (Single Calm Tabbed Card) -->
+        <div id="ai-executive-briefing-card" class="dashboard-card lux-insights-card" style="margin-bottom: 16px;">
+          <div class="lux-insights-header">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <span class="lux-gold-star"><i class="fa-solid fa-star"></i></span>
               <div>
-                <div style="font-size: 1.08rem; font-weight: 800; display: flex; align-items: center; gap: 8px;">
-                  <span>الموجز التنفيذي الذكي</span>
-                  <span style="font-size: 0.72rem; background: rgba(56, 189, 248, 0.2); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.4); padding: 2px 8px; border-radius: 12px; font-weight: 700;">تحليل آلي فوري ⚡</span>
+                <div style="font-size:1rem; font-weight:700; display:flex; align-items:center; gap:8px;">
+                  <span>رؤى ذكية</span>
+                  <span id="ai-briefing-date" style="font-size:0.78rem; font-weight:400; color:var(--premium-muted);">ملخص فوري للأداء</span>
                 </div>
-                <p style="font-size: 0.76rem; color: #94a3b8; margin: 2px 0 0;" id="ai-briefing-date">قراءة تنفيذية ذكية وموجزة للأداء المالي، تشغيل الأسطول، وتوصيات اتخاذ القرار</p>
               </div>
             </div>
-            
-            <div style="display: flex; align-items: center; gap: 8px;">
-              <button type="button" class="btn-outline-white" onclick="copyExecutiveBriefing()" style="padding: 5px 12px; font-size: 0.78rem; border-radius: 8px; border: 1px solid rgba(255,255,255,0.25); background: rgba(255,255,255,0.08); color: #fff; cursor: pointer; display: flex; align-items: center; gap: 6px;" title="نسخ الموجز للمشاركة على واتساب أو إيميل">
-                <i class="fa-regular fa-copy"></i> <span>نسخ الموجز التنفيذي</span>
+
+            <div class="lux-insight-tabs" role="tablist">
+              <button type="button" class="lux-insight-tab active" onclick="switchSmartInsightTab('financial', this)">السيولة</button>
+              <button type="button" class="lux-insight-tab" onclick="switchSmartInsightTab('fleet', this)">الأسطول</button>
+              <button type="button" class="lux-insight-tab" onclick="switchSmartInsightTab('branches', this)">الفروع</button>
+              <button type="button" class="lux-insight-tab" onclick="switchSmartInsightTab('recommendation', this)">التوصية</button>
+            </div>
+
+            <div style="display:flex; align-items:center; gap:6px;">
+              <button type="button" class="lux-ghost-btn" onclick="copyExecutiveBriefing()" title="نسخ الموجز">
+                <i class="fa-regular fa-copy"></i> <span>نسخ</span>
               </button>
-              <button type="button" class="btn-outline-white" onclick="toggleExecutiveBriefing()" id="btn-toggle-briefing" style="padding: 5px 10px; font-size: 0.78rem; border-radius: 8px; border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.05); color: #94a3b8; cursor: pointer;" title="طي / فتح">
+              <button type="button" class="lux-ghost-btn" onclick="toggleExecutiveBriefing()" id="btn-toggle-briefing" title="طي / فتح">
                 <i class="fa-solid fa-chevron-up" id="icon-toggle-briefing"></i>
               </button>
             </div>
           </div>
 
-          <div id="ai-briefing-content" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px;">
-            <div style="background: rgba(15, 23, 42, 0.45); border: 1px solid rgba(255,255,255,0.09); border-radius: 12px; padding: 12px 14px;">
-              <div style="font-size: 0.8rem; font-weight: 700; color: #38bdf8; display: flex; align-items: center; gap: 6px; margin-bottom: 6px;">
-                <i class="fa-solid fa-coins"></i> <span>السيولة والتحصيل المالي</span>
-              </div>
-              <div id="ai-briefing-financial" style="font-size: 0.82rem; line-height: 1.55; color: #e2e8f0;">
-                جاري استخراج مؤشرات التدفق المالي...
-              </div>
+          <div id="ai-briefing-content" class="lux-insights-body">
+            <div class="lux-insight-pane active" data-insight-pane="financial">
+              <div id="ai-briefing-financial">جاري استخراج مؤشرات التدفق المالي...</div>
             </div>
-
-            <div style="background: rgba(15, 23, 42, 0.45); border: 1px solid rgba(255,255,255,0.09); border-radius: 12px; padding: 12px 14px;">
-              <div style="font-size: 0.8rem; font-weight: 700; color: #34d399; display: flex; align-items: center; gap: 6px; margin-bottom: 6px;">
-                <i class="fa-solid fa-car-side"></i> <span>كفاءة الأسطول والتشغيل</span>
-              </div>
-              <div id="ai-briefing-fleet" style="font-size: 0.82rem; line-height: 1.55; color: #e2e8f0;">
-                جاري فحص مؤشرات الأسطول وتكلفة الفرصة البديلة...
-              </div>
+            <div class="lux-insight-pane" data-insight-pane="fleet" style="display:none;">
+              <div id="ai-briefing-fleet">جاري فحص مؤشرات الأسطول وتكلفة الفرصة البديلة...</div>
             </div>
-
-            <div style="background: rgba(15, 23, 42, 0.45); border: 1px solid rgba(255,255,255,0.09); border-radius: 12px; padding: 12px 14px;">
-              <div style="font-size: 0.8rem; font-weight: 700; color: #fbbf24; display: flex; align-items: center; gap: 6px; margin-bottom: 6px;">
-                <i class="fa-solid fa-ranking-star"></i> <span>بوصلة الفروع والتحصيل</span>
-              </div>
-              <div id="ai-briefing-branches" style="font-size: 0.82rem; line-height: 1.55; color: #e2e8f0;">
-                جاري حصر أداء الفروع وحصتها من الإيراد...
-              </div>
+            <div class="lux-insight-pane" data-insight-pane="branches" style="display:none;">
+              <div id="ai-briefing-branches">جاري حصر أداء الفروع وحصتها من الإيراد...</div>
             </div>
-
-            <div style="background: rgba(15, 23, 42, 0.45); border: 1px solid rgba(255,255,255,0.09); border-radius: 12px; padding: 12px 14px;">
-              <div style="font-size: 0.8rem; font-weight: 700; color: #c084fc; display: flex; align-items: center; gap: 6px; margin-bottom: 6px;">
-                <i class="fa-solid fa-lightbulb"></i> <span>توصية القرار التنفيذي</span>
-              </div>
-              <div id="ai-briefing-recommendation" style="font-size: 0.82rem; line-height: 1.55; color: #e2e8f0;">
-                جاري صياغة التوصية التشغيلية الذكية...
-              </div>
+            <div class="lux-insight-pane" data-insight-pane="recommendation" style="display:none;">
+              <div id="ai-briefing-recommendation">جاري صياغة التوصية التشغيلية الذكية...</div>
             </div>
           </div>
         </div>
 
-        <!-- 4 Top KPI Cards Row -->
-        <div class="kpi-row">
-        <!-- نسبة الربحية -->
-        <div class="kpi-card">
-          <div class="kpi-header">
-            <span class="kpi-title">نسبة الربحية</span>
-            <div class="kpi-icon-badge badge-margin"><i class="fa-solid fa-chart-pie"></i></div>
+        <!-- 4 Top KPI Cards Row (Net Profit Featured in Champagne Gold) -->
+        <div class="kpi-row lux-kpi-row">
+          <!-- صافي الأرباح (البطاقة الرئيسية المميزة بالذهبي) -->
+          <div class="kpi-card kpi-card--featured">
+            <div class="kpi-header">
+              <span class="kpi-title">صافي الأرباح</span>
+              <div class="kpi-icon-badge badge-profit"><i class="fa-solid fa-sack-dollar"></i></div>
+            </div>
+            <div class="kpi-value kpi-value--gold" id="kpi-profit">0</div>
+            <div class="kpi-delta"><i class="fa-solid fa-arrow-trend-up"></i> +12.5% نمو تراكمي</div>
+            <svg class="kpi-wave-svg" viewBox="0 0 200 42" preserveAspectRatio="none"><path d="M0,30 C30,22 50,30 80,20 C110,10 140,20 170,14 C185,10 195,12 200,10" fill="none" stroke="#C9A96A" stroke-width="1.5"/></svg>
           </div>
-          <div class="kpi-value" id="kpi-margin">18.5%</div>
-          <div class="kpi-delta"><i class="fa-solid fa-arrow-trend-up"></i> +2.1% عن المستهدف</div>
-          <svg class="kpi-wave-svg" viewBox="0 0 200 42" preserveAspectRatio="none"><path d="M0,32 C30,20 50,30 80,22 C110,14 140,26 170,16 C185,12 195,14 200,12 L200,42 L0,42 Z" fill="rgba(2,132,199,0.12)"/><path d="M0,32 C30,20 50,30 80,22 C110,14 140,26 170,16 C185,12 195,14 200,12" fill="none" stroke="#0284c7" stroke-width="2"/></svg>
-        </div>
 
-        <!-- صافي الأرباح -->
-        <div class="kpi-card">
-          <div class="kpi-header">
-            <span class="kpi-title">صافي الأرباح</span>
-            <div class="kpi-icon-badge badge-profit"><i class="fa-solid fa-sack-dollar"></i></div>
+          <!-- إجمالي الإيرادات -->
+          <div class="kpi-card">
+            <div class="kpi-header">
+              <span class="kpi-title">إجمالي الإيرادات</span>
+              <div class="kpi-icon-badge badge-revenue"><i class="fa-solid fa-coins"></i></div>
+            </div>
+            <div class="kpi-value" id="kpi-revenue">0</div>
+            <div class="kpi-delta"><i class="fa-solid fa-arrow-trend-up"></i> +14.7% مقارنة بالفترة السابقة</div>
+            <svg class="kpi-wave-svg" viewBox="0 0 200 42" preserveAspectRatio="none"><path d="M0,34 C30,18 50,28 80,16 C110,6 140,18 170,12 C185,8 195,10 200,8" fill="none" stroke="#3FB68B" stroke-width="1.5"/></svg>
           </div>
-          <div class="kpi-value" id="kpi-profit">2,850,750</div>
-          <div class="kpi-delta"><i class="fa-solid fa-arrow-trend-up"></i> +12.5% نمو تراكمي</div>
-          <svg class="kpi-wave-svg" viewBox="0 0 200 42" preserveAspectRatio="none"><path d="M0,30 C30,22 50,30 80,20 C110,10 140,20 170,14 C185,10 195,12 200,10 L200,42 L0,42 Z" fill="rgba(16,185,129,0.12)"/><path d="M0,30 C30,22 50,30 80,20 C110,10 140,20 170,14 C185,10 195,12 200,10" fill="none" stroke="#10b981" stroke-width="2"/></svg>
-        </div>
 
-        <!-- إجمالي المصروفات -->
-        <div class="kpi-card">
-          <div class="kpi-header">
-            <span class="kpi-title">إجمالي المصروفات</span>
-            <div class="kpi-icon-badge badge-expense"><i class="fa-solid fa-wallet"></i></div>
+          <!-- إجمالي المصروفات -->
+          <div class="kpi-card">
+            <div class="kpi-header">
+              <span class="kpi-title">إجمالي المصروفات</span>
+              <div class="kpi-icon-badge badge-expense"><i class="fa-solid fa-wallet"></i></div>
+            </div>
+            <div class="kpi-value" id="kpi-expense">0</div>
+            <div class="kpi-delta negative"><i class="fa-solid fa-arrow-trend-up"></i> +8.3% مصروفات تشغيلية</div>
+            <svg class="kpi-wave-svg" viewBox="0 0 200 42" preserveAspectRatio="none"><path d="M0,28 C30,24 50,32 80,26 C110,20 140,28 170,22 C185,18 195,20 200,18" fill="none" stroke="#E5646F" stroke-width="1.5"/></svg>
           </div>
-          <div class="kpi-value" id="kpi-expense">1,950,320</div>
-          <div class="kpi-delta negative"><i class="fa-solid fa-arrow-trend-up"></i> +8.3% مصروفات تشغيلية</div>
-          <svg class="kpi-wave-svg" viewBox="0 0 200 42" preserveAspectRatio="none"><path d="M0,28 C30,24 50,32 80,26 C110,20 140,28 170,22 C185,18 195,20 200,18 L200,42 L0,42 Z" fill="rgba(239,68,68,0.10)"/><path d="M0,28 C30,24 50,32 80,26 C110,20 140,28 170,22 C185,18 195,20 200,18" fill="none" stroke="#ef4444" stroke-width="2"/></svg>
-        </div>
 
-        <!-- إجمالي الإيرادات -->
-        <div class="kpi-card">
-          <div class="kpi-header">
-            <span class="kpi-title">إجمالي الإيرادات</span>
-            <div class="kpi-icon-badge badge-revenue"><i class="fa-solid fa-coins"></i></div>
+          <!-- نسبة الربحية -->
+          <div class="kpi-card">
+            <div class="kpi-header">
+              <span class="kpi-title">نسبة الربحية</span>
+              <div class="kpi-icon-badge badge-margin"><i class="fa-solid fa-chart-pie"></i></div>
+            </div>
+            <div class="kpi-value" id="kpi-margin">0%</div>
+            <div class="kpi-delta"><i class="fa-solid fa-arrow-trend-up"></i> +2.1% عن المستهدف</div>
+            <svg class="kpi-wave-svg" viewBox="0 0 200 42" preserveAspectRatio="none"><path d="M0,32 C30,20 50,30 80,22 C110,14 140,26 170,16 C185,12 195,14 200,12" fill="none" stroke="#C9A96A" stroke-width="1.5"/></svg>
           </div>
-          <div class="kpi-value" id="kpi-revenue">4,801,070</div>
-          <div class="kpi-delta"><i class="fa-solid fa-arrow-trend-up"></i> +14.7% مقارنة بالفترة السابقة</div>
-          <svg class="kpi-wave-svg" viewBox="0 0 200 42" preserveAspectRatio="none"><path d="M0,34 C30,18 50,28 80,16 C110,6 140,18 170,12 C185,8 195,10 200,8 L200,42 L0,42 Z" fill="rgba(6,182,212,0.12)"/><path d="M0,34 C30,18 50,28 80,16 C110,6 140,18 170,12 C185,8 195,10 200,8" fill="none" stroke="#06b6d4" stroke-width="2"/></svg>
         </div>
-      </div>
 
       <!-- Middle Charts Row -->
       <div class="middle-grid">
@@ -3971,19 +3972,19 @@
   </main>
 </div>
 
-<script src="core.js?v=4.3.5"></script>
-<script src="dashboard.js?v=4.3.5"></script>
-<script src="branches.js?v=4.3.5"></script>
-<script src="comparisons.js?v=4.3.5"></script>
-<script src="forecast.js?v=4.3.5"></script>
-<script src="contracts.js?v=4.3.5"></script>
-<script src="services.js?v=4.3.5"></script>
-<script src="data-io.js?v=4.3.5"></script>
-<script src="filters.js?v=4.3.5"></script>
-  <script src="filters-modern.js?v=4.3.5"></script>
-<script src="trial-balance.js?v=4.3.5"></script>
-<script src="fleet.js?v=4.3.5"></script>
-<script src="executive-report.js?v=4.3.5"></script><script src="reports-email.js?v=4.3.5"></script>
+<script src="core.js?v=4.4.0"></script>
+<script src="dashboard.js?v=4.4.0"></script>
+<script src="branches.js?v=4.4.0"></script>
+<script src="comparisons.js?v=4.4.0"></script>
+<script src="forecast.js?v=4.4.0"></script>
+<script src="contracts.js?v=4.4.0"></script>
+<script src="services.js?v=4.4.0"></script>
+<script src="data-io.js?v=4.4.0"></script>
+<script src="filters.js?v=4.4.0"></script>
+  <script src="filters-modern.js?v=4.4.0"></script>
+<script src="trial-balance.js?v=4.4.0"></script>
+<script src="fleet.js?v=4.4.0"></script>
+<script src="executive-report.js?v=4.4.0"></script><script src="reports-email.js?v=4.4.0"></script>
 
 <!-- Supabase Configuration Modal -->
 <div class="modal-overlay" id="supabase-modal" onclick="closeSupabaseModalOnOverlay(event)">
