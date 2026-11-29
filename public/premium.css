@@ -910,7 +910,7 @@ body.dark-theme .ms-icon { filter: drop-shadow(0 0 5px currentColor); }
 }
 
 /* ==========================================================================
-   توحيد أزرار التبويبات الفرعية والأيقونات بالنمط المحدد النظيف + الأخضر الزمردي الفاخر
+   توحيد الأيقونات والأزرار باللون الأزرق السماوي الفاخر (Sky-Blue Squircle & Clean Outlined)
    ========================================================================== */
 .group-subtabs {
   display: flex !important;
@@ -920,16 +920,139 @@ body.dark-theme .ms-icon { filter: drop-shadow(0 0 5px currentColor); }
   margin-bottom: 18px !important;
   padding: 8px 12px !important;
   background: var(--surface, #121A30) !important;
-  border: 1px solid var(--border, rgba(255,255,255,0.08)) !important;
+  border: 1px solid rgba(56, 189, 248, 0.16) !important;
   border-radius: 16px !important;
   box-shadow: var(--shadow-card) !important;
 }
 body:not(.dark-theme) .group-subtabs,
 body.light-theme .group-subtabs {
   background: #FFFFFF !important;
-  border-color: rgba(15, 118, 110, 0.16) !important;
+  border-color: rgba(2, 132, 199, 0.18) !important;
 }
 
+/* الأيقونات البارزة داخل البطاقات والمؤشرات (نفس ستايل المربع الدائري الأزرق السماوي اللامع) */
+.kpi-icon-badge,
+.kpi-icon-badge.badge-profit,
+.kpi-icon-badge.badge-revenue,
+.kpi-icon-badge.badge-expense,
+.kpi-icon-badge.badge-margin,
+.card-title-row h3 i,
+.stat-tile > i,
+.report-info i,
+.risk-driver-icon,
+.risk-method-icon,
+.empty-state__icon {
+  background: linear-gradient(135deg, #2563EB 0%, #0EA5E9 100%) !important;
+  color: #FFFFFF !important;
+  border: 2px solid rgba(186, 230, 253, 0.90) !important;
+  box-shadow: 0 4px 14px rgba(14, 165, 233, 0.28), 0 0 0 3px rgba(56, 189, 248, 0.16) !important;
+  border-radius: 13px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  filter: none !important;
+}
+.kpi-icon-badge {
+  width: 42px !important;
+  height: 42px !important;
+}
+.kpi-icon-badge i {
+  color: #FFFFFF !important;
+  font-size: 17px !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+.card-title-row h3 i {
+  width: 34px !important;
+  height: 34px !important;
+  font-size: 15px !important;
+  border-radius: 10px !important;
+}
+.stat-tile > i {
+  width: 44px !important;
+  height: 44px !important;
+  font-size: 1.15rem !important;
+  margin-bottom: 8px !important;
+}
+.report-info i {
+  width: 34px !important;
+  height: 34px !important;
+  font-size: 15px !important;
+  border-radius: 10px !important;
+}
+body.dark-theme .kpi-icon-badge,
+body.dark-theme .card-title-row h3 i,
+body.dark-theme .stat-tile > i,
+body.dark-theme .report-info i,
+body.dark-theme .risk-driver-icon,
+body.dark-theme .risk-method-icon,
+body.dark-theme .empty-state__icon {
+  border-color: rgba(125, 211, 252, 0.55) !important;
+  box-shadow: 0 6px 16px rgba(14, 165, 233, 0.35), 0 0 0 3px rgba(56, 189, 248, 0.18) !important;
+}
+
+/* أيقونات القائمة الجانبية باللون الأزرق السماوي */
+.sidebar .sidebar-item i:first-child,
+.sidebar .sidebar-item:nth-child(2n) i:first-child,
+.sidebar .sidebar-item:nth-child(3n) i:first-child,
+.sidebar .sidebar-item:nth-child(4n) i:first-child {
+  color: #38BDF8 !important;
+  background: rgba(14, 165, 233, 0.14) !important;
+  border: 1px solid rgba(56, 189, 248, 0.32) !important;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.16) !important;
+}
+.sidebar .sidebar-item:hover {
+  color: #E0F2FE !important;
+  background: rgba(14, 165, 233, 0.14) !important;
+  border-color: rgba(56, 189, 248, 0.36) !important;
+}
+.sidebar .sidebar-item:hover i:first-child {
+  box-shadow: 0 0 14px rgba(56, 189, 248, 0.35) !important;
+}
+.sidebar .sidebar-item.active {
+  color: #FFFFFF !important;
+  background: linear-gradient(90deg, rgba(14, 165, 233, 0.24), rgba(37, 99, 235, 0.14)) !important;
+  border-color: rgba(56, 189, 248, 0.52) !important;
+  border-right: 4px solid #38BDF8 !important;
+  box-shadow: inset 0 0 20px rgba(56, 189, 248, 0.08), 0 8px 20px rgba(0, 0, 0, 0.20) !important;
+}
+.sidebar .sidebar-item.active i:first-child {
+  color: #FFFFFF !important;
+  background: linear-gradient(135deg, #2563EB 0%, #0EA5E9 100%) !important;
+  border-color: rgba(186, 230, 253, 0.85) !important;
+  box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25), 0 4px 14px rgba(14, 165, 233, 0.42) !important;
+}
+.sidebar .nav-chevron,
+.sidebar-section-label {
+  color: #38BDF8 !important;
+}
+.sidebar-section-label::after {
+  background: #0EA5E9 !important;
+}
+
+/* أيقونات الفلاتر */
+.ms-icon,
+.ms-icon-month,
+.ms-icon-day,
+.ms-icon-branch,
+.ms-icon-action,
+.ms-icon-payment,
+.ms-icon-employee {
+  color: #0284C7 !important;
+  filter: none !important;
+}
+body.dark-theme .ms-icon,
+body.dark-theme .ms-icon-month,
+body.dark-theme .ms-icon-day,
+body.dark-theme .ms-icon-branch,
+body.dark-theme .ms-icon-action,
+body.dark-theme .ms-icon-payment,
+body.dark-theme .ms-icon-employee {
+  color: #38BDF8 !important;
+}
+
+/* الأزرار والتبويبات المحددة باللون الأزرق السماوي */
 .group-subtab,
 .period-pill,
 .lux-insight-tab,
@@ -947,9 +1070,9 @@ body.light-theme .group-subtabs {
   align-items: center !important;
   justify-content: center !important;
   gap: 8px !important;
-  background: rgba(16, 185, 129, 0.08) !important;
-  border: 1.5px solid #10B981 !important;
-  color: #10B981 !important;
+  background: rgba(14, 165, 233, 0.10) !important;
+  border: 1.5px solid #38BDF8 !important;
+  color: #38BDF8 !important;
   border-radius: 10px !important;
   box-shadow: none !important;
   font-weight: 700 !important;
@@ -989,9 +1112,9 @@ body.light-theme .top-navbar .icon-btn,
 body.light-theme .lux-actions-bar .hero-icon-btn,
 body.light-theme .lux-ghost-btn,
 body.light-theme .sidebar-collapse-btn {
-  background: #F0FDF9 !important;
-  border: 1.5px solid #0F766E !important;
-  color: #0F766E !important;
+  background: #F0F9FF !important;
+  border: 1.5px solid #0284C7 !important;
+  color: #0284C7 !important;
 }
 
 .group-subtab i,
@@ -1028,7 +1151,7 @@ body.light-theme .sidebar-collapse-btn {
 .lux-actions-bar .hero-icon-btn:hover,
 .lux-ghost-btn:hover,
 .sidebar-collapse-btn:hover {
-  background: rgba(16, 185, 129, 0.18) !important;
+  background: rgba(14, 165, 233, 0.18) !important;
   transform: translateY(-1px) !important;
 }
 
@@ -1036,10 +1159,10 @@ body.light-theme .sidebar-collapse-btn {
 .period-pill.active,
 .lux-insight-tab.active,
 .gf-adv-toggle-btn.active {
-  background: linear-gradient(135deg, #0F766E 0%, #10B981 100%) !important;
-  border-color: #10B981 !important;
+  background: linear-gradient(135deg, #2563EB 0%, #0EA5E9 100%) !important;
+  border-color: #38BDF8 !important;
   color: #FFFFFF !important;
-  box-shadow: 0 4px 14px rgba(16, 185, 129, 0.25) !important;
+  box-shadow: 0 4px 14px rgba(14, 165, 233, 0.28) !important;
 }
 .group-subtab.active i,
 .period-pill.active i,
@@ -1049,13 +1172,13 @@ body.light-theme .sidebar-collapse-btn {
 }
 
 .ms-dropdown-btn {
-  background: rgba(16, 185, 129, 0.06) !important;
-  border: 1.5px solid rgba(16, 185, 129, 0.45) !important;
+  background: rgba(14, 165, 233, 0.08) !important;
+  border: 1.5px solid rgba(56, 189, 248, 0.45) !important;
   border-radius: 10px !important;
 }
 body:not(.dark-theme) .ms-dropdown-btn,
 body.light-theme .ms-dropdown-btn {
-  background: #F0FDF9 !important;
-  border: 1.5px solid rgba(15, 118, 110, 0.45) !important;
-  color: #0F766E !important;
+  background: #F0F9FF !important;
+  border: 1.5px solid rgba(2, 132, 199, 0.45) !important;
+  color: #0284C7 !important;
 }
