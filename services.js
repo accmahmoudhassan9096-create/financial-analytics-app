@@ -697,12 +697,7 @@
     <div>اعتماد الإدارة التنفيذية: ____________________</div>
   </div>
 
-  <!-- Stethoscope Floating Quick-Access Pill -->
-  <div id="stethoscope-floating-pill" onclick="toggleStethoscopeModal()" title="سماعة الطبيب 🩺 - الفحص والتشخيص الذكي للأخطاء" style="position: fixed; bottom: 20px; left: 24px; z-index: 9998; background: linear-gradient(135deg, #091931 0%, #0284c7 100%); color: #fff; border: 1.5px solid rgba(56, 189, 248, 0.5); border-radius: 30px; padding: 8px 18px; font-size: 0.82rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; gap: 8px; box-shadow: 0 8px 25px rgba(2, 132, 199, 0.4); transition: all 0.25s; font-family: 'Cairo', sans-serif;">
-    <i class="fa-solid fa-stethoscope stethoscope-pulse" style="color: #38bdf8; font-size: 1.1rem;"></i>
-    <span>سماعة تشخيص النظام 🩺</span>
-    <span id="stethoscope-pill-status" style="background: rgba(16, 185, 129, 0.25); color: #34d399; padding: 2px 8px; border-radius: 12px; font-size: 0.72rem;">سليم</span>
-  </div>
+  <!-- Stethoscope accessed cleanly via top hero bar (#btn-stethoscope-tool) -->
 
   <!-- Stethoscope Modal -->
   <div id="stethoscope-modal" class="stethoscope-modal-backdrop" style="display: none;">

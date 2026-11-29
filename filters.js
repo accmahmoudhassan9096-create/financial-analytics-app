@@ -739,6 +739,25 @@
     }
   }
 
+  // Fast O(N) one-time row pre-parser to avoid repeated regex/float parsing on every filter
+  function preParseRows(rows) {
+    if (!rows || !Array.isArray(rows) || rows.length === 0) return rows;
+    for (let i = 0; i < rows.length; i++) {
+      const r = rows[i];
+      if (!r || typeof r !== 'object' || r._preParsed) continue;
+      const rawIn = r['قبض'] !== undefined ? r['قبض'] : (r['inflow'] !== undefined ? r['inflow'] : (r['المبلغ'] !== undefined ? r['المبلغ'] : 0));
+      const rawOut = r['صرف'] !== undefined ? r['صرف'] : (r['outflow'] !== undefined ? r['outflow'] : 0);
+      r._inVal = typeof rawIn === 'number' ? rawIn : (parseFloat(String(rawIn).replace(/[^\d.-]/g, '')) || 0);
+      r._outVal = typeof rawOut === 'number' ? rawOut : (parseFloat(String(rawOut).replace(/[^\d.-]/g, '')) || 0);
+      r._branch = String(r['اسم الفرع'] || r['الفرع'] || 'عام').trim() || 'عام';
+      if (typeof extractRowDate === 'function' && r._parsedDate === undefined) {
+        extractRowDate(r);
+      }
+      r._preParsed = true;
+    }
+    return rows;
+  }
+
   function refreshAllReportViews(dataset) {
     const ds = (dataset !== undefined && Array.isArray(dataset)) ? dataset : getActiveDataset();
     const active = (typeof currentActiveTab !== 'undefined' && currentActiveTab) ? currentActiveTab : 'dashboard';
@@ -755,6 +774,7 @@
       else if (active === 'comparisons' && typeof runPeriodComparison === 'function') runPeriodComparison();
       else if (active === 'forecast' && typeof renderForecastView === 'function') renderForecastView(ds);
       else if (active === 'opportunity' && typeof renderOpportunityView === 'function') renderOpportunityView(ds);
+      else if (active === 'branch-evolution' && typeof renderBranchEvolutionView === 'function') renderBranchEvolutionView(true);
       else if (active === 'table' && typeof renderTable === 'function') renderTable(ds);
     } catch (err) {
       console.warn('Error refreshing active view:', err);
@@ -885,12 +905,15 @@
     const badge = document.getElementById('gf-status-badge');
     const txt = document.getElementById('gf-count-text');
     if (badge && txt) {
+      const clearPill = document.getElementById('gf-clear-pill');
       if (isGlobalFilteringActive) {
         badge.classList.add('filtered');
         txt.innerText = `مصفى: ${filtered.length} من ${baseSource.length} حركة`;
+        if (clearPill) clearPill.style.display = 'inline-flex';
       } else {
         badge.classList.remove('filtered');
         txt.innerText = `كافة البيانات: ${baseSource.length} حركة`;
+        if (clearPill) clearPill.style.display = 'none';
       }
     }
 
@@ -1464,9 +1487,10 @@ async function persistCumulativeTransactions(records) {
       'أخرى': 0
     };
 
+    preParseRows(data);
     data.forEach(row => {
-      const inVal = parseFloat(String(row['قبض'] || row['inflow'] || row['المبلغ'] || 0).replace(/[^\d.-]/g, '')) || 0;
-      const outVal = parseFloat(String(row['صرف'] || row['outflow'] || 0).replace(/[^\d.-]/g, '')) || 0;
+      const inVal = row._inVal !== undefined ? row._inVal : (parseFloat(String(row['قبض'] || row['inflow'] || row['المبلغ'] || 0).replace(/[^\d.-]/g, '')) || 0);
+      const outVal = row._outVal !== undefined ? row._outVal : (parseFloat(String(row['صرف'] || row['outflow'] || 0).replace(/[^\d.-]/g, '')) || 0);
       totalInflow += inVal;
       totalOutflow += outVal;
 
@@ -1488,7 +1512,7 @@ async function persistCumulativeTransactions(records) {
       }
 
       // Branch
-      const branch = String(row['اسم الفرع'] || row['الفرع'] || 'عام').trim();
+      const branch = row._branch || String(row['اسم الفرع'] || row['الفرع'] || 'عام').trim();
       branchInflow[branch] = (branchInflow[branch] || 0) + inVal;
 
       // Payment Category
@@ -1542,17 +1566,21 @@ async function persistCumulativeTransactions(records) {
       updateAIExecutiveBriefing(data, branchInflow, totalInflow, totalOutflow, totalDiscounts, totalHandovers);
     }
 
-    // Render Table
-    renderTable(data);
-
-    // Refresh all linked subsystem views so the new sheet reflects across the entire platform!
+    // Lazy rendering: only re-render the currently active tab; other tabs render on demand via switchSection()
     try {
-      if (typeof renderFleetView === 'function') renderFleetView();
-      if (typeof renderContractsView === 'function') renderContractsView();
-      if (typeof renderBranchesView === 'function') renderBranchesView();
-      if (typeof populateComparisonDropdowns === 'function') populateComparisonDropdowns();
-      if (typeof runPeriodComparison === 'function') runPeriodComparison();
-      if (typeof renderForecastView === 'function') renderForecastView();
+      const activeTab = (typeof currentActiveTab !== 'undefined' && currentActiveTab) ? currentActiveTab : 'dashboard';
+      if (activeTab === 'table' && typeof renderTable === 'function') renderTable(data);
+      else if (activeTab === 'fleet' && typeof renderFleetView === 'function') renderFleetView();
+      else if (activeTab === 'contracts' && typeof renderContractsView === 'function') renderContractsView();
+      else if (activeTab === 'branches' && typeof renderBranchesView === 'function') renderBranchesView();
+      else if (activeTab === 'comparisons') {
+        if (typeof populateComparisonDropdowns === 'function') populateComparisonDropdowns();
+        if (typeof runPeriodComparison === 'function') runPeriodComparison();
+      }
+      else if (activeTab === 'forecast' && typeof renderForecastView === 'function') renderForecastView();
+      if (isInitialLoad && typeof populateComparisonDropdowns === 'function') {
+        populateComparisonDropdowns();
+      }
     } catch (e) {
       console.warn('Subsystem view refresh error:', e);
     }

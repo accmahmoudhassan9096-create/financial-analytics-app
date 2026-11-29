@@ -709,17 +709,26 @@
     });
   }
 
-  // Search in Table
+  // Search in Table (Debounced 200ms)
+  let _topSearchDebounce = null;
   function handleSearch(query) {
-    if (!query) {
-      renderTable(globalData);
-      return;
-    }
-    const q = query.toLowerCase().trim();
-    const filtered = globalData.filter(row => {
-      return Object.values(row).some(val => String(val).toLowerCase().includes(q));
-    });
-    renderTable(filtered);
+    if (_topSearchDebounce) clearTimeout(_topSearchDebounce);
+    _topSearchDebounce = setTimeout(() => {
+      const source = (typeof getActiveDataset === 'function') ? getActiveDataset() : (globalData || []);
+      const q = (query || '').toLowerCase().trim();
+      if (!q) {
+        renderTable(source);
+        return;
+      }
+      const filtered = source.filter(row => {
+        for (const k in row) {
+          if (k === '_parsedDate' || k === '_preParsed') continue;
+          if (String(row[k] || '').toLowerCase().includes(q)) return true;
+        }
+        return false;
+      });
+      renderTable(filtered);
+    }, 200);
   }
 
   // Export Table to Excel

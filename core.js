@@ -1204,7 +1204,7 @@ function switchSection(section, element) {
     } else if (section === 'fleet') {
       setHero('منظومة أسطول سيارات الشركة والأسعار اليومية', 'متابعة كفاءة التشغيل، الفارق بين الإيجار المستهدف والمحصل الفعلي، والسيارات المتوقفة (Idle Fleet)');
     } else if (section === 'dashboard') {
-      setHero('Financial Intelligence & Executive Decisions', 'Executive overview of operations, cash flows, and performance KPIs');
+      setHero('منصة الذكاء المالي والقرارات التنفيذية', 'نظرة شاملة وفورية على العمليات، التدفقات النقدية، ومؤشرات الأداء');
     } else if (section === 'comparisons') {
       setHero('المقارنات الزمنية وأداء الفترات (Time-Series Comparisons)', 'مقارنة أداء اليوم بالأمس (DoD)، والأسبوع السابق (WoW)، ومزيج السداد');
     } else if (section === 'forecast') {
