@@ -1193,10 +1193,13 @@ function switchSection(section, element) {
       if (heroBanner) heroBanner.style.display = 'flex';
     }
 
-    // INSTANT DISPLAY: Display target section immediately (0ms DOM transition)
+    // عرض القسم فورًا مع إعادة تشغيل حركة دخول خفيفة عند كل انتقال
     const targetSectionEl = document.getElementById('section-' + section);
     if (targetSectionEl) {
+      targetSectionEl.classList.remove('section-enter');
       targetSectionEl.style.display = (section === 'dashboard') ? 'block' : 'flex';
+      void targetSectionEl.offsetWidth;
+      targetSectionEl.classList.add('section-enter');
     }
         ensureGroupSubTabs(section);
       if (section === 'data-hub') refreshDataHub();

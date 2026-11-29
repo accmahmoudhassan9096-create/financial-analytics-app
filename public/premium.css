@@ -856,3 +856,53 @@ body.dark-theme .kpi-title, body.dark-theme .stat-tile-lbl { color: #cbd5e1 !imp
 body.dark-theme .dashboard-card, body.dark-theme .kpi-card, body.dark-theme .table-container, body.dark-theme .stat-tile, body.dark-theme .card { border-color: rgba(243,196,81,.24) !important; }
 body.dark-theme .lux-insight-tab { color: #cbd5e1 !important; }
 body.dark-theme .ms-icon { filter: drop-shadow(0 0 5px currentColor); }
+
+
+/* ============================================================
+   TAB TRANSITIONS — subtle, responsive and accessible
+   ============================================================ */
+@keyframes luxurySectionEnter {
+  0% { opacity: 0; transform: translateY(10px); filter: saturate(.82); }
+  100% { opacity: 1; transform: translateY(0); filter: saturate(1); }
+}
+@keyframes luxuryHeroEnter {
+  0% { opacity: 0; transform: translateX(12px); }
+  100% { opacity: 1; transform: translateX(0); }
+}
+@keyframes luxuryIconPop {
+  0% { opacity: 0; transform: scale(.78) rotate(-5deg); }
+  70% { transform: scale(1.06) rotate(1deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0); }
+}
+.section-enter {
+  animation: luxurySectionEnter .36s cubic-bezier(.22,.8,.25,1) both;
+  transform-origin: 50% 0;
+}
+.section-enter .dashboard-card,
+.section-enter .kpi-card,
+.section-enter .card,
+.section-enter .table-container,
+.section-enter .stat-tile,
+.section-enter .risk-kpi-card,
+.section-enter .risk-hero-card {
+  animation: luxurySectionEnter .38s cubic-bezier(.22,.8,.25,1) both;
+}
+.section-enter .dashboard-card:nth-child(2), .section-enter .kpi-card:nth-child(2), .section-enter .stat-tile:nth-child(2) { animation-delay: .035s; }
+.section-enter .dashboard-card:nth-child(3), .section-enter .kpi-card:nth-child(3), .section-enter .stat-tile:nth-child(3) { animation-delay: .07s; }
+.section-enter .dashboard-card:nth-child(4), .section-enter .kpi-card:nth-child(4), .section-enter .stat-tile:nth-child(4) { animation-delay: .105s; }
+.section-enter .dashboard-card > .card-title-row h3 i,
+.section-enter .kpi-icon-badge,
+.section-enter .stat-tile > i,
+.section-enter .risk-driver-icon,
+.section-enter .risk-method-icon {
+  animation: luxuryIconPop .38s cubic-bezier(.22,.8,.25,1) .08s both;
+}
+.hero-banner { transition: background-color .25s ease, border-color .25s ease; }
+.hero-banner .hero-text, .hero-banner .hero-controls { animation: luxuryHeroEnter .32s ease-out both; }
+.sidebar .sidebar-item, .top-navbar .icon-btn, .hero-icon-btn, .btn-glow, .btn-outline-white, .lux-insight-tab {
+  transition: transform .2s ease, background-color .2s ease, border-color .2s ease, color .2s ease, box-shadow .2s ease !important;
+}
+.sidebar .sidebar-item:hover, .top-navbar .icon-btn:hover, .hero-icon-btn:hover, .btn-glow:hover, .btn-outline-white:hover { transform: translateY(-2px); }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
