@@ -3525,3 +3525,63 @@ body.dark-theme .cmd-palette-search-row { border-bottom-color: #1e2e4d; }
 body.dark-theme .cmd-palette-search-row input { color: #f1f5f9; }
 body.dark-theme .cmd-palette-item { color: #f1f5f9; }
 body.dark-theme .cmd-palette-item:hover { background: #1e293b; }
+
+/* Universal Sticky Table Headers & Column Sort */
+.table-container table thead th,
+.table-wrapper table thead th,
+table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  cursor: pointer;
+  user-select: none;
+}
+table thead th.th-sort-asc::after {
+  content: ' ▲';
+  font-size: 0.7em;
+  color: #0284c7;
+}
+table thead th.th-sort-desc::after {
+  content: ' ▼';
+  font-size: 0.7em;
+  color: #0284c7;
+}
+
+/* Clean Direct Print Layout (Ctrl+P) */
+@media print {
+  .sidebar,
+  .top-navbar,
+  .hero-banner,
+  .global-filters-bar,
+  .tab-export-actions,
+  .pagination-container,
+  #cmd-palette-modal,
+  #stethoscope-modal,
+  #notifications-panel,
+  #app-login-gate,
+  .btn-glow,
+  .btn-outline-white {
+    display: none !important;
+  }
+  body,
+  .app-container,
+  .main-content {
+    display: block !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+  .dashboard-card,
+  .kpi-card,
+  .table-container {
+    box-shadow: none !important;
+    border: 1px solid #cbd5e1 !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  table thead th {
+    position: static !important;
+  }
+}

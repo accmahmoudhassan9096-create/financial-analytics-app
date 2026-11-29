@@ -767,3 +767,84 @@ CREATE POLICY "Allow public delete transactions" ON financial_transactions FOR D
   });
 
   
+
+  // ===================== FULL PLATFORM JSON BACKUP & RESTORE =====================
+  function exportFullPlatformBackup() {
+    try {
+      const master = (typeof getActiveMasterData === 'function') ? getActiveMasterData() : (window.masterOriginalData || []);
+      const fleet = Array.isArray(window.companyFleet) ? window.companyFleet : [];
+      const payload = {
+        app: 'financial-analytics-app',
+        version: '4.3.2',
+        exportedAt: new Date().toISOString(),
+        transactionsCount: master.length,
+        fleetCount: fleet.length,
+        transactions: master.map(r => {
+          const clean = Object.assign({}, r);
+          delete clean._parsedDate;
+          delete clean._preParsed;
+          delete clean._inVal;
+          delete clean._outVal;
+          delete clean._branch;
+          return clean;
+        }),
+        fleet: fleet,
+        fleetExpiryHas: window.__fleetExpiryHas || null,
+        theme: localStorage.getItem('fa_theme') || 'light'
+      };
+      const blob = new Blob([JSON.stringify(payload)], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const stamp = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = `financial-analytics-backup-${stamp}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      if (typeof showToast === 'function') showToast(`تم تصدير النسخة الاحتياطية (${master.length} حركة + ${fleet.length} سيارة)`, 'success');
+    } catch (err) {
+      if (typeof showToast === 'function') showToast('تعذر تصدير النسخة الاحتياطية: ' + err.message, 'error');
+    }
+  }
+  window.exportFullPlatformBackup = exportFullPlatformBackup;
+
+  function importFullPlatformBackup(event) {
+    const file = event && event.target && event.target.files ? event.target.files[0] : null;
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = async function (e) {
+      try {
+        const data = JSON.parse(e.target.result);
+        if (!data || data.app !== 'financial-analytics-app') {
+          if (typeof showToast === 'function') showToast('ملف النسخة الاحتياطية غير صالح.', 'error');
+          return;
+        }
+        if (Array.isArray(data.fleet)) {
+          window.companyFleet = data.fleet;
+          if (data.fleetExpiryHas) {
+            window.__fleetExpiryHas = data.fleetExpiryHas;
+            try { localStorage.setItem('fa_fleet_expiry_has', JSON.stringify(data.fleetExpiryHas)); } catch (er) {}
+          }
+          if (typeof saveFleetToIndexedDB === 'function') await saveFleetToIndexedDB(data.fleet);
+          if (typeof updateFleetBadges === 'function') updateFleetBadges();
+          if (typeof syncFleetExpiryNotifications === 'function') syncFleetExpiryNotifications();
+        }
+        if (Array.isArray(data.transactions) && data.transactions.length > 0) {
+          window.masterOriginalData = data.transactions;
+          window.globalData = data.transactions;
+          window.currentFilteredData = data.transactions;
+          if (typeof saveCumulativeTransactions === 'function') await saveCumulativeTransactions(data.transactions);
+          if (typeof populateGlobalFilterOptions === 'function') populateGlobalFilterOptions(true);
+          if (typeof applyGlobalFilters === 'function') applyGlobalFilters();
+        }
+        if (typeof showToast === 'function') showToast(`تمت استعادة النسخة الاحتياطية بنجاح (${(data.transactions || []).length} حركة و ${(data.fleet || []).length} سيارة)`, 'success');
+      } catch (err) {
+        if (typeof showToast === 'function') showToast('خطأ في قراءة النسخة الاحتياطية: ' + err.message, 'error');
+      } finally {
+        event.target.value = '';
+      }
+    };
+    reader.readAsText(file, 'utf-8');
+  }
+  window.importFullPlatformBackup = importFullPlatformBackup;

@@ -1,0 +1,30 @@
+{
+  "name": "منصة التحليل المالي - رؤية أعمق لقرارات أفضل",
+  "short_name": "التحليل المالي",
+  "description": "منصة الذكاء المالي، التدفقات النقدية، الفروع، وإدارة أسطول السيارات",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "dir": "rtl",
+  "lang": "ar",
+  "background_color": "#091931",
+  "theme_color": "#091931",
+  "icons": [
+    {
+      "src": "favicon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "favicon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

@@ -1332,26 +1332,74 @@ function switchSection(section, element) {
     const listEl = document.getElementById('cmd-palette-list');
     if (!listEl) return;
     const q = (query || '').trim().toLowerCase();
-    const filtered = CMD_PALETTE_ITEMS.filter(it => !q || it.title.toLowerCase().includes(q) || it.sub.toLowerCase().includes(q));
-    if (filtered.length === 0) {
+    const items = [];
+
+    CMD_PALETTE_ITEMS.forEach(it => {
+      if (!q || it.title.toLowerCase().includes(q) || it.sub.toLowerCase().includes(q)) {
+        items.push({ kind: 'tab', id: it.id, title: it.title, sub: it.sub, icon: it.icon, color: it.color });
+      }
+    });
+
+    if (q) {
+      // Search branches from master data
+      const master = (typeof getActiveMasterData === 'function') ? getActiveMasterData() : [];
+      const seenBranches = new Set();
+      for (let i = 0; i < master.length && seenBranches.size < 6; i++) {
+        const b = master[i]._branch || String(master[i]['اسم الفرع'] || master[i]['الفرع'] || '').trim();
+        if (b && !seenBranches.has(b) && b.toLowerCase().includes(q)) {
+          seenBranches.add(b);
+          items.push({ kind: 'branch', id: b, title: `مسار الفرع: ${b}`, sub: 'عرض التدرج اليومي والشهري للفرع', icon: 'fa-building', color: '#10b981' });
+        }
+      }
+      // Search vehicles from companyFleet
+      const fleet = Array.isArray(window.companyFleet) ? window.companyFleet : [];
+      let carCount = 0;
+      for (let i = 0; i < fleet.length && carCount < 6; i++) {
+        const c = fleet[i];
+        const hay = `${c.plate || ''} ${c.model || ''} ${c.branch || ''}`.toLowerCase();
+        if (hay.includes(q)) {
+          carCount++;
+          items.push({ kind: 'car', id: c.plate || '', title: `سيارة: ${c.plate || '-'} (${c.model || 'مركبة'})`, sub: `${c.branch || ''} • ${c.fleetStatus || ''}`, icon: 'fa-car', color: '#f59e0b' });
+        }
+      }
+    }
+
+    if (items.length === 0) {
       listEl.innerHTML = '<div style="padding:20px; text-align:center; color:#94a3b8; font-weight:700;">لا توجد نتائج مطابقة</div>';
       return;
     }
-    listEl.innerHTML = filtered.map(it => `
-      <button type="button" class="cmd-palette-item" onclick="executeCommandPaletteItem('${it.id}')">
+    listEl.innerHTML = items.map(it => {
+      const safeId = String(it.id).replace(/'/g, "\\'");
+      return `
+      <button type="button" class="cmd-palette-item" onclick="executeCommandPaletteItem('${safeId}', '${it.kind}')">
         <span class="cmd-palette-icon" style="color:${it.color}; background:${it.color}18;"><i class="fa-solid ${it.icon}"></i></span>
         <span style="flex:1; text-align:right;">
           <div style="font-weight:800; font-size:0.88rem;">${it.title}</div>
           <div style="font-size:0.74rem; color:#64748b;">${it.sub}</div>
         </span>
         <i class="fa-solid fa-arrow-left" style="color:#94a3b8; font-size:0.75rem;"></i>
-      </button>
-    `).join('');
+      </button>`;
+    }).join('');
   }
   window.renderCommandPaletteList = renderCommandPaletteList;
 
-  function executeCommandPaletteItem(id) {
+  function executeCommandPaletteItem(id, kind = 'tab') {
     closeCommandPalette();
+    if (kind === 'branch' && typeof openBranchEvolutionFor === 'function') {
+      openBranchEvolutionFor(id);
+      return;
+    }
+    if (kind === 'car') {
+      if (typeof switchSection === 'function') switchSection('fleet');
+      setTimeout(() => {
+        const inp = document.getElementById('flt-table-search');
+        if (inp) {
+          inp.value = id;
+          if (typeof debouncedFleetSearch === 'function') debouncedFleetSearch();
+        }
+      }, 120);
+      return;
+    }
     if (id === '__stethoscope__') {
       if (typeof toggleStethoscopeModal === 'function') toggleStethoscopeModal();
       return;
@@ -1394,4 +1442,44 @@ function switchSection(section, element) {
         if (btn) btn.innerHTML = '<i class="fa-solid fa-chevron-down"></i> <span>إظهار الفلاتر</span>';
       }
     } catch (e) {}
+  });
+
+  // ===================== UNIVERSAL TABLE COLUMN SORTING =====================
+  document.addEventListener('click', function (e) {
+    const th = e.target && e.target.closest ? e.target.closest('table thead th') : null;
+    if (!th || th.hasAttribute('data-no-sort')) return;
+    const table = th.closest('table');
+    const tbody = table ? table.querySelector('tbody') : null;
+    if (!tbody || tbody.rows.length <= 1) return;
+
+    const colIdx = Array.from(th.parentNode.children).indexOf(th);
+    if (colIdx < 0) return;
+
+    const isAsc = !th.classList.contains('th-sort-asc');
+    Array.from(th.parentNode.children).forEach(h => h.classList.remove('th-sort-asc', 'th-sort-desc'));
+    th.classList.add(isAsc ? 'th-sort-asc' : 'th-sort-desc');
+
+    const parseCell = (txt) => {
+      const s = String(txt || '').trim();
+      const numStr = s.replace(/ر\.س|عقد|سيارة|يوم|%|,|\s+/g, '');
+      if (numStr !== '' && !isNaN(numStr) && /^-?\d+(\.\d+)?$/.test(numStr)) {
+        return { type: 'num', val: parseFloat(numStr) };
+      }
+      return { type: 'str', val: s };
+    };
+
+    const rows = Array.from(tbody.rows);
+    rows.sort((a, b) => {
+      const ca = a.cells[colIdx] ? parseCell(a.cells[colIdx].innerText) : { type: 'str', val: '' };
+      const cb = b.cells[colIdx] ? parseCell(b.cells[colIdx].innerText) : { type: 'str', val: '' };
+      if (ca.type === 'num' && cb.type === 'num') {
+        return isAsc ? ca.val - cb.val : cb.val - ca.val;
+      }
+      return isAsc
+        ? String(ca.val).localeCompare(String(cb.val), 'ar')
+        : String(cb.val).localeCompare(String(ca.val), 'ar');
+    });
+    const frag = document.createDocumentFragment();
+    rows.forEach(r => frag.appendChild(r));
+    tbody.appendChild(frag);
   });
