@@ -570,3 +570,177 @@ img[alt="Financial Analytics"] { display: none !important; }
   border: 1px solid rgba(201, 169, 106, 0.45) !important;
 }
 .brand-logo-icon { background: url("favicon.svg") center / cover no-repeat !important; }
+
+
+/* ============================================================
+   Financial Intelligence 5.1 — Executive Luxury Navigation
+   Incremental visual layer: preserves existing page/function IDs.
+   ============================================================ */
+:root {
+  --lux-bg: #F6F4EF;
+  --lux-gold: #C7A56A;
+  --lux-gold-soft: rgba(199,165,106,.13);
+  --lux-pos: #159B83;
+  --lux-pos-soft: rgba(21,155,131,.11);
+  --lux-border: rgba(18,29,49,.075);
+  --lux-radius: 18px;
+}
+body { background: var(--lux-bg) !important; }
+
+/* Deep navy institutional sidebar */
+.sidebar, body.dark-theme .sidebar {
+  width: 270px !important;
+  min-width: 270px !important;
+  background: linear-gradient(180deg,#0B1425 0%,#101D32 58%,#0B172A 100%) !important;
+  color: #F7F5F0 !important;
+  border-inline-start: 1px solid rgba(199,165,106,.22) !important;
+  box-shadow: -12px 0 34px rgba(9,18,34,.13) !important;
+}
+.sidebar .sidebar-brand {
+  min-height: 82px;
+  padding: 18px 17px 15px !important;
+  background: linear-gradient(135deg,rgba(255,255,255,.035),transparent) !important;
+  border-bottom: 1px solid rgba(255,255,255,.075) !important;
+}
+.sidebar .brand-icon {
+  background: linear-gradient(145deg,#D9BD86,#A9854B) !important;
+  color: #101B2D !important;
+  box-shadow: 0 5px 18px rgba(199,165,106,.22) !important;
+}
+.sidebar .brand-title, .sidebar .sidebar-brand h3 {
+  color: #FAF8F3 !important;
+  font-size: 1rem !important;
+  letter-spacing: .1px;
+}
+.sidebar .brand-badge { color: #D8BD8C !important; font-size: .72rem !important; }
+.sidebar .sidebar-brand .status-indicator {
+  background: #27B38B !important;
+  box-shadow: 0 0 9px rgba(39,179,139,.55) !important;
+}
+.sidebar-nav { padding: 18px 11px !important; gap: 14px !important; }
+.sidebar .sidebar-menu { gap: 6px !important; }
+.sidebar .sidebar-item {
+  min-height: 43px;
+  color: #B8C2D1 !important;
+  border: 1px solid transparent !important;
+  border-radius: 12px !important;
+  margin: 0 !important;
+  padding: 10px 13px !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  transition: background .18s ease,border-color .18s ease,color .18s ease,transform .18s ease !important;
+}
+.sidebar .sidebar-item:hover {
+  color: #FFF !important;
+  background: rgba(255,255,255,.055) !important;
+  border-color: rgba(255,255,255,.045) !important;
+  transform: translateX(-2px);
+}
+.sidebar .sidebar-item.active {
+  color: #F1D7A5 !important;
+  background: linear-gradient(105deg,rgba(199,165,106,.20),rgba(199,165,106,.075)) !important;
+  border: 1px solid rgba(199,165,106,.30) !important;
+  border-right: 3px solid #C7A56A !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.045),0 5px 18px rgba(0,0,0,.10) !important;
+}
+.sidebar .sidebar-item i { color: #C7A56A !important; }
+.sidebar .sidebar-item.active i { color: #E4C68F !important; }
+.sidebar .sidebar-badge {
+  background: #159B83 !important;
+  color: #FFF !important;
+  border: 1px solid rgba(255,255,255,.12) !important;
+}
+.sidebar .sidebar-footer {
+  border-top: 1px solid rgba(255,255,255,.075) !important;
+  background: rgba(0,0,0,.10) !important;
+  padding: 12px 10px !important;
+}
+.sidebar .sidebar-footer .version-row {
+  color: #8997AA !important;
+  border-color: rgba(255,255,255,.07) !important;
+}
+.sidebar .sidebar-footer .version-row b { color: #E1C58F !important; }
+.sidebar .sidebar-collapse-btn {
+  border-color: rgba(199,165,106,.22) !important;
+  color: #D7C39E !important;
+}
+
+/* Main canvas and top header */
+.main-wrapper { margin-right: 270px !important; background: var(--lux-bg) !important; }
+.top-navbar {
+  background: rgba(250,249,246,.94) !important;
+  border-bottom: 1px solid rgba(18,29,49,.07) !important;
+  box-shadow: 0 4px 18px rgba(18,29,49,.025) !important;
+}
+.profile-pill { border: 1px solid rgba(18,29,49,.07) !important; border-radius: 14px !important; }
+.profile-avatar { background: linear-gradient(145deg,#13233D,#263B5B) !important; color: #E7CC98 !important; }
+.profile-name { color: #17243A !important; font-weight: 700 !important; }
+.profile-role { color: #8A7654 !important; }
+
+/* Consistent refined cards, filters and data surfaces */
+.dashboard-card,.kpi-card,.card,.stat-tile,.opp-kpi-card,.global-filters-bar {
+  border-radius: 17px !important;
+  border-color: rgba(18,29,49,.075) !important;
+  box-shadow: 0 7px 24px rgba(18,29,49,.045) !important;
+}
+.kpi-value { font-weight: 500 !important; letter-spacing: -.35px !important; }
+.kpi-card--featured { border-color: rgba(199,165,106,.42) !important; }
+.group-subtabs {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 7px !important;
+  padding: 10px 12px !important;
+  margin: 0 0 14px !important;
+  background: rgba(255,255,255,.72) !important;
+  border: 1px solid rgba(18,29,49,.07) !important;
+  border-radius: 14px !important;
+  box-shadow: 0 4px 14px rgba(18,29,49,.025) !important;
+}
+.group-subtab {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 7px !important;
+  min-height: 34px !important;
+  padding: 6px 12px !important;
+  border: 1px solid transparent !important;
+  border-radius: 10px !important;
+  background: transparent !important;
+  color: #68758A !important;
+  font: 600 12px 'IBM Plex Sans Arabic','Cairo',sans-serif !important;
+  cursor: pointer !important;
+  transition: all .18s ease !important;
+}
+.group-subtab:hover { color: #182740 !important; background: rgba(199,165,106,.09) !important; }
+.group-subtab.active {
+  color: #8D6B36 !important;
+  background: rgba(199,165,106,.15) !important;
+  border-color: rgba(199,165,106,.25) !important;
+}
+.group-subtab i { color: #B18C50 !important; }
+
+/* Dark mode retains the same hierarchy and contrast */
+body.dark-theme { background: #0B1020 !important; }
+body.dark-theme .main-wrapper { background: #0B1020 !important; }
+body.dark-theme .top-navbar { background: rgba(11,16,32,.94) !important; }
+body.dark-theme .profile-name { color: #F2F4F8 !important; }
+body.dark-theme .profile-role { color: #D5BD8E !important; }
+body.dark-theme .group-subtabs {
+  background: rgba(18,26,48,.94) !important;
+  border-color: rgba(255,255,255,.07) !important;
+}
+body.dark-theme .group-subtab { color: #AAB6C8 !important; }
+body.dark-theme .group-subtab.active {
+  color: #E7CA91 !important;
+  background: rgba(199,165,106,.14) !important;
+  border-color: rgba(199,165,106,.24) !important;
+}
+
+/* Responsive layout */
+@media (max-width: 900px) {
+  .sidebar { width: min(290px,86vw) !important; min-width: min(290px,86vw) !important; }
+  .main-wrapper { margin-right: 0 !important; }
+}
+@media (min-width: 901px) {
+  body.sidebar-collapsed .main-wrapper { margin-right: 70px !important; }
+}

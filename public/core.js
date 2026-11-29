@@ -10,7 +10,7 @@
 // Core module: state, init, auth, RBAC, users, section routing. Source: app.js lines 1-1185.
 // app.js — السكربت الرئيسي المستخرج من index.html (Split step 2a — نقل حرفي دون أي تعديل منطقي)
 // Main application script extracted verbatim from index.html. Loaded before executive-report.js.
-const APP_VERSION = 'v5.0.2';
+const APP_VERSION = 'v5.1.0';
   // State
   let globalData = [];
   let currentFilteredData = [];
@@ -1036,28 +1036,28 @@ const APP_VERSION = 'v5.0.2';
 // SECTION_GROUPS: كل مجموعة لها قسم مركز (hub) وأقسام فرعية. الأقسام المفردة
 // (dashboard, fleet, data-hub) ليست هنا لأنها بلا تبويبات فرعية.
 const SECTION_GROUPS = {
-  operations: { label: 'العمليات', icon: 'fa-list-check', children: [
+  operations: { label: 'التشغيل والعقود', icon: 'fa-list-check', children: [
     { id: 'table', label: 'سجل العمليات', icon: 'fa-table-list' },
-    { id: 'contracts', label: 'تحليل العقود', icon: 'fa-file-contract' }
+    { id: 'contracts', label: 'إدارة العقود وتحليلها', icon: 'fa-file-contract' }
   ] },
-  analytics: { label: 'التحليلات', icon: 'fa-chart-line', children: [
-    { id: 'comparisons', label: 'المقارنات الزمنية', icon: 'fa-scale-balanced' },
-    { id: 'branches', label: 'مقارنة الفروع', icon: 'fa-building' },
-    { id: 'branch-evolution', label: 'تطور الفرع', icon: 'fa-chart-line' },
+  analytics: { label: 'التحليلات والتخطيط', icon: 'fa-chart-line', children: [
+    { id: 'comparisons', label: 'المقارنات المالية والزمنية', icon: 'fa-scale-balanced' },
+    { id: 'branches', label: 'تحليل أداء الفروع', icon: 'fa-building' },
+    { id: 'branch-evolution', label: 'تطور أداء الفروع', icon: 'fa-chart-line' },
     { id: 'forecast', label: 'التوقعات المالية', icon: 'fa-wand-magic-sparkles' },
-    { id: 'opportunity', label: 'تكلفة الفرصة البديلة', icon: 'fa-lightbulb' }
+    { id: 'opportunity', label: 'تحليل الفرص البديلة', icon: 'fa-lightbulb' }
   ] },
-  finance: { label: 'المالية والتقارير', icon: 'fa-scale-balanced', children: [
+  finance: { label: 'الأداء المالي والتقارير', icon: 'fa-scale-balanced', children: [
     { id: 'trial-balance', label: 'ميزان المراجعة', icon: 'fa-scale-balanced' },
     { id: 'reports', label: 'التقارير المالية', icon: 'fa-chart-column' },
-    { id: 'exec-report', label: 'التقرير التنفيذي الشامل', icon: 'fa-crown' },
+    { id: 'exec-report', label: 'التقرير التنفيذي', icon: 'fa-crown' },
     { id: 'revenue', label: 'الإيرادات', icon: 'fa-chart-line' },
     { id: 'expense', label: 'المصروفات', icon: 'fa-wallet' },
-    { id: 'cashflow', label: 'التدفقات النقدية', icon: 'fa-arrow-right-arrow-left' },
-    { id: 'debts', label: 'المديونيات', icon: 'fa-users-gear' },
+    { id: 'cashflow', label: 'السيولة والتدفقات النقدية', icon: 'fa-arrow-right-arrow-left' },
+    { id: 'debts', label: 'المديونيات والتحصيل', icon: 'fa-users-gear' },
     { id: 'discounts', label: 'تدقيق الخصومات', icon: 'fa-tags' }
   ] },
-  admin: { label: 'الإدارة', icon: 'fa-user-shield', children: [
+  admin: { label: 'إدارة النظام', icon: 'fa-user-shield', children: [
     { id: 'users', label: 'إدارة المستخدمين والصلاحيات', icon: 'fa-user-shield' },
     { id: 'settings', label: 'الإعدادات', icon: 'fa-gear' },
     { id: 'help', label: 'المساعدة', icon: 'fa-circle-question' }
