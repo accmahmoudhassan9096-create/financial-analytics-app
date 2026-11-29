@@ -813,6 +813,7 @@
       currentFilteredData = [];
       processRawJsonData([], false);
       refreshAllReportViews([]);
+      if (typeof updateFinancialRiskAnalysis === 'function') updateFinancialRiskAnalysis([]);
       return;
     }
 
@@ -920,6 +921,7 @@
     // Process & calculate metrics on the filtered dataset
     processRawJsonData(filtered, false);
     refreshAllReportViews(filtered);
+    if (typeof updateFinancialRiskAnalysis === 'function') updateFinancialRiskAnalysis(filtered);
     if (typeof renderActiveFilterChips === 'function') renderActiveFilterChips();
     if (typeof updateLeaderBtnActiveState === 'function') updateLeaderBtnActiveState();
   }

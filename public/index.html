@@ -186,6 +186,11 @@
               <i class="fa-solid fa-scale-balanced"></i><span>المالية والتقارير</span><i class="fa-solid fa-chevron-left nav-chevron"></i>
             </a>
           </li>
+          <li data-section-name="risk">
+            <a class="sidebar-item" onclick="switchSection('risk', this)" aria-label="المخاطر المالية">
+              <i class="fa-solid fa-shield-halved"></i><span>المخاطر المالية</span><i class="fa-solid fa-chevron-left nav-chevron"></i>
+            </a>
+          </li>
 
           <li class="sidebar-section-label"><span>المنظومة</span></li>
           <li data-section-name="data-hub">
@@ -3128,6 +3133,41 @@
           <p style="font-size: 0.8rem; color: #64748b; margin-bottom: 12px;">تكلفة الفرصة البديلة للسيارات المتوقفة والفاقد.</p>
           <button class="btn-glow" onclick="switchSection('opportunity')"><i class="fa-solid fa-lightbulb"></i> فتح تكلفة الفرصة البديلة</button>
         </div>
+        <div class="dashboard-card risk-launch-card">
+          <div class="card-title-row"><h3><i class="fa-solid fa-shield-halved"></i><span>المخاطر المالية</span><span class="risk-new-badge">NEW</span></h3></div>
+          <p style="font-size: 0.8rem; color: #64748b; margin-bottom: 12px;">قراءة تنفيذية لمخاطر السيولة وتركيز الإيرادات والخصومات وجودة البيانات.</p>
+          <button class="btn-glow" onclick="switchSection('risk')"><i class="fa-solid fa-arrow-left"></i> فتح مركز المخاطر</button>
+        </div>
+      </div>
+      <div id="section-risk" class="risk-section" style="display: none; flex-direction: column; gap: 16px;">
+        <div class="risk-hero-card">
+          <div class="risk-hero-copy">
+            <span class="risk-eyebrow"><i class="fa-solid fa-sparkles"></i> SIGNATURE RISK INTELLIGENCE</span>
+            <h2>مركز المخاطر المالية</h2>
+            <p>قراءة مركزة للإنذار المبكر تساعد الإدارة على حماية السيولة، تنويع الإيرادات، ورفع جودة القرار.</p>
+          </div>
+          <div class="risk-score-orb" id="risk-score-orb"><strong id="risk-score-value">—</strong><span>درجة المخاطر</span></div>
+        </div>
+        <div class="risk-kpi-grid">
+          <div class="risk-kpi-card"><span>مخاطر السيولة</span><strong id="risk-liquidity-value">—</strong><small id="risk-liquidity-note">بانتظار البيانات</small></div>
+          <div class="risk-kpi-card"><span>تركيز الإيرادات</span><strong id="risk-concentration-value">—</strong><small id="risk-concentration-note">أكبر مساهمة فرع</small></div>
+          <div class="risk-kpi-card"><span>ضغط المصروفات</span><strong id="risk-expense-value">—</strong><small id="risk-expense-note">المصروفات / المقبوضات</small></div>
+          <div class="risk-kpi-card"><span>جودة البيانات</span><strong id="risk-quality-value">—</strong><small id="risk-quality-note">اكتمال السجلات</small></div>
+        </div>
+        <div class="risk-content-grid">
+          <div class="dashboard-card risk-driver-card">
+            <div class="card-title-row"><h3><i class="fa-solid fa-radar"></i><span>مصفوفة مصادر الخطر</span></h3><span class="risk-updated-label" id="risk-data-scope">البيانات النشطة</span></div>
+            <div id="risk-driver-list" class="risk-driver-list"></div>
+          </div>
+          <div class="dashboard-card risk-recommendation-card">
+            <div class="card-title-row"><h3><i class="fa-solid fa-compass"></i><span>توصيات القرار</span></h3></div>
+            <div id="risk-recommendation-list" class="risk-recommendation-list"></div>
+          </div>
+        </div>
+        <div class="dashboard-card risk-method-card">
+          <div class="risk-method-icon"><i class="fa-solid fa-lock"></i></div>
+          <div><strong>ملاحظة منهجية</strong><p>الدرجة استرشادية وليست بديلاً عن المراجعة المالية أو سياسة إدارة المخاطر المعتمدة. يتم تحديثها تلقائيًا مع الفلاتر والبيانات النشطة.</p></div>
+        </div>
       </div>
       <div id="section-finance" style="display: none; flex-direction: column; gap: 14px;">
         <div class="dashboard-card">
@@ -4019,6 +4059,7 @@
   <script src="filters-modern.js?v=4.4.0"></script>
 <script src="trial-balance.js?v=4.4.0"></script>
 <script src="fleet.js?v=4.4.0"></script>
+<script src="risk.js?v=5.1.0"></script>
 <script src="executive-report.js?v=4.4.0"></script><script src="reports-email.js?v=4.4.0"></script>
 
 <!-- Supabase Configuration Modal -->
