@@ -2441,6 +2441,7 @@
     // 12 Months / Category Bar & Line
     const ctxPerf = document.getElementById('performanceChart').getContext('2d');
     if (perfChartInstance) { perfChartInstance.destroy(); perfChartInstance = null; }
+    const isDarkPerf = document.body.classList.contains('dark-theme');
     perfChartInstance = new Chart(ctxPerf, {
       type: 'bar',
       data: {
@@ -2450,12 +2451,14 @@
             type: 'line',
             label: 'الإيرادات',
             data: [2.1, 2.4, 2.8, 3.1, 3.4, 3.8, 4.1, 4.3, 4.5, 4.6, 4.8, 4.8],
-            borderColor: '#06b6d4',
-            backgroundColor: '#06b6d4',
+            borderColor: '#0EA5E9',
+            backgroundColor: 'rgba(14, 165, 233, 0.14)',
             borderWidth: 3,
             pointBackgroundColor: '#ffffff',
             pointBorderColor: '#0284c7',
-            pointRadius: 5,
+            pointBorderWidth: 2,
+            pointRadius: 4,
+            cubicInterpolationMode: 'monotone',
             tension: 0.35,
             yAxisID: 'y'
           },
@@ -2463,9 +2466,9 @@
             type: 'bar',
             label: 'المصروفات',
             data: [1.2, 1.4, 1.5, 1.6, 1.7, 1.8, 1.85, 1.9, 1.92, 1.94, 1.95, 1.95],
-            backgroundColor: '#1d4ed8',
+            backgroundColor: '#2563EB',
             borderRadius: 6,
-            barThickness: 16,
+            maxBarThickness: 18,
             yAxisID: 'y'
           }
         ]
@@ -2474,11 +2477,35 @@
         responsive: true,
         maintainAspectRatio: false,
         plugins: {
-          legend: { position: 'top', rtl: true, labels: { font: { family: 'Cairo' } } }
+          legend: {
+            position: 'top',
+            rtl: true,
+            labels: {
+              usePointStyle: true,
+              pointStyle: 'circle',
+              boxWidth: 10,
+              boxHeight: 10,
+              padding: 16,
+              font: { family: 'IBM Plex Sans Arabic, Cairo, sans-serif', size: 12, weight: '700' },
+              color: isDarkPerf ? '#E2E8F0' : '#0F172A'
+            }
+          }
         },
         scales: {
-          x: { grid: { display: false } },
-          y: { grid: { color: '#f1f5f9' }, ticks: { callback: v => Math.abs(v) >= 1000000 ? (v / 1000000).toFixed(1) + 'M' : (Math.abs(v) >= 1000 ? (v / 1000).toFixed(0) + 'K' : v) } }
+          x: {
+            grid: { display: false },
+            ticks: { color: isDarkPerf ? '#94A3B8' : '#334155', font: { family: 'IBM Plex Sans Arabic, Cairo, sans-serif', size: 11, weight: '600' } }
+          },
+          y: {
+            beginAtZero: true,
+            min: 0,
+            grid: { color: isDarkPerf ? 'rgba(255,255,255,0.06)' : '#f1f5f9' },
+            ticks: {
+              color: isDarkPerf ? '#94A3B8' : '#334155',
+              font: { family: 'IBM Plex Sans Arabic, Cairo, sans-serif', size: 11, weight: '600' },
+              callback: v => Math.abs(v) >= 1000000 ? (v / 1000000).toFixed(1) + 'M' : (Math.abs(v) >= 1000 ? (v / 1000).toFixed(0) + 'K' : v)
+            }
+          }
         }
       }
     });

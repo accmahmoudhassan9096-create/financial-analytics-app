@@ -3,11 +3,13 @@
 // ===================== PERFORMANCE CHART COMBO SUITE (DAYS / MONTHS / BRANCHES) =====================
   let perfChartMode = 'days'; // 'days', 'months', 'branches'
   let perfChartSelectedItems = [];
+  let perfFilterAll = true;
   let cachedPerfOptions = [];
 
   function setPerfChartMode(mode) {
     perfChartMode = mode;
     perfChartSelectedItems = [];
+    perfFilterAll = true;
     document.querySelectorAll('#btn-perf-days, #btn-perf-months, #btn-perf-branches').forEach(b => b.classList.remove('active'));
     const activeBtn = document.getElementById(`btn-perf-${mode}`);
     if (activeBtn) activeBtn.classList.add('active');
@@ -82,9 +84,16 @@
   }
 
   function togglePerfOption(id, isChecked) {
-    if (isChecked) {
+    if (perfFilterAll && !isChecked) {
+      perfFilterAll = false;
+      perfChartSelectedItems = cachedPerfOptions.map(o => o.id).filter(x => x !== id);
+    } else if (isChecked) {
       if (!perfChartSelectedItems.includes(id)) perfChartSelectedItems.push(id);
+      if (cachedPerfOptions.length > 0 && perfChartSelectedItems.length >= cachedPerfOptions.length) {
+        perfFilterAll = true;
+      }
     } else {
+      perfFilterAll = false;
       perfChartSelectedItems = perfChartSelectedItems.filter(x => x !== id);
     }
     syncPerfDropdownUI();
@@ -93,8 +102,10 @@
 
   function selectAllPerfOptions(selectAll) {
     if (selectAll) {
+      perfFilterAll = true;
       perfChartSelectedItems = cachedPerfOptions.map(o => o.id);
     } else {
+      perfFilterAll = false;
       perfChartSelectedItems = [];
     }
     syncPerfDropdownUI();
@@ -108,11 +119,15 @@
     const label = document.getElementById('ms-label-perf');
     const badge = document.getElementById('ms-badge-perf');
 
-    if (btn) btn.classList.toggle('active', selectedCount > 0 && selectedCount < totalOptions);
+    const isAll = perfFilterAll || (totalOptions > 0 && selectedCount === totalOptions);
+    if (btn) btn.classList.toggle('active', !isAll);
 
     if (label) {
-      if (selectedCount === 0 || selectedCount === totalOptions) {
+      if (isAll) {
         label.innerText = 'فلتر متعدد (الكل)';
+        if (badge) badge.style.display = 'none';
+      } else if (selectedCount === 0) {
+        label.innerText = 'بدون تحديد (0)';
         if (badge) badge.style.display = 'none';
       } else if (selectedCount === 1) {
         const item = cachedPerfOptions.find(o => o.id === perfChartSelectedItems[0]);
@@ -131,7 +146,7 @@
     if (list) {
       list.querySelectorAll('input[type="checkbox"]').forEach(cb => {
         const id = cb.getAttribute('data-id');
-        cb.checked = (selectedCount === 0 || selectedCount === totalOptions) ? true : perfChartSelectedItems.includes(id);
+        cb.checked = isAll ? true : perfChartSelectedItems.includes(id);
       });
     }
   }
@@ -218,7 +233,7 @@
         row.className = 'ms-item-row';
         row.setAttribute('data-search', `${opt.label} ${opt.id}`);
 
-        const isChecked = (perfChartSelectedItems.length === 0 || perfChartSelectedItems.length === items.length) ? true : perfChartSelectedItems.includes(opt.id);
+        const isChecked = (perfFilterAll || perfChartSelectedItems.length === items.length) ? true : perfChartSelectedItems.includes(opt.id);
 
         row.innerHTML = `
           <input type="checkbox" data-id="${opt.id}" ${isChecked ? 'checked' : ''} onchange="togglePerfOption('${opt.id}', this.checked)" />
@@ -245,14 +260,33 @@
     let items = cachedPerfOptions || [];
     if (items.length === 0) return;
 
-    if (perfChartSelectedItems.length > 0 && perfChartSelectedItems.length < items.length) {
+    if (!perfFilterAll) {
       const set = new Set(perfChartSelectedItems);
       items = items.filter(o => set.has(o.id));
     } else if (perfChartMode === 'branches' && items.length > 12) {
       items = items.slice(0, 12);
     }
 
-    if (items.length === 0) items = cachedPerfOptions.slice(0, 10);
+    if (items.length === 0) {
+      perfChartInstance.data.labels = [];
+      perfChartInstance.data.datasets[0].data = [];
+      perfChartInstance.data.datasets[1].data = [];
+      perfChartInstance.update('none');
+      const elPeak = document.getElementById('peak-badge');
+      if (elPeak) elPeak.innerText = 'لا توجد عناصر محددة';
+      return;
+    }
+
+    const isDark = document.body.classList.contains('dark-theme');
+    if (perfChartInstance.options?.plugins?.legend?.labels) {
+      perfChartInstance.options.plugins.legend.labels.color = isDark ? '#E2E8F0' : '#0F172A';
+    }
+    if (perfChartInstance.options?.scales?.x?.ticks) {
+      perfChartInstance.options.scales.x.ticks.color = isDark ? '#94A3B8' : '#334155';
+    }
+    if (perfChartInstance.options?.scales?.y?.ticks) {
+      perfChartInstance.options.scales.y.ticks.color = isDark ? '#94A3B8' : '#334155';
+    }
 
     const labels = items.map(o => o.label);
     const inflowData = items.map(o => o.inVal);

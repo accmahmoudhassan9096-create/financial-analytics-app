@@ -1160,9 +1160,17 @@ body.light-theme .sidebar-collapse-btn {
 .group-subtab.active,
 .period-pill.active,
 .lux-insight-tab.active,
-.gf-adv-toggle-btn.active {
+.gf-adv-toggle-btn.active,
+body:not(.dark-theme) .group-subtab.active,
+body:not(.dark-theme) .period-pill.active,
+body:not(.dark-theme) .lux-insight-tab.active,
+body:not(.dark-theme) .gf-adv-toggle-btn.active,
+body.light-theme .group-subtab.active,
+body.light-theme .period-pill.active,
+body.light-theme .lux-insight-tab.active,
+body.light-theme .gf-adv-toggle-btn.active {
   background: linear-gradient(135deg, #2563EB 0%, #0EA5E9 100%) !important;
-  border-color: #38BDF8 !important;
+  border-color: #0284C7 !important;
   color: #FFFFFF !important;
   box-shadow: 0 4px 14px rgba(14, 165, 233, 0.28) !important;
 }
@@ -1174,15 +1182,42 @@ body.light-theme .sidebar-collapse-btn {
 }
 
 .ms-dropdown-btn {
-  background: rgba(14, 165, 233, 0.08) !important;
-  border: 1.5px solid rgba(56, 189, 248, 0.45) !important;
+  background: rgba(14, 165, 233, 0.10) !important;
+  border: 1.5px solid rgba(56, 189, 248, 0.55) !important;
+  color: #E0F2FE !important;
   border-radius: 10px !important;
 }
 body:not(.dark-theme) .ms-dropdown-btn,
 body.light-theme .ms-dropdown-btn {
   background: #F0F9FF !important;
-  border: 1.5px solid rgba(2, 132, 199, 0.45) !important;
+  border: 1.5px solid #0284C7 !important;
+  color: #0369A1 !important;
+}
+.ms-dropdown-btn.active,
+body:not(.dark-theme) .ms-dropdown-btn.active,
+body.light-theme .ms-dropdown-btn.active {
+  background: linear-gradient(135deg, #2563EB 0%, #0EA5E9 100%) !important;
+  border-color: #0284C7 !important;
+  color: #FFFFFF !important;
+}
+.ms-dropdown-btn.active i,
+.ms-dropdown-btn.active .ms-btn-label {
+  color: #FFFFFF !important;
+}
+body:not(.dark-theme) .ms-dropdown-menu,
+body.light-theme .ms-dropdown-menu {
+  background: #FFFFFF !important;
+  color: #0F172A !important;
+  border: 1.5px solid rgba(2, 132, 199, 0.30) !important;
+  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.16) !important;
+}
+body:not(.dark-theme) .ms-dropdown-menu .ms-item-row,
+body:not(.dark-theme) .ms-dropdown-menu .ms-item-label {
+  color: #0F172A !important;
+}
+body:not(.dark-theme) .ms-dropdown-menu .ms-item-count {
   color: #0284C7 !important;
+  font-weight: 700 !important;
 }
 
 /* ==========================================================================
