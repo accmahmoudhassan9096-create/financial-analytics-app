@@ -2679,7 +2679,7 @@
             </div>
             <div style="display: flex; gap: 8px; flex-wrap: wrap;">
               <input type="text" id="flt-table-search" placeholder="بحث برقم اللوحة، الموديل، أو الفرع..." class="filter-search-input" style="min-width: 220px;" oninput="debouncedFleetSearch()" />
-              <select id="flt-status-filter" class="filter-select" onchange="applyFleetTableFilters()">
+              <select id="flt-status-filter" class="filter-select" data-modern-ms onchange="applyFleetTableFilters()">
                 <option value="all">كل الحالات المقبولة</option>
                 <option value="rented">🟢 المؤجرة فقط (نشطة اليوم)</option>
                 <option value="idle">🔴 المتوقفة فقط (شاغرة اليوم)</option>
@@ -2691,14 +2691,14 @@
                 <option value="sheet_service">🛠️ خدمة (حسب الشيت)</option>
                 <option value="sheet_missing">🔍 مفقودة من 2017 (حسب الشيت)</option>
               </select>
-              <select id="flt-inspect-filter" class="filter-select" onchange="applyFleetTableFilters()">
+              <select id="flt-inspect-filter" class="filter-select" data-modern-ms onchange="applyFleetTableFilters()">
                 <option value="all">🔍 كل حالات الفحص</option>
                 <option value="needs">⚠️ تحتاج فحص (منتهي/غير مسجل/قريب)</option>
                 <option value="expired">🔴 فحص منتهي فقط</option>
                 <option value="missing">⚪ فحص غير مسجل فقط</option>
                 <option value="valid">🟢 فحص ساري فقط</option>
               </select>
-              <select id="flt-branch-filter" class="filter-select" onchange="applyFleetTableFilters()">
+              <select id="flt-branch-filter" class="filter-select" data-modern-ms onchange="applyFleetTableFilters()">
                 <option value="all">كل الفروع</option>
               </select>
             </div>
@@ -3963,6 +3963,7 @@
 <script src="services.js"></script>
 <script src="data-io.js"></script>
 <script src="filters.js"></script>
+  <script src="filters-modern.js"></script>
 <script src="trial-balance.js"></script>
 <script src="fleet.js"></script>
 <script src="executive-report.js"></script>

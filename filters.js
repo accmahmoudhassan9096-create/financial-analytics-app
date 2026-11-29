@@ -536,7 +536,7 @@
           employee: 'الموظفون'
         };
         const baseName = baseNames[type] || 'المحدد';
-        label.innerText = `${baseName} (${selected.length})`;
+        label.innerText = baseName;
       }
     }
 
