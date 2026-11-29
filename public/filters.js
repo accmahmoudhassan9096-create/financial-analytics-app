@@ -1558,6 +1558,9 @@ async function persistCumulativeTransactions(records) {
     if (payVals.length > 0 && typeof donutChartInstance !== 'undefined' && donutChartInstance) {
       donutChartInstance.data.labels = payLabels;
       donutChartInstance.data.datasets[0].data = payVals;
+      if (donutChartInstance.options?.plugins?.legend?.labels) {
+        donutChartInstance.options.plugins.legend.labels.color = document.body.classList.contains('dark-theme') ? '#cbd5e1' : '#1e293b';
+      }
       donutChartInstance.update('none');
     }
 

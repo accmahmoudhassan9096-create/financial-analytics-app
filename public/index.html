@@ -26,9 +26,9 @@
   <!-- Supabase JS Client v2 -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-<link rel="stylesheet" href="tokens.css?v=4.5.7">
-<link rel="stylesheet" href="styles.css?v=4.5.7">
-<link rel="stylesheet" href="premium.css?v=4.5.7">
+<link rel="stylesheet" href="tokens.css?v=4.5.8">
+<link rel="stylesheet" href="styles.css?v=4.5.8">
+<link rel="stylesheet" href="premium.css?v=4.5.8">
 </head>
 <body>
 <div id="toast-wrap" aria-live="polite"></div>
@@ -900,11 +900,11 @@
         </div>
 
         <!-- Expense Category Donut -->
-        <div class="dashboard-card" style="background: linear-gradient(160deg, #091a36 0%, #0f3460 100%); border-color: #1e3a5f; color: #fff;">
+        <div class="dashboard-card">
           <div class="card-title-row">
-            <h3 style="color: #fff;"><i class="fa-solid fa-chart-pie" style="color: #38bdf8;"></i> <span>توزيع المصروفات حسب الفئات</span></h3>
+            <h3><i class="fa-solid fa-chart-pie"></i> <span>توزيع المصروفات حسب الفئات</span></h3>
           </div>
-          <div style="position: relative; height: 180px; width: 100%; display: flex; align-items: center; justify-content: center;">
+          <div style="position: relative; height: 210px; width: 100%; display: flex; align-items: center; justify-content: center;">
             <canvas id="expenseDonutChart"></canvas>
           </div>
         </div>
@@ -916,24 +916,24 @@
           </div>
           <div class="stat-tiles-grid">
             <div class="stat-tile">
-              <i class="fa-solid fa-chart-line" style="color: #10b981;"></i>
-              <div class="stat-tile-val" id="stat-growth">48.7%</div>
-              <div class="stat-tile-lbl">معدل النمو</div>
+              <i class="fa-solid fa-chart-line"></i>
+              <div class="stat-tile-val" id="stat-growth">0x</div>
+              <div class="stat-tile-lbl">تغطية المصروفات</div>
             </div>
             <div class="stat-tile">
-              <i class="fa-solid fa-cubes" style="color: #0284c7;"></i>
-              <div class="stat-tile-val" id="stat-assets">3.2M</div>
-              <div class="stat-tile-lbl">إجمالي الأصول</div>
+              <i class="fa-solid fa-building"></i>
+              <div class="stat-tile-val" id="stat-assets">0 فروع</div>
+              <div class="stat-tile-lbl">الفروع النشطة</div>
             </div>
             <div class="stat-tile">
-              <i class="fa-solid fa-money-bill-trend-up" style="color: #f59e0b;"></i>
-              <div class="stat-tile-val" id="stat-cashflow">1.5M</div>
-              <div class="stat-tile-lbl">التدفقات النقدية</div>
+              <i class="fa-solid fa-money-bill-trend-up"></i>
+              <div class="stat-tile-val" id="stat-cashflow">0K</div>
+              <div class="stat-tile-lbl">صافي التدفق النقدي</div>
             </div>
             <div class="stat-tile">
-              <i class="fa-solid fa-percent" style="color: #8b5cf6;"></i>
-              <div class="stat-tile-val" id="stat-roi">12.8%</div>
-              <div class="stat-tile-lbl">معدل العائد</div>
+              <i class="fa-solid fa-percent"></i>
+              <div class="stat-tile-val" id="stat-roi">0K خصم</div>
+              <div class="stat-tile-lbl">إجمالي الخصومات</div>
             </div>
           </div>
         </div>
@@ -4048,15 +4048,15 @@
   </main>
 </div>
 
-<script src="core.js?v=4.5.7"></script>
-<script src="dashboard.js?v=4.4.0"></script>
+<script src="core.js?v=4.5.8"></script>
+<script src="dashboard.js?v=4.5.8"></script>
 <script src="branches.js?v=4.4.0"></script>
 <script src="comparisons.js?v=4.4.0"></script>
 <script src="forecast.js?v=4.4.0"></script>
 <script src="contracts.js?v=4.4.0"></script>
-<script src="services.js?v=4.4.0"></script>
+<script src="services.js?v=4.5.8"></script>
 <script src="data-io.js?v=4.4.0"></script>
-<script src="filters.js?v=4.4.0"></script>
+<script src="filters.js?v=4.5.8"></script>
   <script src="filters-modern.js?v=4.4.0"></script>
 <script src="trial-balance.js?v=4.4.0"></script>
 <script src="fleet.js?v=4.4.0"></script>

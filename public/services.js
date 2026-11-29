@@ -2502,7 +2502,7 @@
         maintainAspectRatio: false,
         cutout: '72%',
         plugins: {
-          legend: { position: 'bottom', rtl: true, labels: { boxWidth: 12, font: { family: 'Cairo' }, color: '#e0f2fe' } }
+          legend: { position: 'bottom', rtl: true, labels: { boxWidth: 12, padding: 12, font: { family: 'IBM Plex Sans Arabic, Cairo', size: 12, weight: '600' }, color: document.body.classList.contains('dark-theme') ? '#cbd5e1' : '#1e293b' } }
         }
       }
     });

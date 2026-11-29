@@ -202,6 +202,8 @@
     if (perfChartMode === 'branches') {
       items.sort((a, b) => b.inVal - a.inVal);
     } else {
+      const datedItems = items.filter(i => i.id !== 'غير محدد' && i.sortTs > 0);
+      if (datedItems.length > 0) items = datedItems;
       items.sort((a, b) => a.sortTs - b.sortTs);
     }
 
