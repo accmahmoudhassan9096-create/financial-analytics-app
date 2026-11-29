@@ -874,12 +874,14 @@ body.dark-theme .ms-icon { filter: drop-shadow(0 0 5px currentColor); }
   70% { transform: scale(1.06) rotate(1deg); }
   100% { opacity: 1; transform: scale(1) rotate(0); }
 }
-.section-enter {
-  animation: luxurySectionEnter .36s cubic-bezier(.22,.8,.25,1) both;
-  transform-origin: 50% 0;
-  contain: layout paint style;
+@keyframes luxurySectionEnter {
+  0% { opacity: 0; }
+  100% { opacity: 1; }
 }
-.dashboard-card, .kpi-card, .table-container, .stat-tile, .risk-kpi-card { contain: layout paint; }
+.section-enter {
+  animation: luxurySectionEnter .22s ease-out both;
+}
+.dashboard-card, .kpi-card, .table-container, .stat-tile, .risk-kpi-card { contain: none; }
 .section-enter .dashboard-card,
 .section-enter .kpi-card,
 .section-enter .card,

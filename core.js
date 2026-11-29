@@ -1253,16 +1253,28 @@ function switchSection(section, element) {
       setHero('دليل ومساعدة المنصة', 'شرح سريع لكيفية استخدام التحليلات المالية ورفع الشيت اليومي');
     }
 
-    // CHECK CACHE: If this view was already rendered for the current data version, RETURN IMMEDIATELY (0ms delay)!
-    if (window.__tabRenderCache && window.__tabRenderCache[section] === window.__currentDatasetVersion) {
+    const resizeVisibleCharts = () => {
+      try {
+        if (typeof Chart !== 'undefined' && Chart.instances && targetSectionEl) {
+          Object.values(Chart.instances).forEach(inst => {
+            if (inst && inst.canvas && targetSectionEl.contains(inst.canvas)) {
+              inst.resize();
+            }
+          });
+        }
+      } catch (e) {}
+    };
+
+    // CHECK CACHE: If this view was already rendered for the current data version, resize visible charts & return!
+    if (window.__tabRenderCache && window.__currentDatasetVersion !== undefined && window.__tabRenderCache[section] === window.__currentDatasetVersion) {
+      requestAnimationFrame(resizeVisibleCharts);
       return;
     }
 
     // تأجيل الرسم الثقيل إلى ما بعد أول paint، مع إلغاء أي طلب قديم عند النقر السريع.
     const renderToken = (window.__tabRenderToken || 0) + 1;
     window.__tabRenderToken = renderToken;
-    const scheduleIdle = window.requestIdleCallback || function (callback) { return setTimeout(callback, 40); };
-    requestAnimationFrame(() => scheduleIdle(() => {
+    requestAnimationFrame(() => setTimeout(() => {
       if (renderToken !== window.__tabRenderToken || currentActiveTab !== section) return;
       try {
         if (section === 'branch-evolution') {
@@ -1299,13 +1311,14 @@ function switchSection(section, element) {
           renderTable(currentFilteredData && currentFilteredData.length ? currentFilteredData : globalData);
         }
 
-        if (window.__tabRenderCache) {
+        if (window.__tabRenderCache && window.__currentDatasetVersion !== undefined) {
           window.__tabRenderCache[section] = window.__currentDatasetVersion;
         }
+        requestAnimationFrame(resizeVisibleCharts);
       } catch (err) {
         console.warn(`Error rendering tab ${section}:`, err);
       }
-    }, { timeout: 220 }));
+    }, 0));
   }
 
 
