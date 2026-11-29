@@ -1556,12 +1556,20 @@ async function persistCumulativeTransactions(records) {
     const payLabels = Object.keys(paymentMethods).filter(k => paymentMethods[k] > 0);
     const payVals = payLabels.map(k => paymentMethods[k]);
     if (payVals.length > 0 && typeof donutChartInstance !== 'undefined' && donutChartInstance) {
+      const isDarkDonut = document.body.classList.contains('dark-theme');
       donutChartInstance.data.labels = payLabels;
       donutChartInstance.data.datasets[0].data = payVals;
+      donutChartInstance.data.datasets[0].backgroundColor = ['#2563EB', '#0EA5E9', '#10B981', '#F59E0B', '#6366F1'];
+      donutChartInstance.data.datasets[0].borderColor = isDarkDonut ? '#121A30' : '#FFFFFF';
+      donutChartInstance.data.datasets[0].borderWidth = 2;
+      donutChartInstance.data.datasets[0].borderRadius = 8;
+      donutChartInstance.data.datasets[0].spacing = 3;
       if (donutChartInstance.options?.plugins?.legend?.labels) {
-        donutChartInstance.options.plugins.legend.labels.color = document.body.classList.contains('dark-theme') ? '#cbd5e1' : '#1e293b';
+        donutChartInstance.options.plugins.legend.labels.color = isDarkDonut ? '#E2E8F0' : '#0F172A';
+        donutChartInstance.options.plugins.legend.labels.usePointStyle = true;
+        donutChartInstance.options.plugins.legend.labels.pointStyle = 'circle';
       }
-      donutChartInstance.update('none');
+      donutChartInstance.update();
     }
 
     // Call Home Dashboard Power Analytics Engine

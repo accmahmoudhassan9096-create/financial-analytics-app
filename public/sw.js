@@ -1,12 +1,12 @@
 /* Financial Analytics Service Worker - Network-first with offline cache fallback */
-const CACHE_NAME = 'fa-app-cache-v4.5.8';
+const CACHE_NAME = 'fa-app-cache-v4.5.9';
 const CORE_ASSETS = [
   './',
   './index.html',
   './manifest.json',
-  './tokens.css?v=4.5.8',
-  './styles.css?v=4.5.8',
-  './premium.css?v=4.5.8',
+  './tokens.css?v=4.5.9',
+  './styles.css?v=4.5.9',
+  './premium.css?v=4.5.9',
   './core.js?v=4.5.8',
   './dashboard.js?v=4.5.8',
   './branches.js?v=4.3.5',

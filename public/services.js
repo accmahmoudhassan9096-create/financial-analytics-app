@@ -2483,26 +2483,44 @@
       }
     });
 
-    // Donut Chart
+    // Donut Chart (Modern High-Contrast Payment Mix)
     const ctxDonut = document.getElementById('expenseDonutChart').getContext('2d');
     if (donutChartInstance) { donutChartInstance.destroy(); donutChartInstance = null; }
+    const isDarkDonut = document.body.classList.contains('dark-theme');
     donutChartInstance = new Chart(ctxDonut, {
       type: 'doughnut',
       data: {
-        labels: ['الرواتب والأجور', 'المصاريف التشغيلية', 'الإيجارات', 'التسويق والإعلان', 'أخرى'],
+        labels: ['بطاقة مدى (شبكة)', 'تحويل بنكي', 'نقداً (كاش)', 'تابي (تقسيط)', 'أخرى'],
         datasets: [{
-          data: [32, 28, 20, 12, 8],
-          backgroundColor: ['#0284c7', '#06b6d4', '#f59e0b', '#8b5cf6', '#94a3b8'],
-          borderWidth: 0,
+          data: [35, 30, 20, 10, 5],
+          backgroundColor: ['#2563EB', '#0EA5E9', '#10B981', '#F59E0B', '#6366F1'],
+          borderColor: isDarkDonut ? '#121A30' : '#FFFFFF',
+          borderWidth: 2,
+          borderRadius: 8,
+          spacing: 3,
           hoverOffset: 6
         }]
       },
       options: {
         responsive: true,
         maintainAspectRatio: false,
-        cutout: '72%',
+        cutout: '70%',
+        rotation: 0,
+        circumference: 360,
         plugins: {
-          legend: { position: 'bottom', rtl: true, labels: { boxWidth: 12, padding: 12, font: { family: 'IBM Plex Sans Arabic, Cairo', size: 12, weight: '600' }, color: document.body.classList.contains('dark-theme') ? '#cbd5e1' : '#1e293b' } }
+          legend: {
+            position: 'bottom',
+            rtl: true,
+            labels: {
+              usePointStyle: true,
+              pointStyle: 'circle',
+              boxWidth: 10,
+              boxHeight: 10,
+              padding: 14,
+              font: { family: 'IBM Plex Sans Arabic, Cairo, sans-serif', size: 12, weight: '700' },
+              color: isDarkDonut ? '#E2E8F0' : '#0F172A'
+            }
+          }
         }
       }
     });
