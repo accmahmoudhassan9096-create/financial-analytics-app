@@ -1289,8 +1289,8 @@ function handleFleetFileSelect(e) {
     // مزامنة فلتر الفحص مع التبويب
     const inspSel = document.getElementById('flt-inspect-filter');
     if (inspSel) {
-      if (tab === 'inspect') inspSel.value = 'needs';
-      else if (tab === 'all') inspSel.value = 'all';
+      if (tab === 'inspect') { inspSel.value = 'needs'; inspSel.dispatchEvent(new Event('change', { bubbles: true })); }
+      else if (tab === 'all') { inspSel.value = 'all'; inspSel.dispatchEvent(new Event('change', { bubbles: true })); }
     }
     applyFleetTableFilters(true);
   }
