@@ -1289,8 +1289,8 @@ function handleFleetFileSelect(e) {
     // مزامنة فلتر الفحص مع التبويب
     const inspSel = document.getElementById('flt-inspect-filter');
     if (inspSel) {
-      if (tab === 'inspect') inspSel.value = 'needs';
-      else if (tab === 'all') inspSel.value = 'all';
+      if (tab === 'inspect') { inspSel.value = 'needs'; inspSel.dispatchEvent(new Event('change', { bubbles: true })); }
+      else if (tab === 'all') { inspSel.value = 'all'; inspSel.dispatchEvent(new Event('change', { bubbles: true })); }
     }
     applyFleetTableFilters(true);
   }
@@ -1367,9 +1367,9 @@ function handleFleetFileSelect(e) {
     const searchRaw = (document.getElementById('flt-table-search') || {}).value || '';
     const search = searchRaw.toLowerCase().trim();
     const searchPlate = normalizePlate(searchRaw);
-    const statusF = (document.getElementById('flt-status-filter') || {}).value || 'all';
-    const inspectF = (document.getElementById('flt-inspect-filter') || {}).value || 'all';
-    const branchF = (document.getElementById('flt-branch-filter') || {}).value || 'all';
+    const statusVals = (typeof window.modernMsValues === 'function') ? window.modernMsValues('flt-status-filter') : [ (document.getElementById('flt-status-filter') || {}).value || 'all' ].filter(v => v !== 'all' && v !== '');
+    const inspectVals = (typeof window.modernMsValues === 'function') ? window.modernMsValues('flt-inspect-filter') : [ (document.getElementById('flt-inspect-filter') || {}).value || 'all' ].filter(v => v !== 'all' && v !== '');
+    const branchVals = (typeof window.modernMsValues === 'function') ? window.modernMsValues('flt-branch-filter') : [ (document.getElementById('flt-branch-filter') || {}).value || 'all' ].filter(v => v !== 'all' && v !== '');
 
     const sourceData = cachedFleetMergedData || [];
     currentFilteredFleet = sourceData.filter(c => {
@@ -1377,18 +1377,11 @@ function handleFleetFileSelect(e) {
       if (__fleetTab === 'rukha' && !c.rukhaNeeds) return false;
       if (__fleetTab === 'taamin' && !c.taaminNeeds) return false;
       if (__fleetTab === 'tash' && !c.tashNeeds) return false;
-      if (statusF === 'rented' && !c.isRented) return false;
-      if (statusF === 'idle' && c.isRented) return false;
-      if (statusF === 'sheet_rented' && c.fleetStatus !== 'مؤجرة') return false;
-      if (statusF === 'sheet_available' && c.fleetStatus !== 'متاحة للإيجار') return false;
-      if (statusF === 'sheet_maint' && c.fleetStatus !== 'تحت الصيانة') return false;
-      if (statusF === 'sheet_reserve' && c.fleetStatus !== 'حجز') return false;
-      if (statusF === 'sheet_transfer' && c.fleetStatus !== 'محولة غير مستلمة') return false;
-      if (inspectF === 'needs' && !c.fahsNeeds) return false;
-      if (inspectF === 'expired' && (!c.fahsStatus || c.fahsStatus.status !== 'منتهي')) return false;
-      if (inspectF === 'missing' && (!c.fahsStatus || c.fahsStatus.status !== 'غير مسجل')) return false;
-      if (inspectF === 'valid' && (!c.fahsStatus || c.fahsStatus.status !== 'ساري')) return false;
-      if (branchF !== 'all' && c.branch !== branchF) return false;
+      const statusOk = v => (v === 'rented') ? c.isRented : (v === 'idle') ? !c.isRented : (v === 'sheet_rented') ? c.fleetStatus === 'مؤجرة' : (v === 'sheet_available') ? c.fleetStatus === 'متاحة للإيجار' : (v === 'sheet_maint') ? c.fleetStatus === 'تحت الصيانة' : (v === 'sheet_reserve') ? c.fleetStatus === 'حجز' : (v === 'sheet_transfer') ? c.fleetStatus === 'محولة غير مستلمة' : true;
+      if (statusVals.length && !statusVals.some(statusOk)) return false;
+      const inspectOk = v => (v === 'needs') ? c.fahsNeeds : (v === 'expired') ? !!(c.fahsStatus && c.fahsStatus.status === 'منتهي') : (v === 'missing') ? !!(c.fahsStatus && c.fahsStatus.status === 'غير مسجل') : (v === 'valid') ? !!(c.fahsStatus && c.fahsStatus.status === 'ساري') : true;
+      if (inspectVals.length && !inspectVals.some(inspectOk)) return false;
+      if (branchVals.length && !branchVals.includes(c.branch)) return false;
       if (search) {
         const plateMatch = searchPlate && normalizePlate(c.plate).includes(searchPlate);
         const text = (c.model + ' ' + c.branch + ' ' + c.category + ' ' + (c.fleetStatus || '')).toLowerCase();
