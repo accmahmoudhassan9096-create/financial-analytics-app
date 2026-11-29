@@ -3585,3 +3585,86 @@ table thead th.th-sort-desc::after {
     position: static !important;
   }
 }
+
+/* Saved Filter Presets & Quick Table Tools */
+.gf-preset-save-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  color: #0284c7;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+}
+.gf-preset-save-btn:hover { background: #e0f2fe; border-color: #7dd3fc; }
+.gf-presets-bar {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-top: 6px;
+  border-top: 1px dashed #e2e8f0;
+}
+.gf-preset-pill {
+  display: inline-flex;
+  align-items: center;
+  background: #e0f2fe;
+  border: 1px solid #bae6fd;
+  border-radius: 16px;
+  overflow: hidden;
+}
+.gf-preset-apply {
+  border: none;
+  background: transparent;
+  color: #0369a1;
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 3px 9px;
+  cursor: pointer;
+  font-family: 'Cairo', sans-serif;
+}
+.gf-preset-apply:hover { background: rgba(2, 132, 199, 0.12); }
+.gf-preset-del {
+  border: none;
+  background: transparent;
+  color: #64748b;
+  font-size: 0.85rem;
+  padding: 2px 7px 2px 6px;
+  cursor: pointer;
+  line-height: 1;
+}
+.gf-preset-del:hover { color: #dc2626; }
+.quick-table-tools {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+.qtt-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 6px;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  color: #475569;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: 'Cairo', sans-serif;
+}
+.qtt-btn:hover { background: #e2e8f0; color: #0f172a; }
+body.dark-theme .gf-preset-save-btn,
+body.dark-theme .qtt-btn {
+  background: #152238;
+  border-color: #243a5c;
+  color: #cbd5e1;
+}
+body.dark-theme .gf-presets-bar { border-top-color: #1e2e4d; }
+@media print { .quick-table-tools, .gf-presets-bar { display: none !important; } }

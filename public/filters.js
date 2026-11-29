@@ -1585,6 +1585,9 @@ async function persistCumulativeTransactions(records) {
       console.warn('Subsystem view refresh error:', e);
     }
 
+    if (isInitialLoad && data && data.length > 0) {
+      runSmartAuditAnomalies(data);
+    }
     // Auto-save daily sheet to Supabase immediately after upload (v5.0.0)
     if (isInitialLoad && data && data.length > 0) {
       autoSaveDailySheet(data);
@@ -1612,3 +1615,132 @@ async function persistCumulativeTransactions(records) {
     }
   }
 
+
+  // ===================== SAVED FILTER PRESETS & SMART AUDIT ANOMALIES =====================
+  function getSavedFilterPresets() {
+    try {
+      const raw = localStorage.getItem('fa_filter_presets');
+      const arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) { return []; }
+  }
+
+  function renderFilterPresetsBar() {
+    const bar = document.getElementById('gf-presets-bar');
+    if (!bar) return;
+    const presets = getSavedFilterPresets();
+    if (presets.length === 0) {
+      bar.style.display = 'none';
+      bar.innerHTML = '';
+      return;
+    }
+    bar.style.display = 'flex';
+    bar.innerHTML = '<span style="font-size:0.73rem; font-weight:800; color:#64748b;"><i class="fa-solid fa-bookmark" style="color:#0284c7;"></i> مشاهد محفوظة:</span>' +
+      presets.map((p, idx) => `
+        <span class="gf-preset-pill">
+          <button type="button" class="gf-preset-apply" onclick="applyFilterPreset(${idx})">${p.name}</button>
+          <button type="button" class="gf-preset-del" onclick="deleteFilterPreset(${idx})" title="حذف">&times;</button>
+        </span>
+      `).join('');
+  }
+  window.renderFilterPresetsBar = renderFilterPresetsBar;
+
+  function saveCurrentFilterPreset() {
+    const hasActive = (msFilterState.month.length || msFilterState.day.length || msFilterState.branch.length || msFilterState.action.length || msFilterState.payment.length || msFilterState.employee.length);
+    if (!hasActive) {
+      if (typeof showToast === 'function') showToast('اختر فلتر واحد على الأقل قبل الحفظ.', 'info');
+      return;
+    }
+    const defaultName = [
+      msFilterState.branch[0] || '',
+      msFilterState.month[0] || '',
+      msFilterState.payment[0] || ''
+    ].filter(Boolean).join(' • ') || 'مشهد مخصص';
+    const name = prompt('اسم المشهد المحفوظ:', defaultName);
+    if (!name || !name.trim()) return;
+    const presets = getSavedFilterPresets();
+    presets.unshift({
+      name: name.trim(),
+      state: {
+        month: [...msFilterState.month],
+        day: [...msFilterState.day],
+        branch: [...msFilterState.branch],
+        action: [...msFilterState.action],
+        payment: [...msFilterState.payment],
+        employee: [...msFilterState.employee]
+      }
+    });
+    try { localStorage.setItem('fa_filter_presets', JSON.stringify(presets.slice(0, 12))); } catch (e) {}
+    renderFilterPresetsBar();
+    if (typeof showToast === 'function') showToast(`تم حفظ المشهد "${name.trim()}" بنجاح`, 'success');
+  }
+  window.saveCurrentFilterPreset = saveCurrentFilterPreset;
+
+  function applyFilterPreset(idx) {
+    const presets = getSavedFilterPresets();
+    const p = presets[idx];
+    if (!p || !p.state) return;
+    ['month', 'day', 'branch', 'action', 'payment', 'employee'].forEach(k => {
+      msFilterState[k] = Array.isArray(p.state[k]) ? [...p.state[k]] : [];
+      if (typeof syncMultiSelectUI === 'function') syncMultiSelectUI(k);
+    });
+    if (typeof updateMultiDaysOptions === 'function') updateMultiDaysOptions();
+    applyGlobalFilters();
+  }
+  window.applyFilterPreset = applyFilterPreset;
+
+  function deleteFilterPreset(idx) {
+    const presets = getSavedFilterPresets();
+    presets.splice(idx, 1);
+    try { localStorage.setItem('fa_filter_presets', JSON.stringify(presets)); } catch (e) {}
+    renderFilterPresetsBar();
+  }
+  window.deleteFilterPreset = deleteFilterPreset;
+
+  document.addEventListener('DOMContentLoaded', renderFilterPresetsBar);
+
+  function runSmartAuditAnomalies(rows) {
+    try {
+      if (!Array.isArray(rows) || rows.length === 0 || typeof systemNotifications === 'undefined') return;
+      const seenVouchers = new Set();
+      let dupCount = 0;
+      let highDiscCount = 0;
+
+      for (let i = 0; i < rows.length; i++) {
+        const r = rows[i];
+        const vNo = String(r['رقم السند'] || '').trim();
+        const inVal = r._inVal !== undefined ? r._inVal : 0;
+        const outVal = r._outVal !== undefined ? r._outVal : 0;
+        const dKey = (r._parsedDate && r._parsedDate.fullDate) ? r._parsedDate.fullDate : '';
+        if (vNo && vNo !== '-' && inVal > 0) {
+          const sig = `${vNo}|${inVal}|${dKey}`;
+          if (seenVouchers.has(sig)) dupCount++;
+          else seenVouchers.add(sig);
+        }
+        const act = String(r['نوع الحركة'] || '');
+        const note = String(r['البــيـان'] || '');
+        if ((act.includes('خصم') || note.includes('خصم')) && outVal >= 500) {
+          highDiscCount++;
+        }
+      }
+
+      systemNotifications = systemNotifications.filter(n => n.id !== 'notif_smart_audit');
+      if (dupCount > 0 || highDiscCount > 0) {
+        const parts = [];
+        if (dupCount > 0) parts.push(`${dupCount} سند مكرر محتمل`);
+        if (highDiscCount > 0) parts.push(`${highDiscCount} خصم استثنائي (>= 500 ر.س)`);
+        systemNotifications.unshift({
+          id: 'notif_smart_audit',
+          title: 'تنبيه التدقيق المالي التلقائي',
+          message: `تم رصد: ${parts.join(' و ')}.`,
+          time: 'فحص فوري',
+          type: 'warning',
+          icon: 'fa-solid fa-shield-halved',
+          read: false,
+          actionName: 'مراجعة الخصومات',
+          actionFn: "switchSection('discounts'); closeNotificationsPanel();"
+        });
+        if (typeof renderNotificationsUI === 'function') renderNotificationsUI();
+      }
+    } catch (e) {}
+  }

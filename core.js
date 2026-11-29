@@ -1483,3 +1483,78 @@ function switchSection(section, element) {
     rows.forEach(r => frag.appendChild(r));
     tbody.appendChild(frag);
   });
+
+  // ===================== PWA SERVICE WORKER REGISTRATION =====================
+  if ('serviceWorker' in navigator && typeof location !== 'undefined' && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    });
+  }
+
+  // ===================== QUICK TABLE COPY & CSV EXPORT =====================
+  function extractTableMatrix(table) {
+    if (!table) return [];
+    const matrix = [];
+    const rows = table.querySelectorAll('tr');
+    rows.forEach(tr => {
+      if (tr.style && tr.style.display === 'none') return;
+      const cells = Array.from(tr.querySelectorAll('th, td')).map(c =>
+        String(c.innerText || '').replace(/\s+/g, ' ').trim()
+      );
+      if (cells.length > 0) matrix.push(cells);
+    });
+    return matrix;
+  }
+
+  function copyTableToClipboard(btn) {
+    const container = btn.closest('.table-container, .dashboard-card');
+    const table = container ? container.querySelector('table') : null;
+    if (!table) return;
+    const matrix = extractTableMatrix(table);
+    if (matrix.length === 0) return;
+    const tsv = matrix.map(r => r.join('\t')).join('\n');
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(tsv).then(() => {
+        if (typeof showToast === 'function') showToast(`تم نسخ ${matrix.length} صف للحافظة (جاهز للصق في Excel / WhatsApp)`, 'success');
+      }).catch(() => {});
+    }
+  }
+  window.copyTableToClipboard = copyTableToClipboard;
+
+  function exportTableToCSV(btn) {
+    const container = btn.closest('.table-container, .dashboard-card');
+    const table = container ? container.querySelector('table') : null;
+    if (!table) return;
+    const matrix = extractTableMatrix(table);
+    if (matrix.length === 0) return;
+    const csv = '\uFEFF' + matrix.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\r\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `table-export-${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    if (typeof showToast === 'function') showToast(`تم تصدير الجدول (${matrix.length} صف) بصيغة CSV`, 'success');
+  }
+  window.exportTableToCSV = exportTableToCSV;
+
+  function injectQuickTableToolbars() {
+    document.querySelectorAll('.table-container').forEach(container => {
+      if (container.querySelector('.quick-table-tools') || !container.querySelector('table')) return;
+      const bar = document.createElement('div');
+      bar.className = 'quick-table-tools';
+      bar.innerHTML = `
+        <button type="button" class="qtt-btn" onclick="copyTableToClipboard(this)" title="نسخ الجدول للحافظة (Excel / WhatsApp)">
+          <i class="fa-regular fa-copy"></i> <span>نسخ</span>
+        </button>
+        <button type="button" class="qtt-btn" onclick="exportTableToCSV(this)" title="تصدير الجدول بصيغة CSV">
+          <i class="fa-solid fa-file-csv"></i> <span>CSV</span>
+        </button>
+      `;
+      container.insertBefore(bar, container.firstChild);
+    });
+  }
+  document.addEventListener('DOMContentLoaded', injectQuickTableToolbars);
