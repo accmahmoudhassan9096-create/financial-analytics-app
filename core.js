@@ -652,7 +652,7 @@ const APP_VERSION = 'v5.0.2';
     }
 
     // Refresh Users Management Table if section is open
-    renderUsersManagementView();
+    renderUsersManagementView();if(typeof refreshDataHub==='function')refreshDataHub(); // 2C: تحديث بطاقات مركز البيانات عند تبديل الدور
   }
 
   function canUserAccessSection(section) {
@@ -1194,7 +1194,7 @@ function switchSection(section, element) {
       if (section === 'data-hub') refreshDataHub();
     window.scrollTo(0, 0);
 
-    // Update Hero Titles
+    if(section==='exec-report')setHero('التقرير التنفيذي الشامل','نظرة تنفيذية شاملة على الأداء المالي والتشغيلي');
     if (section === 'operations') { setHero('العمليات', 'سجل العمليات اليومية وتحليل العقود في مكان واحد'); } else if (section === 'analytics') { setHero('التحليلات', 'المقارنات ومقارنة الفروع وتطور الفرع والتوقعات والفرصة البديلة'); } else if (section === 'finance') { setHero('المالية والتقارير', 'ميزان المراجعة والتقارير المالية والمديونيات والخصومات والتقرير التنفيذي'); } else if (section === 'data-hub') { setHero('مركز البيانات والرفع', 'رفع شيتات العمليات والأسطول وميزان المراجعة ومتابعة الأرشيف التراكمي'); } else if (section === 'admin') { setHero('الإدارة', 'إدارة المستخدمين والصلاحيات وإعدادات المنصة والمساعدة'); } else if (section === 'branch-evolution') {
       setHero('مسار وتطور أداء الفرع عبر الزمن (Branch Evolution)', 'تتبع منحنى نمو الفرع يوماً بيوم أو شهراً بشهر مع نسب التغير والكاش والعقود');
     } else if (section === 'trial-balance') {
