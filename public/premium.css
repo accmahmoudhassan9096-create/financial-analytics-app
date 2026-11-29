@@ -287,6 +287,7 @@ table td, table th { padding: 10px 12px; }
 table td { font-variant-numeric: tabular-nums; }
 table tbody tr:hover { background: rgba(13,166,120,.04); }
 input[type="text"], input[type="password"], input[type="email"], input[type="number"], input[type="search"], input[type="date"], select, textarea { border-radius: 12px; }
-/* (2C-c) شعارا الدخول والترويسة معطوبان: الـ SVG المضمّن (data URI) لا يُحمَّل (ألوان # غير مرمّزة) فيعرض المتصفح أيقونة صورة مكسورة والنص البديل — تُخفى الصورتان وتُستبدل شارة الدخول بخلفية favicon.svg */
+/* (2C-c) شعارا الدخول والترويسة معطوبان: الـ SVG المضمّن (data URI) لا يُحمَّل (ألوان # غير مرمّزة) فيعرض المتصفح أيقونة صورة مكسورة والنص البديل — تُخفى الصورتان وتُستبدل شارتا الدخول والترويسة بخلفية favicon.svg */
 img[alt="Financial Analytics"] { display: none !important; }
 .login-gate-logo { width: 60px !important; height: 60px !important; border-radius: 18px !important; overflow: hidden; background: url("favicon.svg") center / cover no-repeat, linear-gradient(135deg, #0284c7 0%, #06b6d4 100%) !important; }
+.brand-logo-icon { background: url("favicon.svg") center / cover no-repeat !important; }
