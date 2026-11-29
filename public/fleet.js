@@ -562,7 +562,7 @@ function handleFleetFileSelect(e) {
     window.companyFleet = uniqueFleet;
     try {
       const FLEET_RULE_VERSION = 'v5-expiry';
-      localStorage.setItem('fa_company_fleet', JSON.stringify(uniqueFleet));
+      saveFleetToIndexedDB(uniqueFleet);
       localStorage.setItem('fa_fleet_rule_version', FLEET_RULE_VERSION);
       localStorage.setItem('fa_fleet_expiry_has', JSON.stringify(window.__fleetExpiryHas || { fahs:false, rukha:false, taamin:false, tashghil:false }));
       localStorage.setItem('fa_fleet_filter_stats', JSON.stringify({
@@ -585,6 +585,7 @@ function handleFleetFileSelect(e) {
     showToast(toastMsg, 'success', 9000);
     if (typeof Stethoscope !== 'undefined') Stethoscope.log(`تم اعتماد أسطول الشركة: ${uniqueFleet.length.toLocaleString('en-US')} سيارة بنجاح`, 'success');
 
+    syncFleetExpiryNotifications();
     renderFleetView();
     if (typeof runOpportunityCalculation === 'function') {
       runOpportunityCalculation();
@@ -612,7 +613,7 @@ function handleFleetFileSelect(e) {
       return true;
     });
     if (window.companyFleet.length !== initialCount) {
-      try { localStorage.setItem('fa_company_fleet', JSON.stringify(window.companyFleet)); } catch (e) {}
+      saveFleetToIndexedDB(window.companyFleet);
       updateFleetBadges();
     }
   }
@@ -638,7 +639,7 @@ function handleFleetFileSelect(e) {
 
     const purged = initialCount - window.companyFleet.length;
     try {
-      localStorage.setItem('fa_company_fleet', JSON.stringify(window.companyFleet));
+      saveFleetToIndexedDB(window.companyFleet);
     } catch (e) {}
 
     updateFleetBadges();
@@ -672,9 +673,91 @@ function handleFleetFileSelect(e) {
       }
     });
     if (modified) {
-      try { localStorage.setItem('fa_company_fleet', JSON.stringify(fleetList)); } catch (e) {}
+      saveFleetToIndexedDB(fleetList);
     }
     return fleetList;
+  }
+
+  // ===================== INDEXEDDB FLEET PERSISTENCE & EXPIRY ALERTS =====================
+  function openFleetDB() {
+    return new Promise((resolve, reject) => {
+      if (typeof indexedDB === 'undefined') return reject(new Error('No IndexedDB'));
+      const req = indexedDB.open('fa_fleet_db', 1);
+      req.onupgradeneeded = (e) => {
+        const db = e.target.result;
+        if (!db.objectStoreNames.contains('fleet_kv')) db.createObjectStore('fleet_kv');
+      };
+      req.onsuccess = (e) => resolve(e.target.result);
+      req.onerror = (e) => reject(e.target.error);
+    });
+  }
+
+  async function saveFleetToIndexedDB(fleetList) {
+    try {
+      const db = await openFleetDB();
+      const tx = db.transaction('fleet_kv', 'readwrite');
+      tx.objectStore('fleet_kv').put(fleetList || [], 'company_fleet');
+    } catch (e) {}
+    try { localStorage.setItem('fa_company_fleet', JSON.stringify(fleetList || [])); } catch (e) {}
+  }
+
+  async function loadFleetFromIndexedDB() {
+    try {
+      const db = await openFleetDB();
+      return await new Promise((resolve) => {
+        const tx = db.transaction('fleet_kv', 'readonly');
+        const req = tx.objectStore('fleet_kv').get('company_fleet');
+        req.onsuccess = () => resolve(Array.isArray(req.result) ? req.result : null);
+        req.onerror = () => resolve(null);
+      });
+    } catch (e) {
+      return null;
+    }
+  }
+
+  async function clearFleetFromIndexedDB() {
+    try {
+      const db = await openFleetDB();
+      const tx = db.transaction('fleet_kv', 'readwrite');
+      tx.objectStore('fleet_kv').delete('company_fleet');
+    } catch (e) {}
+    clearFleetFromIndexedDB();
+  }
+
+  function syncFleetExpiryNotifications() {
+    try {
+      if (typeof systemNotifications === 'undefined' || !Array.isArray(window.companyFleet) || window.companyFleet.length === 0) return;
+      const hasObj = window.__fleetExpiryHas || {};
+      if (!hasObj.fahs && !hasObj.rukha && !hasObj.taamin && !hasObj.tashghil) return;
+      let expiredCount = 0;
+      let soonCount = 0;
+      window.companyFleet.forEach(c => {
+        const exp = c.expiry || {};
+        const checks = [
+          hasObj.fahs ? expiryStatusJS(exp.fahs, true) : null,
+          hasObj.rukha ? expiryStatusJS(exp.rukha, true) : null,
+          hasObj.taamin ? expiryStatusJS(exp.taamin, true) : null,
+          hasObj.tashghil ? expiryStatusJS(exp.tashghil, true) : null
+        ].filter(Boolean);
+        if (checks.some(s => s.status === 'منتهي')) expiredCount++;
+        else if (checks.some(s => s.status === 'قريب')) soonCount++;
+      });
+      systemNotifications = systemNotifications.filter(n => n.id !== 'notif_fleet_expiry');
+      if (expiredCount > 0 || soonCount > 0) {
+        systemNotifications.unshift({
+          id: 'notif_fleet_expiry',
+          title: 'تنبيه وثائق أسطول السيارات',
+          message: `يوجد ${expiredCount} سيارة بوثائق منتهية و ${soonCount} سيارة قريبة الانتهاء (فحص/رخصة/تأمين).`,
+          time: 'تحديث تلقائي',
+          type: expiredCount > 0 ? 'warning' : 'info',
+          icon: 'fa-solid fa-car-burst',
+          read: false,
+          actionName: 'مراجعة الأسطول',
+          actionFn: "switchSection('fleet'); closeNotificationsPanel();"
+        });
+      }
+      if (typeof renderNotificationsUI === 'function') renderNotificationsUI();
+    } catch (e) {}
   }
 
   function initCompanyFleet() {
@@ -687,14 +770,26 @@ function handleFleetFileSelect(e) {
           try { window.__fleetExpiryHas = JSON.parse(localStorage.getItem('fa_fleet_expiry_has') || 'null') || inferExpiryHasFromFleet(parsed); } catch(e) { window.__fleetExpiryHas = inferExpiryHasFromFleet(parsed); }
           purgeSoldAndTotalLossCarsSilently();
           updateFleetBadges();
+          syncFleetExpiryNotifications();
+          saveFleetToIndexedDB(window.companyFleet);
           return;
         }
       }
     } catch (e) {}
 
-    // No fleet uploaded yet - set empty and keep clean (DO NOT load fake 50 cars)
+    // Fallback async load from IndexedDB (for large fleets >5MB)
     window.companyFleet = [];
     updateFleetBadges();
+    loadFleetFromIndexedDB().then(idbParsed => {
+      if (Array.isArray(idbParsed) && idbParsed.length > 0) {
+        window.companyFleet = sanitizeFleetDailyRates(idbParsed);
+        try { window.__fleetExpiryHas = JSON.parse(localStorage.getItem('fa_fleet_expiry_has') || 'null') || inferExpiryHasFromFleet(idbParsed); } catch(e) { window.__fleetExpiryHas = inferExpiryHasFromFleet(idbParsed); }
+        purgeSoldAndTotalLossCarsSilently();
+        updateFleetBadges();
+        syncFleetExpiryNotifications();
+        if (typeof currentActiveTab !== 'undefined' && currentActiveTab === 'fleet') renderFleetView();
+      }
+    });
   }
 
   function updateFleetBadges() {
@@ -1380,7 +1475,7 @@ function handleFleetFileSelect(e) {
       const statusOk = v => (v === 'rented') ? c.isRented : (v === 'idle') ? !c.isRented : (v === 'sheet_rented') ? c.fleetStatus === 'مؤجرة' : (v === 'sheet_available') ? c.fleetStatus === 'متاحة للإيجار' : (v === 'sheet_maint') ? c.fleetStatus === 'تحت الصيانة' : (v === 'sheet_reserve') ? c.fleetStatus === 'حجز' : (v === 'sheet_transfer') ? c.fleetStatus === 'محولة غير مستلمة' : true;
       if (statusVals.length && !statusVals.some(statusOk)) return false;
       const inspectOk = v => (v === 'needs') ? c.fahsNeeds : (v === 'expired') ? !!(c.fahsStatus && c.fahsStatus.status === 'منتهي') : (v === 'missing') ? !!(c.fahsStatus && c.fahsStatus.status === 'غير مسجل') : (v === 'valid') ? !!(c.fahsStatus && c.fahsStatus.status === 'ساري') : true;
-      if (inspectVals.length && !inspectVals.some(inspectOk)) return false;
+      if (inspectVals.length && !inspectVals.some(inspectOk)) re
       if (branchVals.length && !branchVals.includes(c.branch)) return false;
       if (search) {
         const plateMatch = searchPlate && normalizePlate(c.plate).includes(searchPlate);

@@ -96,6 +96,40 @@
     return cleanRecords;
   }
 
+  let _excelWorkerInstance = null;
+  let _excelWorkerReqId = 0;
+
+  function parseExcelBufferWithWorker(buffer) {
+    return new Promise((resolve, reject) => {
+      if (typeof Worker === 'undefined' || (typeof location !== 'undefined' && location.protocol === 'file:')) {
+        return reject(new Error('worker_unavailable'));
+      }
+      try {
+        if (!_excelWorkerInstance) {
+          _excelWorkerInstance = new Worker('excel-worker.js?v=4.3.1');
+        }
+        const reqId = ++_excelWorkerReqId;
+        const onMsg = (ev) => {
+          if (!ev.data || ev.data.id !== reqId) return;
+          _excelWorkerInstance.removeEventListener('message', onMsg);
+          _excelWorkerInstance.removeEventListener('error', onErr);
+          if (ev.data.error) reject(new Error(ev.data.error));
+          else resolve(ev.data.records || []);
+        };
+        const onErr = (err) => {
+          _excelWorkerInstance.removeEventListener('message', onMsg);
+          _excelWorkerInstance.removeEventListener('error', onErr);
+          reject(err);
+        };
+        _excelWorkerInstance.addEventListener('message', onMsg);
+        _excelWorkerInstance.addEventListener('error', onErr);
+        _excelWorkerInstance.postMessage({ id: reqId, buffer });
+      } catch (err) {
+        reject(err);
+      }
+    });
+  }
+
   function readFileAsRecords(file) {
     return new Promise((resolve) => {
       if (!/\.(xlsx|xls|xml|csv|txt)$/i.test(file.name)) {
@@ -115,6 +149,14 @@
             return resolve({ name: file.name, records: xmlRecords });
           }
 
+          try {
+            const workerRecords = await parseExcelBufferWithWorker(buffer);
+            if (workerRecords && workerRecords.length > 0) {
+              return resolve({ name: file.name, records: workerRecords });
+            }
+          } catch (wErr) {
+            // Fallback seamlessly to main-thread parsing (e.g., on file:// protocol)
+          }
           const workbook = XLSX.read(buffer, { type: 'array' });
           let json = parseWorkbookToRecords(workbook);
           if (!json || json.length === 0) {

@@ -1,3 +1,9 @@
+  // Global Chart.js performance & typography defaults
+  if (typeof Chart !== 'undefined' && Chart.defaults) {
+    Chart.defaults.font.family = "'Cairo', sans-serif";
+    Chart.defaults.animation = { duration: 180 };
+  }
+
 // core.js — الوحدة الأساسية: الحالة والتهيئة والدخول وRBAC والمستخدمون وتوجيه الأقسام (app.js 1-1185).
 // Core module: state, init, auth, RBAC, users, section routing. Source: app.js lines 1-1185.
 // app.js — السكربت الرئيسي المستخرج من index.html (Split step 2a — نقل حرفي دون أي تعديل منطقي)
@@ -1286,3 +1292,106 @@ function switchSection(section, element) {
     });
   }
 
+
+  // ===================== CTRL+K COMMAND PALETTE & COLLAPSIBLE FILTERS =====================
+  const CMD_PALETTE_ITEMS = [
+    { id: 'dashboard', title: 'لوحة المؤشرات الرئيسية', sub: 'نظرة تنفيذية عامة', icon: 'fa-gauge-high', color: '#0284c7' },
+    { id: 'branch-evolution', title: 'مسار وتطور الفرع عبر الزمن', sub: 'نمو الإيرادات والمصروفات يومياً وشهرياً', icon: 'fa-chart-line', color: '#0ea5e9' },
+    { id: 'fleet', title: 'أسطول السيارات والوثائق', sub: 'الفحص، الرخص، التأمين، والأسعار', icon: 'fa-car', color: '#10b981' },
+    { id: 'branches', title: 'مقارنة وترتيب الفروع', sub: 'بطاقة الفرع 360 ومؤشر الزخم', icon: 'fa-building', color: '#6366f1' },
+    { id: 'contracts', title: 'دورة حياة العقود', sub: 'جديد، تمديد، وتصفية', icon: 'fa-file-signature', color: '#f59e0b' },
+    { id: 'comparisons', title: 'المقارنات الزمنية (DoD / WoW)', sub: 'مقارنة الفترات ومزيج السداد', icon: 'fa-code-compare', color: '#8b5cf6' },
+    { id: 'forecast', title: 'التوقعات المالية الذكية', sub: 'محاكي السيناريوهات والتنبؤ', icon: 'fa-wand-magic-sparkles', color: '#ec4899' },
+    { id: 'trial-balance', title: 'ميزان المراجعة والتحليل الاستراتيجي', sub: 'السيولة والديون والربحية', icon: 'fa-scale-balanced', color: '#14b8a6' },
+    { id: 'reports', title: 'قائمة الدخل (P&L)', sub: 'الإيرادات والمصروفات وصافي الربح', icon: 'fa-file-invoice-dollar', color: '#059669' },
+    { id: 'cashflow', title: 'التدفقات النقدية والصناديق', sub: 'الكاش والمشرفين والشبكة', icon: 'fa-money-bill-wave', color: '#d97706' },
+    { id: 'table', title: 'سجل العمليات المباشرة', sub: 'الجدول التفصيلي للحركات', icon: 'fa-table', color: '#475569' },
+    { id: '__stethoscope__', title: 'سماعة الطبيب 🩺 (تشخيص النظام)', sub: 'فحص الملفات والذاكرة والأخطاء', icon: 'fa-stethoscope', color: '#0284c7' }
+  ];
+
+  function openCommandPalette() {
+    const modal = document.getElementById('cmd-palette-modal');
+    if (!modal) return;
+    modal.style.display = 'flex';
+    const inp = document.getElementById('cmd-palette-input');
+    if (inp) {
+      inp.value = '';
+      renderCommandPaletteList('');
+      setTimeout(() => inp.focus(), 40);
+    }
+  }
+  window.openCommandPalette = openCommandPalette;
+
+  function closeCommandPalette() {
+    const modal = document.getElementById('cmd-palette-modal');
+    if (modal) modal.style.display = 'none';
+  }
+  window.closeCommandPalette = closeCommandPalette;
+
+  function renderCommandPaletteList(query) {
+    const listEl = document.getElementById('cmd-palette-list');
+    if (!listEl) return;
+    const q = (query || '').trim().toLowerCase();
+    const filtered = CMD_PALETTE_ITEMS.filter(it => !q || it.title.toLowerCase().includes(q) || it.sub.toLowerCase().includes(q));
+    if (filtered.length === 0) {
+      listEl.innerHTML = '<div style="padding:20px; text-align:center; color:#94a3b8; font-weight:700;">لا توجد نتائج مطابقة</div>';
+      return;
+    }
+    listEl.innerHTML = filtered.map(it => `
+      <button type="button" class="cmd-palette-item" onclick="executeCommandPaletteItem('${it.id}')">
+        <span class="cmd-palette-icon" style="color:${it.color}; background:${it.color}18;"><i class="fa-solid ${it.icon}"></i></span>
+        <span style="flex:1; text-align:right;">
+          <div style="font-weight:800; font-size:0.88rem;">${it.title}</div>
+          <div style="font-size:0.74rem; color:#64748b;">${it.sub}</div>
+        </span>
+        <i class="fa-solid fa-arrow-left" style="color:#94a3b8; font-size:0.75rem;"></i>
+      </button>
+    `).join('');
+  }
+  window.renderCommandPaletteList = renderCommandPaletteList;
+
+  function executeCommandPaletteItem(id) {
+    closeCommandPalette();
+    if (id === '__stethoscope__') {
+      if (typeof toggleStethoscopeModal === 'function') toggleStethoscopeModal();
+      return;
+    }
+    if (typeof switchSection === 'function') switchSection(id);
+  }
+  window.executeCommandPaletteItem = executeCommandPaletteItem;
+
+  document.addEventListener('keydown', function (e) {
+    if ((e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K')) {
+      e.preventDefault();
+      const modal = document.getElementById('cmd-palette-modal');
+      if (modal && modal.style.display === 'flex') closeCommandPalette();
+      else openCommandPalette();
+    } else if (e.key === 'Escape') {
+      closeCommandPalette();
+    }
+  });
+
+  function toggleGlobalFiltersCollapse() {
+    const bar = document.querySelector('.global-filters-bar');
+    const btn = document.getElementById('gf-collapse-btn');
+    if (!bar) return;
+    const collapsed = bar.classList.toggle('gf-collapsed');
+    if (btn) {
+      btn.innerHTML = collapsed
+        ? '<i class="fa-solid fa-chevron-down"></i> <span>إظهار الفلاتر</span>'
+        : '<i class="fa-solid fa-chevron-up"></i> <span>طي الفلاتر</span>';
+    }
+    try { localStorage.setItem('fa_filters_collapsed', collapsed ? '1' : '0'); } catch (e) {}
+  }
+  window.toggleGlobalFiltersCollapse = toggleGlobalFiltersCollapse;
+
+  document.addEventListener('DOMContentLoaded', function () {
+    try {
+      if (localStorage.getItem('fa_filters_collapsed') === '1') {
+        const bar = document.querySelector('.global-filters-bar');
+        const btn = document.getElementById('gf-collapse-btn');
+        if (bar) bar.classList.add('gf-collapsed');
+        if (btn) btn.innerHTML = '<i class="fa-solid fa-chevron-down"></i> <span>إظهار الفلاتر</span>';
+      }
+    } catch (e) {}
+  });

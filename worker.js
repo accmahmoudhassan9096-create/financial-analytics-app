@@ -2,7 +2,7 @@ export default {
   async fetch(request, env) {
     const response = await env.ASSETS.fetch(request);
     const contentType = response.headers.get("content-type") || "";
-    if (contentType.includes("text/html")) {
+    if (contentType.includes("text/html") || contentType.includes("javascript") || contentType.includes("text/css")) {
       const newHeaders = new Headers(response.headers);
       newHeaders.set("Cache-Control", "no-cache, no-store, must-revalidate");
       newHeaders.set("Pragma", "no-cache");

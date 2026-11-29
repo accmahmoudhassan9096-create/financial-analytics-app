@@ -25,8 +25,8 @@
   <!-- Supabase JS Client v2 -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-<link rel="stylesheet" href="styles.css">
-<link rel="stylesheet" href="premium.css">
+<link rel="stylesheet" href="styles.css?v=4.3.1">
+<link rel="stylesheet" href="premium.css?v=4.3.1">
 </head>
 <body>
 <div id="toast-wrap" aria-live="polite"></div>
@@ -320,7 +320,7 @@
       <div class="search-box">
         <i class="fa-solid fa-magnifying-glass"></i>
         <input type="text" id="search-input" placeholder="ابحث في التقارير، المؤشرات، العمليات..." oninput="handleSearch(this.value)" />
-        <span class="search-kbd">⌘K</span>
+        <button type="button" class="search-kbd" onclick="openCommandPalette()" title="لوحة الأوامر السريعة (Ctrl+K)" style="border:none; cursor:pointer;">⌘K</button>
       </div>
 
       <!-- Brand & Platform Identity (English Modern) -->
@@ -591,6 +591,9 @@
           <span id="gf-status-badge" class="filter-count-badge" title="إجمالي حركات الأرشيف التراكمي المحفوظة">
             <i class="fa-solid fa-database"></i> <span id="gf-count-text">كافة البيانات: 0 حركة</span>
           </span>
+          <button type="button" id="gf-collapse-btn" class="gf-collapse-btn" onclick="toggleGlobalFiltersCollapse()" title="طي أو إظهار شريط الفلاتر">
+            <i class="fa-solid fa-chevron-up"></i> <span>طي الفلاتر</span>
+          </button>
           <button type="button" id="gf-clear-pill" class="gf-clear-pill" onclick="resetGlobalFilters()" title="مسح كافة الفلاتر النشطة">
             <i class="fa-solid fa-filter-circle-xmark"></i>
             <span>مسح الفلاتر</span>
@@ -3958,19 +3961,19 @@
   </main>
 </div>
 
-<script src="core.js"></script>
-<script src="dashboard.js"></script>
-<script src="branches.js"></script>
-<script src="comparisons.js"></script>
-<script src="forecast.js"></script>
-<script src="contracts.js"></script>
-<script src="services.js"></script>
-<script src="data-io.js"></script>
-<script src="filters.js"></script>
-  <script src="filters-modern.js"></script>
-<script src="trial-balance.js"></script>
-<script src="fleet.js"></script>
-<script src="executive-report.js"></script><script src="reports-email.js"></script>
+<script src="core.js?v=4.3.1"></script>
+<script src="dashboard.js?v=4.3.1"></script>
+<script src="branches.js?v=4.3.1"></script>
+<script src="comparisons.js?v=4.3.1"></script>
+<script src="forecast.js?v=4.3.1"></script>
+<script src="contracts.js?v=4.3.1"></script>
+<script src="services.js?v=4.3.1"></script>
+<script src="data-io.js?v=4.3.1"></script>
+<script src="filters.js?v=4.3.1"></script>
+  <script src="filters-modern.js?v=4.3.1"></script>
+<script src="trial-balance.js?v=4.3.1"></script>
+<script src="fleet.js?v=4.3.1"></script>
+<script src="executive-report.js?v=4.3.1"></script><script src="reports-email.js?v=4.3.1"></script>
 
 <!-- Supabase Configuration Modal -->
 <div class="modal-overlay" id="supabase-modal" onclick="closeSupabaseModalOnOverlay(event)">
@@ -4207,6 +4210,18 @@
   </div>
 </div>
 
+
+  <!-- Command Palette Modal (Ctrl+K) -->
+  <div id="cmd-palette-modal" class="cmd-palette-backdrop" style="display:none;" onclick="if(event.target===this) closeCommandPalette()">
+    <div class="cmd-palette-card">
+      <div class="cmd-palette-search-row">
+        <i class="fa-solid fa-magnifying-glass" style="color:#0284c7;"></i>
+        <input type="text" id="cmd-palette-input" placeholder="اكتب اسم القسم أو الأداة للانتقال الفوري..." oninput="renderCommandPaletteList(this.value)" autocomplete="off" />
+        <button type="button" onclick="closeCommandPalette()" style="background:#f1f5f9; border:none; border-radius:6px; padding:4px 8px; font-size:0.75rem; font-weight:700; cursor:pointer;">ESC</button>
+      </div>
+      <div id="cmd-palette-list" class="cmd-palette-list"></div>
+    </div>
+  </div>
 </body>
 </html>
 
