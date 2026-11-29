@@ -268,3 +268,26 @@ aside, .sidebar, section[data-testid="stSidebar"] {
 .ms-dropdown-btn { border-radius: 12px; }
 .ms-dropdown-btn.active { border-color: #0da678; background: #e9f6f1; }
 .ms-badge { background: #0da678; }
+/* ==========================================================================
+   أيقونات زجاجية صغيرة وتلميع التقارير/النماذج (المرحلة 2C)
+   ========================================================================== */
+/* (2C-a) نظام الأيقونات الزجاجية — رمز ~18px داخل رقاقة مصقولة بلون أخضر مائي */
+.sidebar .sidebar-item i.fa-solid { font-size: 18px !important; width: 32px; height: 32px; display: inline-flex !important; align-items: center; justify-content: center; flex: 0 0 32px; border-radius: 10px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.14); box-shadow: inset 0 1px 0 rgba(255,255,255,.12); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); color: #a9e6d6 !important; }
+.sidebar .sidebar-item.active i.fa-solid { background: rgba(255,255,255,.22); border-color: rgba(255,255,255,.38); color: #ffffff !important; }
+.group-subtab i.fa-solid { font-size: 18px; width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 30px; border-radius: 9px; background: rgba(255,255,255,.55); border: 1px solid rgba(13,166,120,.20); box-shadow: inset 0 1px 0 rgba(255,255,255,.75), 0 1px 3px rgba(6,42,63,.06); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); color: var(--premium-teal); }
+.group-subtab.active i.fa-solid { background: var(--premium-teal); border-color: var(--premium-teal); color: #ffffff; }
+.kpi-icon-badge { width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center; border-radius: 12px; background: rgba(233,246,241,.85) !important; border: 1px solid rgba(13,166,120,.22); box-shadow: inset 0 1px 0 rgba(255,255,255,.8), 0 1px 3px rgba(6,42,63,.06); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.kpi-icon-badge i.fa-solid { font-size: 18px; color: #0b8562; }
+h2 i.fa-solid, h3 i.fa-solid { font-size: 20px; width: 34px; height: 34px; display: inline-flex; align-items: center; justify-content: center; vertical-align: middle; border-radius: 11px; background: rgba(255,255,255,.55); border: 1px solid rgba(13,166,120,.20); box-shadow: inset 0 1px 0 rgba(255,255,255,.75), 0 1px 3px rgba(6,42,63,.06); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); color: var(--premium-teal); }
+[id^="hub-card"] i.fa-solid { font-size: 20px; width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center; border-radius: 12px; background: rgba(255,255,255,.55); border: 1px solid rgba(13,166,120,.20); box-shadow: inset 0 1px 0 rgba(255,255,255,.75), 0 1px 3px rgba(6,42,63,.06); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); color: var(--premium-teal); }
+/* (2C-b) تلميع التقارير والنماذج — اتساق البطاقات والجداول والأرقام والحقول */
+.card, .kpi-card, .metric-card, .stat-card, .dashboard-card, .stat-tile, .opp-kpi-card, .fmr-card, .cta-card { border-radius: 16px; }
+.kpi-value, .stat-value, .metric-value { font-variant-numeric: tabular-nums; }
+table td, table th { padding: 10px 12px; }
+table td { font-variant-numeric: tabular-nums; }
+table tbody tr:hover { background: rgba(13,166,120,.04); }
+input[type="text"], input[type="password"], input[type="email"], input[type="number"], input[type="search"], input[type="date"], select, textarea { border-radius: 12px; }
+/* (2C-c) شعارا الدخول والترويسة معطوبان: الـ SVG المضمّن (data URI) لا يُحمَّل (ألوان # غير مرمّزة) فيعرض المتصفح أيقونة صورة مكسورة والنص البديل — تُخفى الصورتان وتُستبدل شارتا الدخول والترويسة بخلفية favicon.svg */
+img[alt="Financial Analytics"] { display: none !important; }
+.login-gate-logo { width: 60px !important; height: 60px !important; border-radius: 18px !important; overflow: hidden; background: url("favicon.svg") center / cover no-repeat, linear-gradient(135deg, #0284c7 0%, #06b6d4 100%) !important; }
+.brand-logo-icon { background: url("favicon.svg") center / cover no-repeat !important; }
