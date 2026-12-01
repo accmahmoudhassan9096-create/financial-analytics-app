@@ -406,9 +406,13 @@ function processFile(file) {
 
 
   // ===================== SUPABASE INTEGRATION =====================
-  const DEFAULT_SUPABASE_URL = 'https://dzildqysxdlnfsmjttjg.supabase.co';
-  const DEFAULT_SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR6aWxkcXlzeGRsbmZzbWp0dGpnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTAwNTU3NTMsImV4cCI6MjEwNTYzMTc1M30.UdcML-28I0ndel65IMBxfG7wMOZjRK9ZlrjTj_JFyVc';
+  const DEFAULT_SUPABASE_URL = 'https://tijugxjcyfkdoifkniri.supabase.co';
+  const DEFAULT_SUPABASE_ANON_KEY = 'sb_publishable_x_GdWf6RQK-MGud1meWThg_roCXkmVM';
   let supabaseClient = null;
+
+  function normalizeSupabaseUrl(raw) {
+    return String(raw || '').trim().replace(/\/rest\/v1\/?$/i, '').replace(/\/+$/, '');
+  }
 
   function isMissingSupabaseTableError(err) {
     if (!err) return false;
@@ -420,8 +424,17 @@ function processFile(file) {
   }
 
   async function initSupabase() {
-    const savedUrl = localStorage.getItem('sb_project_url') || DEFAULT_SUPABASE_URL;
-    const savedKey = localStorage.getItem('sb_anon_key') || DEFAULT_SUPABASE_ANON_KEY;
+    let savedUrl = normalizeSupabaseUrl(localStorage.getItem('sb_project_url'));
+    let savedKey = String(localStorage.getItem('sb_anon_key') || '').trim();
+    if (!savedUrl || savedUrl.includes('dzildqysxdlnfsmjttjg.supabase.co')) {
+      savedUrl = DEFAULT_SUPABASE_URL;
+      savedKey = DEFAULT_SUPABASE_ANON_KEY;
+      try {
+        localStorage.setItem('sb_project_url', savedUrl);
+        localStorage.setItem('sb_anon_key', savedKey);
+      } catch (e) {}
+    }
+    if (!savedKey) savedKey = DEFAULT_SUPABASE_ANON_KEY;
     if (savedUrl && savedKey && window.supabase) {
       try {
         supabaseClient = window.supabase.createClient(savedUrl, savedKey);
