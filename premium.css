@@ -1296,3 +1296,35 @@ body.sidebar-collapsed .sidebar .sidebar-section-label {
   padding: 10px 4px 4px !important;
   font-size: 9px !important;
 }
+
+/* ==========================================================================
+   إصلاح ظهور القوائم المنسدلة للفلاتر فوق جميع البطاقات في كل التبويبات
+   ========================================================================== */
+.global-filters-bar {
+  position: relative !important;
+  z-index: 42 !important;
+  overflow: visible !important;
+}
+.filter-controls-group,
+.gf-advanced-panel,
+.lux-filter-row,
+.content-body {
+  overflow: visible !important;
+}
+.ms-dropdown-container {
+  position: relative !important;
+  z-index: 50 !important;
+}
+.ms-dropdown-container:has(.ms-dropdown-btn.open),
+.ms-dropdown-container:focus-within {
+  z-index: 10060 !important;
+}
+.dashboard-card:has(.ms-dropdown-btn.open),
+.dashboard-card:focus-within {
+  position: relative !important;
+  z-index: 10050 !important;
+  overflow: visible !important;
+}
+.ms-dropdown-menu {
+  z-index: 10080 !important;
+}
