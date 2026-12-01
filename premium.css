@@ -1328,3 +1328,94 @@ body.sidebar-collapsed .sidebar .sidebar-section-label {
 .ms-dropdown-menu {
   z-index: 10080 !important;
 }
+
+/* ==========================================================================
+   تنظيم وتخفيف زحمة الشريط العلوي والتحية والفلاتر ورؤى ذكية
+   ========================================================================== */
+.top-navbar .nav-actions {
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  flex-wrap: nowrap !important;
+}
+.top-navbar .hero-icon-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: rgba(14, 165, 233, 0.10) !important;
+  border: 1.5px solid #38BDF8 !important;
+  color: #38BDF8 !important;
+  border-radius: 10px !important;
+  cursor: pointer !important;
+}
+body:not(.dark-theme) .top-navbar .hero-icon-btn,
+body.light-theme .top-navbar .hero-icon-btn {
+  background: #F0F9FF !important;
+  border: 1.5px solid #0284C7 !important;
+  color: #0284C7 !important;
+}
+.top-navbar .hero-icon-btn i {
+  color: inherit !important;
+}
+.top-navbar .hero-icon-btn:hover {
+  background: rgba(14, 165, 233, 0.18) !important;
+  transform: translateY(-1px) !important;
+}
+.top-navbar .lux-actions-trigger {
+  height: 34px !important;
+  padding: 0 11px !important;
+  font-size: 12.5px !important;
+}
+.lux-greeting-bar,
+.hero-banner {
+  min-height: 38px !important;
+  padding: 6px 24px !important;
+  border-bottom: 1px solid rgba(2, 132, 199, 0.10) !important;
+}
+.lux-greeting-text {
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+  flex-wrap: wrap !important;
+  width: 100% !important;
+}
+.lux-greeting-bar h1 {
+  font-size: 1.05rem !important;
+}
+.lux-greeting-bar p {
+  font-size: 12px !important;
+}
+.global-filter-bar,
+.global-filters-bar {
+  padding: 8px 14px !important;
+  margin-bottom: 10px !important;
+  border-radius: 14px !important;
+}
+.contract-champions-bar {
+  padding-top: 7px !important;
+  margin-top: 7px !important;
+  gap: 6px !important;
+  border-top: 1px dashed rgba(2, 132, 199, 0.16) !important;
+}
+.pulse-ticker-bar {
+  padding: 7px 14px !important;
+  margin-bottom: 12px !important;
+  border-radius: 12px !important;
+  font-size: 12px !important;
+}
+.lux-insights-header,
+.lux-insights-header span,
+.lux-insights-body {
+  color: #0F172A !important;
+}
+#ai-briefing-date {
+  color: #475569 !important;
+}
+body.dark-theme .lux-insights-header,
+body.dark-theme .lux-insights-header span,
+body.dark-theme .lux-insights-body {
+  color: #F8FAFC !important;
+}
+body.dark-theme #ai-briefing-date {
+  color: #94A3B8 !important;
+}

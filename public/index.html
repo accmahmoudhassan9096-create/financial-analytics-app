@@ -26,9 +26,9 @@
   <!-- Supabase JS Client v2 -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-<link rel="stylesheet" href="tokens.css?v=4.6.3">
-<link rel="stylesheet" href="styles.css?v=4.6.3">
-<link rel="stylesheet" href="premium.css?v=4.6.3">
+<link rel="stylesheet" href="tokens.css?v=4.6.4">
+<link rel="stylesheet" href="styles.css?v=4.6.4">
+<link rel="stylesheet" href="premium.css?v=4.6.4">
 </head>
 <body>
 <div id="toast-wrap" aria-live="polite"></div>
@@ -359,48 +359,11 @@
         <div class="icon-btn" data-tooltip="تحديث وإعادة تحميل البيانات" data-tooltip-pos="down" onclick="loadDefaultData()">
           <i class="fa-solid fa-arrows-rotate"></i>
         </div>
-      </div>
 
-      <!-- Center Search -->
-      <div class="search-box">
-        <i class="fa-solid fa-magnifying-glass"></i>
-        <input type="text" id="search-input" placeholder="ابحث في التقارير، المؤشرات، العمليات..." oninput="handleSearch(this.value)" />
-        <button type="button" class="search-kbd" onclick="openCommandPalette()" title="لوحة الأوامر السريعة (Ctrl+K)" style="border:none; cursor:pointer;">⌘K</button>
-      </div>
-
-      <!-- Brand & Platform Identity (English Modern) -->
-      <div class="brand-section">
-        <div class="brand-text">
-          <div style="display: flex; align-items: center; gap: 7px;">
-            <h2>Financial Analytics</h2>
-            <span class="brand-pro-tag">SIGNATURE</span>
-          </div>
-          <span>Deeper Insights · Smarter Decisions</span>
-        </div>
-        <div class="brand-logo-icon" style="padding: 2px; display: flex; align-items: center; justify-content: center; background: transparent;">
-          <img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20512%20512%22%3E%3Cdefs%3E%3C%21--%20Background%20Gradient%20--%3E%3ClinearGradient%20id%3D%22faBgGrad%22%20x1%3D%220%25%22%20y1%3D%220%25%22%20x2%3D%22100%25%22%20y2%3D%22100%25%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%230a192f%22/%3E%3Cstop%20offset%3D%2245%25%22%20stop-color%3D%22%230d254c%22/%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23031b34%22/%3E%3C/linearGradient%3E%3C%21--%20Border%20Glow%20Gradient%20--%3E%3ClinearGradient%20id%3D%22faBorderGrad%22%20x1%3D%220%25%22%20y1%3D%220%25%22%20x2%3D%22100%25%22%20y2%3D%22100%25%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%2338bdf8%22%20stop-opacity%3D%220.9%22/%3E%3Cstop%20offset%3D%2250%25%22%20stop-color%3D%22%230284c7%22%20stop-opacity%3D%220.3%22/%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%2310b981%22%20stop-opacity%3D%220.9%22/%3E%3C/linearGradient%3E%3C%21--%20Bar%201%20Gradient%20%28Inflows%20/%20Growth%29%20--%3E%3ClinearGradient%20id%3D%22faBar1%22%20x1%3D%220%25%22%20y1%3D%22100%25%22%20x2%3D%220%25%22%20y2%3D%220%25%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%230369a1%22/%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%2338bdf8%22/%3E%3C/linearGradient%3E%3C%21--%20Bar%202%20Gradient%20--%3E%3ClinearGradient%20id%3D%22faBar2%22%20x1%3D%220%25%22%20y1%3D%22100%25%22%20x2%3D%220%25%22%20y2%3D%220%25%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%230284c7%22/%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%2306b6d4%22/%3E%3C/linearGradient%3E%3C%21--%20Bar%203%20Gradient%20%28Peak%20Profit%29%20--%3E%3ClinearGradient%20id%3D%22faBar3%22%20x1%3D%220%25%22%20y1%3D%22100%25%22%20x2%3D%220%25%22%20y2%3D%220%25%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23059669%22/%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%2334d399%22/%3E%3C/linearGradient%3E%3C%21--%20Trend%20Line%20Gradient%20--%3E%3ClinearGradient%20id%3D%22faTrendGrad%22%20x1%3D%220%25%22%20y1%3D%22100%25%22%20x2%3D%22100%25%22%20y2%3D%220%25%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%230284c7%22/%3E%3Cstop%20offset%3D%2245%25%22%20stop-color%3D%22%2338bdf8%22/%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%2310b981%22/%3E%3C/linearGradient%3E%3C%21--%20Glow%20Filter%20--%3E%3Cfilter%20id%3D%22faGlow%22%20x%3D%22-20%25%22%20y%3D%22-20%25%22%20width%3D%22140%25%22%20height%3D%22140%25%22%3E%3CfeGaussianBlur%20stdDeviation%3D%2210%22%20result%3D%22blur%22%20/%3E%3CfeComposite%20in%3D%22SourceGraphic%22%20in2%3D%22blur%22%20operator%3D%22over%22%20/%3E%3C/filter%3E%3C/defs%3E%3C%21--%20Squircle%20Base%20with%20Border%20--%3E%3Crect%20x%3D%2228%22%20y%3D%2228%22%20width%3D%22456%22%20height%3D%22456%22%20rx%3D%22116%22%20fill%3D%22url%28%23faBgGrad%29%22/%3E%3Crect%20x%3D%2228%22%20y%3D%2228%22%20width%3D%22456%22%20height%3D%22456%22%20rx%3D%22116%22%20fill%3D%22none%22%20stroke%3D%22url%28%23faBorderGrad%29%22%20stroke-width%3D%228%22/%3E%3C%21--%20Subtle%20Financial%20Depth%20Grids%20--%3E%3Cline%20x1%3D%2290%22%20y1%3D%22380%22%20x2%3D%22422%22%20y2%3D%22380%22%20stroke%3D%22%231e293b%22%20stroke-width%3D%224%22%20stroke-dasharray%3D%228%208%22/%3E%3Cline%20x1%3D%2290%22%20y1%3D%22290%22%20x2%3D%22422%22%20y2%3D%22290%22%20stroke%3D%22%231e293b%22%20stroke-width%3D%223%22%20stroke-dasharray%3D%228%208%22/%3E%3Cline%20x1%3D%2290%22%20y1%3D%22200%22%20x2%3D%22422%22%20y2%3D%22200%22%20stroke%3D%22%231e293b%22%20stroke-width%3D%222%22%20stroke-dasharray%3D%228%208%22/%3E%3C%21--%20Financial%20Pillar%201%20--%3E%3Crect%20x%3D%22115%22%20y%3D%22270%22%20width%3D%2262%22%20height%3D%22110%22%20rx%3D%2218%22%20fill%3D%22url%28%23faBar1%29%22/%3E%3C%21--%20Financial%20Pillar%202%20--%3E%3Crect%20x%3D%22210%22%20y%3D%22195%22%20width%3D%2262%22%20height%3D%22185%22%20rx%3D%2218%22%20fill%3D%22url%28%23faBar2%29%22/%3E%3C%21--%20Financial%20Pillar%203%20%28Peak%29%20--%3E%3Crect%20x%3D%22305%22%20y%3D%22125%22%20width%3D%2262%22%20height%3D%22255%22%20rx%3D%2218%22%20fill%3D%22url%28%23faBar3%29%22/%3E%3C%21--%20Upward%20Trend%20Dynamic%20Curve%20--%3E%3Cpath%20d%3D%22M%2095%20335%20C%20160%20315%2C%20215%20220%2C%20315%20160%20L%20388%20108%22fill%3D%22none%22stroke%3D%22url%28%23faTrendGrad%29%22stroke-width%3D%2218%22stroke-linecap%3D%22round%22stroke-linejoin%3D%22round%22/%3E%3C%21--%20Dynamic%20Arrow%20Peak%20--%3E%3Cpath%20d%3D%22M%20350%20105%20L%20394%20106%20L%20393%20148%22fill%3D%22none%22stroke%3D%22%2310b981%22stroke-width%3D%2218%22stroke-linecap%3D%22round%22stroke-linejoin%3D%22round%22%20/%3E%3C%21--%20Summit%20Radiant%20Beacon%20Node%20--%3E%3Ccircle%20cx%3D%22394%22%20cy%3D%22106%22%20r%3D%2216%22%20fill%3D%22%2334d399%22%20filter%3D%22url%28%23faGlow%29%22/%3E%3Ccircle%20cx%3D%22394%22%20cy%3D%22106%22%20r%3D%228%22%20fill%3D%22%23ffffff%22/%3E%3C%21--%20Pillar%20Cap%20Accents%20--%3E%3Ccircle%20cx%3D%22146%22%20cy%3D%22270%22%20r%3D%225%22%20fill%3D%22%2338bdf8%22/%3E%3Ccircle%20cx%3D%22241%22%20cy%3D%22195%22%20r%3D%226%22%20fill%3D%22%2306b6d4%22/%3E%3Ccircle%20cx%3D%22336%22%20cy%3D%22125%22%20r%3D%227%22%20fill%3D%22%2334d399%22/%3E%3C/svg%3E" alt="Financial Analytics" style="width: 100%; height: 100%; object-fit: contain; border-radius: 8px;" />
-        </div>
-      </div>
-    </header>
-
-    <!-- Clean Executive Greeting & Actions Bar (No car image, no duplicate title) -->
-    <section class="hero-banner lux-greeting-bar">
-      <div class="hero-text lux-greeting-text">
-        <h1 style="display:flex; align-items:center; gap:10px; margin:0;">
-          <span id="lux-greeting-line">مساء الخير، محمود</span>
-          <span class="version-badge" id="app-version-hero">v5.0.2</span>
-        </h1>
-        <p id="lux-greeting-date" style="margin:2px 0 0;">نظرة هادئة على الأداء المالي والتشغيلي</p>
-        <span id="hero-title" style="display:none;">منصة الذكاء المالي واتخاذ القرار</span>
-        <span id="hero-subtitle" style="display:none;"></span>
-      </div>
-
-      <div class="hero-controls lux-actions-bar" role="toolbar" aria-label="Executive Quick Actions">
         <input type="file" id="file-input" accept=".xlsx,.xls,.xml,.csv" multiple onchange="handleFileSelect(event)" style="display:none;" />
         <input type="file" id="fleet-file-input" accept=".xlsx,.xls,.xml,.csv,.txt" style="display:none;" onchange="handleFleetFileSelect(event)" />
 
-        <!-- Primary Frameless Actions -->
-        <button class="hero-icon-btn btn-upload" onclick="switchSection('data-hub')" id="btn-upload-daily" data-tooltip="مركز البيانات والرفع" aria-label="مركز البيانات والرفع">
+        <button class="hero-icon-btn btn-upload" onclick="switchSection('data-hub')" id="btn-upload-daily" data-tooltip="مركز البيانات والرفع" aria-label="مركز البيانات والرفع" style="position:relative;">
           <i class="fa-solid fa-cloud-arrow-up" id="btn-daily-icon"></i>
           <span id="btn-daily-badge" class="hero-icon-badge" style="display:none;">✓</span>
           <span id="btn-daily-label" style="display:none !important;"></span>
@@ -438,6 +401,40 @@
             </button>
           </div>
         </div>
+      </div>
+
+      <!-- Center Search -->
+      <div class="search-box">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" id="search-input" name="fa-global-search-box" autocomplete="new-password" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="ابحث في التقارير، المؤشرات، العمليات..." oninput="handleSearch(this.value)" />
+        <button type="button" class="search-kbd" onclick="openCommandPalette()" title="لوحة الأوامر السريعة (Ctrl+K)" style="border:none; cursor:pointer;">⌘K</button>
+      </div>
+
+      <!-- Brand & Platform Identity (English Modern) -->
+      <div class="brand-section">
+        <div class="brand-text">
+          <div style="display: flex; align-items: center; gap: 7px;">
+            <h2>Financial Analytics</h2>
+            <span class="brand-pro-tag">SIGNATURE</span>
+          </div>
+          <span>Deeper Insights · Smarter Decisions</span>
+        </div>
+        <div class="brand-logo-icon" style="padding: 2px; display: flex; align-items: center; justify-content: center; background: transparent;">
+          <img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20512%20512%22%3E%3Cdefs%3E%3C%21--%20Background%20Gradient%20--%3E%3ClinearGradient%20id%3D%22faBgGrad%22%20x1%3D%220%25%22%20y1%3D%220%25%22%20x2%3D%22100%25%22%20y2%3D%22100%25%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%230a192f%22/%3E%3Cstop%20offset%3D%2245%25%22%20stop-color%3D%22%230d254c%22/%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23031b34%22/%3E%3C/linearGradient%3E%3C%21--%20Border%20Glow%20Gradient%20--%3E%3ClinearGradient%20id%3D%22faBorderGrad%22%20x1%3D%220%25%22%20y1%3D%220%25%22%20x2%3D%22100%25%22%20y2%3D%22100%25%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%2338bdf8%22%20stop-opacity%3D%220.9%22/%3E%3Cstop%20offset%3D%2250%25%22%20stop-color%3D%22%230284c7%22%20stop-opacity%3D%220.3%22/%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%2310b981%22%20stop-opacity%3D%220.9%22/%3E%3C/linearGradient%3E%3C%21--%20Bar%201%20Gradient%20%28Inflows%20/%20Growth%29%20--%3E%3ClinearGradient%20id%3D%22faBar1%22%20x1%3D%220%25%22%20y1%3D%22100%25%22%20x2%3D%220%25%22%20y2%3D%220%25%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%230369a1%22/%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%2338bdf8%22/%3E%3C/linearGradient%3E%3C%21--%20Bar%202%20Gradient%20--%3E%3ClinearGradient%20id%3D%22faBar2%22%20x1%3D%220%25%22%20y1%3D%22100%25%22%20x2%3D%220%25%22%20y2%3D%220%25%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%230284c7%22/%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%2306b6d4%22/%3E%3C/linearGradient%3E%3C%21--%20Bar%203%20Gradient%20%28Peak%20Profit%29%20--%3E%3ClinearGradient%20id%3D%22faBar3%22%20x1%3D%220%25%22%20y1%3D%22100%25%22%20x2%3D%220%25%22%20y2%3D%220%25%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23059669%22/%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%2334d399%22/%3E%3C/linearGradient%3E%3C%21--%20Trend%20Line%20Gradient%20--%3E%3ClinearGradient%20id%3D%22faTrendGrad%22%20x1%3D%220%25%22%20y1%3D%22100%25%22%20x2%3D%22100%25%22%20y2%3D%220%25%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%230284c7%22/%3E%3Cstop%20offset%3D%2245%25%22%20stop-color%3D%22%2338bdf8%22/%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%2310b981%22/%3E%3C/linearGradient%3E%3C%21--%20Glow%20Filter%20--%3E%3Cfilter%20id%3D%22faGlow%22%20x%3D%22-20%25%22%20y%3D%22-20%25%22%20width%3D%22140%25%22%20height%3D%22140%25%22%3E%3CfeGaussianBlur%20stdDeviation%3D%2210%22%20result%3D%22blur%22%20/%3E%3CfeComposite%20in%3D%22SourceGraphic%22%20in2%3D%22blur%22%20operator%3D%22over%22%20/%3E%3C/filter%3E%3C/defs%3E%3C%21--%20Squircle%20Base%20with%20Border%20--%3E%3Crect%20x%3D%2228%22%20y%3D%2228%22%20width%3D%22456%22%20height%3D%22456%22%20rx%3D%22116%22%20fill%3D%22url%28%23faBgGrad%29%22/%3E%3Crect%20x%3D%2228%22%20y%3D%2228%22%20width%3D%22456%22%20height%3D%22456%22%20rx%3D%22116%22%20fill%3D%22none%22%20stroke%3D%22url%28%23faBorderGrad%29%22%20stroke-width%3D%228%22/%3E%3C%21--%20Subtle%20Financial%20Depth%20Grids%20--%3E%3Cline%20x1%3D%2290%22%20y1%3D%22380%22%20x2%3D%22422%22%20y2%3D%22380%22%20stroke%3D%22%231e293b%22%20stroke-width%3D%224%22%20stroke-dasharray%3D%228%208%22/%3E%3Cline%20x1%3D%2290%22%20y1%3D%22290%22%20x2%3D%22422%22%20y2%3D%22290%22%20stroke%3D%22%231e293b%22%20stroke-width%3D%223%22%20stroke-dasharray%3D%228%208%22/%3E%3Cline%20x1%3D%2290%22%20y1%3D%22200%22%20x2%3D%22422%22%20y2%3D%22200%22%20stroke%3D%22%231e293b%22%20stroke-width%3D%222%22%20stroke-dasharray%3D%228%208%22/%3E%3C%21--%20Financial%20Pillar%201%20--%3E%3Crect%20x%3D%22115%22%20y%3D%22270%22%20width%3D%2262%22%20height%3D%22110%22%20rx%3D%2218%22%20fill%3D%22url%28%23faBar1%29%22/%3E%3C%21--%20Financial%20Pillar%202%20--%3E%3Crect%20x%3D%22210%22%20y%3D%22195%22%20width%3D%2262%22%20height%3D%22185%22%20rx%3D%2218%22%20fill%3D%22url%28%23faBar2%29%22/%3E%3C%21--%20Financial%20Pillar%203%20%28Peak%29%20--%3E%3Crect%20x%3D%22305%22%20y%3D%22125%22%20width%3D%2262%22%20height%3D%22255%22%20rx%3D%2218%22%20fill%3D%22url%28%23faBar3%29%22/%3E%3C%21--%20Upward%20Trend%20Dynamic%20Curve%20--%3E%3Cpath%20d%3D%22M%2095%20335%20C%20160%20315%2C%20215%20220%2C%20315%20160%20L%20388%20108%22fill%3D%22none%22stroke%3D%22url%28%23faTrendGrad%29%22stroke-width%3D%2218%22stroke-linecap%3D%22round%22stroke-linejoin%3D%22round%22/%3E%3C%21--%20Dynamic%20Arrow%20Peak%20--%3E%3Cpath%20d%3D%22M%20350%20105%20L%20394%20106%20L%20393%20148%22fill%3D%22none%22stroke%3D%22%2310b981%22stroke-width%3D%2218%22stroke-linecap%3D%22round%22stroke-linejoin%3D%22round%22%20/%3E%3C%21--%20Summit%20Radiant%20Beacon%20Node%20--%3E%3Ccircle%20cx%3D%22394%22%20cy%3D%22106%22%20r%3D%2216%22%20fill%3D%22%2334d399%22%20filter%3D%22url%28%23faGlow%29%22/%3E%3Ccircle%20cx%3D%22394%22%20cy%3D%22106%22%20r%3D%228%22%20fill%3D%22%23ffffff%22/%3E%3C%21--%20Pillar%20Cap%20Accents%20--%3E%3Ccircle%20cx%3D%22146%22%20cy%3D%22270%22%20r%3D%225%22%20fill%3D%22%2338bdf8%22/%3E%3Ccircle%20cx%3D%22241%22%20cy%3D%22195%22%20r%3D%226%22%20fill%3D%22%2306b6d4%22/%3E%3Ccircle%20cx%3D%22336%22%20cy%3D%22125%22%20r%3D%227%22%20fill%3D%22%2334d399%22/%3E%3C/svg%3E" alt="Financial Analytics" style="width: 100%; height: 100%; object-fit: contain; border-radius: 8px;" />
+        </div>
+      </div>
+    </header>
+
+    <!-- Slim Executive Greeting Strip (Actions moved into Top Header) -->
+    <section class="hero-banner lux-greeting-bar">
+      <div class="hero-text lux-greeting-text">
+        <h1 style="display:flex; align-items:center; gap:8px; margin:0;">
+          <span id="lux-greeting-line">مساء الخير، محمود</span>
+          <span class="version-badge" id="app-version-hero">v5.0.2</span>
+        </h1>
+        <p id="lux-greeting-date" style="margin:0;">نظرة هادئة على الأداء المالي والتشغيلي</p>
+        <span id="hero-title" style="display:none;">منصة الذكاء المالي واتخاذ القرار</span>
+        <span id="hero-subtitle" style="display:none;"></span>
       </div>
     </section>
 
