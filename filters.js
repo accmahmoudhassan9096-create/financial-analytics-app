@@ -971,6 +971,11 @@
         return;
       }
       try {
+        let settled = false;
+        const finish = (val) => {
+          if (!settled) { settled = true; resolve(val); }
+        };
+        const timer = setTimeout(() => finish(null), 3000);
         const req = indexedDB.open(TRANSACTIONS_DB_NAME, TRANSACTIONS_DB_VERSION);
         req.onupgradeneeded = (e) => {
           const db = e.target.result;
@@ -978,10 +983,12 @@
             db.createObjectStore(TRANSACTIONS_STORE_NAME, { keyPath: 'id' });
           }
         };
-        req.onsuccess = (e) => resolve(e.target.result);
+        req.onsuccess = (e) => { clearTimeout(timer); finish(e.target.result); };
+        req.onblocked = () => { clearTimeout(timer); finish(null); };
         req.onerror = (e) => {
+          clearTimeout(timer);
           console.warn('IndexedDB open error:', e);
-          resolve(null);
+          finish(null);
         };
       } catch (err) {
         console.warn('IndexedDB exception:', err);

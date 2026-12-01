@@ -2606,6 +2606,16 @@
       console.warn('Could not load stored archive:', e);
     }
 
+    // If local archive is empty, try restoring automatically from Supabase before falling back to 1-day sample
+    try {
+      if (typeof syncFromSupabase === 'function') {
+        const synced = await syncFromSupabase(true);
+        if (synced) return;
+      }
+    } catch (e) {
+      console.warn('Auto-restore from Supabase skipped:', e);
+    }
+
     // Always ensure operational data is available for instant analysis
     try {
       window.isUsingSampleTransactions = true;

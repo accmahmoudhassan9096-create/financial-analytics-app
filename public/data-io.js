@@ -410,13 +410,23 @@ function processFile(file) {
   const DEFAULT_SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR6aWxkcXlzeGRsbmZzbWp0dGpnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTAwNTU3NTMsImV4cCI6MjEwNTYzMTc1M30.UdcML-28I0ndel65IMBxfG7wMOZjRK9ZlrjTj_JFyVc';
   let supabaseClient = null;
 
+  function isMissingSupabaseTableError(err) {
+    if (!err) return false;
+    const msg = String(err.message || '');
+    return err.code === '42P01' || err.code === 'PGRST205' ||
+      msg.includes('relation "public.financial_transactions" does not exist') ||
+      msg.includes('Could not find the table') ||
+      msg.includes('financial_transactions');
+  }
+
   async function initSupabase() {
     const savedUrl = localStorage.getItem('sb_project_url') || DEFAULT_SUPABASE_URL;
     const savedKey = localStorage.getItem('sb_anon_key') || DEFAULT_SUPABASE_ANON_KEY;
     if (savedUrl && savedKey && window.supabase) {
       try {
         supabaseClient = window.supabase.createClient(savedUrl, savedKey);
-        checkSupabaseTableStatus(savedUrl, savedKey);
+        window.supabaseClient = supabaseClient;
+        await checkSupabaseTableStatus(savedUrl, savedKey);
       } catch (err) {
         console.error('Supabase init error:', err);
         updateSupabasePill(false);
@@ -432,10 +442,10 @@ function processFile(file) {
       const { data, error } = await supabaseClient.from('financial_transactions').select('id').limit(1);
       if (!error) {
         updateSupabasePill(true, '🟢 متصل بـ Supabase');
-      } else if (error.code === '42P01' || error.message?.includes('relation "public.financial_transactions" does not exist')) {
+      } else if (isMissingSupabaseTableError(error)) {
         updateSupabasePill(true, '⚠️ Supabase: مطلوب إنشاء الجدول', true);
       } else {
-        updateSupabasePill(true, '🟢 متصل بـ Supabase');
+        updateSupabasePill(false, '⚠️ تعذر الاتصال بـ Supabase');
       }
     } catch (e) {
       updateSupabasePill(false);
@@ -555,10 +565,11 @@ CREATE POLICY "Allow public delete transactions" ON financial_transactions FOR D
       const { data, error } = await client.from('financial_transactions').select('id').limit(1);
 
       if (error) {
-        if (error.code === '42P01' || error.message?.includes('relation "public.financial_transactions" does not exist')) {
+        if (isMissingSupabaseTableError(error)) {
           localStorage.setItem('sb_project_url', url);
           localStorage.setItem('sb_anon_key', key);
           supabaseClient = client;
+          window.supabaseClient = client;
           updateSupabasePill(true, '⚠️ Supabase: مطلوب إنشاء الجدول', true);
           statusEl.style.color = '#d97706';
           statusEl.innerHTML = '⚠️ تم الاتصال بالمشروع بنجاح، لكن جدول <code>financial_transactions</code> غير موجود بعد!<br>اضغط زر "نسخ كود SQL" بالأسفل ونفذه في SQL Editor بلوحة Supabase.';
@@ -570,6 +581,7 @@ CREATE POLICY "Allow public delete transactions" ON financial_transactions FOR D
       localStorage.setItem('sb_project_url', url);
       localStorage.setItem('sb_anon_key', key);
       supabaseClient = client;
+      window.supabaseClient = client;
       updateSupabasePill(true, '🟢 متصل بـ Supabase');
 
       statusEl.style.color = '#10b981';
@@ -676,8 +688,8 @@ CREATE POLICY "Allow public delete transactions" ON financial_transactions FOR D
       showToast(`تم الحفظ بنجاح! تم حفظ ${insertedCount.toLocaleString('en-US')} حركة مالية في Supabase.`, 'success');
     } catch (err) {
       console.error(err);
-      if (err.message && (err.message.includes('relation "public.financial_transactions" does not exist') || err.code === '42P01')) {
-        showToast('خطأ: جدول financial_transactions غير موجود في Supabase. اضغط على أيقونة السحابة لنسخ كود إنشاء الجدول.', 'error', 9000);
+      if (isMissingSupabaseTableError(err)) {
+        showToast('خطأ: جدول financial_transactions غير موجود في Supabase. افتح إعدادات Supabase لنسخ كود إنشاء الجدول.', 'error', 9000);
         openSupabaseModal();
       } else {
         showToast('حدث خطأ أثناء الحفظ في Supabase: ' + (err.message || 'تحقق من أسماء الأعمدة في الجدول'), 'error');
@@ -690,38 +702,52 @@ CREATE POLICY "Allow public delete transactions" ON financial_transactions FOR D
     }
   }
 
-  // Fetch and Sync records from Supabase
-  async function syncFromSupabase() {
+  // Fetch and Sync records from Supabase (with 1000-row pagination)
+  async function syncFromSupabase(silentIfEmpty = false) {
     if (!supabaseClient) {
-      openSupabaseModal();
-      return;
+      await initSupabase();
+    }
+    if (!supabaseClient) {
+      if (!silentIfEmpty) openSupabaseModal();
+      return false;
     }
 
     const btn = document.getElementById('btn-sync-supabase');
     const origHTML = btn ? btn.innerHTML : '';
-    if (btn) {
+    if (btn && !silentIfEmpty) {
       btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
       btn.setAttribute('data-tooltip', 'Syncing from Supabase / جاري الجلب...');
       btn.disabled = true;
     }
 
     try {
-      showToast('جاري جلب ومزامنة العمليات المالية من Supabase...', 'info');
-      const { data, error } = await supabaseClient
-        .from('financial_transactions')
-        .select('*')
-        .order('txn_date', { ascending: false })
-        .limit(5000);
+      if (!silentIfEmpty) showToast('جاري جلب ومزامنة العمليات المالية من Supabase...', 'info');
+      const allRows = [];
+      const pageSize = 1000;
+      for (let page = 0; page < 50; page++) {
+        const from = page * pageSize;
+        const to = from + pageSize - 1;
+        const { data, error } = await supabaseClient
+          .from('financial_transactions')
+          .select('*')
+          .order('id', { ascending: true })
+          .range(from, to);
 
-      if (error) throw error;
+        if (error) throw error;
+        if (!data || data.length === 0) break;
+        allRows.push(...data);
+        if (data.length < pageSize) break;
+      }
 
-      if (!data || data.length === 0) {
-        showToast('قاعدة بيانات Supabase فارغة حالياً. قم برفع الشيتات اليومية ثم اضغط على حفظ في Supabase.', 'info', 7000);
-        return;
+      if (allRows.length === 0) {
+        if (!silentIfEmpty) {
+          showToast('قاعدة بيانات Supabase فارغة حالياً. قم برفع الشيتات اليومية ثم اضغط على حفظ في Supabase.', 'info', 7000);
+        }
+        return false;
       }
 
       // Map back to dashboard structure
-      const formatted = data.map(d => ({
+      const formatted = allRows.map(d => ({
         'رقم السند': d.voucher_no || '',
         'اسم الفرع': d.branch_name || '',
         'تسلسل الفرع': d.branch_seq || '',
@@ -741,17 +767,25 @@ CREATE POLICY "Allow public delete transactions" ON financial_transactions FOR D
       }));
 
       await mergeAndStoreDailyTransactions(formatted, 'قاعدة بيانات Supabase');
-      showToast(`تمت المزامنة بنجاح! تم استرجاع ودمج ${data.length.toLocaleString('en-US')} حركة مسجلة من Supabase في الأرشيف التراكمي.`, 'success', 8000);
+      window.__currentDatasetVersion = Date.now();
+      window.__tabRenderCache = {};
+      if (!silentIfEmpty) {
+        showToast(`تمت المزامنة بنجاح! تم استرجاع ودمج ${allRows.length.toLocaleString('en-US')} حركة مسجلة من Supabase في الأرشيف التراكمي.`, 'success', 8000);
+      }
+      return true;
     } catch (err) {
       console.error(err);
-      if (err.message && (err.message.includes('relation "public.financial_transactions" does not exist') || err.code === '42P01')) {
-        showToast('جدول (financial_transactions) غير موجود في Supabase بعد. افتح إعدادات Supabase لنسخ كود إنشاء الجدول.', 'error', 9000);
-        openSupabaseModal();
-      } else {
-        showToast('خطأ أثناء جلب البيانات: ' + (err.message || ''), 'error', 7000);
+      if (!silentIfEmpty) {
+        if (isMissingSupabaseTableError(err)) {
+          showToast('جدول (financial_transactions) غير موجود في Supabase بعد. افتح إعدادات Supabase لنسخ كود إنشاء الجدول.', 'error', 9000);
+          openSupabaseModal();
+        } else {
+          showToast('خطأ أثناء جلب البيانات: ' + (err.message || ''), 'error', 7000);
+        }
       }
+      return false;
     } finally {
-      if (btn) {
+      if (btn && !silentIfEmpty) {
         btn.innerHTML = origHTML;
         btn.disabled = false;
       }
