@@ -1114,6 +1114,7 @@ function refreshDataHub() {
     const badge = document.getElementById('gf-status-badge');
     const status = document.getElementById('data-hub-archive-status');
     if (status) status.textContent = badge ? (badge.textContent || '—') : '—';
+    if (typeof populateDeleteMonthOptions === 'function') populateDeleteMonthOptions();
     /* إعادة عكس حالة الأرشيف بعد تحميله: شارة الأرشيف تتحدث بشكل غير متزامن عند فتح الصفحة */
     setTimeout(function () {
       try {

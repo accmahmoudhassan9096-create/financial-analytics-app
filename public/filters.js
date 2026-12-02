@@ -1316,6 +1316,99 @@ async function persistCumulativeTransactions(records) {
     }
   }
 
+  function populateDeleteMonthOptions() {
+    const sel = document.getElementById('delete-month-select');
+    if (!sel) return;
+    const source = (masterOriginalData && masterOriginalData.length > 0) ? masterOriginalData : (globalData || []);
+    const counts = {};
+    source.forEach(r => {
+      const d = (typeof extractRowDate === 'function') ? extractRowDate(r) : null;
+      if (d && d.yearMonth) {
+        counts[d.yearMonth] = (counts[d.yearMonth] || 0) + 1;
+      }
+    });
+    const months = Object.keys(counts).sort().reverse();
+    const prev = sel.value;
+    sel.innerHTML = '<option value="">اختر الشهر للحذف...</option>';
+    months.forEach(ym => {
+      const opt = document.createElement('option');
+      opt.value = ym;
+      opt.textContent = `شهر ${ym} (${counts[ym].toLocaleString('en-US')} حركة)`;
+      sel.appendChild(opt);
+    });
+    if (prev && counts[prev]) sel.value = prev;
+  }
+  window.populateDeleteMonthOptions = populateDeleteMonthOptions;
+
+  async function deleteMonthFromArchive() {
+    const sel = document.getElementById('delete-month-select');
+    const targetMonth = sel ? sel.value : '';
+    if (!targetMonth) {
+      showToast('اختر الشهر الذي تريد حذف بياناته أولاً.', 'warning');
+      return;
+    }
+
+    const source = (masterOriginalData && masterOriginalData.length > 0) ? masterOriginalData : (globalData || []);
+    const toRemoveCount = source.filter(r => {
+      const d = (typeof extractRowDate === 'function') ? extractRowDate(r) : null;
+      return d && d.yearMonth === targetMonth;
+    }).length;
+
+    if (toRemoveCount === 0) {
+      showToast(`لا توجد حركات مسجلة لشهر ${targetMonth}.`, 'info');
+      return;
+    }
+
+    if (!confirm(`هل أنت متأكد من حذف جميع بيانات شهر ${targetMonth} (${toRemoveCount.toLocaleString('en-US')} حركة) من الأرشيف المحلي وقاعدة البيانات؟`)) {
+      return;
+    }
+
+    const remaining = source.filter(r => {
+      const d = (typeof extractRowDate === 'function') ? extractRowDate(r) : null;
+      return !(d && d.yearMonth === targetMonth);
+    });
+
+    masterOriginalData = remaining;
+    globalData = remaining;
+    window.masterOriginalData = remaining;
+    window.globalData = remaining;
+    window.__currentDatasetVersion = Date.now();
+    window.__tabRenderCache = {};
+
+    await persistCumulativeTransactions(remaining);
+
+    // Also delete from Supabase if connected so it does not reappear on sync
+    try {
+      const client = window.supabaseClient || (typeof supabaseClient !== 'undefined' ? supabaseClient : null);
+      if (client) {
+        const [yStr, mStr] = targetMonth.split('-');
+        const y = parseInt(yStr, 10);
+        const m = parseInt(mStr, 10);
+        if (y && m) {
+          const startIso = `${yStr}-${mStr}-01T00:00:00.000Z`;
+          const nextY = m === 12 ? y + 1 : y;
+          const nextM = m === 12 ? '01' : String(m + 1).padStart(2, '0');
+          const endIso = `${nextY}-${nextM}-01T00:00:00.000Z`;
+          await client.from('financial_transactions').delete().gte('txn_date', startIso).lt('txn_date', endIso);
+        }
+      }
+    } catch (sbErr) {
+      console.warn('Supabase month delete warning:', sbErr);
+    }
+
+    populateGlobalFilterOptions(false);
+    applyGlobalFilters();
+    updateArchiveBadge();
+    populateDeleteMonthOptions();
+
+    const status = document.getElementById('data-hub-archive-status');
+    const badge = document.getElementById('gf-status-badge');
+    if (status && badge) status.textContent = badge.textContent || '—';
+
+    showToast(`تم حذف بيانات شهر ${targetMonth} (${toRemoveCount.toLocaleString('en-US')} حركة) بنجاح.`, 'success', 6000);
+  }
+  window.deleteMonthFromArchive = deleteMonthFromArchive;
+
   async function clearCumulativeTransactionsArchive() {
     const count = (masterOriginalData || []).length;
     if (!confirm('هل أنت متأكد من مسح جميع الحركات اليومية المخزنة في الأرشيف (' + count.toLocaleString('en-US') + ' حركة)؟\n\nسيتم مسح الأرشيف التراكمي وإعادة ضبط الفلاتر لتتمكن من رفع شيتات جديدة من البداية.')) {

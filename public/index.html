@@ -3228,7 +3228,13 @@
         <div class="dashboard-card">
           <div class="card-title-row"><h3><i class="fa-solid fa-database"></i><span>الأرشيف التراكمي</span></h3></div>
           <p style="font-size: 0.8rem; color: #64748b; margin-bottom: 12px;">حالة الأرشيف التراكمي المحفوظ: <span id="data-hub-archive-status">—</span></p>
-          <button class="btn-glow" onclick="clearCumulativeTransactionsArchive()"><i class="fa-solid fa-trash"></i> تفريغ الأرشيف التراكمي</button>
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px;">
+            <select id="delete-month-select" style="height:38px; padding:0 12px; border-radius:10px; border:1.5px solid rgba(2,132,199,0.45); background:#F0F9FF; color:#0F172A; font-family:inherit; font-size:0.82rem; font-weight:700; min-width:190px;">
+              <option value="">اختر الشهر للحذف...</option>
+            </select>
+            <button type="button" class="btn-outline-white" onclick="deleteMonthFromArchive()"><i class="fa-solid fa-calendar-xmark"></i> حذف بيانات الشهر المحدد</button>
+            <button class="btn-glow" onclick="clearCumulativeTransactionsArchive()"><i class="fa-solid fa-trash"></i> تفريغ الأرشيف بالكامل</button>
+          </div>
         </div>
       </div>
       <div id="section-admin" style="display: none; flex-direction: column; gap: 14px;">
@@ -4045,7 +4051,7 @@
   </main>
 </div>
 
-<script src="core.js?v=4.6.0"></script>
+<script src="core.js?v=4.6.5"></script>
 <script src="dashboard.js?v=4.6.0"></script>
 <script src="branches.js?v=4.4.0"></script>
 <script src="comparisons.js?v=4.4.0"></script>
@@ -4053,7 +4059,7 @@
 <script src="contracts.js?v=4.4.0"></script>
 <script src="services.js?v=4.6.1"></script>
 <script src="data-io.js?v=4.6.2"></script>
-<script src="filters.js?v=4.6.1"></script>
+<script src="filters.js?v=4.6.5"></script>
   <script src="filters-modern.js?v=4.4.0"></script>
 <script src="trial-balance.js?v=4.4.0"></script>
 <script src="fleet.js?v=4.4.0"></script>
