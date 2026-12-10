@@ -61,7 +61,7 @@ const APP_VERSION = 'v5.0.3';
       document.body.classList.add('dark-theme');
       document.querySelectorAll('[title="المظهر الليلي"] i').forEach(i => i.className = 'fa-regular fa-sun dark-toggle-icon');
     }
-    initDefaultCharts();
+    try { initDefaultCharts(); } catch (_) {}
     try { const t = document.getElementById('auto-save-toggle'); if (t) t.checked = isAutoSaveEnabled(); } catch (e) {}
 
     showLoginGate();
