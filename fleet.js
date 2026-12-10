@@ -693,30 +693,12 @@ function handleFleetFileSelect(e) {
   }
 
   async function saveFleetToIndexedDB(fleetList) {
-    if (!Array.isArray(fleetList)) return false;
-    let db;
     try {
-      db = await openFleetDB();
-      await new Promise((resolve, reject) => {
-        let tx;
-        try { tx = db.transaction('fleet_kv', 'readwrite', { durability: 'strict' }); }
-        catch (e) {
-          if (!(e instanceof TypeError)) throw e;
-          tx = db.transaction('fleet_kv', 'readwrite');
-        }
-        tx.oncomplete = resolve;
-        tx.onabort = () => reject(tx.error || new Error('Fleet write aborted'));
-        tx.onerror = () => reject(tx.error || new Error('Fleet write failed'));
-        tx.objectStore('fleet_kv').put(fleetList, 'company_fleet');
-      });
-      // IndexedDB is authoritative; update the older mirror only after commit.
-      try { localStorage.setItem('fa_company_fleet', JSON.stringify(fleetList)); }
-      catch (e) { try { localStorage.removeItem('fa_company_fleet'); } catch (_) {} }
-      return true;
-    } catch (e) {
-      try { localStorage.setItem('fa_company_fleet', JSON.stringify(fleetList)); return true; }
-      catch (_) { return false; }
-    } finally { if (db) db.close(); }
+      const db = await openFleetDB();
+      const tx = db.transaction('fleet_kv', 'readwrite');
+      tx.objectStore('fleet_kv').put(fleetList || [], 'company_fleet');
+    } catch (e) {}
+    try { localStorage.setItem('fa_company_fleet', JSON.stringify(fleetList || [])); } catch (e) {}
   }
 
   async function loadFleetFromIndexedDB() {
