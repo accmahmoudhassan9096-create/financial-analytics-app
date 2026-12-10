@@ -217,8 +217,8 @@
   let systemNotifications = [
     {
       id: 'notif_archive_safe',
-      title: 'الأرشيف التراكمي آمن ومثبت',
-      message: 'تم تفعيل التخزين المحلي التراكمي بنجاح (IndexedDB v3). حركاتك وبياناتك التاريخية لن تضيع أبداً عند إعادة تحميل الصفحة.',
+      title: 'الأرشيف على هذا الجهاز',
+      message: 'قد يحفظ المتصفح نسخة محلية على هذا الجهاز. هذه النسخة ليست بديلاً عن قاعدة البيانات أو النسخة الاحتياطية.',
       time: 'منذ قليل',
       type: 'success',
       icon: 'fa-solid fa-database',
@@ -411,9 +411,12 @@
     switchSection('dashboard');
   }
 
-  function showCumulativeArchiveStatus() {
-    const count = (masterOriginalData || globalData || []).length;
-    showToast(`الأرشيف التراكمي آمن: مسجل حالياً ${count} حركة محفوظة محلياً في IndexedDB v3`, 'info');
+  async function showCumulativeArchiveStatus() {
+    const owner = getActiveSessionUser()?.id;
+    if (!owner || !hasAnalyticsOwnerSession(owner)) return;
+    const rows = await retrieveCumulativeTransactions();
+    if (!hasAnalyticsOwnerSession(owner)) return;
+    showToast(rows?.length ? `أرشيف الجهاز المحفوظ: ${rows.length.toLocaleString('ar-SA')} حركة.` : 'لا توجد حركات في أرشيف هذا الجهاز.', 'info');
   }
 
   // Initial render of notifications
@@ -913,7 +916,7 @@
         if (clearPill) clearPill.style.display = 'inline-flex';
       } else {
         badge.classList.remove('filtered');
-        txt.innerText = `كافة البيانات: ${baseSource.length} حركة`;
+        txt.innerText = `الحركات المعروضة: ${baseSource.length} حركة`;
         if (clearPill) clearPill.style.display = 'none';
       }
     }
@@ -974,7 +977,11 @@
             db.createObjectStore(TRANSACTIONS_STORE_NAME, { keyPath: 'id' });
           }
         };
-        req.onsuccess = (e) => { clearTimeout(timer); finish(e.target.result); };
+        req.onsuccess = (e) => {
+          clearTimeout(timer);
+          if (settled) e.target.result.close();
+          else finish(e.target.result);
+        };
         req.onblocked = () => { clearTimeout(timer); finish(null); };
         req.onerror = (e) => {
           clearTimeout(timer);
@@ -1031,45 +1038,48 @@
     } catch (e) {}
   }
 
-async function persistCumulativeTransactions(records) {
-    if (!records || !Array.isArray(records)) return false;
-
-    let savedIndexedDB = false;
-    // 1. Primary storage: IndexedDB (FinancialAnalyticsDB_v3)
+  async function persistCumulativeTransactions(records) {
+    if (!Array.isArray(records)) return false;
+    let db;
+    const savedAt = new Date().toISOString();
     try {
-      const db = await openTransactionsDB();
-      if (db && db.objectStoreNames.contains(TRANSACTIONS_STORE_NAME)) {
-        await new Promise((resolve, reject) => {
-          const tx = db.transaction(TRANSACTIONS_STORE_NAME, 'readwrite');
-          const store = tx.objectStore(TRANSACTIONS_STORE_NAME);
-          const putReq = store.put({
-            id: 'archive_master',
-            records: records,
-            count: records.length,
-            savedAt: new Date().toISOString()
-          });
-          putReq.onsuccess = () => resolve();
-          putReq.onerror = (err) => reject(err);
-          tx.oncomplete = () => resolve();
-          tx.onerror = (err) => reject(err);
+      db = await openTransactionsDB();
+      if (!db || !db.objectStoreNames.contains(TRANSACTIONS_STORE_NAME)) return false;
+      await new Promise((resolve, reject) => {
+        // On newer browsers request a durable disk flush. Older browsers still
+        // wait for the transaction commit rather than the put request alone.
+        let tx;
+        try { tx = db.transaction(TRANSACTIONS_STORE_NAME, 'readwrite', { durability: 'strict' }); }
+        catch (e) {
+          if (!(e instanceof TypeError)) throw e;
+          tx = db.transaction(TRANSACTIONS_STORE_NAME, 'readwrite');
+        }
+        tx.oncomplete = resolve;
+        tx.onabort = () => reject(tx.error || new Error('Archive write aborted'));
+        tx.onerror = () => reject(tx.error || new Error('Archive write failed'));
+        tx.objectStore(TRANSACTIONS_STORE_NAME).put({
+          id: 'archive_master', records, count: records.length, savedAt
         });
-        savedIndexedDB = true;
-      }
+      });
     } catch (err) {
-      console.warn('IndexedDB persist error:', err);
-      Stethoscope.log('تنبيه: تعذر الحفظ في IndexedDB: ' + err.message, 'warn');
+      console.warn('Could not commit transaction archive:', err);
+      return false;
+    } finally {
+      if (db) db.close();
     }
-
-    // 2. Safe lightweight localStorage metadata (avoids 15MB synchronous freeze)
     try {
       localStorage.setItem('fa_has_stored_archive', '1');
       localStorage.setItem('fa_archive_records_count', String(records.length));
-      localStorage.setItem('fa_archive_saved_at', new Date().toISOString());
-    } catch (err) {
-      console.warn('localStorage metadata backup error:', err);
-    }
+      localStorage.setItem('fa_archive_saved_at', savedAt);
+    } catch (e) {}
+    return true;
+  }
 
-    return savedIndexedDB;
+  function requestArchiveRetention() {
+    try {
+      const storage = navigator.storage;
+      if (storage?.persist) storage.persist().catch(() => {});
+    } catch (e) {}
   }
 
   async function retrieveCumulativeTransactions() {
@@ -1212,6 +1222,7 @@ async function persistCumulativeTransactions(records) {
   }
 
   function restoreDailyUploadIndicator() {
+    if (!hasAnalyticsOwnerSession()) return;
     try {
       const raw = localStorage.getItem('fa_last_daily_sheet');
       if (raw) {
@@ -1241,14 +1252,24 @@ async function persistCumulativeTransactions(records) {
     } catch (e) {}
   }
 
-  async function mergeAndStoreDailyTransactions(newRecords, fileName) {
-    if (!newRecords || !Array.isArray(newRecords) || newRecords.length === 0) return;
+  async function mergeAndStoreDailyTransactions(newRecords, fileName, { source = 'upload' } = {}) {
+    const owner = getActiveSessionUser()?.id;
+    if (!owner || !hasAnalyticsOwnerSession(owner)) return false;
+    if (!Array.isArray(newRecords) || newRecords.length === 0) return false;
+    // Serialize changes so two uploads cannot both merge from the same old archive.
+    const work = archiveMergeQueue.then(() => mergeDailyArchive(newRecords, fileName, source, owner));
+    archiveMergeQueue = work.catch(() => {});
+    return work;
+  }
+  let archiveMergeQueue = Promise.resolve();
 
-    let currentArchive = masterOriginalData || [];
-    if (window.isUsingSampleTransactions || !currentArchive || currentArchive.length === 0) {
-      currentArchive = [];
-      window.isUsingSampleTransactions = false;
-    }
+  async function mergeDailyArchive(newRecords, fileName, source, owner) {
+
+    // The selected cloud window is a view, never the input to the on-device archive.
+    if (!hasAnalyticsOwnerSession(owner)) return false;
+    const storedArchive = await retrieveCumulativeTransactions();
+    if (!hasAnalyticsOwnerSession(owner)) return false;
+    const currentArchive = Array.isArray(storedArchive) ? storedArchive : [];
 
     const recordMap = new Map();
     currentArchive.forEach(r => {
@@ -1261,7 +1282,7 @@ async function persistCumulativeTransactions(records) {
     newRecords.forEach(r => {
       const key = getTransactionDeduplicationKey(r);
       if (recordMap.has(key)) {
-        recordMap.set(key, r);
+        if (source === 'upload') recordMap.set(key, r);
         updatedCount++;
       } else {
         recordMap.set(key, r);
@@ -1271,8 +1292,11 @@ async function persistCumulativeTransactions(records) {
 
     const mergedArchive = Array.from(recordMap.values());
 
-    await persistCumulativeTransactions(mergedArchive);
+    const saved = await persistCumulativeTransactions(mergedArchive);
+    if (!hasAnalyticsOwnerSession(owner)) return saved;
+    if (!saved && source === 'backup') throw new Error('تعذر حفظ الأرشيف في المتصفح. البيانات الحالية لم تتغير.');
 
+    window.isUsingSampleTransactions = false;
     masterOriginalData = mergedArchive;
     globalData = mergedArchive;
 
@@ -1285,12 +1309,15 @@ async function persistCumulativeTransactions(records) {
     // Populate global filters with ALL accumulated days and months
     populateGlobalFilterOptions(false);
 
-    // Auto-purge any sold or scrap car identified in operations
-    purgeSoldCarsFromOperations(mergedArchive);
-
     // Apply filters to display all days by default
     applyGlobalFilters();
     updateArchiveBadge();
+    if (!saved) {
+      showToast('البيانات معروضة الآن، لكن المتصفح لم يحفظها. صدّر نسخة JSON قبل إغلاق الصفحة.', 'error', 14000);
+      return false;
+    }
+    if (source !== 'cloud') requestArchiveRetention();
+    if (source !== 'upload') return true;
     setDailyUploadSuccessIndicator(fileName || 'الشيت اليومي', mergedArchive.length, distinctDays.size, addedCount, updatedCount);
 
     const fileLabel = fileName ? ' (' + fileName + ')' : '';
@@ -1302,7 +1329,7 @@ async function persistCumulativeTransactions(records) {
       showToast('تمت مراجعة الشيت' + fileLabel + ': جميع الحركات (' + newRecords.length + ') مسجلة بالفعل في الأرشيف (' + mergedArchive.length + ' حركة عبر ' + distinctDays.size + ' أيام).', 'info', 7000);
     }
 
-
+    return true;
   }
 
   function populateDeleteMonthOptions() {
@@ -1330,6 +1357,8 @@ async function persistCumulativeTransactions(records) {
   window.populateDeleteMonthOptions = populateDeleteMonthOptions;
 
   async function deleteMonthFromArchive() {
+    showToast('الحذف من الأرشيف موقوف مؤقتًا حفاظًا على سلامة البيانات.', 'info', 7000);
+    return;
     const sel = document.getElementById('delete-month-select');
     const targetMonth = sel ? sel.value : '';
     if (!targetMonth) {
@@ -1399,6 +1428,8 @@ async function persistCumulativeTransactions(records) {
   window.deleteMonthFromArchive = deleteMonthFromArchive;
 
   async function clearCumulativeTransactionsArchive() {
+    showToast('تفريغ الأرشيف موقوف مؤقتًا حفاظًا على سلامة البيانات.', 'info', 7000);
+    return;
     const count = (masterOriginalData || []).length;
     if (!confirm('هل أنت متأكد من مسح جميع الحركات اليومية المخزنة في الأرشيف (' + count.toLocaleString('en-US') + ' حركة)؟\n\nسيتم مسح الأرشيف التراكمي وإعادة ضبط الفلاتر لتتمكن من رفع شيتات جديدة من البداية.')) {
       return;
@@ -1487,8 +1518,10 @@ async function persistCumulativeTransactions(records) {
         txt.innerHTML = 'مصفى: <strong>' + (currentFilteredData || []).length + '</strong> من <strong>' + total + '</strong> حركة';
       } else {
         badge.classList.remove('filtered');
-        txt.innerHTML = 'الأرشيف التراكمي: <strong>' + total + '</strong> حركة (' + distinctDays.size + ' أيام)';
+        txt.innerHTML = 'الحركات المعروضة: <strong>' + total + '</strong> حركة (' + distinctDays.size + ' أيام)';
       }
+      const summary = document.getElementById('data-hub-archive-status');
+      if (summary) summary.textContent = txt.textContent;
     }
   }
 

@@ -364,10 +364,17 @@
   }
 
   async function stethoscopeCPRReloadDB() {
+    const owner = getActiveSessionUser()?.id;
+    if (!owner || !hasAnalyticsOwnerSession(owner)) return;
     try {
       showToast('جارِ إعادة قراءة الأرشيف من IndexedDB...', 'info');
       const loaded = await retrieveCumulativeTransactions();
+      if (!hasAnalyticsOwnerSession(owner)) return;
       if (loaded && loaded.length > 0) {
+        archiveLoadGeneration++;
+        const status = document.getElementById('cloud-range-status');
+        if (status) status.textContent = 'تعرض الآن أرشيف الحركات على هذا الجهاز، وليس الفترة السحابية.';
+        window.isUsingSampleTransactions = false;
         masterOriginalData = loaded;
         globalData = loaded;
         currentFilteredData = loaded;
@@ -2425,6 +2432,7 @@
 
   // Trigger File Upload
   function triggerFileUpload() {
+    if (!hasAnalyticsOwnerSession()) return;
     document.getElementById('file-input').click();
   }
 
@@ -2438,6 +2446,7 @@
 
   // Init Charts
   function initDefaultCharts() {
+    if (typeof Chart === 'undefined') return;
     // 12 Months / Category Bar & Line
     const ctxPerf = document.getElementById('performanceChart').getContext('2d');
     if (perfChartInstance) { perfChartInstance.destroy(); perfChartInstance = null; }
@@ -2588,63 +2597,22 @@
 
   // Load Real Car Rental Dataset (XML / XLSX) or Stored Persistent Archive
   async function loadDefaultData() {
-    try {
-      const stored = await retrieveCumulativeTransactions();
-      if (stored && Array.isArray(stored) && stored.length > 0) {
-        window.isUsingSampleTransactions = false;
-        masterOriginalData = stored;
-        globalData = stored;
-        window.masterOriginalData = stored;
-        window.globalData = stored;
-        populateGlobalFilterOptions(false);
-        applyGlobalFilters();
-        updateArchiveBadge();
-        console.info('Loaded cumulative archive from persistent storage: ' + stored.length + ' records');
-        return;
-      }
-    } catch (e) {
-      console.warn('Could not load stored archive:', e);
-    }
-
-    // If local archive is empty, try restoring automatically from Supabase before falling back to 1-day sample
-    try {
-      if (typeof syncFromSupabase === 'function') {
-        const synced = await syncFromSupabase(true);
-        if (synced) return;
-      }
-    } catch (e) {
-      console.warn('Auto-restore from Supabase skipped:', e);
-    }
-
-    // Always ensure operational data is available for instant analysis
-    try {
-      window.isUsingSampleTransactions = true;
-      let res = await fetch('sample_car_rental.xml');
-      if (!res.ok) {
-        res = await fetch('public/sample_car_rental.xml');
-      }
-      if (res.ok) {
-        const xmlText = await res.text();
-        await parseSpreadsheetMLText(xmlText, false);
-        return;
-      }
-    } catch (e) {
-      console.warn('Sample car rental XML fallback fetch failed:', e);
-    }
-
-    const currentActive = getActiveMasterData();
-    if (currentActive.length > 0) {
-      populateGlobalFilterOptions(false);
-      applyGlobalFilters();
-    } else {
-      processRawJsonData([], false);
-    }
+    if (!isUserAuthenticated()) return;
+    const end = new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Riyadh',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+    const startDate = new Date(end + 'T00:00:00Z');
+    startDate.setUTCDate(startDate.getUTCDate() - 6);
+    const start = startDate.toISOString().slice(0,10);
+    const fromInput = document.getElementById('cloud-range-from');
+    const toInput = document.getElementById('cloud-range-to');
+    if (fromInput) fromInput.value = start;
+    if (toInput) toInput.value = end;
+    await syncFromSupabase(false, {from:start,to:end});
   }
 
   // Handle Uploaded File
   // Drag & Drop + file handling (v5.0.0)
   let _dragCount = 0;
-  window.addEventListener('dragenter', (e) => { e.preventDefault(); _dragCount++; document.getElementById('drop-overlay').classList.add('show'); });
+  window.addEventListener('dragenter', (e) => { e.preventDefault(); if (!hasAnalyticsOwnerSession()) return; _dragCount++; document.getElementById('drop-overlay').classList.add('show'); });
   window.addEventListener('dragover', (e) => e.preventDefault());
   window.addEventListener('dragleave', (e) => { e.preventDefault(); _dragCount = Math.max(0, _dragCount - 1); if (!_dragCount) document.getElementById('drop-overlay').classList.remove('show'); });
   window.addEventListener('drop', async (e) => {
@@ -2659,7 +2627,12 @@
     const icons = { success: 'fa-circle-check', error: 'fa-circle-exclamation', info: 'fa-circle-info' };
     const toast = document.createElement('div');
     toast.className = 'toast ' + (type || 'success');
-    toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.success}"></i><div style="flex:1;">${msg}</div>`;
+    const icon = document.createElement('i');
+    icon.className = 'fa-solid ' + (icons[type] || icons.success);
+    const text = document.createElement('div');
+    text.style.flex = '1';
+    text.textContent = String(msg);
+    toast.append(icon, text);
     wrap.appendChild(toast);
     requestAnimationFrame(() => toast.classList.add('show'));
     const close = () => { toast.classList.remove('show'); setTimeout(() => toast.remove(), 220); };

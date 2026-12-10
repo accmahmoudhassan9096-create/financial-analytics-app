@@ -251,6 +251,7 @@
   }
 
   async function processFilesBatch(files) {
+    if (!hasAnalyticsOwnerSession()) return;
     if (!files || files.length === 0) return;
     const validFiles = files.filter(f => /\.(xlsx|xls|xml|csv|txt)$/i.test(f.name));
     if (validFiles.length === 0) {
@@ -307,6 +308,7 @@
   }
 
 function processFile(file) {
+    if (!hasAnalyticsOwnerSession()) return;
     if (!/\.(xlsx|xls|xml|csv|txt)$/i.test(file.name)) { 
       showToast('نوع الملف غير مدعوم. اختر Excel أو XML أو CSV.', 'error'); 
       return; 
@@ -424,29 +426,11 @@ function processFile(file) {
   }
 
   async function initSupabase() {
-    let savedUrl = normalizeSupabaseUrl(localStorage.getItem('sb_project_url'));
-    let savedKey = String(localStorage.getItem('sb_anon_key') || '').trim();
-    if (!savedUrl || savedUrl.includes('dzildqysxdlnfsmjttjg.supabase.co')) {
-      savedUrl = DEFAULT_SUPABASE_URL;
-      savedKey = DEFAULT_SUPABASE_ANON_KEY;
-      try {
-        localStorage.setItem('sb_project_url', savedUrl);
-        localStorage.setItem('sb_anon_key', savedKey);
-      } catch (e) {}
+    if (!supabaseClient && window.supabase) {
+      supabaseClient = window.supabase.createClient(DEFAULT_SUPABASE_URL, DEFAULT_SUPABASE_ANON_KEY, { auth: { flowType: 'pkce' } });
+      window.supabaseClient = supabaseClient;
     }
-    if (!savedKey) savedKey = DEFAULT_SUPABASE_ANON_KEY;
-    if (savedUrl && savedKey && window.supabase) {
-      try {
-        supabaseClient = window.supabase.createClient(savedUrl, savedKey);
-        window.supabaseClient = supabaseClient;
-        await checkSupabaseTableStatus(savedUrl, savedKey);
-      } catch (err) {
-        console.error('Supabase init error:', err);
-        updateSupabasePill(false);
-      }
-    } else {
-      updateSupabasePill(false);
-    }
+    return supabaseClient;
   }
 
   async function checkSupabaseTableStatus(url, key) {
@@ -491,10 +475,6 @@ function processFile(file) {
   }
 
   function openSupabaseModal() {
-    const urlInput = document.getElementById('sb-url');
-    const keyInput = document.getElementById('sb-key');
-    if (urlInput) urlInput.value = localStorage.getItem('sb_project_url') || DEFAULT_SUPABASE_URL;
-    if (keyInput) keyInput.value = localStorage.getItem('sb_anon_key') || DEFAULT_SUPABASE_ANON_KEY;
     const modal = document.getElementById('supabase-modal');
     if (modal) modal.style.display = 'flex';
   }
@@ -509,262 +489,207 @@ function processFile(file) {
     }
   }
 
-  function copySupabaseSQLCode() {
-    const sql = `-- جدول العمليات والحركات المالية في Supabase
-CREATE TABLE IF NOT EXISTS financial_transactions (
-    id BIGSERIAL PRIMARY KEY,
-    voucher_no VARCHAR(50),
-    branch_name VARCHAR(150),
-    branch_seq VARCHAR(50),
-    txn_date TIMESTAMPTZ,
-    customer_id VARCHAR(50),
-    customer_name VARCHAR(255),
-    plate_number VARCHAR(50),
-    action_type VARCHAR(100),
-    operation_type VARCHAR(100),
-    financial_type VARCHAR(50),
-    inflow NUMERIC(15, 2) DEFAULT 0.00,
-    outflow NUMERIC(15, 2) DEFAULT 0.00,
-    discount_amount NUMERIC(15, 2) DEFAULT 0.00,
-    handover_amount NUMERIC(15, 2) DEFAULT 0.00,
-    contract_no VARCHAR(50),
-    payment_method VARCHAR(100),
-    from_account VARCHAR(100),
-    created_by VARCHAR(100),
-    notes TEXT,
-    sheet_date DATE DEFAULT CURRENT_DATE,
-    uploaded_at TIMESTAMPTZ DEFAULT NOW()
-);
+  async function saveAndTestSupabaseConfig() {
+    const status = document.getElementById('sb-test-status');
+    if (!status) return;
+    status.style.display = 'block';
+    status.innerText = 'المنصة مرتبطة بمشروع التحليل المعتمد. لا يمكن تغيير وجهة البيانات من هذه الشاشة.';
+    if (isUserAuthenticated()) await checkSupabaseTableStatus();
+  }
 
-CREATE INDEX IF NOT EXISTS idx_txn_date ON financial_transactions (txn_date);
-CREATE INDEX IF NOT EXISTS idx_branch ON financial_transactions (branch_name);
-CREATE INDEX IF NOT EXISTS idx_plate ON financial_transactions (plate_number);
+  // Pause cloud writes until uploads can be retried without copying the archive.
+  async function saveToSupabase(isAuto = false) {
+    if (!isAuto) showToast('الحفظ السحابي موقوف مؤقتًا. رفع الملفات على هذا الجهاز ما زال متاحًا.', 'info');
+    return false;
+  }
 
-ALTER TABLE financial_transactions ENABLE ROW LEVEL SECURITY;
+  // Review release only: enabling this and installing the database function are separate approvals.
+  const ANALYTICS_UPLOAD_ENABLED = false;
+  const ANALYTICS_UPLOAD_MAX_BYTES = 20 * 1024 * 1024;
+  let analyticsUploadBusy = false;
 
-CREATE POLICY "Allow public select transactions" ON financial_transactions FOR SELECT TO anon, authenticated USING (true);
-CREATE POLICY "Allow public insert transactions" ON financial_transactions FOR INSERT TO anon, authenticated WITH CHECK (true);
-CREATE POLICY "Allow public update transactions" ON financial_transactions FOR UPDATE TO anon, authenticated USING (true);
-CREATE POLICY "Allow public delete transactions" ON financial_transactions FOR DELETE TO anon, authenticated USING (true);
-`;
-    navigator.clipboard.writeText(sql).then(() => {
-      showToast('تم نسخ كود SQL بنجاح! الصقه في SQL Editor داخل لوحة تحكم Supabase ثم اضغط Run.', 'success', 8000);
-    }).catch(() => {
-      showToast('يرجى نسخ الكود من ملف supabase_schema.sql في مجلد المشروع.', 'info');
+  function spreadsheetAmount(value) {
+    if (value == null || String(value).trim() === '') return 0;
+    const text = String(value).trim();
+    if (!/^[+-]?(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d{1,2})?$/.test(text)) throw Error('amount');
+    const num = Number(text.replaceAll(',', ''));
+    if (!Number.isFinite(num) || Math.abs(num) >= 1e13) throw Error('amount');
+    return num;
+  }
+
+  function spreadsheetTimestamp(value) {
+    if (typeof value === 'number') {
+      if (!Number.isFinite(value) || value < 36526 || value >= 73416) throw Error('date');
+      const serial = new Date(Math.round((value - 25569) * 86400000));
+      value = serial.toISOString().slice(0,-1);
+    }
+    const text = String(value ?? '').trim();
+    const match = /^(20\d{2}-\d{2}-\d{2})(?:[T ](\d{2}:\d{2}(?::\d{2}(?:\.\d{1,3})?)?)(Z|[+-]\d{2}:\d{2})?)?$/.exec(text);
+    if (!match) throw Error('date');
+    const day = new Date(match[1] + 'T00:00:00Z');
+    if (!Number.isFinite(+day) || day.toISOString().slice(0,10) !== match[1]) throw Error('date');
+    if (match[2]?.startsWith('24:')) throw Error('date');
+    const instant = new Date(`${match[1]}T${match[2] || '00:00:00'}${match[3] || '+03:00'}`);
+    if (!Number.isFinite(+instant) || !/^20\d\d-/.test(instant.toISOString())) throw Error('date');
+    return instant.toISOString();
+  }
+
+  function mapNewAnalyticsUpload(records) {
+    if (!Array.isArray(records) || !records.length || records.length > 50000) throw Error('rows');
+    const fields = [
+      ['voucher_no','رقم السند',50,true], ['branch_name','اسم الفرع',150,true], ['branch_seq','تسلسل الفرع',50,true],
+      ['customer_id','هوية العميل',50], ['customer_name','اسم العميل',255], ['plate_number','رقم اللوحة',50],
+      ['action_type','نوع الحركة',100], ['operation_type','نوع العملية',100], ['contract_no','رقم العقد',50],
+      ['payment_method','طريقة الدفع',100], ['from_account','من حساب',100], ['created_by','أضيف بواسطة',100], ['notes','البــيـان',10000]
+    ];
+    return records.map((r, i) => {
+      try {
+        if (!r || typeof r !== 'object' || !Object.hasOwn(r, 'التاريخ والوقت') || !Object.hasOwn(r, 'قبض') || !Object.hasOwn(r, 'صرف')) throw Error('columns');
+        const row = {txn_date: spreadsheetTimestamp(r['التاريخ والوقت']), inflow: spreadsheetAmount(r['قبض']), outflow: spreadsheetAmount(r['صرف'])};
+        for (const [dest, source, max, required] of fields) {
+          const raw = r[source];
+          const text = raw == null ? '' : String(raw).trim();
+          if ((required && !text) || Array.from(text).length > max || (raw != null && !['number','string'].includes(typeof raw))) throw Error('field');
+          row[dest] = text;
+        }
+        return row;
+      } catch (_) { throw Error(`row:${i+1}`); }
     });
   }
 
-  async function saveAndTestSupabaseConfig() {
-    let url = document.getElementById('sb-url').value.trim();
-    const key = document.getElementById('sb-key').value.trim();
-    const statusEl = document.getElementById('sb-test-status');
-
-    url = url.replace(/\/rest\/v1\/?$/i, '').replace(/\/+$/, '');
-    document.getElementById('sb-url').value = url;
-
-    if (!url || !key) {
-      statusEl.style.display = 'block';
-      statusEl.style.color = '#ef4444';
-      statusEl.innerText = '⚠️ الرجاء إدخال رابط المشروع والمفتاح بشكل صحيح.';
-      return;
+  async function handleNewAnalyticsUpload(event) {
+    const input = event.currentTarget;
+    const status = document.getElementById('analytics-upload-status');
+    const state = text => { if (status) status.textContent = text; };
+    const admin = () => getActiveSessionUser()?.role === 'admin' ? getActiveSessionUser()?.id : null;
+    if (!ANALYTICS_UPLOAD_ENABLED || analyticsUploadBusy || !admin() || input.files?.length !== 1) {
+      input.value = ''; return;
     }
-
+    const owner = admin();
+    const file = input.files[0];
+    analyticsUploadBusy = true;
+    input.disabled = true;
     try {
-      statusEl.style.display = 'block';
-      statusEl.style.color = '#0284c7';
-      statusEl.innerText = '⏳ جاري اختبار الاتصال بقاعدة بيانات Supabase...';
-
-      const client = window.supabase.createClient(url, key);
-      const { data, error } = await client.from('financial_transactions').select('id').limit(1);
-
-      if (error) {
-        if (isMissingSupabaseTableError(error)) {
-          localStorage.setItem('sb_project_url', url);
-          localStorage.setItem('sb_anon_key', key);
-          supabaseClient = client;
-          window.supabaseClient = client;
-          updateSupabasePill(true, '⚠️ Supabase: مطلوب إنشاء الجدول', true);
-          statusEl.style.color = '#d97706';
-          statusEl.innerHTML = '⚠️ تم الاتصال بالمشروع بنجاح، لكن جدول <code>financial_transactions</code> غير موجود بعد!<br>اضغط زر "نسخ كود SQL" بالأسفل ونفذه في SQL Editor بلوحة Supabase.';
-          return;
-        }
-        throw error;
+      if (file.size > ANALYTICS_UPLOAD_MAX_BYTES) { state('حجم الملف أكبر من الحد المسموح. لم يتم إرسال أي حركة.'); return; }
+      const parsed = await readFileAsRecords(file);
+      if (parsed.error) { state('تعذر قراءة الملف. لم يتم إرسال أي حركة.'); return; }
+      const rows = mapNewAnalyticsUpload(parsed.records);
+      if (new TextEncoder().encode(JSON.stringify(rows)).length > ANALYTICS_UPLOAD_MAX_BYTES) {
+        state('حجم البيانات أكبر من الحد المسموح. لم يتم إرسال أي حركة.'); return;
       }
-
-      localStorage.setItem('sb_project_url', url);
-      localStorage.setItem('sb_anon_key', key);
-      supabaseClient = client;
-      window.supabaseClient = client;
-      updateSupabasePill(true, '🟢 متصل بـ Supabase');
-
-      statusEl.style.color = '#10b981';
-      statusEl.innerText = '✅ تم الاتصال بنجاح! تم حفظ الإعدادات وتفعيل المزامنة السحابية.';
-      setTimeout(() => {
-        closeSupabaseModal();
-      }, 1400);
-    } catch (err) {
-      console.error(err);
-      statusEl.style.color = '#ef4444';
-      statusEl.innerText = `❌ خطأ في الاتصال: ${err.message || 'تأكد من صحة الرابط ومفتاح الوصول'}`;
-    }
-  }
-
-  // Save current sheet records to Supabase
-  async function saveToSupabase(isAuto = false) {
-    if (!supabaseClient) {
-      if (!isAuto) openSupabaseModal();
-      showToast('الرجاء ربط المنظومة مع Supabase أولاً عبر إدخال رابط المشروع والمفتاح.', 'error');
-      return;
-    }
-
-    const currentRecords = (masterOriginalData && masterOriginalData.length > 0) ? masterOriginalData : globalData;
-    if (!currentRecords || currentRecords.length === 0 || window.isUsingSampleTransactions) {
-      if (!isAuto) showToast('لا توجد بيانات فعلية لحفظها. ارفع شيت العمليات اليومية أولاً.', 'error');
-      return;
-    }
-
-    const btn = document.getElementById('btn-save-supabase');
-    const origHTML = btn ? btn.innerHTML : '';
-    if (btn) {
-      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
-      btn.setAttribute('data-tooltip', 'Saving to Supabase / جاري الحفظ...');
-      btn.disabled = true;
-    }
-
-    try {
-      // Map records to database table format
-      const mappedRows = currentRecords.map(r => {
-        const inVal = parseFloat(String(r['قبض'] || 0).replace(/[^\d.-]/g, '')) || 0;
-        const outVal = parseFloat(String(r['صرف'] || 0).replace(/[^\d.-]/g, '')) || 0;
-        const note = String(r['البــيـان'] || '');
-        const action = String(r['نوع الحركة'] || '');
-        
-        let discount = 0;
-        if (action.includes('خصم') || note.includes('خصم')) {
-          const m = note.match(/بقيمة\s*\(?([\d,.]+)\)?/);
-          discount = m ? (parseFloat(m[1].replace(/,/g, '')) || 0) : outVal;
-        }
-
-        let handover = 0;
-        if (action.includes('إيداع نقدي') || note.includes('تسليم')) {
-          handover = outVal;
-        }
-
-        const dObj = extractRowDate(r);
-        let txnDateIso = new Date().toISOString();
-        let sheetDateStr = new Date().toISOString().split('T')[0];
-        if (dObj) {
-          sheetDateStr = dObj.fullDate;
-          txnDateIso = dObj.dateObj ? dObj.dateObj.toISOString() : txnDateIso;
-        } else if (r['التاريخ والوقت']) {
-          const t = new Date(r['التاريخ والوقت']);
-          if (!isNaN(t.getTime())) {
-            txnDateIso = t.toISOString();
-            sheetDateStr = t.toISOString().split('T')[0];
-          }
-        }
-
-        return {
-          voucher_no: String(r['رقم السند'] || ''),
-          branch_name: String(r['اسم الفرع'] || r['الفرع'] || 'عام').trim(),
-          branch_seq: String(r['تسلسل الفرع'] || ''),
-          txn_date: txnDateIso,
-          sheet_date: sheetDateStr,
-          customer_id: String(r['هوية العميل'] || ''),
-          customer_name: String(r['اسم العميل'] || ''),
-          plate_number: String(r['رقم اللوحة'] || ''),
-          action_type: action,
-          operation_type: String(r['نوع العملية'] || ''),
-          financial_type: inVal > 0 ? 'إيرادات' : (outVal > 0 ? 'مصروفات' : 'قيد إداري'),
-          inflow: inVal,
-          outflow: outVal,
-          discount_amount: discount,
-          handover_amount: handover,
-          contract_no: String(r['رقم العقد'] || ''),
-          payment_method: String(r['طريقة الدفع'] || ''),
-          from_account: String(r['من حساب'] || ''),
-          created_by: String(r['أضيف بواسطة'] || '').split('SysVR')[0].trim(),
-          notes: note
-        };
-      });
-
-      // Insert in chunks of 50
-      const chunkSize = 50;
-      let insertedCount = 0;
-      for (let i = 0; i < mappedRows.length; i += chunkSize) {
-        const chunk = mappedRows.slice(i, i + chunkSize);
-        const { error } = await supabaseClient.from('financial_transactions').insert(chunk);
-        if (error) throw error;
-        insertedCount += chunk.length;
+      if (admin() !== owner || !supabaseClient) return;
+      if (!confirm(`حفظ ${rows.length.toLocaleString('ar-SA')} حركة من هذا الملف فقط في قاعدة بيانات التحليل؟`)) {
+        state('أُلغي الحفظ. لم يتم إرسال أي حركة.'); return;
       }
-
-      showToast(`تم الحفظ بنجاح! تم حفظ ${insertedCount.toLocaleString('en-US')} حركة مالية في Supabase.`, 'success');
+      if (admin() !== owner) return;
+      state('جارٍ التحقق من الملف وحفظه في السحابة...');
+      const {data, error} = await supabaseClient.rpc('submit_analytics_upload', { p_rows: rows });
+      if (admin() !== owner) return;
+      if (error) { state('تعذر تأكيد الحفظ. احتفظ بالملف وأعد رفعه كما هو؛ إعادة نفس الملف لا تكرر الحركات.'); return; }
+      if (data?.status === 'saved' && data.inserted === rows.length) {
+        state(`حُفظت ${data.inserted.toLocaleString('ar-SA')} حركة من هذا الملف في Supabase.`);
+        try { await syncFromSupabase(true); } catch (_) {}
+      } else if (data?.status === 'already_saved') state('حُفظ هذا الملف بالفعل. لم تُضف حركات مكررة.');
+      else if (data?.status === 'overlap_needs_review') state('الملف يتداخل مع سندات موجودة. لم يُحفظ أي صف؛ راجع التداخل قبل إعادة المحاولة.');
+      else if (['invalid_rows','invalid_batch','batch_size'].includes(data?.status)) state('الملف غير صالح للحفظ. لم يُحفظ أي صف.');
+      else state('لم يصل تأكيد واضح. احتفظ بالملف وأعد رفعه كما هو.');
     } catch (err) {
-      console.error(err);
-      if (isMissingSupabaseTableError(err)) {
-        showToast('خطأ: جدول financial_transactions غير موجود في Supabase. افتح إعدادات Supabase لنسخ كود إنشاء الجدول.', 'error', 9000);
-        openSupabaseModal();
-      } else {
-        showToast('حدث خطأ أثناء الحفظ في Supabase: ' + (err.message || 'تحقق من أسماء الأعمدة في الجدول'), 'error');
+      if (admin() === owner) {
+        const invalid = /^row:(\d+)$/.exec(err.message || '');
+        state(invalid ? `تحقق من تنسيق الحركة رقم ${invalid[1]} في الملف. لم يتم إرسال أي حركة.` : 'تعذر تأكيد الحفظ. احتفظ بالملف وأعد رفعه كما هو.');
       }
     } finally {
-      if (btn) {
-        btn.innerHTML = origHTML;
-        btn.disabled = false;
-      }
+      input.value = '';
+      input.disabled = !ANALYTICS_UPLOAD_ENABLED;
+      analyticsUploadBusy = false;
     }
   }
 
-  // Fetch and Sync records from Supabase (with 1000-row pagination)
-  async function syncFromSupabase(silentIfEmpty = false) {
-    if (!supabaseClient) {
-      await initSupabase();
-    }
-    if (!supabaseClient) {
-      if (!silentIfEmpty) openSupabaseModal();
-      return false;
-    }
-
-    const btn = document.getElementById('btn-sync-supabase');
-    const origHTML = btn ? btn.innerHTML : '';
-    if (btn && !silentIfEmpty) {
-      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
-      btn.setAttribute('data-tooltip', 'Syncing from Supabase / جاري الجلب...');
-      btn.disabled = true;
-    }
-
+  const archiveWindowCache = new Map();
+  function openRangeArchive() {
+    return new Promise((resolve,reject) => {
+      const r = indexedDB.open('FinancialAnalyticsWindows',1);
+      r.onupgradeneeded = () => r.result.createObjectStore('windows');
+      r.onsuccess = () => resolve(r.result);
+      r.onerror = () => reject(r.error);
+      r.onblocked = () => reject(new Error('Cache unavailable'));
+    });
+  }
+  async function rangeArchive(key, value) {
+    let db;
     try {
-      if (!silentIfEmpty) showToast('جاري جلب ومزامنة العمليات المالية من Supabase...', 'info');
-      const allRows = [];
-      const pageSize = 1000;
-      for (let page = 0; page < 50; page++) {
-        const from = page * pageSize;
-        const to = from + pageSize - 1;
-        const { data, error } = await supabaseClient
-          .from('financial_transactions')
-          .select('*')
-          .order('id', { ascending: true })
-          .range(from, to);
-
-        if (error) throw error;
-        if (!data || data.length === 0) break;
-        allRows.push(...data);
-        if (data.length < pageSize) break;
-      }
-
-      if (allRows.length === 0) {
-        if (!silentIfEmpty) {
-          showToast('قاعدة بيانات Supabase فارغة حالياً. قم برفع الشيتات اليومية ثم اضغط على حفظ في Supabase.', 'info', 7000);
-        }
+      db = await openRangeArchive();
+      return await new Promise((resolve,reject) => {
+        const tx = db.transaction('windows',value ? 'readwrite' : 'readonly');
+        const st = tx.objectStore('windows');
+        const req = value ? st.put(value,key) : st.get(key);
+        tx.oncomplete = () => resolve(value ? true : req.result);
+        tx.onabort = () => reject(tx.error);
+        tx.onerror = () => reject(tx.error);
+      });
+    } catch (_) { return null; }
+    finally { if (db) db.close(); }
+  }
+  async function syncFromSupabase(_silent=false, range={}) {
+    if (!isUserAuthenticated() || !supabaseClient) return false;
+    const from = range.from || document.getElementById('cloud-range-from')?.value;
+    const to = range.to || document.getElementById('cloud-range-to')?.value;
+    const parse = value => {
+      if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return NaN;
+      const instant = Date.parse(value + 'T00:00:00Z');
+      return Number.isFinite(instant) && new Date(instant).toISOString().slice(0,10) === value ? instant : NaN;
+    };
+    const t0 = parse(from), t1 = parse(to);
+    if (!Number.isFinite(t0 + t1) || t1 < t0 || t1 - t0 > 30 * 86400000) {
+      showToast('حدد فترة صالحة لا تزيد عن 31 يومًا.', 'error'); return false;
+    }
+    const user = getActiveSessionUser(), generation = ++archiveLoadGeneration;
+    const key = JSON.stringify(['sheet-date-v1',user.id,user.role,user.allowedBranch,from,to]);
+    const stillCurrent = () => generation === archiveLoadGeneration && isUserAuthenticated() && getActiveSessionUser()?.id === user.id;
+    const status = document.getElementById('cloud-range-status');
+    const setStatus = text => { if (status && stillCurrent()) status.textContent=text; };
+    const apply = values => {
+      if (!stillCurrent()) return;
+      window.isUsingSampleTransactions = false;
+      window.masterOriginalData = masterOriginalData = values;
+      window.globalData = globalData = values;
+      window.__currentDatasetVersion = Date.now(); window.__tabRenderCache = {};
+      try {
+        populateGlobalFilterOptions(true); applyGlobalFilters(); updateArchiveBadge();
+        return true;
+      } catch (err) {
+        console.warn('Analytics rendering failed', err);
         return false;
       }
-
+    };
+    const cached = archiveWindowCache.get(key) || await rangeArchive(key);
+    if (!stillCurrent()) return false;
+    apply(Array.isArray(cached) ? cached : []);
+    setStatus(`${from} إلى ${to} | ${cached ? 'نسخة الجهاز، جارٍ التحقق من السحابة' : 'جارٍ التحميل'}`);
+    try {
+      const allRows = [];
+      let cursor = null;
+      for (;;) {
+        if (!stillCurrent()) return false;
+        let q=supabaseClient.from('financial_transactions').select('*')
+          .gte('sheet_date',from).lte('sheet_date',to)
+          .order('id',{ascending:true}).limit(1000);
+        if (cursor !== null) q=q.gt('id',cursor);
+        const {data,error}=await q;
+        if (error) throw error;
+        if (!data?.length) break;
+        if (cursor === data.at(-1).id || data.at(-1).id == null) throw new Error('Cursor not advancing');
+        allRows.push(...data); cursor=data.at(-1).id;
+        setStatus(`${from} إلى ${to} | جارٍ التحميل (${allRows.length.toLocaleString('ar-SA')})`);
+        if (data.length<1000) break;
+      }
       // Map back to dashboard structure
       const formatted = allRows.map(d => ({
         'رقم السند': d.voucher_no || '',
         'اسم الفرع': d.branch_name || '',
         'تسلسل الفرع': d.branch_seq || '',
-        'التاريخ والوقت': d.txn_date || '',
+        'التاريخ والوقت': d.sheet_date || '',
+        _sourceTimestamp: d.txn_date || null,
         'هوية العميل': d.customer_id || '',
         'اسم العميل': d.customer_name || '',
         'رقم اللوحة': d.plate_number || '',
@@ -779,29 +704,15 @@ CREATE POLICY "Allow public delete transactions" ON financial_transactions FOR D
         'أضيف بواسطة': d.created_by || ''
       }));
 
-      await mergeAndStoreDailyTransactions(formatted, 'قاعدة بيانات Supabase');
-      window.__currentDatasetVersion = Date.now();
-      window.__tabRenderCache = {};
-      if (!silentIfEmpty) {
-        showToast(`تمت المزامنة بنجاح! تم استرجاع ودمج ${allRows.length.toLocaleString('en-US')} حركة مسجلة من Supabase في الأرشيف التراكمي.`, 'success', 8000);
-      }
+      if (!stillCurrent()) return false;
+      const drawn = apply(formatted);
+      archiveWindowCache.clear(); archiveWindowCache.set(key,formatted);
+      const saved = await rangeArchive(key,formatted);
+      setStatus(`${from} إلى ${to} | ${formatted.length.toLocaleString('ar-SA')} حركة | ${saved ? 'محفوظة على هذا الجهاز' : 'غير محفوظة على الجهاز'}${drawn ? '' : ' | تعذر عرض بعض التقارير'}`);
       return true;
-    } catch (err) {
-      console.error(err);
-      if (!silentIfEmpty) {
-        if (isMissingSupabaseTableError(err)) {
-          showToast('جدول (financial_transactions) غير موجود في Supabase بعد. افتح إعدادات Supabase لنسخ كود إنشاء الجدول.', 'error', 9000);
-          openSupabaseModal();
-        } else {
-          showToast('خطأ أثناء جلب البيانات: ' + (err.message || ''), 'error', 7000);
-        }
-      }
+    } catch (_) {
+      setStatus(`${from} إلى ${to} | ${cached ? 'تعذر التحديث، تعرض نسخة الجهاز' : 'تعذر تحميل الفترة'}`);
       return false;
-    } finally {
-      if (btn && !silentIfEmpty) {
-        btn.innerHTML = origHTML;
-        btn.disabled = false;
-      }
     }
   }
 
@@ -817,8 +728,9 @@ CREATE POLICY "Allow public delete transactions" ON financial_transactions FOR D
 
   // ===================== FULL PLATFORM JSON BACKUP & RESTORE =====================
   function exportFullPlatformBackup() {
+    if (!hasAnalyticsOwnerSession()) return;
     try {
-      const master = (typeof getActiveMasterData === 'function') ? getActiveMasterData() : (window.masterOriginalData || []);
+      const master = window.isUsingSampleTransactions ? [] : (typeof getActiveMasterData === 'function' ? getActiveMasterData() : (window.masterOriginalData || []));
       const fleet = Array.isArray(window.companyFleet) ? window.companyFleet : [];
       const payload = {
         app: 'financial-analytics-app',
@@ -857,35 +769,29 @@ CREATE POLICY "Allow public delete transactions" ON financial_transactions FOR D
   window.exportFullPlatformBackup = exportFullPlatformBackup;
 
   function importFullPlatformBackup(event) {
+    const owner = getActiveSessionUser()?.id;
+    if (!owner || !hasAnalyticsOwnerSession(owner)) return;
     const file = event && event.target && event.target.files ? event.target.files[0] : null;
     if (!file) return;
     const reader = new FileReader();
     reader.onload = async function (e) {
       try {
+        if (!hasAnalyticsOwnerSession(owner)) return;
         const data = JSON.parse(e.target.result);
         if (!data || data.app !== 'financial-analytics-app') {
           if (typeof showToast === 'function') showToast('ملف النسخة الاحتياطية غير صالح.', 'error');
           return;
         }
-        if (Array.isArray(data.fleet)) {
-          window.companyFleet = data.fleet;
-          if (data.fleetExpiryHas) {
-            window.__fleetExpiryHas = data.fleetExpiryHas;
-            try { localStorage.setItem('fa_fleet_expiry_has', JSON.stringify(data.fleetExpiryHas)); } catch (er) {}
-          }
-          if (typeof saveFleetToIndexedDB === 'function') await saveFleetToIndexedDB(data.fleet);
-          if (typeof updateFleetBadges === 'function') updateFleetBadges();
-          if (typeof syncFleetExpiryNotifications === 'function') syncFleetExpiryNotifications();
+        if ((data.transactions != null && (!Array.isArray(data.transactions) || data.transactions.some(row => !row || typeof row !== 'object' || Array.isArray(row)))) ||
+            (data.fleet != null && (!Array.isArray(data.fleet) || data.fleet.some(row => !row || typeof row !== 'object' || Array.isArray(row))))) {
+          throw new Error('محتوى النسخة الاحتياطية غير صالح');
         }
-        if (Array.isArray(data.transactions) && data.transactions.length > 0) {
-          window.masterOriginalData = data.transactions;
-          window.globalData = data.transactions;
-          window.currentFilteredData = data.transactions;
-          if (typeof saveCumulativeTransactions === 'function') await saveCumulativeTransactions(data.transactions);
-          if (typeof populateGlobalFilterOptions === 'function') populateGlobalFilterOptions(true);
-          if (typeof applyGlobalFilters === 'function') applyGlobalFilters();
+        if (data.transactions?.length) {
+          // Local restore only: do not send financial data to a remote project.
+          await mergeAndStoreDailyTransactions(data.transactions, 'النسخة الاحتياطية', { source: 'backup' });
         }
-        if (typeof showToast === 'function') showToast(`تمت استعادة النسخة الاحتياطية بنجاح (${(data.transactions || []).length} حركة و ${(data.fleet || []).length} سيارة)`, 'success');
+        if (!hasAnalyticsOwnerSession(owner)) return;
+        if (typeof showToast === 'function') showToast('دُمجت حركات النسخة محليًا. لم تتغير بيانات الأسطول.', 'success');
       } catch (err) {
         if (typeof showToast === 'function') showToast('خطأ في قراءة النسخة الاحتياطية: ' + err.message, 'error');
       } finally {

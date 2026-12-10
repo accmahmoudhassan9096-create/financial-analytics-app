@@ -409,7 +409,7 @@
     if (elDate) {
       if (selDay) elDate.innerText = 'تحليل تنفيذي شامل لأداء فترة (' + selDay + ') مقارنة بكفاءة الأسطول';
       else if (selMonth) elDate.innerText = 'تحليل تنفيذي تراكمي لأداء فترة (' + selMonth + ')';
-      else if (data.length > 0) elDate.innerText = 'تحليل تنفيذي شامل لكافة البيانات والعمليات المحفوظة بالمنصة';
+      else if (data.length > 0) elDate.innerText = 'ملخص الحركات المعروضة في الفترة المحددة';
       else elDate.innerText = 'قراءة تنفيذية ذكية وموجزة للأداء المالي، تشغيل الأسطول، وتوصيات اتخاذ القرار';
     }
 
@@ -421,7 +421,7 @@
     data.forEach(r => {
       const inVal = parseFloat(String(r['قبض'] || 0).replace(/[^\d.-]/g, '')) || 0;
       if (inVal <= 0) return;
-      const type = String(r['نوع الحركة'] || r['طريقة الدفع'] || '').trim();
+      const type = [r['طريقة الدفع'], r['نوع الحركة'], r['نوع العملية']].filter(Boolean).join(' ');
       if (/شبك|مدى|فيزا|ماستر|نقاط|بطاق|سداد|mada|visa/i.test(type)) {
         electronicInflow += inVal;
       }
@@ -429,7 +429,7 @@
     const digitalPct = totalInflow > 0 ? Math.min(100, Math.round((electronicInflow / totalInflow) * 100)) : 0;
     if (elFin) {
       if (txCount > 0) {
-        elFin.innerHTML = 'بلغ إجمالي التحصيل <b>' + fmt(totalInflow) + ' ر.س</b> عبر <b>' + txCount.toLocaleString('en-US') + ' حركة</b>، بصافي تدفق نقدي <b>' + fmt(netCash) + ' ر.س</b> (بعد مصروفات ' + fmt(totalOutflow) + ' وتوريدات ' + fmt(totalHandovers) + '). نسبة التحصيل الرقمي (مدى/شبكة) سجلت <b>' + digitalPct + '%</b> مما يضمن تدفقاً بنكياً منضبطاً.';
+        elFin.innerHTML = 'بلغ إجمالي التحصيل <b>' + fmt(totalInflow) + ' ر.س</b> عبر <b>' + txCount.toLocaleString('en-US') + ' حركة</b>، بصافي تدفق نقدي <b>' + fmt(netCash) + ' ر.س</b> (بعد مصروفات ' + fmt(totalOutflow) + ' وتوريدات ' + fmt(totalHandovers) + '). نسبة التحصيل الرقمي (مدى/شبكة) سجلت <b>' + digitalPct + '%</b>.';
       } else {
         elFin.innerHTML = 'بانتظار تحميل أو رفع ملف العمليات اليومية لاستخراج مؤشرات التحصيل والسيولة.';
       }

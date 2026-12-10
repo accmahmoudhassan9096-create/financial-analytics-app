@@ -30,14 +30,14 @@
 <link rel="stylesheet" href="styles.css?v=4.6.4">
 <link rel="stylesheet" href="premium.css?v=4.6.4">
 </head>
-<body>
+<body class="app-locked">
 <div id="toast-wrap" aria-live="polite"></div>
 <div id="drop-overlay"><div class="drop-box"><i class="fa-solid fa-cloud-arrow-up" style="font-size:2rem;margin-bottom:10px;"></i><div style="font-weight:800;">اسحب الشيتات هنا</div><div style="font-size:0.8rem;opacity:0.85;">Excel أو XML أو CSV (يدعم سحب عدة ملفات دفعة واحدة)</div></div></div>
 
 <!-- ========================================================================= -->
 <!-- SECURE AUTHENTICATION GATE (بوابة الدخول الصارمة للمنظومة) -->
 <!-- ========================================================================= -->
-<div id="app-login-gate" class="app-login-gate" style="display: none;">
+<div id="app-login-gate" class="app-login-gate" style="display: flex;">
   <div class="login-gate-card">
     <!-- Brand & Title -->
     <div class="login-gate-brand">
@@ -68,10 +68,10 @@
     <!-- Login Form -->
     <form id="gate-login-form" onsubmit="handleGateLogin(event)">
       <div class="gate-form-group">
-        <label for="gate-username">اسم المستخدم أو البريد الإلكتروني:</label>
+        <label for="gate-username">البريد الإلكتروني:</label>
         <div class="gate-input-wrapper">
           <i class="fa-solid fa-user-tie"></i>
-          <input type="text" id="gate-username" required placeholder="مثال: admin أو admin@platform.com" autocomplete="username" />
+          <input type="email" id="gate-username" required placeholder="البريد الإلكتروني" autocomplete="username" />
         </div>
       </div>
 
@@ -88,8 +88,8 @@
 
       <div class="gate-form-options">
         <label class="gate-remember-wrap">
-          <input type="checkbox" id="gate-remember-me" checked />
-          <span>تذكر تسجيل الدخول على هذا الجهاز</span>
+          <input type="checkbox" id="gate-remember-me" checked hidden />
+
         </label>
         <span class="gate-status-text" id="gate-loading-indicator" style="display: none; color: #38bdf8; font-size: 0.78rem;">
           <i class="fa-solid fa-spinner fa-spin"></i> جاري التحقق...
@@ -102,31 +102,46 @@
       </button>
     </form>
 
-    <!-- Quick Credentials Helper for Testing & Evaluation -->
-    <div class="gate-demo-section">
-      <div class="gate-demo-header" onclick="toggleGateDemoAccounts()">
-        <span><i class="fa-solid fa-key" style="color: #38bdf8;"></i> حسابات تجريبية سريعة للتجربة (اضغط للتعبئة):</span>
-        <i class="fa-solid fa-chevron-down" id="gate-demo-chevron"></i>
+    <!-- Password Recovery: request reset link -->
+    <form id="gate-reset-request" style="display:none;" onsubmit="handleResetRequest(event)">
+      <div class="gate-form-group">
+        <label for="gate-reset-email">البريد الإلكتروني:</label>
+        <div class="gate-input-wrapper">
+          <i class="fa-solid fa-envelope"></i>
+          <input type="email" id="gate-reset-email" required placeholder="البريد الإلكتروني" autocomplete="username" />
+        </div>
       </div>
-      <div class="gate-demo-list" id="gate-demo-list">
-        <button type="button" class="demo-acc-btn" onclick="fillGateCredentials('admin', 'admin123456')">
-          <span class="acc-role admin">👑 مدير النظام (Admin)</span>
-          <span class="acc-details">admin / admin123456</span>
-        </button>
-        <button type="button" class="demo-acc-btn" onclick="fillGateCredentials('sarah', 'sarah123456')">
-          <span class="acc-role auditor">📊 مدقق مالي (Auditor)</span>
-          <span class="acc-details">sarah / sarah123456</span>
-        </button>
-        <button type="button" class="demo-acc-btn" onclick="fillGateCredentials('khalid', 'khalid123456')">
-          <span class="acc-role ops">🚗 مدير التشغيل (Operations)</span>
-          <span class="acc-details">khalid / khalid123456</span>
-        </button>
-        <button type="button" class="demo-acc-btn" onclick="fillGateCredentials('fahad', 'fahad123456')">
-          <span class="acc-role viewer">👁️ مشرف فرع الرياض (Viewer)</span>
-          <span class="acc-details">fahad / fahad123456</span>
-        </button>
+      <button type="submit" class="btn-gate-login">
+        <i class="fa-solid fa-paper-plane"></i>
+        <span>إرسال رابط الاستعادة</span>
+      </button>
+      <button type="button" style="display:block;position:static;margin:12px 0 0;padding:0;background:none;border:0;color:#38bdf8;cursor:pointer;font:inherit;text-align:right;" onclick="toggleResetRequest(false)">رجوع لتسجيل الدخول</button>
+    </form>
+    <button type="button" id="gate-forgot-link" style="background:none;border:none;color:#38bdf8;font-size:0.8rem;cursor:pointer;margin-top:10px;" onclick="toggleResetRequest(true)">نسيت كلمة المرور؟</button>
+
+    <!-- Password Recovery: set new password after email link -->
+    <form id="gate-recovery-form" style="display:none;" onsubmit="handleRecoverySubmit(event)">
+      <div class="gate-form-group">
+        <label for="gate-new-password">كلمة المرور الجديدة:</label>
+        <div class="gate-input-wrapper">
+          <i class="fa-solid fa-lock"></i>
+          <input type="password" id="gate-new-password" required minlength="8" placeholder="8 أحرف على الأقل" autocomplete="new-password" />
+        </div>
       </div>
-    </div>
+      <div class="gate-form-group">
+        <label for="gate-new-password2">تأكيد كلمة المرور:</label>
+        <div class="gate-input-wrapper">
+          <i class="fa-solid fa-lock"></i>
+          <input type="password" id="gate-new-password2" required minlength="8" placeholder="أعد إدخالها" autocomplete="new-password" />
+        </div>
+      </div>
+      <button type="submit" class="btn-gate-login">
+        <i class="fa-solid fa-key"></i>
+        <span>حفظ كلمة المرور الجديدة</span>
+      </button>
+    </form>
+
+
 
     <!-- Security Footer -->
     <div class="gate-footer">
@@ -243,41 +258,6 @@
             </div>
           </div>
 
-          <!-- Quick Persona Switcher for Instant Testing -->
-          <div class="user-dropdown-section">
-            <div class="user-dropdown-title">⚡ تجربة الصلاحيات (محاكاة فورية)</div>
-            <div style="display: flex; flex-direction: column; gap: 6px;">
-              <button class="persona-btn active" id="btn-persona-admin" onclick="switchUserPersona('admin')">
-                <span style="display: flex; align-items: center; gap: 8px;">
-                  <i class="fa-solid fa-crown" style="color: #0284c7;"></i>
-                  <span>المدير التنفيذي (كامل الصلاحيات)</span>
-                </span>
-                <i class="fa-solid fa-check check-mark" style="font-size: 0.75rem; color: #0284c7;"></i>
-              </button>
-              <button class="persona-btn" id="btn-persona-auditor" onclick="switchUserPersona('auditor')">
-                <span style="display: flex; align-items: center; gap: 8px;">
-                  <i class="fa-solid fa-file-invoice-dollar" style="color: #10b981;"></i>
-                  <span>المدير المالي والمدقق (مالي وتدقيق)</span>
-                </span>
-                <i class="fa-solid fa-check check-mark" style="font-size: 0.75rem; color: #10b981; display: none;"></i>
-              </button>
-              <button class="persona-btn" id="btn-persona-operations" onclick="switchUserPersona('operations')">
-                <span style="display: flex; align-items: center; gap: 8px;">
-                  <i class="fa-solid fa-car-side" style="color: #f59e0b;"></i>
-                  <span>مدير التشغيل والأسطول (تشغيل وعقود)</span>
-                </span>
-                <i class="fa-solid fa-check check-mark" style="font-size: 0.75rem; color: #f59e0b; display: none;"></i>
-              </button>
-              <button class="persona-btn" id="btn-persona-viewer" onclick="switchUserPersona('viewer')">
-                <span style="display: flex; align-items: center; gap: 8px;">
-                  <i class="fa-solid fa-eye" style="color: #8b5cf6;"></i>
-                  <span>مشرف فرع (عرض فقط - مقيد)</span>
-                </span>
-                <i class="fa-solid fa-check check-mark" style="font-size: 0.75rem; color: #8b5cf6; display: none;"></i>
-              </button>
-            </div>
-          </div>
-
           <!-- Allowed Branch Status -->
           <div class="user-dropdown-section" id="dd-branch-restriction-box" style="display: none; background: #fffbeb;">
             <div style="font-size: 0.75rem; color: #b45309; display: flex; align-items: center; gap: 6px;">
@@ -288,10 +268,6 @@
 
           <!-- Dropdown Navigation Links -->
           <div style="padding: 6px 0;">
-            <div class="user-dropdown-item" onclick="openAuthModal(); toggleUserDropdown();">
-              <i class="fa-solid fa-cloud" style="color: #0284c7;"></i>
-              <span id="dd-auth-action-text">ربط حساب Supabase السحابي</span>
-            </div>
             <div class="user-dropdown-item" style="color: #ef4444; border-top: 1px solid #f1f5f9; margin-top: 4px;" onclick="handleLogout(); toggleUserDropdown();">
               <i class="fa-solid fa-arrow-right-from-bracket" style="color: #ef4444;"></i>
               <span style="font-weight: 800;">تسجيل الخروج وقفل المنظومة</span>
@@ -393,9 +369,13 @@
               <span id="btn-fleet-badge" class="hero-icon-badge" style="display:none; position:static !important;">0</span>
               <span id="btn-fleet-label" style="display:none !important;"></span>
             </button>
-            <button type="button" id="btn-save-supabase" onclick="closeActionsDropdown(); saveToSupabase()">
-              <i class="fa-solid fa-database"></i> <span>حفظ في Supabase</span>
+            <button type="button" id="btn-save-supabase" disabled aria-disabled="true">
+              <i class="fa-solid fa-database"></i> <span>الحفظ السحابي موقوف مؤقتًا</span>
             </button>
+            <label id="analytics-cloud-upload" hidden>
+              رفع ملف جديد إلى سحابة التحليل
+              <input id="analytics-cloud-upload-file" type="file" accept=".xlsx,.xls,.xml,.csv,.txt" onchange="handleNewAnalyticsUpload(event)" disabled>
+            </label>
             <button type="button" id="btn-sync-supabase" onclick="closeActionsDropdown(); syncFromSupabase()">
               <i class="fa-solid fa-arrows-rotate"></i> <span>مزامنة من Supabase</span>
             </button>
@@ -425,11 +405,21 @@
       </div>
     </header>
 
+    <section style="padding:10px 14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center" aria-label="فترة عرض الحركات">
+      <label>من <input id="cloud-range-from" type="date"></label>
+      <label>إلى <input id="cloud-range-to" type="date"></label>
+      <button type="button" class="btn-outline-white" onclick="syncFromSupabase()">عرض الفترة</button>
+      <button type="button" class="btn-outline-white" onclick="loadDefaultData()">آخر ٧ أيام</button>
+      <output id="analytics-upload-status" aria-live="polite"></output>
+      <output id="cloud-range-status" aria-live="polite"></output>
+      <span>التواريخ هي تواريخ الشيتات. تقارير الحركات تخص الفترة المعروضة فقط.</span>
+    </section>
+
     <!-- Slim Executive Greeting Strip (Actions moved into Top Header) -->
     <section class="hero-banner lux-greeting-bar">
       <div class="hero-text lux-greeting-text">
         <h1 style="display:flex; align-items:center; gap:8px; margin:0;">
-          <span id="lux-greeting-line">مساء الخير، محمود</span>
+          <span id="lux-greeting-line">أهلاً بك</span>
           <span class="version-badge" id="app-version-hero">v5.0.2</span>
         </h1>
         <p id="lux-greeting-date" style="margin:0;">نظرة هادئة على الأداء المالي والتشغيلي</p>
@@ -649,8 +639,8 @@
         </div>
 
         <div style="display: flex; align-items: center; gap: 10px;">
-          <span id="gf-status-badge" class="filter-count-badge" title="إجمالي حركات الأرشيف التراكمي المحفوظة">
-            <i class="fa-solid fa-database"></i> <span id="gf-count-text">كافة البيانات: 0 حركة</span>
+          <span id="gf-status-badge" class="filter-count-badge" title="عدد الحركات في البيانات المعروضة حاليًا">
+            <i class="fa-solid fa-database"></i> <span id="gf-count-text">الحركات المعروضة: 0</span>
           </span>
           <button type="button" id="gf-collapse-btn" class="gf-collapse-btn" onclick="toggleGlobalFiltersCollapse()" title="طي أو إظهار شريط الفلاتر">
             <i class="fa-solid fa-chevron-up"></i> <span>طي الفلاتر</span>
@@ -658,9 +648,6 @@
           <button type="button" id="gf-clear-pill" class="gf-clear-pill" onclick="resetGlobalFilters()" title="مسح كافة الفلاتر النشطة">
             <i class="fa-solid fa-filter-circle-xmark"></i>
             <span>مسح الفلاتر</span>
-          </button>
-          <button class="archive-trash-icon" onclick="clearCumulativeTransactionsArchive()" data-tooltip="تفريغ ومسح أرشيف الحركات التراكمي" aria-label="تفريغ الأرشيف">
-            <i class="fa-solid fa-trash-can"></i>
           </button>
         </div>
 
@@ -709,17 +696,12 @@
         <div class="pulse-ticker-bar">
           <div class="pulse-item">
             <span class="pulse-dot"></span>
-            <span>حالة المنظومة: <b style="color: #10b981;">بيانات حية ومحدثة</b></span>
+            <span>المؤشرات حسب الحركات المعروضة</span>
           </div>
           <span class="pulse-divider">•</span>
           <div class="pulse-item">
             <i class="fa-solid fa-location-dot" style="color: #0284c7;"></i>
-            <span>الفروع النشطة اليوم: <b id="pulse-active-branches" style="color: #0284c7;">0 فروع</b></span>
-          </div>
-          <span class="pulse-divider">•</span>
-          <div class="pulse-item">
-            <i class="fa-solid fa-arrow-trend-up" style="color: #10b981;"></i>
-            <span>نمو الإيراد: <b id="pulse-rev-growth" style="color: #10b981;">+14.7%</b></span>
+            <span>الفروع في العرض: <b id="pulse-active-branches" style="color: #0284c7;">0 فروع</b></span>
           </div>
           <span class="pulse-divider">•</span>
           <div class="pulse-item">
@@ -729,7 +711,7 @@
           <span class="pulse-divider">•</span>
           <div class="pulse-item">
             <i class="fa-solid fa-shield-check" style="color: #8b5cf6;"></i>
-            <span>التحصيل الرقمي: <b id="pulse-digital-rate" style="color: #8b5cf6;">92.4%</b></span>
+            <span>التحصيل الرقمي: <b id="pulse-digital-rate" style="color: #8b5cf6;">—</b></span>
           </div>
           <span class="pulse-divider">•</span>
           <div class="pulse-item">
@@ -793,8 +775,7 @@
               <div class="kpi-icon-badge badge-profit"><i class="fa-solid fa-sack-dollar"></i></div>
             </div>
             <div class="kpi-value kpi-value--gold" id="kpi-profit">0</div>
-            <div class="kpi-delta"><i class="fa-solid fa-arrow-trend-up"></i> +12.5% نمو تراكمي</div>
-            <svg class="kpi-wave-svg" viewBox="0 0 200 42" preserveAspectRatio="none"><path d="M0,30 C30,22 50,30 80,20 C110,10 140,20 170,14 C185,10 195,12 200,10" fill="none" stroke="#C9A96A" stroke-width="1.5"/></svg>
+            <div class="kpi-delta">حسب الحركات المعروضة</div>
           </div>
 
           <!-- إجمالي الإيرادات -->
@@ -804,8 +785,7 @@
               <div class="kpi-icon-badge badge-revenue"><i class="fa-solid fa-coins"></i></div>
             </div>
             <div class="kpi-value" id="kpi-revenue">0</div>
-            <div class="kpi-delta"><i class="fa-solid fa-arrow-trend-up"></i> +14.7% مقارنة بالفترة السابقة</div>
-            <svg class="kpi-wave-svg" viewBox="0 0 200 42" preserveAspectRatio="none"><path d="M0,34 C30,18 50,28 80,16 C110,6 140,18 170,12 C185,8 195,10 200,8" fill="none" stroke="#3FB68B" stroke-width="1.5"/></svg>
+            <div class="kpi-delta">حسب الحركات المعروضة</div>
           </div>
 
           <!-- إجمالي المصروفات -->
@@ -815,8 +795,7 @@
               <div class="kpi-icon-badge badge-expense"><i class="fa-solid fa-wallet"></i></div>
             </div>
             <div class="kpi-value" id="kpi-expense">0</div>
-            <div class="kpi-delta negative"><i class="fa-solid fa-arrow-trend-up"></i> +8.3% مصروفات تشغيلية</div>
-            <svg class="kpi-wave-svg" viewBox="0 0 200 42" preserveAspectRatio="none"><path d="M0,28 C30,24 50,32 80,26 C110,20 140,28 170,22 C185,18 195,20 200,18" fill="none" stroke="#E5646F" stroke-width="1.5"/></svg>
+            <div class="kpi-delta">حسب الحركات المعروضة</div>
           </div>
 
           <!-- نسبة الربحية -->
@@ -826,8 +805,7 @@
               <div class="kpi-icon-badge badge-margin"><i class="fa-solid fa-chart-pie"></i></div>
             </div>
             <div class="kpi-value" id="kpi-margin">0%</div>
-            <div class="kpi-delta"><i class="fa-solid fa-arrow-trend-up"></i> +2.1% عن المستهدف</div>
-            <svg class="kpi-wave-svg" viewBox="0 0 200 42" preserveAspectRatio="none"><path d="M0,32 C30,20 50,30 80,22 C110,14 140,26 170,16 C185,12 195,14 200,12" fill="none" stroke="#C9A96A" stroke-width="1.5"/></svg>
+            <div class="kpi-delta">حسب الحركات المعروضة</div>
           </div>
         </div>
 
@@ -1075,7 +1053,6 @@
                 <i class="fa-solid fa-file-excel" style="color: #10b981;"></i>
                 <div>
                   <div class="report-name">التقرير المالي لعمليات الفروع</div>
-                  <div class="report-date" id="rep-date-1">2026-11-05</div>
                 </div>
               </div>
               <span class="report-badge badge-xls">XLS</span>
@@ -1086,7 +1063,6 @@
                 <i class="fa-solid fa-file-pdf" style="color: #ef4444;"></i>
                 <div>
                   <div class="report-name">تحليل الإيرادات والتحصيل اليومي</div>
-                  <div class="report-date" id="rep-date-2">2026-11-05</div>
                 </div>
               </div>
               <span class="report-badge badge-pdf">PDF</span>
@@ -1097,7 +1073,6 @@
                 <i class="fa-solid fa-file-excel" style="color: #0284c7;"></i>
                 <div>
                   <div class="report-name">كشف تسليم الكاش للمشرفين</div>
-                  <div class="report-date" id="rep-date-3">2026-11-05</div>
                 </div>
               </div>
               <span class="report-badge badge-xls">XLS</span>
@@ -1108,35 +1083,9 @@
                 <i class="fa-solid fa-file-pdf" style="color: #8b5cf6;"></i>
                 <div>
                   <div class="report-name">تقرير الخصومات والفاقد المالي</div>
-                  <div class="report-date" id="rep-date-4">2026-11-05</div>
                 </div>
               </div>
               <span class="report-badge badge-pdf">PDF</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Performance Analytics & Trend Curve -->
-        <div class="dashboard-card">
-          <div class="card-title-row">
-            <h3><i class="fa-solid fa-wave-square"></i> <span>تحليل الأداء المالي وسرعة التحصيل</span></h3>
-            <span style="background: #ecfdf5; color: #047857; font-weight: 800; font-size: 0.8rem; padding: 4px 10px; border-radius: 20px;">+14.7%</span>
-          </div>
-          <div style="position: relative; height: 110px; width: 100%;">
-            <canvas id="trendCurveChart"></canvas>
-          </div>
-          <div style="display: flex; align-items: center; justify-content: space-between; border-top: 1px solid #f1f5f9; padding-top: 14px; margin-top: 10px;">
-            <div style="text-align: center;">
-              <div style="font-size: 0.76rem; color: #64748b; font-weight: 600;">مقارنة بالفترة السابقة</div>
-              <div style="font-size: 1.05rem; font-weight: 800; color: #10b981;">+14.7%</div>
-            </div>
-            <div style="text-align: center;">
-              <div style="font-size: 0.76rem; color: #64748b; font-weight: 600;">معدل النمو السنوي</div>
-              <div style="font-size: 1.05rem; font-weight: 800; color: #0284c7;">+18.9%</div>
-            </div>
-            <div style="text-align: center;">
-              <div style="font-size: 0.76rem; color: #64748b; font-weight: 600;">أعلى إيراد يومي</div>
-              <div style="font-size: 1.05rem; font-weight: 800; color: #0f172a;" id="stat-peak-val">4.8M</div>
             </div>
           </div>
         </div>
@@ -1289,9 +1238,9 @@
               <span class="kpi-title">إيرادات المقارنة</span>
               <div class="kpi-icon-badge badge-revenue"><i class="fa-solid fa-arrow-right-arrow-left"></i></div>
             </div>
-            <div class="kpi-value" id="comp-rev-val">84,520 ر.س</div>
-            <div class="kpi-delta" id="comp-rev-delta"><i class="fa-solid fa-arrow-trend-up"></i> +12.4% (+9,300 ر.س)</div>
-            <div style="font-size: 0.75rem; color: #94a3b8; margin-top: 6px;" id="comp-rev-sub">مقارنة بالفترة السابقة (75,220 ر.س)</div>
+            <div class="kpi-value" id="comp-rev-val">—</div>
+            <div class="kpi-delta" id="comp-rev-delta">—</div>
+            <div style="font-size: 0.75rem; color: #94a3b8; margin-top: 6px;" id="comp-rev-sub">—</div>
           </div>
 
           <div class="kpi-card">
@@ -1299,9 +1248,9 @@
               <span class="kpi-title">عدد العمليات والعقود</span>
               <div class="kpi-icon-badge badge-margin"><i class="fa-solid fa-file-contract"></i></div>
             </div>
-            <div class="kpi-value" id="comp-tx-val">128 حركة</div>
-            <div class="kpi-delta" id="comp-tx-delta"><i class="fa-solid fa-arrow-trend-up"></i> +8.5% (+10 عقود)</div>
-            <div style="font-size: 0.75rem; color: #94a3b8; margin-top: 6px;" id="comp-tx-sub">مقارنة بـ 118 حركة بالفترة السابقة</div>
+            <div class="kpi-value" id="comp-tx-val">—</div>
+            <div class="kpi-delta" id="comp-tx-delta">—</div>
+            <div style="font-size: 0.75rem; color: #94a3b8; margin-top: 6px;" id="comp-tx-sub">—</div>
           </div>
 
           <div class="kpi-card">
@@ -1309,9 +1258,8 @@
               <span class="kpi-title">التحصيل الرقمي (مدى/بنك)</span>
               <div class="kpi-icon-badge badge-profit"><i class="fa-solid fa-credit-card"></i></div>
             </div>
-            <div class="kpi-value" id="comp-digital-val">82.3%</div>
-            <div class="kpi-delta" id="comp-digital-delta"><i class="fa-solid fa-arrow-trend-up"></i> +5.1% ارتفاع التحول الرقمي</div>
-            <div style="font-size: 0.75rem; color: #94a3b8; margin-top: 6px;">مقارنة بـ 77.2% سابقاً (انخفاض مخاطر الكاش)</div>
+            <div class="kpi-value" id="comp-digital-val">—</div>
+            <div class="kpi-delta" id="comp-digital-delta">—</div>
           </div>
 
           <div class="kpi-card">
@@ -1319,9 +1267,8 @@
               <span class="kpi-title">حجم الخصومات الممنوحة</span>
               <div class="kpi-icon-badge badge-expense"><i class="fa-solid fa-tags"></i></div>
             </div>
-            <div class="kpi-value" id="comp-disc-val">4,280 ر.س</div>
-            <div class="kpi-delta negative" id="comp-disc-delta"><i class="fa-solid fa-arrow-trend-down"></i> -18.2% انضباط مالي</div>
-            <div style="font-size: 0.75rem; color: #94a3b8; margin-top: 6px;">تراجع الخصومات مقارنة بـ 5,230 ر.س سابقاً</div>
+            <div class="kpi-value" id="comp-disc-val">—</div>
+            <div class="kpi-delta negative" id="comp-disc-delta">—</div>
           </div>
         </div>
 
@@ -1349,145 +1296,11 @@
       </div>
 
       <!-- ================= FORECASTING SECTION ================= -->
-      <div id="section-forecast" style="display: none; flex-direction: column; gap: 20px;">
-        <!-- Header -->
-        <div style="background: linear-gradient(135deg, #091a36 0%, #0d284f 100%); padding: 22px 28px; border-radius: 16px; color: #fff; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; border: 1px solid rgba(255,255,255,0.1);">
-          <div>
-            <h2 style="font-size: 1.35rem; font-weight: 800; color: #fff; display: flex; align-items: center; gap: 10px;">
-              <i class="fa-solid fa-wand-magic-sparkles" style="color: #38bdf8;"></i>
-              <span>التوقعات المالية والذكاء التنبؤي (Predictive AI)</span>
-            </h2>
-            <p style="font-size: 0.9rem; color: #bae6fd; margin-top: 4px;">نمذجة توقعات الإيرادات والسيولة للأيام الـ 30 القادمة بناءً على سلوك التمديد وأيام الذروة</p>
-          </div>
-          <div class="tab-export-actions" style="display: flex; gap: 8px; align-items: center;">
-            <button type="button" class="btn-glow" style="padding: 6px 14px; font-size: 0.78rem; background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); display: inline-flex; align-items: center; gap: 6px; cursor: pointer; border: none; border-radius: 8px; color: #fff; font-weight: 700;" onclick="exportCurrentTabPDF()" title="تصدير تقرير PDF">
-              <i class="fa-solid fa-file-pdf"></i>
-              <span>تصدير PDF</span>
-            </button>
-            <button type="button" class="btn-glow" style="padding: 6px 14px; font-size: 0.78rem; background: linear-gradient(135deg, #10b981 0%, #059669 100%); display: inline-flex; align-items: center; gap: 6px; cursor: pointer; border: none; border-radius: 8px; color: #fff; font-weight: 700;" onclick="exportCurrentTabExcel()" title="تصدير بيانات Excel">
-              <i class="fa-solid fa-file-excel"></i>
-              <span>تصدير Excel</span>
-            </button>
-          </div>
-          <span style="background: rgba(56, 189, 248, 0.2); border: 1px solid rgba(56, 189, 248, 0.4); color: #38bdf8; padding: 6px 14px; border-radius: 20px; font-weight: 700; font-size: 0.85rem;">
-            <i class="fa-solid fa-shield-halved"></i> دقة التنبؤ: 94.2%
-          </span>
-        </div>
-
-        <!-- Forecast 4 Cards -->
-        <div class="compare-card-grid">
-          <div class="kpi-card">
-            <div class="kpi-header">
-              <span class="kpi-title">الإيراد المتوقع (الأسبوع القادم)</span>
-              <div class="kpi-icon-badge badge-revenue"><i class="fa-solid fa-calendar-week"></i></div>
-            </div>
-            <div class="kpi-value" id="fc-7d-val">285,400 ر.س</div>
-            <div class="kpi-delta"><i class="fa-solid fa-bolt"></i> +11.8% وتيرة صاعدة</div>
-            <div style="font-size: 0.75rem; color: #94a3b8; margin-top: 6px;">بناءً على 4 فروع رئيسية وذروة العطلة</div>
-          </div>
-
-          <div class="kpi-card">
-            <div class="kpi-header">
-              <span class="kpi-title">إقفال الشهر المتوقع (Landing Pace)</span>
-              <div class="kpi-icon-badge badge-profit"><i class="fa-solid fa-flag-checkered"></i></div>
-            </div>
-            <div class="kpi-value" id="fc-month-val">1,180,000 ر.س</div>
-            <div class="kpi-delta"><i class="fa-solid fa-bullseye"></i> 102.4% من مستهدف الميزانية</div>
-            <div style="font-size: 0.75rem; color: #94a3b8; margin-top: 6px;">المستهدف الشهري: 1,150,000 ر.س</div>
-          </div>
-
-          <div class="kpi-card">
-            <div class="kpi-header">
-              <span class="kpi-title">معدل تمديد العقود المتوقع</span>
-              <div class="kpi-icon-badge badge-margin"><i class="fa-solid fa-arrows-spin"></i></div>
-            </div>
-            <div class="kpi-value" id="fc-retention-val">76.8%</div>
-            <div class="kpi-delta"><i class="fa-solid fa-arrow-trend-up"></i> ولاء عملاء ممتاز</div>
-            <div style="font-size: 0.75rem; color: #94a3b8; margin-top: 6px;">متوسط مدة تمديد العقد: 4.8 أيام</div>
-          </div>
-
-          <div class="kpi-card">
-            <div class="kpi-header">
-              <span class="kpi-title">الكاش المتوقع بالصناديق</span>
-              <div class="kpi-icon-badge badge-expense"><i class="fa-solid fa-vault"></i></div>
-            </div>
-            <div class="kpi-value" id="fc-cash-val">42,600 ر.س</div>
-            <div class="kpi-delta"><i class="fa-solid fa-hand-holding-dollar"></i> يلزم توريد المشرفين</div>
-            <div style="font-size: 0.75rem; color: #94a3b8; margin-top: 6px;">جدولة تسليم المشرف مازن ومحمد عمر</div>
-          </div>
-        </div>
-
-        <!-- 30-Day Predictive Curve Chart -->
+      <div id="section-forecast" style="display:none; flex-direction:column; gap:14px;">
         <div class="dashboard-card">
-          <div class="card-title-row">
-            <h3><i class="fa-solid fa-chart-line"></i> <span>مسار التنبؤ المالي المستقبلي لـ 30 يوماً</span></h3>
-            <span id="predictive-confidence-badge" style="background: #e0f2fe; color: #0284c7; padding: 4px 12px; border-radius: 20px; font-weight: 700; font-size: 0.8rem;">نطاق ثقة 95%</span>
-          </div>
-          <div style="position: relative; height: 180px;">
-            <canvas id="predictiveTrajectoryChart"></canvas>
-          </div>
-        </div>
-
-        <!-- Interactive What-If Simulator & Strategy Tiles -->
-        <div class="compare-two-col" style="display: grid; grid-template-columns: 1.5fr 1fr; gap: 20px;">
-          <!-- Simulator Sliders -->
-          <div class="dashboard-card" style="border: 1px solid #cbd5e1; box-shadow: 0 4px 16px rgba(2, 132, 199, 0.08);">
-            <div class="card-title-row">
-              <h3><i class="fa-solid fa-sliders" style="color: #0284c7;"></i> <span>محاكي السيناريوهات التفاعلي (What-If Simulator)</span></h3>
-              <span style="font-size: 0.82rem; color: #0284c7; font-weight: 700;">حرّك المؤشرات لتوقع الأثر اللحظي</span>
-            </div>
-
-            <div class="slider-group">
-              <div class="slider-header">
-                <span>زيادة نسبة تمديد العقود (%):</span>
-                <span class="slider-val-badge" id="lbl-sim-renew">+10%</span>
-              </div>
-              <input type="range" min="0" max="30" value="10" class="styled-slider" id="sim-renew" oninput="runScenarioSimulation()" />
-            </div>
-
-            <div class="slider-group">
-              <div class="slider-header">
-                <span>خفض نسبة الخصومات الممنوحة (%):</span>
-                <span class="slider-val-badge" id="lbl-sim-disc" style="background: #fef2f2; color: #ef4444;">-3%</span>
-              </div>
-              <input type="range" min="0" max="10" value="3" class="styled-slider" id="sim-disc" style="accent-color: #ef4444;" oninput="runScenarioSimulation()" />
-            </div>
-
-            <div class="slider-group">
-              <div class="slider-header">
-                <span>زيادة حجم أسطول السيارات النشطة:</span>
-                <span class="slider-val-badge" id="lbl-sim-cars" style="background: #ecfdf5; color: #10b981;">+15 سيارة</span>
-              </div>
-              <input type="range" min="0" max="60" value="15" class="styled-slider" id="sim-cars" style="accent-color: #10b981;" oninput="runScenarioSimulation()" />
-            </div>
-          </div>
-
-          <!-- Impact Outcome Card -->
-          <div class="dashboard-card" style="background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 100%); border-color: #bfdbfe; justify-content: space-between;">
-            <div>
-              <div style="font-size: 0.85rem; font-weight: 800; color: #1e3a8a; text-transform: uppercase; margin-bottom: 8px;">
-                <i class="fa-solid fa-chart-pie"></i> الأثر المالي المتوقع للسيناريو
-              </div>
-              <div style="font-size: 2rem; font-weight: 900; color: #0284c7;" id="sim-outcome-monthly">+68,450 ر.س</div>
-              <div style="font-size: 0.85rem; color: #64748b; font-weight: 600;">صافي إيراد إضافي متوقع شهرياً</div>
-            </div>
-
-            <div style="border-top: 1px solid #dbeafe; padding-top: 14px; margin-top: 14px; display: flex; flex-direction: column; gap: 8px;">
-              <div style="display: flex; justify-content: space-between; font-size: 0.88rem; font-weight: 700;">
-                <span style="color: #475569;">الأثر السنوي التراكمي:</span>
-                <span style="color: #10b981;" id="sim-outcome-yearly">+821,400 ر.س</span>
-              </div>
-              <div style="display: flex; justify-content: space-between; font-size: 0.88rem; font-weight: 700;">
-                <span style="color: #475569;">تحسن هامش الربحية:</span>
-                <span style="color: #0284c7;" id="sim-outcome-margin">+3.8%</span>
-              </div>
-            </div>
-
-            <button class="btn-glow" style="width: 100%; justify-content: center; margin-top: 14px;" onclick="showToast('تم حفظ السيناريو ومطابقته مع خطة المستهدفات!','success')">
-              <i class="fa-solid fa-check-double"></i>
-              <span>اعتماد السيناريو في الخطة التقديرية</span>
-            </button>
-          </div>
+          <div class="card-title-row"><h3>التوقعات المالية</h3></div>
+          <p style="color:#475569; margin-bottom:12px;">التوقعات غير متاحة حاليًا. نحتاج إلى بيانات تاريخية كافية وطريقة تنبؤ معتمدة قبل عرض أرقام يمكن الاعتماد عليها.</p>
+          <button type="button" class="btn-outline-white" onclick="switchSection('comparisons')">عرض المقارنات الزمنية</button>
         </div>
       </div> <!-- End #section-forecast -->
 
@@ -3226,22 +3039,16 @@
           <button class="btn-glow" onclick="triggerTrialBalanceUpload()"><i class="fa-solid fa-scale-balanced"></i> اختيار ملف ميزان المراجعة</button>
         </div>
         <div class="dashboard-card">
-          <div class="card-title-row"><h3><i class="fa-solid fa-database"></i><span>الأرشيف التراكمي</span></h3></div>
-          <p style="font-size: 0.8rem; color: #64748b; margin-bottom: 12px;">حالة الأرشيف التراكمي المحفوظ: <span id="data-hub-archive-status">—</span></p>
-          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px;">
-            <select id="delete-month-select" style="height:38px; padding:0 12px; border-radius:10px; border:1.5px solid rgba(2,132,199,0.45); background:#F0F9FF; color:#0F172A; font-family:inherit; font-size:0.82rem; font-weight:700; min-width:190px;">
-              <option value="">اختر الشهر للحذف...</option>
-            </select>
-            <button type="button" class="btn-outline-white" onclick="deleteMonthFromArchive()"><i class="fa-solid fa-calendar-xmark"></i> حذف بيانات الشهر المحدد</button>
-            <button class="btn-glow" onclick="clearCumulativeTransactionsArchive()"><i class="fa-solid fa-trash"></i> تفريغ الأرشيف بالكامل</button>
-          </div>
+          <div class="card-title-row"><h3><i class="fa-solid fa-database"></i><span>عرض الحركات</span></h3></div>
+          <p style="font-size: 0.8rem; color: #64748b; margin-bottom: 12px;"><span id="data-hub-archive-status">—</span></p>
+          <p>عرض فترة أو رفع ملف محلي لا يحذف أي حركة من قاعدة البيانات.</p>
         </div>
       </div>
       <div id="section-admin" style="display: none; flex-direction: column; gap: 14px;">
         <div class="dashboard-card">
           <div class="card-title-row"><h3><i class="fa-solid fa-user-shield"></i><span>إدارة المستخدمين والصلاحيات</span></h3></div>
           <p style="font-size: 0.8rem; color: #64748b; margin-bottom: 12px;">قائمة المستخدمين المسجلين وتعيين الأدوار والصلاحيات.</p>
-          <button class="btn-glow" onclick="switchSection('users')"><i class="fa-solid fa-user-shield"></i> فتح إدارة المستخدمين والصلاحيات</button>
+          <p>إدارة الحسابات والصلاحيات تتم من لوحة Supabase المعتمدة.</p>
         </div>
         <div class="dashboard-card">
           <div class="card-title-row"><h3><i class="fa-solid fa-gear"></i><span>الإعدادات</span></h3></div>
@@ -3261,19 +3068,17 @@
           <p style="font-size: 0.8rem; color: #64748b; margin-bottom: 12px;">تحكم في المظهر والبيانات والقاعدة السحابية من هنا.</p>
           <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
             <button class="btn-outline-white" style="color:#0f172a;border-color:#cbd5e1;background:#fff;" onclick="toggleDarkMode()"><i class="fa-solid fa-moon"></i><span>الوضع الليلي</span></button>
-            <button class="btn-outline-white" style="color:#0f172a;border-color:#cbd5e1;background:#fff;" onclick="openSupabaseModal()"><i class="fa-solid fa-database"></i><span>ربط Supabase</span></button>
+            <button class="btn-outline-white" style="color:#0f172a;border-color:#cbd5e1;background:#fff;" onclick="openSupabaseModal()"><i class="fa-solid fa-database"></i><span>حالة قاعدة البيانات</span></button>
             <button class="btn-outline-white" style="color:#0f172a;border-color:#cbd5e1;background:#fff;" onclick="switchSection('data-hub')"><i class="fa-solid fa-cloud-arrow-up"></i><span>مركز البيانات والرفع</span></button>
             <button class="btn-glow" onclick="exportToExcel()"><i class="fa-solid fa-download"></i><span>تصدير Excel</span></button>
-            <button class="btn-outline-white" style="color:#0369a1;border-color:#7dd3fc;background:#f0f9ff;" onclick="exportFullPlatformBackup()"><i class="fa-solid fa-box-archive"></i><span>تصدير نسخة احتياطية (JSON)</span></button>
-            <button class="btn-outline-white" style="color:#047857;border-color:#6ee7b7;background:#ecfdf5;" onclick="document.getElementById('backup-restore-input').click()"><i class="fa-solid fa-upload"></i><span>استعادة نسخة احتياطية</span></button>
+            <button type="button" class="btn-outline-white" onclick="stethoscopeCPRReloadDB()"><i class="fa-solid fa-hard-drive"></i><span>عرض أرشيف الحركات المحفوظ على هذا الجهاز</span></button>
+            <button class="btn-outline-white" style="color:#0369a1;border-color:#7dd3fc;background:#f0f9ff;" onclick="exportFullPlatformBackup()"><i class="fa-solid fa-box-archive"></i><span>تصدير البيانات المحمّلة على هذا الجهاز (JSON)</span></button>
+            <button class="btn-outline-white" style="color:#047857;border-color:#6ee7b7;background:#ecfdf5;" onclick="document.getElementById('backup-restore-input').click()"><i class="fa-solid fa-upload"></i><span>استعادة الحركات المالية محليًا (JSON)</span></button>
             <input type="file" id="backup-restore-input" accept=".json" style="display:none;" onchange="importFullPlatformBackup(event)" />
           </div>
-          <label style="display:flex; align-items:center; gap:10px; margin-top:14px; background:#f8fafc; border:1px solid #e2e8f0; padding:10px 14px; border-radius:10px; cursor:pointer;">
-            <input type="checkbox" id="auto-save-toggle" checked onchange="toggleAutoSaveDaily(this.checked)" style="width:18px;height:18px;accent-color:#0284c7;cursor:pointer;">
-            <span style="font-weight:800;font-size:0.82rem;">التسجيل التلقائي للشيت اليومي في Supabase عند الرفع</span>
-            <span style="font-size:0.72rem;color:#64748b;">(يحفظ فورًا لو Supabase مربوط، بدون ضغط يدوي)</span>
-          </label>
-          <div class="settings-help-empty" style="margin-top:14px;">الإصدار الحالي: <b id="app-version-settings">v5.0.0</b> • تحديثات التوقعات والمقارنات 2026 • لا توجد إعدادات مخزنة بعد</div>
+          <p style="font-size:0.8rem;color:#64748b;">تصدير JSON يشمل الحركات المحمّلة حاليًا على هذا الجهاز فقط، وليس نسخة كاملة من قاعدة البيانات السحابية.</p>
+          <p role="status" style="margin:14px 0;color:#854d0e;">الحفظ السحابي موقوف مؤقتًا لمنع تكرار الحركات. يمكنك رفع الملفات على هذا الجهاز وعرض البيانات. لا تعتمد على الإجماليات السحابية قبل مراجعتها.</p>
+          <div class="settings-help-empty" style="margin-top:14px;">الإصدار الحالي: <b id="app-version-settings">v5.0.0</b></div>
         </div>
       </div>
 
@@ -3808,14 +3613,6 @@
               </div>
             </div>
             <div style="display: flex; align-items: center; gap: 10px;">
-              <button class="btn-glow" style="background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);" onclick="openAuthModal('register')">
-                <i class="fa-solid fa-user-plus"></i>
-                <span>إضافة مستخدم جديد</span>
-              </button>
-              <button class="btn-outline-white" onclick="syncUsersFromSupabase()">
-                <i class="fa-solid fa-arrows-rotate"></i>
-                <span>مزامنة مع Supabase</span>
-              </button>
             </div>
           </div>
         </div>
@@ -4051,18 +3848,18 @@
   </main>
 </div>
 
-<script src="core.js?v=4.6.5"></script>
-<script src="dashboard.js?v=4.6.0"></script>
+<script src="core.js?v=4.7.5"></script>
+<script src="dashboard.js?v=4.7.5"></script>
 <script src="branches.js?v=4.4.0"></script>
 <script src="comparisons.js?v=4.4.0"></script>
 <script src="forecast.js?v=4.4.0"></script>
 <script src="contracts.js?v=4.4.0"></script>
-<script src="services.js?v=4.6.1"></script>
-<script src="data-io.js?v=4.6.2"></script>
-<script src="filters.js?v=4.6.5"></script>
+<script src="services.js?v=4.7.5"></script>
+<script src="data-io.js?v=4.7.5"></script>
+<script src="filters.js?v=4.7.5"></script>
   <script src="filters-modern.js?v=4.4.0"></script>
 <script src="trial-balance.js?v=4.4.0"></script>
-<script src="fleet.js?v=4.4.0"></script>
+<script src="fleet.js?v=4.4.1"></script>
 <script src="risk.js?v=5.1.0"></script>
 <script src="executive-report.js?v=4.4.0"></script><script src="reports-email.js?v=4.4.0"></script>
 
@@ -4080,38 +3877,15 @@
     </div>
 
     <div style="font-size: 0.85rem; color: #64748b; line-height: 1.6; margin-bottom: 18px;">
-      اربط المنظومة بمشروعك على Supabase لحفظ حركات التأجير والعمليات اليومية تلقائياً في قاعدة بيانات PostgreSQL مع إمكانية المزامنة والتصفية التاريخية.
+      قاعدة بيانات التحليل ثابتة. تتم قراءة البيانات بعد تسجيل الدخول، ولا يمكن تغيير مشروع Supabase من المنصة.
     </div>
-
-    <div class="form-group">
-      <label>رابط المشروع (Project URL):</label>
-      <input type="text" id="sb-url" placeholder="https://your-project.supabase.co" />
-    </div>
-
-    <div class="form-group">
-      <label>مفتاح الوصول العام (Anon Public Key):</label>
-      <input type="password" id="sb-key" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." />
-    </div>
-
-    <div id="sb-test-status" style="margin-bottom: 16px; font-size: 0.85rem; font-weight: 700; display: none;"></div>
-
-    <div style="background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 12px; padding: 12px 14px; margin-bottom: 18px; font-size: 0.82rem; color: #475569; line-height: 1.6;">
-      <div style="font-weight: 800; color: #0f172a; margin-bottom: 4px; display: flex; align-items: center; gap: 6px;">
-        <i class="fa-solid fa-code" style="color: #0284c7;"></i>
-        <span>تجهيز جدول العمليات في Supabase (خطوة واحدة فقط):</span>
-      </div>
-      <div>إذا كانت قاعدة البيانات جديدة، انسخ كود SQL التالي ونفذه في <strong>SQL Editor</strong> داخل لوحة تحكم Supabase:</div>
-      <button type="button" class="btn-outline-white" style="margin-top: 8px; font-size: 0.78rem; padding: 5px 12px; color: #0284c7; border-color: #0284c7; font-weight: 700; cursor: pointer;" onclick="copySupabaseSQLCode()">
-        <i class="fa-solid fa-copy"></i>
-        <span>نسخ كود SQL لإنشاء الجدول (Copy SQL)</span>
-      </button>
-    </div>
+    <div id="sb-test-status" role="status" style="margin-bottom: 16px; font-size: 0.85rem; font-weight: 700; display: none;"></div>
 
     <div style="display: flex; align-items: center; justify-content: flex-end; gap: 10px;">
       <button class="btn-outline-white" style="color: #475569; border-color: #cbd5e1;" onclick="closeSupabaseModal()">إلغاء</button>
       <button class="btn-glow" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%);" onclick="saveAndTestSupabaseConfig()">
         <i class="fa-solid fa-plug"></i>
-        <span>حفظ وتفعيل الاتصال</span>
+        <span>فحص الاتصال</span>
       </button>
     </div>
   </div>
@@ -4229,75 +4003,6 @@
         </button>
       </div>
     </div>
-  </div>
-</div>
-
-
-<!-- Supabase Auth & Role Login Modal -->
-<div class="modal-overlay" id="auth-modal" onclick="closeAuthModalOnOverlay(event)">
-  <div class="modal-box" style="max-width: 480px; border-radius: 20px;">
-    <div class="modal-header">
-      <div class="modal-title">
-        <i class="fa-solid fa-user-lock"></i>
-        <span id="auth-modal-title">تسجيل الدخول إلى المنظومة</span>
-      </div>
-      <button style="background: none; border: none; font-size: 1.25rem; color: #94a3b8; cursor: pointer;" onclick="closeAuthModal()">
-        <i class="fa-solid fa-xmark"></i>
-      </button>
-    </div>
-
-    <!-- Tabs: Login vs Register -->
-    <div style="display: flex; gap: 8px; margin-bottom: 16px; border-bottom: 1px solid #e2e8f0; padding-bottom: 10px;">
-      <button id="auth-tab-login" class="btn-glow" style="padding: 6px 14px; font-size: 0.82rem;" onclick="switchAuthTab('login')">تسجيل الدخول</button>
-      <button id="auth-tab-register" class="btn-outline-white" style="color: #475569; border-color: #cbd5e1; padding: 6px 14px; font-size: 0.82rem;" onclick="switchAuthTab('register')">إنشاء حساب جديد</button>
-    </div>
-
-    <!-- Login Form -->
-    <form id="auth-login-form" onsubmit="handleAuthLogin(event)" style="display: flex; flex-direction: column; gap: 12px;">
-      <div class="form-group">
-        <label>البريد الإلكتروني:</label>
-        <input type="email" id="auth-login-email" required placeholder="admin@platform.com" />
-      </div>
-      <div class="form-group">
-        <label>كلمة المرور:</label>
-        <input type="password" id="auth-login-password" required placeholder="••••••••" />
-      </div>
-      <div id="auth-login-status" style="display: none; font-size: 0.8rem; font-weight: 700;"></div>
-      <button type="submit" class="btn-glow" style="width: 100%; margin-top: 6px;">
-        <i class="fa-solid fa-arrow-right-to-bracket"></i>
-        <span>دخول إلى المنظومة</span>
-      </button>
-    </form>
-
-    <!-- Register Form -->
-    <form id="auth-register-form" onsubmit="handleAuthRegister(event)" style="display: none; flex-direction: column; gap: 12px;">
-      <div class="form-group">
-        <label>الاسم الكامل:</label>
-        <input type="text" id="auth-reg-name" required placeholder="مثال: سارة الغامدي" />
-      </div>
-      <div class="form-group">
-        <label>البريد الإلكتروني:</label>
-        <input type="email" id="auth-reg-email" required placeholder="sarah@company.com" />
-      </div>
-      <div class="form-group">
-        <label>كلمة المرور:</label>
-        <input type="password" id="auth-reg-password" required placeholder="••••••••" minlength="6" />
-      </div>
-      <div class="form-group">
-        <label>الدور الوظيفي:</label>
-        <select id="auth-reg-role" style="width: 100%; padding: 8px 12px; border-radius: 8px; border: 1px solid #cbd5e1; font-family: inherit;">
-          <option value="viewer">مشرف فرع / مشاهد (Viewer)</option>
-          <option value="operations">مدير التشغيل والأسطول (Operations)</option>
-          <option value="auditor">المدير المالي والمدقق (Auditor)</option>
-          <option value="admin">المدير التنفيذي (Admin)</option>
-        </select>
-      </div>
-      <div id="auth-reg-status" style="display: none; font-size: 0.8rem; font-weight: 700;"></div>
-      <button type="submit" class="btn-glow" style="width: 100%; margin-top: 6px; background: linear-gradient(135deg, #10b981 0%, #059669 100%);">
-        <i class="fa-solid fa-user-plus"></i>
-        <span>إنشاء الحساب وتفعيله</span>
-      </button>
-    </form>
   </div>
 </div>
 
