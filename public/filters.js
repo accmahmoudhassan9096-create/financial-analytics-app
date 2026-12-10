@@ -950,15 +950,6 @@
 
 
   // Process Dataset & Calculate Metrics (مع دعم التصفية الشاملة لكافة التبويبات)
-  // Toggle Auto-save daily sheet (v5.0.0)
-  function isAutoSaveEnabled() {
-    try { return localStorage.getItem('fa_auto_save_daily') !== '0'; } catch (e) { return true; }
-  }
-  function toggleAutoSaveDaily(enabled) {
-    try { localStorage.setItem('fa_auto_save_daily', enabled ? '1' : '0'); } catch (e) {}
-    showToast(enabled ? 'التسجيل التلقائي مفتوح: سيُحفظ الشيت اليومي في Supabase فور الرفع.' : 'التسجيل التلقائي معطّل: استخدم زر الحفظ اليدوي.', enabled ? 'info' : 'info');
-  }
-
   // ===================== PERSISTENT CUMULATIVE TRANSACTIONS ARCHIVE =====================
   const TRANSACTIONS_DB_NAME = 'FinancialAnalyticsDB_v3';
   const TRANSACTIONS_DB_VERSION = 1;
@@ -1311,9 +1302,7 @@ async function persistCumulativeTransactions(records) {
       showToast('تمت مراجعة الشيت' + fileLabel + ': جميع الحركات (' + newRecords.length + ') مسجلة بالفعل في الأرشيف (' + mergedArchive.length + ' حركة عبر ' + distinctDays.size + ' أيام).', 'info', 7000);
     }
 
-    if (isAutoSaveEnabled() && window.supabaseClient) {
-      try { autoSaveDailySheet(mergedArchive); } catch (e) {}
-    }
+
   }
 
   function populateDeleteMonthOptions() {
@@ -1702,33 +1691,7 @@ async function persistCumulativeTransactions(records) {
     if (isInitialLoad && data && data.length > 0) {
       runSmartAuditAnomalies(data);
     }
-    // Auto-save daily sheet to Supabase immediately after upload (v5.0.0)
-    if (isInitialLoad && data && data.length > 0) {
-      autoSaveDailySheet(data);
-    }
   }
-
-  async function autoSaveDailySheet(data) {
-    try {
-      if (!isAutoSaveEnabled()) return;
-      if (!supabaseClient) {
-        // Keep silent when Supabase not connected; local analysis still runs.
-        return;
-      }
-      if (_isAutoSavingDaily) return;
-      const fingerprint = `${data.length}|${data[0]?.['رقم السند'] || ''}|${data[data.length - 1]?.['رقم السند'] || ''}|${data[0]?.['التاريخ والوقت'] || ''}`;
-      if (fingerprint === _lastAutoDailyKey) return;
-      _lastAutoDailyKey = fingerprint;
-      _isAutoSavingDaily = true;
-      try {
-        showToast('التسجيل التلقائي: جارٍ حفظ الشيت اليومي في Supabase...', 'info');
-      } catch (e) {}
-      await saveToSupabase(true);
-    } finally {
-      _isAutoSavingDaily = false;
-    }
-  }
-
 
   // ===================== SAVED FILTER PRESETS & SMART AUDIT ANOMALIES =====================
   function getSavedFilterPresets() {
