@@ -65,7 +65,17 @@ const APP_VERSION = 'v5.0.3';
     try { const t = document.getElementById('auto-save-toggle'); if (t) t.checked = isAutoSaveEnabled(); } catch (e) {}
 
     showLoginGate();
-    try { verifiedAppProfile = await checkAppProfile(); } catch (_) {}
+    let recoveryLanding = false;
+    try { recoveryLanding = new URLSearchParams(location.hash.replace(/^#/, '')).get('type') === 'recovery'; } catch (_) {}
+    try {
+      if (!supabaseClient) await initSupabase();
+      supabaseClient?.auth?.onAuthStateChange?.((event) => { if (event === 'PASSWORD_RECOVERY') showRecoveryPanel(); });
+    } catch (_) {}
+    if (recoveryLanding) {
+      showRecoveryPanel();
+    } else {
+      try { verifiedAppProfile = await checkAppProfile(); } catch (_) {}
+    }
     if (isUserAuthenticated()) {
       loadDefaultData();
       currentUser = getActiveSessionUser();
@@ -267,6 +277,84 @@ const APP_VERSION = 'v5.0.3';
     } else {
       inp.type = 'password';
       if (eye) eye.className = 'fa-regular fa-eye';
+    }
+  }
+
+  function gateMsg(text, isError) {
+    const err = document.getElementById('login-gate-error');
+    const errText = document.getElementById('login-gate-error-text');
+    if (!err || !errText) return;
+    errText.innerText = text;
+    err.style.display = 'flex';
+    err.style.borderColor = isError ? '' : '#10b981';
+  }
+
+  function toggleResetRequest(show) {
+    const login = document.getElementById('gate-login-form');
+    const reset = document.getElementById('gate-reset-request');
+    const forgot = document.getElementById('gate-forgot-link');
+    if (login) login.style.display = show ? 'none' : '';
+    if (reset) reset.style.display = show ? '' : 'none';
+    if (forgot) forgot.style.display = show ? 'none' : '';
+    const err = document.getElementById('login-gate-error');
+    if (err) err.style.display = 'none';
+  }
+
+  function showRecoveryPanel(show = true) {
+    const recovery = document.getElementById('gate-recovery-form');
+    const login = document.getElementById('gate-login-form');
+    const reset = document.getElementById('gate-reset-request');
+    const forgot = document.getElementById('gate-forgot-link');
+    if (recovery) recovery.style.display = show ? '' : 'none';
+    if (login) login.style.display = show ? 'none' : '';
+    if (reset) reset.style.display = 'none';
+    if (forgot) forgot.style.display = show ? 'none' : '';
+    if (show) {
+      document.body.classList.add('app-locked');
+      const gate = document.getElementById('app-login-gate');
+      if (gate) gate.style.display = 'flex';
+      gateMsg('أدخل كلمة مرور جديدة لحسابك.', false);
+    }
+  }
+
+  async function handleResetRequest(event) {
+    event.preventDefault();
+    const email = (document.getElementById('gate-reset-email')?.value || '').trim();
+    if (!email.includes('@')) { gateMsg('أدخل بريدًا إلكترونيًا صحيحًا.', true); return; }
+    try {
+      if (!supabaseClient) await initSupabase();
+      if (!supabaseClient) throw new Error('no client');
+      const { error } = await supabaseClient.auth.resetPasswordForEmail(email, { redirectTo: location.origin + '/' });
+      if (error) throw error;
+      toggleResetRequest(false);
+      gateMsg('إن كان البريد مسجلًا فستصلك رسالة استعادة. افتح الرابط من نفس المتصفح.', false);
+    } catch (e) {
+      gateMsg('تعذر إرسال رابط الاستعادة الآن. حاول لاحقًا.', true);
+    }
+  }
+
+  async function handleRecoverySubmit(event) {
+    event.preventDefault();
+    const p1 = document.getElementById('gate-new-password')?.value || '';
+    const p2 = document.getElementById('gate-new-password2')?.value || '';
+    if (p1.length < 8 || p1 !== p2) { gateMsg('كلمتا المرور غير متطابقتين أو أقل من 8 أحرف.', true); return; }
+    try {
+      if (!supabaseClient) await initSupabase();
+      if (!supabaseClient) throw new Error('no client');
+      const { error } = await supabaseClient.auth.updateUser({ password: p1 });
+      if (error) throw error;
+      try { history.replaceState(null, '', location.pathname); } catch (_) {}
+      showRecoveryPanel(false);
+      verifiedAppProfile = await checkAppProfile();
+      if (verifiedAppProfile) {
+        loginSuccess(verifiedAppProfile, true);
+        loadDefaultData();
+        if (typeof showToast === 'function') showToast('تم حفظ كلمة المرور الجديدة وتسجيل الدخول.', 'success', 8000);
+      } else {
+        gateMsg('حُفظت كلمة المرور. سجّل الدخول ببريدك وكلمة المرور الجديدة.', false);
+      }
+    } catch (e) {
+      gateMsg('تعذر حفظ كلمة المرور. افتح رابط الاستعادة من جديد.', true);
     }
   }
 

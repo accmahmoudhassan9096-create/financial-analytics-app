@@ -102,6 +102,45 @@
       </button>
     </form>
 
+    <!-- Password Recovery: request reset link -->
+    <form id="gate-reset-request" style="display:none;" onsubmit="handleResetRequest(event)">
+      <div class="gate-form-group">
+        <label for="gate-reset-email">البريد الإلكتروني:</label>
+        <div class="gate-input-wrapper">
+          <i class="fa-solid fa-envelope"></i>
+          <input type="email" id="gate-reset-email" required placeholder="البريد الإلكتروني" autocomplete="username" />
+        </div>
+      </div>
+      <button type="submit" class="btn-gate-login">
+        <i class="fa-solid fa-paper-plane"></i>
+        <span>إرسال رابط الاستعادة</span>
+      </button>
+      <button type="button" class="gate-toggle-pwd" style="margin-top:8px;" onclick="toggleResetRequest(false)">رجوع لتسجيل الدخول</button>
+    </form>
+    <button type="button" id="gate-forgot-link" style="background:none;border:none;color:#38bdf8;font-size:0.8rem;cursor:pointer;margin-top:10px;" onclick="toggleResetRequest(true)">نسيت كلمة المرور؟</button>
+
+    <!-- Password Recovery: set new password after email link -->
+    <form id="gate-recovery-form" style="display:none;" onsubmit="handleRecoverySubmit(event)">
+      <div class="gate-form-group">
+        <label for="gate-new-password">كلمة المرور الجديدة:</label>
+        <div class="gate-input-wrapper">
+          <i class="fa-solid fa-lock"></i>
+          <input type="password" id="gate-new-password" required minlength="8" placeholder="8 أحرف على الأقل" autocomplete="new-password" />
+        </div>
+      </div>
+      <div class="gate-form-group">
+        <label for="gate-new-password2">تأكيد كلمة المرور:</label>
+        <div class="gate-input-wrapper">
+          <i class="fa-solid fa-lock"></i>
+          <input type="password" id="gate-new-password2" required minlength="8" placeholder="أعد إدخالها" autocomplete="new-password" />
+        </div>
+      </div>
+      <button type="submit" class="btn-gate-login">
+        <i class="fa-solid fa-key"></i>
+        <span>حفظ كلمة المرور الجديدة</span>
+      </button>
+    </form>
+
 
 
     <!-- Security Footer -->
