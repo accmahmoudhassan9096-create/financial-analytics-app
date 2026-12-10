@@ -365,9 +365,14 @@ const APP_VERSION = 'v5.0.3';
       if (error) throw error;
       changed = true;
       recoveryUserId = null;
-      await supabaseClient.auth.signOut({scope: 'local'});
+      const signedOut = await supabaseClient.auth.signOut({scope: 'local'});
+      if (signedOut?.error) throw signedOut.error;
     } catch (_) {
-      gateMsg(changed ? 'حُفظت كلمة المرور. أعد فتح صفحة تسجيل الدخول.' : 'تعذر حفظ كلمة المرور. تحقق من شروط كلمة المرور أو اطلب رابطًا جديدًا.', true);
+      if (changed) {
+        gateMsg('حُفظت كلمة المرور، لكن تعذر إنهاء جلسة الاستعادة. افتح المنصة في نافذة خاصة وسجّل الدخول بكلمة المرور الجديدة.', true);
+        return;
+      }
+      gateMsg('تعذر حفظ كلمة المرور. تحقق من شروط كلمة المرور أو اطلب رابطًا جديدًا.', true);
     } finally {
       for (const id of ['gate-new-password', 'gate-new-password2']) {
         const input = document.getElementById(id);
@@ -408,7 +413,7 @@ const APP_VERSION = 'v5.0.3';
   async function handleGateLogin(e) {
     if (e) e.preventDefault();
     const usernameOrEmail = (document.getElementById('gate-username')?.value || '').trim();
-    const password = (document.getElementById('gate-password')?.value || '').trim();
+    const password = document.getElementById('gate-password')?.value || '';
     const rememberMe = document.getElementById('gate-remember-me')?.checked ?? true;
     const errBox = document.getElementById('login-gate-error');
     const errText = document.getElementById('login-gate-error-text');

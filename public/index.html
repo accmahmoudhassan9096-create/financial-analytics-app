@@ -3253,10 +3253,11 @@
             <button class="btn-outline-white" style="color:#0f172a;border-color:#cbd5e1;background:#fff;" onclick="openSupabaseModal()"><i class="fa-solid fa-database"></i><span>ربط Supabase</span></button>
             <button class="btn-outline-white" style="color:#0f172a;border-color:#cbd5e1;background:#fff;" onclick="switchSection('data-hub')"><i class="fa-solid fa-cloud-arrow-up"></i><span>مركز البيانات والرفع</span></button>
             <button class="btn-glow" onclick="exportToExcel()"><i class="fa-solid fa-download"></i><span>تصدير Excel</span></button>
-            <button class="btn-outline-white" style="color:#0369a1;border-color:#7dd3fc;background:#f0f9ff;" onclick="exportFullPlatformBackup()"><i class="fa-solid fa-box-archive"></i><span>تصدير نسخة احتياطية (JSON)</span></button>
+            <button class="btn-outline-white" style="color:#0369a1;border-color:#7dd3fc;background:#f0f9ff;" onclick="exportFullPlatformBackup()"><i class="fa-solid fa-box-archive"></i><span>تصدير البيانات المحمّلة على هذا الجهاز (JSON)</span></button>
             <button class="btn-outline-white" style="color:#047857;border-color:#6ee7b7;background:#ecfdf5;" onclick="document.getElementById('backup-restore-input').click()"><i class="fa-solid fa-upload"></i><span>استعادة نسخة احتياطية</span></button>
             <input type="file" id="backup-restore-input" accept=".json" style="display:none;" onchange="importFullPlatformBackup(event)" />
           </div>
+          <p style="font-size:0.8rem;color:#64748b;">تصدير JSON يشمل الحركات المحمّلة حاليًا على هذا الجهاز فقط، وليس نسخة كاملة من قاعدة البيانات السحابية.</p>
           <p role="status" style="margin:14px 0;color:#854d0e;">الحفظ السحابي موقوف مؤقتًا لمنع تكرار الحركات. يمكنك رفع الملفات على هذا الجهاز وعرض البيانات. لا تعتمد على الإجماليات السحابية قبل مراجعتها.</p>
           <div class="settings-help-empty" style="margin-top:14px;">الإصدار الحالي: <b id="app-version-settings">v5.0.0</b> • تحديثات التوقعات والمقارنات 2026 • لا توجد إعدادات مخزنة بعد</div>
         </div>
