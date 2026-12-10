@@ -393,8 +393,8 @@
               <span id="btn-fleet-badge" class="hero-icon-badge" style="display:none; position:static !important;">0</span>
               <span id="btn-fleet-label" style="display:none !important;"></span>
             </button>
-            <button type="button" id="btn-save-supabase" onclick="closeActionsDropdown(); saveToSupabase()">
-              <i class="fa-solid fa-database"></i> <span>حفظ في Supabase</span>
+            <button type="button" id="btn-save-supabase" disabled aria-disabled="true">
+              <i class="fa-solid fa-database"></i> <span>الحفظ السحابي موقوف مؤقتًا</span>
             </button>
             <button type="button" id="btn-sync-supabase" onclick="closeActionsDropdown(); syncFromSupabase()">
               <i class="fa-solid fa-arrows-rotate"></i> <span>مزامنة من Supabase</span>
@@ -3268,11 +3268,7 @@
             <button class="btn-outline-white" style="color:#047857;border-color:#6ee7b7;background:#ecfdf5;" onclick="document.getElementById('backup-restore-input').click()"><i class="fa-solid fa-upload"></i><span>استعادة نسخة احتياطية</span></button>
             <input type="file" id="backup-restore-input" accept=".json" style="display:none;" onchange="importFullPlatformBackup(event)" />
           </div>
-          <label style="display:flex; align-items:center; gap:10px; margin-top:14px; background:#f8fafc; border:1px solid #e2e8f0; padding:10px 14px; border-radius:10px; cursor:pointer;">
-            <input type="checkbox" id="auto-save-toggle" checked onchange="toggleAutoSaveDaily(this.checked)" style="width:18px;height:18px;accent-color:#0284c7;cursor:pointer;">
-            <span style="font-weight:800;font-size:0.82rem;">التسجيل التلقائي للشيت اليومي في Supabase عند الرفع</span>
-            <span style="font-size:0.72rem;color:#64748b;">(يحفظ فورًا لو Supabase مربوط، بدون ضغط يدوي)</span>
-          </label>
+          <p role="status" style="margin:14px 0;color:#854d0e;">الحفظ السحابي موقوف مؤقتًا لمنع تكرار الحركات. يمكنك رفع الملفات على هذا الجهاز وعرض البيانات. لا تعتمد على الإجماليات السحابية قبل مراجعتها.</p>
           <div class="settings-help-empty" style="margin-top:14px;">الإصدار الحالي: <b id="app-version-settings">v5.0.0</b> • تحديثات التوقعات والمقارنات 2026 • لا توجد إعدادات مخزنة بعد</div>
         </div>
       </div>
@@ -4058,8 +4054,8 @@
 <script src="forecast.js?v=4.4.0"></script>
 <script src="contracts.js?v=4.4.0"></script>
 <script src="services.js?v=4.6.1"></script>
-<script src="data-io.js?v=4.6.2"></script>
-<script src="filters.js?v=4.6.5"></script>
+<script src="data-io.js?v=4.6.3"></script>
+<script src="filters.js?v=4.6.7"></script>
   <script src="filters-modern.js?v=4.4.0"></script>
 <script src="trial-balance.js?v=4.4.0"></script>
 <script src="fleet.js?v=4.4.0"></script>
