@@ -78,6 +78,7 @@ const APP_VERSION = 'v5.0.3';
           showRecoveryPanel();
         } else if (event === 'SIGNED_OUT') {
           recoveryUserId = null;
+          clearAnalyticsSession();
         }
       });
     } catch (_) {}
@@ -164,7 +165,7 @@ const APP_VERSION = 'v5.0.3';
       ],
       canUploadDaily: true,
       canUploadFleet: true,
-      canSaveCloud: true,
+      canSaveCloud: false,
       canSyncCloud: true,
       canExportExcel: true,
       canExportPDF: true,
@@ -184,9 +185,9 @@ const APP_VERSION = 'v5.0.3';
         'reports', 'exec-report', 'revenue', 'expense', 'cashflow', 'debts', 'discounts',
         'table', 'help', 'operations', 'analytics', 'finance', 'data-hub', 'admin'
       ],
-      canUploadDaily: true,
+      canUploadDaily: false,
       canUploadFleet: false,
-      canSaveCloud: true,
+      canSaveCloud: false,
       canSyncCloud: true,
       canExportExcel: true,
       canExportPDF: true,
@@ -253,6 +254,10 @@ const APP_VERSION = 'v5.0.3';
   let archiveLoadGeneration = 0;
   function isUserAuthenticated() { return Boolean(verifiedAppProfile); }
   function getActiveSessionUser() { return verifiedAppProfile; }
+  function hasAnalyticsOwnerSession(id) {
+    const p = getActiveSessionUser();
+    return p?.role === 'admin' && (id === undefined || p.id === id);
+  }
 
   async function checkAppProfile() {
     if (!supabaseClient) await initSupabase();
@@ -494,7 +499,7 @@ const APP_VERSION = 'v5.0.3';
     if (loadingInd) loadingInd.style.display = 'none';
   }
 
-  function handleLogout() {
+  function clearAnalyticsSession() {
     verifiedAppProfile = null;
     archiveLoadGeneration++;
     window.masterOriginalData = masterOriginalData = [];
@@ -507,7 +512,11 @@ const APP_VERSION = 'v5.0.3';
     sessionStorage.removeItem('fa_session_token');
     sessionStorage.removeItem('fa_active_user');
     currentUser = null;
+    showLoginGate();
+  }
 
+  function handleLogout() {
+    clearAnalyticsSession();
     if (typeof supabaseClient !== 'undefined' && supabaseClient) {
       try { supabaseClient.auth.signOut(); } catch (e) {}
     }

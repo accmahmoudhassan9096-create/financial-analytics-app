@@ -3253,8 +3253,9 @@
             <button class="btn-outline-white" style="color:#0f172a;border-color:#cbd5e1;background:#fff;" onclick="openSupabaseModal()"><i class="fa-solid fa-database"></i><span>ربط Supabase</span></button>
             <button class="btn-outline-white" style="color:#0f172a;border-color:#cbd5e1;background:#fff;" onclick="switchSection('data-hub')"><i class="fa-solid fa-cloud-arrow-up"></i><span>مركز البيانات والرفع</span></button>
             <button class="btn-glow" onclick="exportToExcel()"><i class="fa-solid fa-download"></i><span>تصدير Excel</span></button>
+            <button type="button" class="btn-outline-white" onclick="stethoscopeCPRReloadDB()"><i class="fa-solid fa-hard-drive"></i><span>عرض أرشيف الحركات المحفوظ على هذا الجهاز</span></button>
             <button class="btn-outline-white" style="color:#0369a1;border-color:#7dd3fc;background:#f0f9ff;" onclick="exportFullPlatformBackup()"><i class="fa-solid fa-box-archive"></i><span>تصدير البيانات المحمّلة على هذا الجهاز (JSON)</span></button>
-            <button class="btn-outline-white" style="color:#047857;border-color:#6ee7b7;background:#ecfdf5;" onclick="document.getElementById('backup-restore-input').click()"><i class="fa-solid fa-upload"></i><span>استعادة نسخة احتياطية</span></button>
+            <button class="btn-outline-white" style="color:#047857;border-color:#6ee7b7;background:#ecfdf5;" onclick="document.getElementById('backup-restore-input').click()"><i class="fa-solid fa-upload"></i><span>استعادة الحركات المالية محليًا (JSON)</span></button>
             <input type="file" id="backup-restore-input" accept=".json" style="display:none;" onchange="importFullPlatformBackup(event)" />
           </div>
           <p style="font-size:0.8rem;color:#64748b;">تصدير JSON يشمل الحركات المحمّلة حاليًا على هذا الجهاز فقط، وليس نسخة كاملة من قاعدة البيانات السحابية.</p>
@@ -4029,15 +4030,15 @@
   </main>
 </div>
 
-<script src="core.js?v=4.7.1"></script>
+<script src="core.js?v=4.7.4"></script>
 <script src="dashboard.js?v=4.6.0"></script>
 <script src="branches.js?v=4.4.0"></script>
 <script src="comparisons.js?v=4.4.0"></script>
 <script src="forecast.js?v=4.4.0"></script>
 <script src="contracts.js?v=4.4.0"></script>
-<script src="services.js?v=4.6.2"></script>
-<script src="data-io.js?v=4.7.0"></script>
-<script src="filters.js?v=4.7.0"></script>
+<script src="services.js?v=4.7.4"></script>
+<script src="data-io.js?v=4.7.4"></script>
+<script src="filters.js?v=4.7.4"></script>
   <script src="filters-modern.js?v=4.4.0"></script>
 <script src="trial-balance.js?v=4.4.0"></script>
 <script src="fleet.js?v=4.4.1"></script>

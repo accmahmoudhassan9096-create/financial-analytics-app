@@ -364,10 +364,17 @@
   }
 
   async function stethoscopeCPRReloadDB() {
+    const owner = getActiveSessionUser()?.id;
+    if (!owner || !hasAnalyticsOwnerSession(owner)) return;
     try {
       showToast('جارِ إعادة قراءة الأرشيف من IndexedDB...', 'info');
       const loaded = await retrieveCumulativeTransactions();
+      if (!hasAnalyticsOwnerSession(owner)) return;
       if (loaded && loaded.length > 0) {
+        archiveLoadGeneration++;
+        const status = document.getElementById('cloud-range-status');
+        if (status) status.textContent = 'تعرض الآن أرشيف الحركات على هذا الجهاز، وليس الفترة السحابية.';
+        window.isUsingSampleTransactions = false;
         masterOriginalData = loaded;
         globalData = loaded;
         currentFilteredData = loaded;
@@ -2425,6 +2432,7 @@
 
   // Trigger File Upload
   function triggerFileUpload() {
+    if (!hasAnalyticsOwnerSession()) return;
     document.getElementById('file-input').click();
   }
 
@@ -2603,7 +2611,7 @@
   // Handle Uploaded File
   // Drag & Drop + file handling (v5.0.0)
   let _dragCount = 0;
-  window.addEventListener('dragenter', (e) => { e.preventDefault(); _dragCount++; document.getElementById('drop-overlay').classList.add('show'); });
+  window.addEventListener('dragenter', (e) => { e.preventDefault(); if (!hasAnalyticsOwnerSession()) return; _dragCount++; document.getElementById('drop-overlay').classList.add('show'); });
   window.addEventListener('dragover', (e) => e.preventDefault());
   window.addEventListener('dragleave', (e) => { e.preventDefault(); _dragCount = Math.max(0, _dragCount - 1); if (!_dragCount) document.getElementById('drop-overlay').classList.remove('show'); });
   window.addEventListener('drop', async (e) => {
@@ -2618,7 +2626,12 @@
     const icons = { success: 'fa-circle-check', error: 'fa-circle-exclamation', info: 'fa-circle-info' };
     const toast = document.createElement('div');
     toast.className = 'toast ' + (type || 'success');
-    toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.success}"></i><div style="flex:1;">${msg}</div>`;
+    const icon = document.createElement('i');
+    icon.className = 'fa-solid ' + (icons[type] || icons.success);
+    const text = document.createElement('div');
+    text.style.flex = '1';
+    text.textContent = String(msg);
+    toast.append(icon, text);
     wrap.appendChild(toast);
     requestAnimationFrame(() => toast.classList.add('show'));
     const close = () => { toast.classList.remove('show'); setTimeout(() => toast.remove(), 220); };

@@ -1219,6 +1219,7 @@
   }
 
   function restoreDailyUploadIndicator() {
+    if (!hasAnalyticsOwnerSession()) return;
     try {
       const raw = localStorage.getItem('fa_last_daily_sheet');
       if (raw) {
@@ -1249,18 +1250,22 @@
   }
 
   async function mergeAndStoreDailyTransactions(newRecords, fileName, { source = 'upload' } = {}) {
+    const owner = getActiveSessionUser()?.id;
+    if (!owner || !hasAnalyticsOwnerSession(owner)) return false;
     if (!Array.isArray(newRecords) || newRecords.length === 0) return false;
     // Serialize changes so two uploads cannot both merge from the same old archive.
-    const work = archiveMergeQueue.then(() => mergeDailyArchive(newRecords, fileName, source));
+    const work = archiveMergeQueue.then(() => mergeDailyArchive(newRecords, fileName, source, owner));
     archiveMergeQueue = work.catch(() => {});
     return work;
   }
   let archiveMergeQueue = Promise.resolve();
 
-  async function mergeDailyArchive(newRecords, fileName, source) {
+  async function mergeDailyArchive(newRecords, fileName, source, owner) {
 
     // The selected cloud window is a view, never the input to the on-device archive.
+    if (!hasAnalyticsOwnerSession(owner)) return false;
     const storedArchive = await retrieveCumulativeTransactions();
+    if (!hasAnalyticsOwnerSession(owner)) return false;
     const currentArchive = Array.isArray(storedArchive) ? storedArchive : [];
 
     const recordMap = new Map();
@@ -1285,6 +1290,7 @@
     const mergedArchive = Array.from(recordMap.values());
 
     const saved = await persistCumulativeTransactions(mergedArchive);
+    if (!hasAnalyticsOwnerSession(owner)) return saved;
     if (!saved && source === 'backup') throw new Error('تعذر حفظ الأرشيف في المتصفح. البيانات الحالية لم تتغير.');
 
     window.isUsingSampleTransactions = false;
@@ -1299,9 +1305,6 @@
 
     // Populate global filters with ALL accumulated days and months
     populateGlobalFilterOptions(false);
-
-    // Auto-purge any sold or scrap car identified in operations
-    if (source === 'upload') purgeSoldCarsFromOperations(mergedArchive);
 
     // Apply filters to display all days by default
     applyGlobalFilters();

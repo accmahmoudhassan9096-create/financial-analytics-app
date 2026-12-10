@@ -251,6 +251,7 @@
   }
 
   async function processFilesBatch(files) {
+    if (!hasAnalyticsOwnerSession()) return;
     if (!files || files.length === 0) return;
     const validFiles = files.filter(f => /\.(xlsx|xls|xml|csv|txt)$/i.test(f.name));
     if (validFiles.length === 0) {
@@ -307,6 +308,7 @@
   }
 
 function processFile(file) {
+    if (!hasAnalyticsOwnerSession()) return;
     if (!/\.(xlsx|xls|xml|csv|txt)$/i.test(file.name)) { 
       showToast('نوع الملف غير مدعوم. اختر Excel أو XML أو CSV.', 'error'); 
       return; 
@@ -720,6 +722,7 @@ function processFile(file) {
 
   // ===================== FULL PLATFORM JSON BACKUP & RESTORE =====================
   function exportFullPlatformBackup() {
+    if (!hasAnalyticsOwnerSession()) return;
     try {
       const master = window.isUsingSampleTransactions ? [] : (typeof getActiveMasterData === 'function' ? getActiveMasterData() : (window.masterOriginalData || []));
       const fleet = Array.isArray(window.companyFleet) ? window.companyFleet : [];
@@ -760,11 +763,14 @@ function processFile(file) {
   window.exportFullPlatformBackup = exportFullPlatformBackup;
 
   function importFullPlatformBackup(event) {
+    const owner = getActiveSessionUser()?.id;
+    if (!owner || !hasAnalyticsOwnerSession(owner)) return;
     const file = event && event.target && event.target.files ? event.target.files[0] : null;
     if (!file) return;
     const reader = new FileReader();
     reader.onload = async function (e) {
       try {
+        if (!hasAnalyticsOwnerSession(owner)) return;
         const data = JSON.parse(e.target.result);
         if (!data || data.app !== 'financial-analytics-app') {
           if (typeof showToast === 'function') showToast('ملف النسخة الاحتياطية غير صالح.', 'error');
@@ -778,19 +784,8 @@ function processFile(file) {
           // Local restore only: do not send financial data to a remote project.
           await mergeAndStoreDailyTransactions(data.transactions, 'النسخة الاحتياطية', { source: 'backup' });
         }
-        if (data.fleet?.length && (!Array.isArray(window.companyFleet) || !window.companyFleet.length)) {
-          if (typeof saveFleetToIndexedDB !== 'function' || !(await saveFleetToIndexedDB(data.fleet))) {
-            throw new Error('تعذر حفظ الأسطول محليًا. لم يتم استبدال بيانات الأسطول.');
-          }
-          window.companyFleet = data.fleet;
-          if (data.fleetExpiryHas) {
-            window.__fleetExpiryHas = data.fleetExpiryHas;
-            try { localStorage.setItem('fa_fleet_expiry_has', JSON.stringify(data.fleetExpiryHas)); } catch (er) {}
-          }
-          if (typeof updateFleetBadges === 'function') updateFleetBadges();
-          if (typeof syncFleetExpiryNotifications === 'function') syncFleetExpiryNotifications();
-        }
-        if (typeof showToast === 'function') showToast('تمت مراجعة النسخة ودمج الحركات محليًا. بيانات الأسطول الموجودة لا تُستبدل.', 'success');
+        if (!hasAnalyticsOwnerSession(owner)) return;
+        if (typeof showToast === 'function') showToast('دُمجت حركات النسخة محليًا. لم تتغير بيانات الأسطول.', 'success');
       } catch (err) {
         if (typeof showToast === 'function') showToast('خطأ في قراءة النسخة الاحتياطية: ' + err.message, 'error');
       } finally {
