@@ -89,6 +89,7 @@ const APP_VERSION = 'v5.0.3';
     }
     if (isUserAuthenticated()) {
       loadDefaultData();
+      restoreDailyUploadIndicator();
       currentUser = getActiveSessionUser();
       hideLoginGate();
     const searchInputEl = document.getElementById('gf-search');
@@ -158,7 +159,7 @@ const APP_VERSION = 'v5.0.3';
         'dashboard', 'trial-balance', 'comparisons', 'forecast', 'opportunity', 'risk',
         'fleet', 'contracts', 'branches', 'branch-evolution',
         'reports', 'exec-report', 'revenue', 'expense', 'cashflow', 'debts', 'discounts',
-        'table', 'users', 'settings', 'help',
+        'table', 'settings', 'help',
         'operations', 'analytics', 'finance', 'data-hub', 'admin'
       ],
       canUploadDaily: true,
@@ -168,7 +169,7 @@ const APP_VERSION = 'v5.0.3';
       canExportExcel: true,
       canExportPDF: true,
       canManageSupabase: true,
-      canManageUsers: true,
+      canManageUsers: false,
       canViewSensitiveFinancials: true
     },
     auditor: {
@@ -237,7 +238,6 @@ const APP_VERSION = 'v5.0.3';
 
   // Default initial users
   // Default initial users with secure role-based credentials
-  let currentUsersList = [];
   try {
     localStorage.removeItem('fa_users_list');
     localStorage.removeItem('fa_active_user');
@@ -467,6 +467,7 @@ const APP_VERSION = 'v5.0.3';
       searchInputEl.value = '';
     }
     applyUserPermissions(user);
+    restoreDailyUploadIndicator();
 
     const roleName = ROLES_CONFIG[user.role]?.name || user.role;
     showToast(`مرحباً بك: ${user.name} (${roleName}) - تم تسجيل الدخول بنجاح!`, 'success');
@@ -617,6 +618,11 @@ const APP_VERSION = 'v5.0.3';
     const btnUploadFleet = document.getElementById('btn-upload-fleet');
     if (btnUploadFleet) btnUploadFleet.style.display = roleInfo.canUploadFleet ? 'inline-flex' : 'none';
 
+    const upload = document.getElementById('analytics-cloud-upload');
+    const cloudFile = document.getElementById('analytics-cloud-upload-file');
+    const canUpload = ANALYTICS_UPLOAD_ENABLED && user.role === 'admin';
+    if (upload) upload.hidden = !canUpload;
+    if (cloudFile) cloudFile.disabled = !canUpload;
     const btnSaveSb = document.getElementById('btn-save-supabase');
     if (btnSaveSb) btnSaveSb.style.display = roleInfo.canSaveCloud ? 'inline-flex' : 'none';
 
@@ -645,7 +651,7 @@ const APP_VERSION = 'v5.0.3';
     }
 
     // Refresh Users Management Table if section is open
-    renderUsersManagementView();if(typeof refreshDataHub==='function')refreshDataHub(); // 2C: تحديث بطاقات مركز البيانات عند تبديل الدور
+    if(typeof refreshDataHub==='function')refreshDataHub();
   }
 
   function canUserAccessSection(section) {
@@ -653,369 +659,6 @@ const APP_VERSION = 'v5.0.3';
     const roleInfo = ROLES_CONFIG[currentUser.role] || ROLES_CONFIG.viewer;
     return roleInfo.allowedSections.includes(section);
   }
-
-  function switchUserPersona(roleKey, branch) {
-    if (!currentUser || currentUser.role !== 'admin') {
-      showToast('⛔ عذراً، محاكاة وتبديل الأدوار متاح فقط للمدير التنفيذي (Admin).', 'error');
-      toggleUserDropdown();
-      return;
-    }
-
-    const roleMatch = currentUsersList.find(u => u.role === roleKey && (!branch || u.allowedBranch === branch));
-    let targetUser = roleMatch;
-
-    if (!targetUser) {
-      targetUser = {
-        id: 'usr-' + Date.now(),
-        name: roleKey === 'admin' ? 'محمود حسن (المدير التنفيذي)' :
-              roleKey === 'auditor' ? 'سارة الغامدي (المدير المالي)' :
-              roleKey === 'operations' ? 'خالد العتيبي (مدير التشغيل)' : 'فهد الشمري (مشرف فرع)',
-        username: roleKey,
-        email: `${roleKey}@platform.com`,
-        password: `${roleKey}123456`,
-        role: roleKey,
-        allowedBranch: branch || (roleKey === 'viewer' ? 'فرع الرياض' : null),
-        isActive: true
-      };
-      currentUsersList.push(targetUser);
-      localStorage.setItem('fa_users_list', JSON.stringify(currentUsersList));
-    }
-
-    loginSuccess(targetUser, true);
-    const roleInfo = ROLES_CONFIG[roleKey];
-    showToast(`تم التبديل بنجاح إلى: ${roleInfo.name} ${targetUser.allowedBranch ? '(' + targetUser.allowedBranch + ')' : ''}`, 'success');
-    toggleUserDropdown();
-  }
-
-  function renderUsersManagementView() {
-    const tbody = document.getElementById('users-management-tbody');
-    if (!tbody) return;
-    tbody.innerHTML = '';
-
-    // Update KPI counts
-    const kTotal = document.getElementById('kpi-total-users');
-    const kAdmin = document.getElementById('kpi-admin-users');
-    const kAuditor = document.getElementById('kpi-auditor-users');
-    const kOps = document.getElementById('kpi-ops-users');
-
-    if (kTotal) kTotal.innerText = currentUsersList.length;
-    if (kAdmin) kAdmin.innerText = currentUsersList.filter(u => u.role === 'admin').length;
-    if (kAuditor) kAuditor.innerText = currentUsersList.filter(u => u.role === 'auditor').length;
-    if (kOps) kOps.innerText = currentUsersList.filter(u => u.role === 'operations' || u.role === 'viewer').length;
-
-    currentUsersList.forEach(u => {
-      const rInfo = ROLES_CONFIG[u.role] || ROLES_CONFIG.viewer;
-      const isCurrent = currentUser && currentUser.id === u.id;
-      const tr = document.createElement('tr');
-      tr.style.borderBottom = '1px solid #f1f5f9';
-      tr.style.background = isCurrent ? '#f0fdf4' : 'transparent';
-
-      tr.innerHTML = `
-        <td style="padding: 10px; font-weight: 700; color: #0f172a;">
-          <div style="display: flex; align-items: center; gap: 8px;">
-            <div style="width: 28px; height: 28px; border-radius: 50%; background: ${rInfo.color}; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 800;">
-              ${(u.name || 'U').slice(0, 1)}
-            </div>
-            <div>
-              <div>${u.name}</div>
-              <div style="font-size: 0.7rem; color: #64748b; font-weight: 400;">يوزر: <code style="color:#0284c7;">${u.username || u.email.split('@')[0]}</code></div>
-            </div>
-            ${isCurrent ? '<span style="font-size: 0.68rem; background: #10b981; color: #fff; padding: 2px 6px; border-radius: 10px; margin-right: 4px;">نشط حالياً</span>' : ''}
-          </div>
-        </td>
-        <td style="padding: 10px; color: #64748b; direction: ltr; text-align: right;">${u.email}</td>
-        <td style="padding: 10px; text-align: center;">
-          <span class="role-badge ${rInfo.badgeClass}">
-            <i class="fa-solid ${rInfo.icon}"></i> ${rInfo.name}
-          </span>
-        </td>
-        <td style="padding: 10px; text-align: center;">
-          ${u.allowedBranch ? `<span style="background: #fef3c7; color: #92400e; padding: 3px 8px; border-radius: 12px; font-size: 0.75rem; font-weight: 700;"><i class="fa-solid fa-location-dot"></i> ${u.allowedBranch}</span>` : '<span style="color: #94a3b8; font-size: 0.75rem;">جميع الفروع</span>'}
-        </td>
-        <td style="padding: 10px; text-align: center;">
-          <div style="display: flex; align-items: center; justify-content: center; gap: 6px;">
-            ${!isCurrent ? `
-            <button class="btn-outline-white" style="padding: 4px 8px; font-size: 0.72rem; color: #0284c7; border-color: #cbd5e1;" onclick="loginSuccess(currentUsersList.find(x => x.id === '${u.id}'), true); showToast('تم التبديل إلى المستخدم: ${u.name}', 'info');">
-              <i class="fa-solid fa-user-check"></i> دخول به
-            </button>
-            <button class="btn-outline-white" style="padding: 4px 8px; font-size: 0.72rem; color: #ef4444; border-color: #fee2e2;" onclick="deleteUser('${u.id}')">
-              <i class="fa-solid fa-trash"></i>
-            </button>` : '<span style="font-size:0.75rem;color:#10b981;font-weight:700;">الحساب النشط</span>'}
-          </div>
-        </td>
-      `;
-      tbody.appendChild(tr);
-    });
-  }
-
-  function toggleBranchInputOnRole(roleVal) {
-    const grp = document.getElementById('new-user-branch-group');
-    if (!grp) return;
-    grp.style.display = (roleVal === 'viewer') ? 'block' : 'none';
-  }
-
-  function handleCreateUserForm(e) {
-    e.preventDefault();
-    const name = document.getElementById('new-user-fullname').value.trim();
-    const username = (document.getElementById('new-user-username')?.value || '').trim() || name.split(' ')[0].toLowerCase();
-    const email = document.getElementById('new-user-email').value.trim();
-    const password = (document.getElementById('new-user-password')?.value || '').trim() || '123456';
-    const role = document.getElementById('new-user-role').value;
-    const branch = document.getElementById('new-user-branch').value.trim() || null;
-
-    if (!name || !email) {
-      showToast('الرجاء إدخال الاسم والبريد الإلكتروني بشكل صحيح.', 'error');
-      return;
-    }
-
-    if (currentUsersList.some(u => (u.email && u.email.toLowerCase() === email.toLowerCase()) || (u.username && u.username.toLowerCase() === username.toLowerCase()))) {
-      showToast('البريد الإلكتروني أو اسم المستخدم مسجل بالفعل.', 'error');
-      return;
-    }
-
-    const newUser = {
-      id: 'usr-' + Date.now(),
-      name,
-      username,
-      email,
-      password,
-      role,
-      allowedBranch: branch,
-      isActive: true
-    };
-
-    currentUsersList.push(newUser);
-    localStorage.setItem('fa_users_list', JSON.stringify(currentUsersList));
-    renderUsersManagementView();
-    showToast(`تم بنجاح إضافة المستخدم: ${name} وتعيين صلاحية ${ROLES_CONFIG[role].name}`, 'success');
-
-    // Reset form
-    document.getElementById('new-user-fullname').value = '';
-    if (document.getElementById('new-user-username')) document.getElementById('new-user-username').value = '';
-    document.getElementById('new-user-email').value = '';
-    if (document.getElementById('new-user-password')) document.getElementById('new-user-password').value = '';
-    document.getElementById('new-user-branch').value = '';
-  }
-
-  function deleteUser(userId) {
-    if (currentUser && currentUser.id === userId) {
-      showToast('لا يمكنك حذف المستخدم النشط حالياً.', 'error');
-      return;
-    }
-    if (!confirm('هل أنت متأكد من حذف هذا المستخدم؟')) return;
-
-    currentUsersList = currentUsersList.filter(u => u.id !== userId);
-    localStorage.setItem('fa_users_list', JSON.stringify(currentUsersList));
-    renderUsersManagementView();
-    showToast('تم حذف المستخدم بنجاح.', 'success');
-  }
-
-  async function syncUsersFromSupabase() {
-    if (!supabaseClient) {
-      showToast('قم بربط Supabase أولاً لجلب المستخدمين المسجلين في السحابة.', 'info');
-      openSupabaseModal();
-      return;
-    }
-
-    try {
-      showToast('جاري مزامنة المستخدمين من جدول user_profiles في Supabase...', 'info');
-      const { data, error } = await supabaseClient.from('user_profiles').select('*');
-      if (error) throw error;
-
-      if (data && data.length > 0) {
-        data.forEach(sbUser => {
-          const existing = currentUsersList.find(u => u.email === sbUser.email);
-          if (existing) {
-            existing.role = sbUser.role || existing.role;
-            existing.allowedBranch = sbUser.allowed_branch;
-          } else {
-            currentUsersList.push({
-              id: sbUser.id,
-              name: sbUser.full_name || sbUser.email,
-              username: (sbUser.email || '').split('@')[0],
-              email: sbUser.email,
-              password: 'user123456',
-              role: sbUser.role || 'viewer',
-              allowedBranch: sbUser.allowed_branch,
-              isActive: sbUser.is_active !== false
-            });
-          }
-        });
-        localStorage.setItem('fa_users_list', JSON.stringify(currentUsersList));
-        renderUsersManagementView();
-        showToast(`تمت المزامنة بنجاح! تم تحديث ${data.length} مستخدم من السحابة.`, 'success');
-      } else {
-        showToast('جدول user_profiles متصل ولكن لا يحتوي على مستخدمين مسجلين بعد.', 'info');
-      }
-    } catch (err) {
-      console.error(err);
-      showToast(`فشلت المزامنة مع Supabase: ${err.message}`, 'error');
-    }
-  }
-
-  // Auth Modal Handlers
-  function openAuthModal(tab = 'login') {
-    const modal = document.getElementById('auth-modal');
-    if (!modal) return;
-    switchAuthTab(tab);
-    modal.style.display = 'flex';
-  }
-
-  function closeAuthModal() {
-    const modal = document.getElementById('auth-modal');
-    if (modal) modal.style.display = 'none';
-  }
-
-  function closeAuthModalOnOverlay(e) {
-    if (e.target.id === 'auth-modal') closeAuthModal();
-  }
-
-  function switchAuthTab(tab) {
-    const btnL = document.getElementById('auth-tab-login');
-    const btnR = document.getElementById('auth-tab-register');
-    const formL = document.getElementById('auth-login-form');
-    const formR = document.getElementById('auth-register-form');
-    const title = document.getElementById('auth-modal-title');
-
-    if (tab === 'login') {
-      if (btnL) { btnL.className = 'btn-glow'; }
-      if (btnR) { btnR.className = 'btn-outline-white'; btnR.style.color = '#475569'; }
-      if (formL) formL.style.display = 'flex';
-      if (formR) formR.style.display = 'none';
-      if (title) title.innerText = 'تسجيل الدخول إلى المنظومة';
-    } else {
-      if (btnR) { btnR.className = 'btn-glow'; btnR.style.background = 'linear-gradient(135deg, #10b981 0%, #059669 100%)'; }
-      if (btnL) { btnL.className = 'btn-outline-white'; btnL.style.color = '#475569'; }
-      if (formL) formL.style.display = 'none';
-      if (formR) formR.style.display = 'flex';
-      if (title) title.innerText = 'إنشاء حساب جديد في المنظومة';
-    }
-  }
-
-  async function handleAuthLogin(e) {
-    e.preventDefault();
-    const email = document.getElementById('auth-login-email').value.trim();
-    const password = document.getElementById('auth-login-password').value.trim();
-    const status = document.getElementById('auth-login-status');
-
-    status.style.display = 'block';
-    status.style.color = '#0284c7';
-    status.innerText = '⏳ جاري تسجيل الدخول...';
-
-    // 1. If Supabase is connected, try real Supabase Auth
-    if (supabaseClient) {
-      try {
-        const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
-        if (error) throw error;
-
-        // Fetch user profile from database
-        const { data: profile } = await supabaseClient.from('user_profiles').select('*').eq('id', data.user.id).single();
-        const role = (profile && profile.role) ? profile.role : (data.user.user_metadata?.role || 'admin');
-        const allowedBranch = profile ? profile.allowed_branch : null;
-
-        const authenticatedUser = {
-          id: data.user.id,
-          name: profile?.full_name || data.user.user_metadata?.full_name || email.split('@')[0],
-          username: email.split('@')[0],
-          email: data.user.email,
-          password: password,
-          role: role,
-          allowedBranch: allowedBranch,
-          isActive: true,
-          isSupabaseAuth: true
-        };
-
-        const existingIdx = currentUsersList.findIndex(u => u.email.toLowerCase() === authenticatedUser.email.toLowerCase());
-        if (existingIdx >= 0) {
-          currentUsersList[existingIdx] = authenticatedUser;
-        } else {
-          currentUsersList.push(authenticatedUser);
-        }
-        loginSuccess(authenticatedUser, true);
-        status.style.color = '#10b981';
-        status.innerText = '✅ تم تسجيل الدخول بنجاح عبر Supabase!';
-        setTimeout(() => closeAuthModal(), 1000);
-        return;
-      } catch (sbErr) {
-        console.warn('Supabase auth failed or user not on cloud, trying local accounts:', sbErr);
-      }
-    }
-
-    // 2. Local accounts match WITH password verification
-    const found = currentUsersList.find(u =>
-      (u.email && u.email.toLowerCase() === email.toLowerCase()) ||
-      (u.username && u.username.toLowerCase() === email.toLowerCase())
-    );
-
-    if (found && found.password === password) {
-      loginSuccess(found, true);
-      status.style.color = '#10b981';
-      status.innerText = '✅ تم تسجيل الدخول بنجاح!';
-      setTimeout(() => closeAuthModal(), 900);
-    } else {
-      status.style.color = '#ef4444';
-      status.innerText = '⚠️ اسم المستخدم أو كلمة المرور غير صحيحة.';
-    }
-  }
-
-  async function handleAuthRegister(e) {
-    e.preventDefault();
-    const name = document.getElementById('auth-reg-name').value.trim();
-    const email = document.getElementById('auth-reg-email').value.trim();
-    const password = document.getElementById('auth-reg-password').value.trim();
-    const role = document.getElementById('auth-reg-role').value;
-    const status = document.getElementById('auth-reg-status');
-
-    status.style.display = 'block';
-    status.style.color = '#0284c7';
-    status.innerText = '⏳ جاري إنشاء الحساب...';
-
-    // 1. If Supabase is connected, register with Supabase Auth
-    if (supabaseClient) {
-      try {
-        const { data, error } = await supabaseClient.auth.signUp({
-          email,
-          password,
-          options: {
-            data: { full_name: name, role: role }
-          }
-        });
-        if (error) throw error;
-
-        // Try creating profile row
-        if (data.user) {
-          await supabaseClient.from('user_profiles').upsert({
-            id: data.user.id,
-            email: email,
-            full_name: name,
-            role: role
-          });
-        }
-      } catch (err) {
-        console.warn('Supabase register error:', err);
-      }
-    }
-
-    // Local profile registration
-    const newUser = {
-      id: 'usr-' + Date.now(),
-      name,
-      username: email.split('@')[0].toLowerCase(),
-      email,
-      password,
-      role,
-      allowedBranch: null,
-      isActive: true
-    };
-    currentUsersList.push(newUser);
-    localStorage.setItem('fa_users_list', JSON.stringify(currentUsersList));
-    loginSuccess(newUser, true);
-
-    status.style.color = '#10b981';
-    status.innerText = '✅ تم إنشاء الحساب بنجاح وتفعيله!';
-    setTimeout(() => closeAuthModal(), 1000);
-  }
-
 
   // ======== تجميع بنية المعلومات — المرحلة 2A: مجموعات الأقسام والتبويبات الفرعية ========
 // SECTION_GROUPS: كل مجموعة لها قسم مركز (hub) وأقسام فرعية. الأقسام المفردة
@@ -1267,8 +910,7 @@ function switchSection(section, element) {
           renderBranchEvolutionView();
         } else if (section === 'trial-balance') {
           if (typeof renderTrialBalanceView === 'function') renderTrialBalanceView();
-        } else if (section === 'users') {
-          renderUsersManagementView();
+
         } else if (section === 'fleet') {
           renderFleetView();
         } else if (section === 'comparisons') {

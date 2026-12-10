@@ -501,6 +501,108 @@ function processFile(file) {
     return false;
   }
 
+  // Review release only: enabling this and installing the database function are separate approvals.
+  const ANALYTICS_UPLOAD_ENABLED = false;
+  const ANALYTICS_UPLOAD_MAX_BYTES = 20 * 1024 * 1024;
+  let analyticsUploadBusy = false;
+
+  function spreadsheetAmount(value) {
+    if (value == null || String(value).trim() === '') return 0;
+    const text = String(value).trim();
+    if (!/^[+-]?(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d{1,2})?$/.test(text)) throw Error('amount');
+    const num = Number(text.replaceAll(',', ''));
+    if (!Number.isFinite(num) || Math.abs(num) >= 1e13) throw Error('amount');
+    return num;
+  }
+
+  function spreadsheetTimestamp(value) {
+    if (typeof value === 'number') {
+      if (!Number.isFinite(value) || value < 36526 || value >= 73416) throw Error('date');
+      const serial = new Date(Math.round((value - 25569) * 86400000));
+      value = serial.toISOString().slice(0,-1);
+    }
+    const text = String(value ?? '').trim();
+    const match = /^(20\d{2}-\d{2}-\d{2})(?:[T ](\d{2}:\d{2}(?::\d{2}(?:\.\d{1,3})?)?)(Z|[+-]\d{2}:\d{2})?)?$/.exec(text);
+    if (!match) throw Error('date');
+    const day = new Date(match[1] + 'T00:00:00Z');
+    if (!Number.isFinite(+day) || day.toISOString().slice(0,10) !== match[1]) throw Error('date');
+    if (match[2]?.startsWith('24:')) throw Error('date');
+    const instant = new Date(`${match[1]}T${match[2] || '00:00:00'}${match[3] || '+03:00'}`);
+    if (!Number.isFinite(+instant) || !/^20\d\d-/.test(instant.toISOString())) throw Error('date');
+    return instant.toISOString();
+  }
+
+  function mapNewAnalyticsUpload(records) {
+    if (!Array.isArray(records) || !records.length || records.length > 50000) throw Error('rows');
+    const fields = [
+      ['voucher_no','رقم السند',50,true], ['branch_name','اسم الفرع',150,true], ['branch_seq','تسلسل الفرع',50,true],
+      ['customer_id','هوية العميل',50], ['customer_name','اسم العميل',255], ['plate_number','رقم اللوحة',50],
+      ['action_type','نوع الحركة',100], ['operation_type','نوع العملية',100], ['contract_no','رقم العقد',50],
+      ['payment_method','طريقة الدفع',100], ['from_account','من حساب',100], ['created_by','أضيف بواسطة',100], ['notes','البــيـان',10000]
+    ];
+    return records.map((r, i) => {
+      try {
+        if (!r || typeof r !== 'object' || !Object.hasOwn(r, 'التاريخ والوقت') || !Object.hasOwn(r, 'قبض') || !Object.hasOwn(r, 'صرف')) throw Error('columns');
+        const row = {txn_date: spreadsheetTimestamp(r['التاريخ والوقت']), inflow: spreadsheetAmount(r['قبض']), outflow: spreadsheetAmount(r['صرف'])};
+        for (const [dest, source, max, required] of fields) {
+          const raw = r[source];
+          const text = raw == null ? '' : String(raw).trim();
+          if ((required && !text) || Array.from(text).length > max || (raw != null && !['number','string'].includes(typeof raw))) throw Error('field');
+          row[dest] = text;
+        }
+        return row;
+      } catch (_) { throw Error(`row:${i+1}`); }
+    });
+  }
+
+  async function handleNewAnalyticsUpload(event) {
+    const input = event.currentTarget;
+    const status = document.getElementById('analytics-upload-status');
+    const state = text => { if (status) status.textContent = text; };
+    const admin = () => getActiveSessionUser()?.role === 'admin' ? getActiveSessionUser()?.id : null;
+    if (!ANALYTICS_UPLOAD_ENABLED || analyticsUploadBusy || !admin() || input.files?.length !== 1) {
+      input.value = ''; return;
+    }
+    const owner = admin();
+    const file = input.files[0];
+    analyticsUploadBusy = true;
+    input.disabled = true;
+    try {
+      if (file.size > ANALYTICS_UPLOAD_MAX_BYTES) { state('حجم الملف أكبر من الحد المسموح. لم يتم إرسال أي حركة.'); return; }
+      const parsed = await readFileAsRecords(file);
+      if (parsed.error) { state('تعذر قراءة الملف. لم يتم إرسال أي حركة.'); return; }
+      const rows = mapNewAnalyticsUpload(parsed.records);
+      if (new TextEncoder().encode(JSON.stringify(rows)).length > ANALYTICS_UPLOAD_MAX_BYTES) {
+        state('حجم البيانات أكبر من الحد المسموح. لم يتم إرسال أي حركة.'); return;
+      }
+      if (admin() !== owner || !supabaseClient) return;
+      if (!confirm(`حفظ ${rows.length.toLocaleString('ar-SA')} حركة من هذا الملف فقط في قاعدة بيانات التحليل؟`)) {
+        state('أُلغي الحفظ. لم يتم إرسال أي حركة.'); return;
+      }
+      if (admin() !== owner) return;
+      state('جارٍ التحقق من الملف وحفظه في السحابة...');
+      const {data, error} = await supabaseClient.rpc('submit_analytics_upload', { p_rows: rows });
+      if (admin() !== owner) return;
+      if (error) { state('تعذر تأكيد الحفظ. احتفظ بالملف وأعد رفعه كما هو؛ إعادة نفس الملف لا تكرر الحركات.'); return; }
+      if (data?.status === 'saved' && data.inserted === rows.length) {
+        state(`حُفظت ${data.inserted.toLocaleString('ar-SA')} حركة من هذا الملف في Supabase.`);
+        try { await syncFromSupabase(true); } catch (_) {}
+      } else if (data?.status === 'already_saved') state('حُفظ هذا الملف بالفعل. لم تُضف حركات مكررة.');
+      else if (data?.status === 'overlap_needs_review') state('الملف يتداخل مع سندات موجودة. لم يُحفظ أي صف؛ راجع التداخل قبل إعادة المحاولة.');
+      else if (['invalid_rows','invalid_batch','batch_size'].includes(data?.status)) state('الملف غير صالح للحفظ. لم يُحفظ أي صف.');
+      else state('لم يصل تأكيد واضح. احتفظ بالملف وأعد رفعه كما هو.');
+    } catch (err) {
+      if (admin() === owner) {
+        const invalid = /^row:(\d+)$/.exec(err.message || '');
+        state(invalid ? `تحقق من تنسيق الحركة رقم ${invalid[1]} في الملف. لم يتم إرسال أي حركة.` : 'تعذر تأكيد الحفظ. احتفظ بالملف وأعد رفعه كما هو.');
+      }
+    } finally {
+      input.value = '';
+      input.disabled = !ANALYTICS_UPLOAD_ENABLED;
+      analyticsUploadBusy = false;
+    }
+  }
+
   const archiveWindowCache = new Map();
   function openRangeArchive() {
     return new Promise((resolve,reject) => {

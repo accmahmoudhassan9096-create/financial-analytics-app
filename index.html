@@ -258,41 +258,6 @@
             </div>
           </div>
 
-          <!-- Quick Persona Switcher for Instant Testing -->
-          <div class="user-dropdown-section">
-            <div class="user-dropdown-title">⚡ تجربة الصلاحيات (محاكاة فورية)</div>
-            <div style="display: flex; flex-direction: column; gap: 6px;">
-              <button class="persona-btn active" id="btn-persona-admin" onclick="switchUserPersona('admin')">
-                <span style="display: flex; align-items: center; gap: 8px;">
-                  <i class="fa-solid fa-crown" style="color: #0284c7;"></i>
-                  <span>المدير التنفيذي (كامل الصلاحيات)</span>
-                </span>
-                <i class="fa-solid fa-check check-mark" style="font-size: 0.75rem; color: #0284c7;"></i>
-              </button>
-              <button class="persona-btn" id="btn-persona-auditor" onclick="switchUserPersona('auditor')">
-                <span style="display: flex; align-items: center; gap: 8px;">
-                  <i class="fa-solid fa-file-invoice-dollar" style="color: #10b981;"></i>
-                  <span>المدير المالي والمدقق (مالي وتدقيق)</span>
-                </span>
-                <i class="fa-solid fa-check check-mark" style="font-size: 0.75rem; color: #10b981; display: none;"></i>
-              </button>
-              <button class="persona-btn" id="btn-persona-operations" onclick="switchUserPersona('operations')">
-                <span style="display: flex; align-items: center; gap: 8px;">
-                  <i class="fa-solid fa-car-side" style="color: #f59e0b;"></i>
-                  <span>مدير التشغيل والأسطول (تشغيل وعقود)</span>
-                </span>
-                <i class="fa-solid fa-check check-mark" style="font-size: 0.75rem; color: #f59e0b; display: none;"></i>
-              </button>
-              <button class="persona-btn" id="btn-persona-viewer" onclick="switchUserPersona('viewer')">
-                <span style="display: flex; align-items: center; gap: 8px;">
-                  <i class="fa-solid fa-eye" style="color: #8b5cf6;"></i>
-                  <span>مشرف فرع (عرض فقط - مقيد)</span>
-                </span>
-                <i class="fa-solid fa-check check-mark" style="font-size: 0.75rem; color: #8b5cf6; display: none;"></i>
-              </button>
-            </div>
-          </div>
-
           <!-- Allowed Branch Status -->
           <div class="user-dropdown-section" id="dd-branch-restriction-box" style="display: none; background: #fffbeb;">
             <div style="font-size: 0.75rem; color: #b45309; display: flex; align-items: center; gap: 6px;">
@@ -303,10 +268,6 @@
 
           <!-- Dropdown Navigation Links -->
           <div style="padding: 6px 0;">
-            <div class="user-dropdown-item" onclick="openAuthModal(); toggleUserDropdown();">
-              <i class="fa-solid fa-cloud" style="color: #0284c7;"></i>
-              <span id="dd-auth-action-text">ربط حساب Supabase السحابي</span>
-            </div>
             <div class="user-dropdown-item" style="color: #ef4444; border-top: 1px solid #f1f5f9; margin-top: 4px;" onclick="handleLogout(); toggleUserDropdown();">
               <i class="fa-solid fa-arrow-right-from-bracket" style="color: #ef4444;"></i>
               <span style="font-weight: 800;">تسجيل الخروج وقفل المنظومة</span>
@@ -411,6 +372,10 @@
             <button type="button" id="btn-save-supabase" disabled aria-disabled="true">
               <i class="fa-solid fa-database"></i> <span>الحفظ السحابي موقوف مؤقتًا</span>
             </button>
+            <label id="analytics-cloud-upload" hidden>
+              رفع ملف جديد إلى سحابة التحليل
+              <input id="analytics-cloud-upload-file" type="file" accept=".xlsx,.xls,.xml,.csv,.txt" onchange="handleNewAnalyticsUpload(event)" disabled>
+            </label>
             <button type="button" id="btn-sync-supabase" onclick="closeActionsDropdown(); syncFromSupabase()">
               <i class="fa-solid fa-arrows-rotate"></i> <span>مزامنة من Supabase</span>
             </button>
@@ -444,6 +409,7 @@
       <label>من <input id="cloud-range-from" type="date"></label>
       <label>إلى <input id="cloud-range-to" type="date"></label>
       <button type="button" class="btn-outline-white" onclick="syncFromSupabase()">عرض الفترة</button>
+      <output id="analytics-upload-status" aria-live="polite"></output>
       <output id="cloud-range-status" aria-live="polite"></output>
       <span>التواريخ هي تواريخ الشيتات. تقارير الحركات تخص الفترة المعروضة فقط.</span>
     </section>
@@ -3264,7 +3230,7 @@
         <div class="dashboard-card">
           <div class="card-title-row"><h3><i class="fa-solid fa-user-shield"></i><span>إدارة المستخدمين والصلاحيات</span></h3></div>
           <p style="font-size: 0.8rem; color: #64748b; margin-bottom: 12px;">قائمة المستخدمين المسجلين وتعيين الأدوار والصلاحيات.</p>
-          <button class="btn-glow" onclick="switchSection('users')"><i class="fa-solid fa-user-shield"></i> فتح إدارة المستخدمين والصلاحيات</button>
+          <p>إدارة الحسابات والصلاحيات تتم من لوحة Supabase المعتمدة.</p>
         </div>
         <div class="dashboard-card">
           <div class="card-title-row"><h3><i class="fa-solid fa-gear"></i><span>الإعدادات</span></h3></div>
@@ -3827,14 +3793,6 @@
               </div>
             </div>
             <div style="display: flex; align-items: center; gap: 10px;">
-              <button class="btn-glow" style="background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);" onclick="openAuthModal('register')">
-                <i class="fa-solid fa-user-plus"></i>
-                <span>إضافة مستخدم جديد</span>
-              </button>
-              <button class="btn-outline-white" onclick="syncUsersFromSupabase()">
-                <i class="fa-solid fa-arrows-rotate"></i>
-                <span>مزامنة مع Supabase</span>
-              </button>
             </div>
           </div>
         </div>
@@ -4070,15 +4028,15 @@
   </main>
 </div>
 
-<script src="core.js?v=4.6.9"></script>
+<script src="core.js?v=4.7.1"></script>
 <script src="dashboard.js?v=4.6.0"></script>
 <script src="branches.js?v=4.4.0"></script>
 <script src="comparisons.js?v=4.4.0"></script>
 <script src="forecast.js?v=4.4.0"></script>
 <script src="contracts.js?v=4.4.0"></script>
 <script src="services.js?v=4.6.2"></script>
-<script src="data-io.js?v=4.6.9"></script>
-<script src="filters.js?v=4.6.8"></script>
+<script src="data-io.js?v=4.7.0"></script>
+<script src="filters.js?v=4.7.0"></script>
   <script src="filters-modern.js?v=4.4.0"></script>
 <script src="trial-balance.js?v=4.4.0"></script>
 <script src="fleet.js?v=4.4.1"></script>
@@ -4225,75 +4183,6 @@
         </button>
       </div>
     </div>
-  </div>
-</div>
-
-
-<!-- Supabase Auth & Role Login Modal -->
-<div class="modal-overlay" id="auth-modal" onclick="closeAuthModalOnOverlay(event)">
-  <div class="modal-box" style="max-width: 480px; border-radius: 20px;">
-    <div class="modal-header">
-      <div class="modal-title">
-        <i class="fa-solid fa-user-lock"></i>
-        <span id="auth-modal-title">تسجيل الدخول إلى المنظومة</span>
-      </div>
-      <button style="background: none; border: none; font-size: 1.25rem; color: #94a3b8; cursor: pointer;" onclick="closeAuthModal()">
-        <i class="fa-solid fa-xmark"></i>
-      </button>
-    </div>
-
-    <!-- Tabs: Login vs Register -->
-    <div style="display: flex; gap: 8px; margin-bottom: 16px; border-bottom: 1px solid #e2e8f0; padding-bottom: 10px;">
-      <button id="auth-tab-login" class="btn-glow" style="padding: 6px 14px; font-size: 0.82rem;" onclick="switchAuthTab('login')">تسجيل الدخول</button>
-      <button id="auth-tab-register" class="btn-outline-white" style="color: #475569; border-color: #cbd5e1; padding: 6px 14px; font-size: 0.82rem;" onclick="switchAuthTab('register')">إنشاء حساب جديد</button>
-    </div>
-
-    <!-- Login Form -->
-    <form id="auth-login-form" onsubmit="handleAuthLogin(event)" style="display: flex; flex-direction: column; gap: 12px;">
-      <div class="form-group">
-        <label>البريد الإلكتروني:</label>
-        <input type="email" id="auth-login-email" required placeholder="admin@platform.com" />
-      </div>
-      <div class="form-group">
-        <label>كلمة المرور:</label>
-        <input type="password" id="auth-login-password" required placeholder="••••••••" />
-      </div>
-      <div id="auth-login-status" style="display: none; font-size: 0.8rem; font-weight: 700;"></div>
-      <button type="submit" class="btn-glow" style="width: 100%; margin-top: 6px;">
-        <i class="fa-solid fa-arrow-right-to-bracket"></i>
-        <span>دخول إلى المنظومة</span>
-      </button>
-    </form>
-
-    <!-- Register Form -->
-    <form id="auth-register-form" onsubmit="handleAuthRegister(event)" style="display: none; flex-direction: column; gap: 12px;">
-      <div class="form-group">
-        <label>الاسم الكامل:</label>
-        <input type="text" id="auth-reg-name" required placeholder="مثال: سارة الغامدي" />
-      </div>
-      <div class="form-group">
-        <label>البريد الإلكتروني:</label>
-        <input type="email" id="auth-reg-email" required placeholder="sarah@company.com" />
-      </div>
-      <div class="form-group">
-        <label>كلمة المرور:</label>
-        <input type="password" id="auth-reg-password" required placeholder="••••••••" minlength="6" />
-      </div>
-      <div class="form-group">
-        <label>الدور الوظيفي:</label>
-        <select id="auth-reg-role" style="width: 100%; padding: 8px 12px; border-radius: 8px; border: 1px solid #cbd5e1; font-family: inherit;">
-          <option value="viewer">مشرف فرع / مشاهد (Viewer)</option>
-          <option value="operations">مدير التشغيل والأسطول (Operations)</option>
-          <option value="auditor">المدير المالي والمدقق (Auditor)</option>
-          <option value="admin">المدير التنفيذي (Admin)</option>
-        </select>
-      </div>
-      <div id="auth-reg-status" style="display: none; font-size: 0.8rem; font-weight: 700;"></div>
-      <button type="submit" class="btn-glow" style="width: 100%; margin-top: 6px; background: linear-gradient(135deg, #10b981 0%, #059669 100%);">
-        <i class="fa-solid fa-user-plus"></i>
-        <span>إنشاء الحساب وتفعيله</span>
-      </button>
-    </form>
   </div>
 </div>
 

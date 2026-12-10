@@ -950,15 +950,6 @@
 
 
   // Process Dataset & Calculate Metrics (مع دعم التصفية الشاملة لكافة التبويبات)
-  // Toggle Auto-save daily sheet (v5.0.0)
-  function isAutoSaveEnabled() {
-    try { return false; } catch (e) { return true; }
-  }
-  function toggleAutoSaveDaily(enabled) {
-    try { localStorage.setItem('fa_auto_save_daily', enabled ? '1' : '0'); } catch (e) {}
-    showToast(enabled ? 'التسجيل التلقائي مفتوح: سيُحفظ الشيت اليومي في Supabase فور الرفع.' : 'التسجيل التلقائي معطّل: استخدم زر الحفظ اليدوي.', enabled ? 'info' : 'info');
-  }
-
   // ===================== PERSISTENT CUMULATIVE TRANSACTIONS ARCHIVE =====================
   const TRANSACTIONS_DB_NAME = 'FinancialAnalyticsDB_v3';
   const TRANSACTIONS_DB_VERSION = 1;
@@ -1268,10 +1259,9 @@
 
   async function mergeDailyArchive(newRecords, fileName, source) {
 
-    let currentArchive = masterOriginalData || [];
-    if (window.isUsingSampleTransactions || !currentArchive || currentArchive.length === 0) {
-      currentArchive = [];
-    }
+    // The selected cloud window is a view, never the input to the on-device archive.
+    const storedArchive = await retrieveCumulativeTransactions();
+    const currentArchive = Array.isArray(storedArchive) ? storedArchive : [];
 
     const recordMap = new Map();
     currentArchive.forEach(r => {
@@ -1333,9 +1323,6 @@
       showToast('تمت مراجعة الشيت' + fileLabel + ': جميع الحركات (' + newRecords.length + ') مسجلة بالفعل في الأرشيف (' + mergedArchive.length + ' حركة عبر ' + distinctDays.size + ' أيام).', 'info', 7000);
     }
 
-    if (isAutoSaveEnabled() && window.supabaseClient) {
-      try { await autoSaveDailySheet(mergedArchive); } catch (e) {}
-    }
     return true;
   }
 
