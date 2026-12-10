@@ -425,7 +425,7 @@ function processFile(file) {
 
   async function initSupabase() {
     if (!supabaseClient && window.supabase) {
-      supabaseClient = window.supabase.createClient(DEFAULT_SUPABASE_URL, DEFAULT_SUPABASE_ANON_KEY);
+      supabaseClient = window.supabase.createClient(DEFAULT_SUPABASE_URL, DEFAULT_SUPABASE_ANON_KEY, { auth: { flowType: 'pkce' } });
       window.supabaseClient = supabaseClient;
     }
     return supabaseClient;
@@ -473,10 +473,6 @@ function processFile(file) {
   }
 
   function openSupabaseModal() {
-    const urlInput = document.getElementById('sb-url');
-    const keyInput = document.getElementById('sb-key');
-    if (urlInput) urlInput.value = localStorage.getItem('sb_project_url') || DEFAULT_SUPABASE_URL;
-    if (keyInput) keyInput.value = localStorage.getItem('sb_anon_key') || DEFAULT_SUPABASE_ANON_KEY;
     const modal = document.getElementById('supabase-modal');
     if (modal) modal.style.display = 'flex';
   }
@@ -491,104 +487,12 @@ function processFile(file) {
     }
   }
 
-  function copySupabaseSQLCode() {
-    const sql = `-- جدول العمليات والحركات المالية في Supabase
-CREATE TABLE IF NOT EXISTS financial_transactions (
-    id BIGSERIAL PRIMARY KEY,
-    voucher_no VARCHAR(50),
-    branch_name VARCHAR(150),
-    branch_seq VARCHAR(50),
-    txn_date TIMESTAMPTZ,
-    customer_id VARCHAR(50),
-    customer_name VARCHAR(255),
-    plate_number VARCHAR(50),
-    action_type VARCHAR(100),
-    operation_type VARCHAR(100),
-    financial_type VARCHAR(50),
-    inflow NUMERIC(15, 2) DEFAULT 0.00,
-    outflow NUMERIC(15, 2) DEFAULT 0.00,
-    discount_amount NUMERIC(15, 2) DEFAULT 0.00,
-    handover_amount NUMERIC(15, 2) DEFAULT 0.00,
-    contract_no VARCHAR(50),
-    payment_method VARCHAR(100),
-    from_account VARCHAR(100),
-    created_by VARCHAR(100),
-    notes TEXT,
-    sheet_date DATE DEFAULT CURRENT_DATE,
-    uploaded_at TIMESTAMPTZ DEFAULT NOW()
-);
-
-CREATE INDEX IF NOT EXISTS idx_txn_date ON financial_transactions (txn_date);
-CREATE INDEX IF NOT EXISTS idx_branch ON financial_transactions (branch_name);
-CREATE INDEX IF NOT EXISTS idx_plate ON financial_transactions (plate_number);
-
-ALTER TABLE financial_transactions ENABLE ROW LEVEL SECURITY;
-
-CREATE POLICY "Allow public select transactions" ON financial_transactions FOR SELECT TO anon, authenticated USING (true);
-CREATE POLICY "Allow public insert transactions" ON financial_transactions FOR INSERT TO anon, authenticated WITH CHECK (true);
-CREATE POLICY "Allow public update transactions" ON financial_transactions FOR UPDATE TO anon, authenticated USING (true);
-CREATE POLICY "Allow public delete transactions" ON financial_transactions FOR DELETE TO anon, authenticated USING (true);
-`;
-    navigator.clipboard.writeText(sql).then(() => {
-      showToast('تم نسخ كود SQL بنجاح! الصقه في SQL Editor داخل لوحة تحكم Supabase ثم اضغط Run.', 'success', 8000);
-    }).catch(() => {
-      showToast('يرجى نسخ الكود من ملف supabase_schema.sql في مجلد المشروع.', 'info');
-    });
-  }
-
   async function saveAndTestSupabaseConfig() {
-    let url = document.getElementById('sb-url').value.trim();
-    const key = document.getElementById('sb-key').value.trim();
-    const statusEl = document.getElementById('sb-test-status');
-
-    url = url.replace(/\/rest\/v1\/?$/i, '').replace(/\/+$/, '');
-    document.getElementById('sb-url').value = url;
-
-    if (!url || !key) {
-      statusEl.style.display = 'block';
-      statusEl.style.color = '#ef4444';
-      statusEl.innerText = '⚠️ الرجاء إدخال رابط المشروع والمفتاح بشكل صحيح.';
-      return;
-    }
-
-    try {
-      statusEl.style.display = 'block';
-      statusEl.style.color = '#0284c7';
-      statusEl.innerText = '⏳ جاري اختبار الاتصال بقاعدة بيانات Supabase...';
-
-      const client = window.supabase.createClient(url, key);
-      const { data, error } = await client.from('financial_transactions').select('id').limit(1);
-
-      if (error) {
-        if (isMissingSupabaseTableError(error)) {
-          localStorage.setItem('sb_project_url', url);
-          localStorage.setItem('sb_anon_key', key);
-          supabaseClient = client;
-          window.supabaseClient = client;
-          updateSupabasePill(true, '⚠️ Supabase: مطلوب إنشاء الجدول', true);
-          statusEl.style.color = '#d97706';
-          statusEl.innerHTML = '⚠️ تم الاتصال بالمشروع بنجاح، لكن جدول <code>financial_transactions</code> غير موجود بعد!<br>اضغط زر "نسخ كود SQL" بالأسفل ونفذه في SQL Editor بلوحة Supabase.';
-          return;
-        }
-        throw error;
-      }
-
-      localStorage.setItem('sb_project_url', url);
-      localStorage.setItem('sb_anon_key', key);
-      supabaseClient = client;
-      window.supabaseClient = client;
-      updateSupabasePill(true, '🟢 متصل بـ Supabase');
-
-      statusEl.style.color = '#10b981';
-      statusEl.innerText = '✅ تم الاتصال بنجاح! تم حفظ الإعدادات وتفعيل المزامنة السحابية.';
-      setTimeout(() => {
-        closeSupabaseModal();
-      }, 1400);
-    } catch (err) {
-      console.error(err);
-      statusEl.style.color = '#ef4444';
-      statusEl.innerText = `❌ خطأ في الاتصال: ${err.message || 'تأكد من صحة الرابط ومفتاح الوصول'}`;
-    }
+    const status = document.getElementById('sb-test-status');
+    if (!status) return;
+    status.style.display = 'block';
+    status.innerText = 'المنصة مرتبطة بمشروع التحليل المعتمد. لا يمكن تغيير وجهة البيانات من هذه الشاشة.';
+    if (isUserAuthenticated()) await checkSupabaseTableStatus();
   }
 
   // Pause cloud writes until uploads can be retried without copying the archive.
@@ -626,13 +530,17 @@ CREATE POLICY "Allow public delete transactions" ON financial_transactions FOR D
     if (!isUserAuthenticated() || !supabaseClient) return false;
     const from = range.from || document.getElementById('cloud-range-from')?.value;
     const to = range.to || document.getElementById('cloud-range-to')?.value;
-    const parse = d => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d) ? Date.parse(d+'T00:00:00+03:00') : NaN;
-    const t0=parse(from), t1=parse(to), day=86400000;
-    if (!Number.isFinite(t0+t1) || t1<t0 || t1-t0>30*day) {
+    const parse = value => {
+      if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return NaN;
+      const instant = Date.parse(value + 'T00:00:00Z');
+      return Number.isFinite(instant) && new Date(instant).toISOString().slice(0,10) === value ? instant : NaN;
+    };
+    const t0 = parse(from), t1 = parse(to);
+    if (!Number.isFinite(t0 + t1) || t1 < t0 || t1 - t0 > 30 * 86400000) {
       showToast('حدد فترة صالحة لا تزيد عن 31 يومًا.', 'error'); return false;
     }
     const user = getActiveSessionUser(), generation = ++archiveLoadGeneration;
-    const key = JSON.stringify([user.id,user.role,user.allowedBranch,from,to]);
+    const key = JSON.stringify(['sheet-date-v1',user.id,user.role,user.allowedBranch,from,to]);
     const stillCurrent = () => generation === archiveLoadGeneration && isUserAuthenticated() && getActiveSessionUser()?.id === user.id;
     const status = document.getElementById('cloud-range-status');
     const setStatus = text => { if (status && stillCurrent()) status.textContent=text; };
@@ -654,7 +562,7 @@ CREATE POLICY "Allow public delete transactions" ON financial_transactions FOR D
       for (;;) {
         if (!stillCurrent()) return false;
         let q=supabaseClient.from('financial_transactions').select('*')
-          .gte('txn_date',new Date(t0).toISOString()).lt('txn_date',new Date(t1+day).toISOString())
+          .gte('sheet_date',from).lte('sheet_date',to)
           .order('id',{ascending:true}).limit(1000);
         if (cursor !== null) q=q.gt('id',cursor);
         const {data,error}=await q;
@@ -670,7 +578,8 @@ CREATE POLICY "Allow public delete transactions" ON financial_transactions FOR D
         'رقم السند': d.voucher_no || '',
         'اسم الفرع': d.branch_name || '',
         'تسلسل الفرع': d.branch_seq || '',
-        'التاريخ والوقت': d.txn_date || '',
+        'التاريخ والوقت': d.sheet_date || '',
+        _sourceTimestamp: d.txn_date || null,
         'هوية العميل': d.customer_id || '',
         'اسم العميل': d.customer_name || '',
         'رقم اللوحة': d.plate_number || '',

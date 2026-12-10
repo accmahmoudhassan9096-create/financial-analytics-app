@@ -445,7 +445,7 @@
       <label>إلى <input id="cloud-range-to" type="date"></label>
       <button type="button" class="btn-outline-white" onclick="syncFromSupabase()">عرض الفترة</button>
       <output id="cloud-range-status" aria-live="polite"></output>
-      <span>تقارير الحركات تخص الفترة المعروضة فقط.</span>
+      <span>التواريخ هي تواريخ الشيتات. تقارير الحركات تخص الفترة المعروضة فقط.</span>
     </section>
 
     <!-- Slim Executive Greeting Strip (Actions moved into Top Header) -->
@@ -4070,14 +4070,14 @@
   </main>
 </div>
 
-<script src="core.js?v=4.6.6"></script>
+<script src="core.js?v=4.6.9"></script>
 <script src="dashboard.js?v=4.6.0"></script>
 <script src="branches.js?v=4.4.0"></script>
 <script src="comparisons.js?v=4.4.0"></script>
 <script src="forecast.js?v=4.4.0"></script>
 <script src="contracts.js?v=4.4.0"></script>
 <script src="services.js?v=4.6.2"></script>
-<script src="data-io.js?v=4.6.4"></script>
+<script src="data-io.js?v=4.6.9"></script>
 <script src="filters.js?v=4.6.8"></script>
   <script src="filters-modern.js?v=4.4.0"></script>
 <script src="trial-balance.js?v=4.4.0"></script>
@@ -4099,38 +4099,15 @@
     </div>
 
     <div style="font-size: 0.85rem; color: #64748b; line-height: 1.6; margin-bottom: 18px;">
-      اربط المنظومة بمشروعك على Supabase لحفظ حركات التأجير والعمليات اليومية تلقائياً في قاعدة بيانات PostgreSQL مع إمكانية المزامنة والتصفية التاريخية.
+      قاعدة بيانات التحليل ثابتة. تتم قراءة البيانات بعد تسجيل الدخول، ولا يمكن تغيير مشروع Supabase من المنصة.
     </div>
-
-    <div class="form-group">
-      <label>رابط المشروع (Project URL):</label>
-      <input type="text" id="sb-url" placeholder="https://your-project.supabase.co" />
-    </div>
-
-    <div class="form-group">
-      <label>مفتاح الوصول العام (Anon Public Key):</label>
-      <input type="password" id="sb-key" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." />
-    </div>
-
-    <div id="sb-test-status" style="margin-bottom: 16px; font-size: 0.85rem; font-weight: 700; display: none;"></div>
-
-    <div style="background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 12px; padding: 12px 14px; margin-bottom: 18px; font-size: 0.82rem; color: #475569; line-height: 1.6;">
-      <div style="font-weight: 800; color: #0f172a; margin-bottom: 4px; display: flex; align-items: center; gap: 6px;">
-        <i class="fa-solid fa-code" style="color: #0284c7;"></i>
-        <span>تجهيز جدول العمليات في Supabase (خطوة واحدة فقط):</span>
-      </div>
-      <div>إذا كانت قاعدة البيانات جديدة، انسخ كود SQL التالي ونفذه في <strong>SQL Editor</strong> داخل لوحة تحكم Supabase:</div>
-      <button type="button" class="btn-outline-white" style="margin-top: 8px; font-size: 0.78rem; padding: 5px 12px; color: #0284c7; border-color: #0284c7; font-weight: 700; cursor: pointer;" onclick="copySupabaseSQLCode()">
-        <i class="fa-solid fa-copy"></i>
-        <span>نسخ كود SQL لإنشاء الجدول (Copy SQL)</span>
-      </button>
-    </div>
+    <div id="sb-test-status" role="status" style="margin-bottom: 16px; font-size: 0.85rem; font-weight: 700; display: none;"></div>
 
     <div style="display: flex; align-items: center; justify-content: flex-end; gap: 10px;">
       <button class="btn-outline-white" style="color: #475569; border-color: #cbd5e1;" onclick="closeSupabaseModal()">إلغاء</button>
       <button class="btn-glow" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%);" onclick="saveAndTestSupabaseConfig()">
         <i class="fa-solid fa-plug"></i>
-        <span>حفظ وتفعيل الاتصال</span>
+        <span>فحص الاتصال</span>
       </button>
     </div>
   </div>

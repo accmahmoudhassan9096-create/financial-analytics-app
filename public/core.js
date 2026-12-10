@@ -65,16 +65,27 @@ const APP_VERSION = 'v5.0.3';
     try { const t = document.getElementById('auto-save-toggle'); if (t) t.checked = isAutoSaveEnabled(); } catch (e) {}
 
     showLoginGate();
-    let recoveryLanding = false;
-    try { recoveryLanding = new URLSearchParams(location.hash.replace(/^#/, '')).get('type') === 'recovery'; } catch (_) {}
+    const recoveryLanding = new URLSearchParams(location.search).has('code') ||
+      new URLSearchParams(location.hash.slice(1)).get('type') === 'recovery';
     try {
       if (!supabaseClient) await initSupabase();
-      supabaseClient?.auth?.onAuthStateChange?.((event) => { if (event === 'PASSWORD_RECOVERY') showRecoveryPanel(); });
+      supabaseClient?.auth?.onAuthStateChange?.((event, session) => {
+        if (event === 'PASSWORD_RECOVERY' && session?.user?.id) {
+          recoveryUserId = session.user.id;
+          recoveryPanelActive = true;
+          verifiedAppProfile = null;
+          archiveLoadGeneration++;
+          showRecoveryPanel();
+        } else if (event === 'SIGNED_OUT') {
+          recoveryUserId = null;
+        }
+      });
     } catch (_) {}
-    if (recoveryLanding) {
-      showRecoveryPanel();
-    } else {
+    if (!recoveryLanding) {
       try { verifiedAppProfile = await checkAppProfile(); } catch (_) {}
+      if (recoveryPanelActive) verifiedAppProfile = null;
+    } else if (!recoveryPanelActive) {
+      gateMsg('جارٍ التحقق من رابط الاستعادة. إذا لم يظهر نموذج كلمة المرور، اطلب رابطًا جديدًا من نفس المتصفح.', false);
     }
     if (isUserAuthenticated()) {
       loadDefaultData();
@@ -96,7 +107,7 @@ const APP_VERSION = 'v5.0.3';
           if (el) switchSection(fallback, el);
         }
       } catch (e) {}
-    } else {
+    } else if (!recoveryLanding && !recoveryPanelActive) {
       showLoginGate();
     }
   });
@@ -237,6 +248,8 @@ const APP_VERSION = 'v5.0.3';
 
   let currentUser = null;
   let verifiedAppProfile = null;
+  let recoveryUserId = null;
+  let recoveryPanelActive = false;
   let archiveLoadGeneration = 0;
   function isUserAuthenticated() { return Boolean(verifiedAppProfile); }
   function getActiveSessionUser() { return verifiedAppProfile; }
@@ -338,23 +351,35 @@ const APP_VERSION = 'v5.0.3';
     const p1 = document.getElementById('gate-new-password')?.value || '';
     const p2 = document.getElementById('gate-new-password2')?.value || '';
     if (p1.length < 8 || p1 !== p2) { gateMsg('كلمتا المرور غير متطابقتين أو أقل من 8 أحرف.', true); return; }
+    if (!recoveryPanelActive || !recoveryUserId || !supabaseClient) {
+      gateMsg('اطلب رابط استعادة جديدًا وافتحه من نفس المتصفح.', true); return;
+    }
+    const recoveryId = recoveryUserId;
+    const submit = event.currentTarget?.querySelector('button[type="submit"]');
+    if (submit) submit.disabled = true;
+    let changed = false;
     try {
-      if (!supabaseClient) await initSupabase();
-      if (!supabaseClient) throw new Error('no client');
+      const { data, error: verifyError } = await supabaseClient.auth.getUser();
+      if (verifyError || data?.user?.id !== recoveryId || recoveryUserId !== recoveryId) throw new Error('invalid recovery session');
       const { error } = await supabaseClient.auth.updateUser({ password: p1 });
       if (error) throw error;
+      changed = true;
+      recoveryUserId = null;
+      await supabaseClient.auth.signOut({scope: 'local'});
+    } catch (_) {
+      gateMsg(changed ? 'حُفظت كلمة المرور. أعد فتح صفحة تسجيل الدخول.' : 'تعذر حفظ كلمة المرور. تحقق من شروط كلمة المرور أو اطلب رابطًا جديدًا.', true);
+    } finally {
+      for (const id of ['gate-new-password', 'gate-new-password2']) {
+        const input = document.getElementById(id);
+        if (input) input.value = '';
+      }
+      if (submit) submit.disabled = false;
+    }
+    if (changed) {
+      recoveryPanelActive = false;
       try { history.replaceState(null, '', location.pathname); } catch (_) {}
       showRecoveryPanel(false);
-      verifiedAppProfile = await checkAppProfile();
-      if (verifiedAppProfile) {
-        loginSuccess(verifiedAppProfile, true);
-        loadDefaultData();
-        if (typeof showToast === 'function') showToast('تم حفظ كلمة المرور الجديدة وتسجيل الدخول.', 'success', 8000);
-      } else {
-        gateMsg('حُفظت كلمة المرور. سجّل الدخول ببريدك وكلمة المرور الجديدة.', false);
-      }
-    } catch (e) {
-      gateMsg('تعذر حفظ كلمة المرور. افتح رابط الاستعادة من جديد.', true);
+      gateMsg('حُفظت كلمة المرور. سجّل الدخول ببريدك وكلمة المرور الجديدة.', false);
     }
   }
 
