@@ -183,7 +183,7 @@ const APP_VERSION = 'v5.0.3';
       allowedSections: [
         'dashboard', 'trial-balance', 'comparisons', 'forecast', 'risk',
         'reports', 'exec-report', 'revenue', 'expense', 'cashflow', 'debts', 'discounts',
-        'table', 'help', 'operations', 'analytics', 'finance', 'data-hub', 'admin'
+        'table', 'help', 'operations', 'analytics', 'finance', 'data-hub'
       ],
       canUploadDaily: false,
       canUploadFleet: false,
@@ -203,7 +203,7 @@ const APP_VERSION = 'v5.0.3';
       color: '#f59e0b',
       icon: 'fa-car-side',
       allowedSections: [
-        'dashboard', 'exec-report', 'fleet', 'contracts', 'branches', 'branch-evolution', 'risk', 'table', 'help', 'operations', 'analytics', 'finance', 'data-hub', 'admin'
+        'dashboard', 'exec-report', 'fleet', 'contracts', 'branches', 'branch-evolution', 'risk', 'table', 'help', 'operations', 'analytics', 'finance', 'data-hub'
       ],
       canUploadDaily: false,
       canUploadFleet: true,
@@ -223,7 +223,7 @@ const APP_VERSION = 'v5.0.3';
       color: '#8b5cf6',
       icon: 'fa-eye',
       allowedSections: [
-        'dashboard', 'exec-report', 'branches', 'risk', 'table', 'help', 'operations', 'analytics', 'finance', 'admin'
+        'dashboard', 'exec-report', 'branches', 'risk', 'table', 'help', 'operations', 'analytics', 'finance'
       ],
       canUploadDaily: false,
       canUploadFleet: false,
@@ -427,7 +427,7 @@ const APP_VERSION = 'v5.0.3';
 
     if (!usernameOrEmail || !password) {
       if (errBox && errText) {
-        errText.innerText = 'الرجاء إدخال اسم المستخدم وكلمة المرور.';
+        errText.innerText = 'الرجاء إدخال البريد الإلكتروني وكلمة المرور.';
         errBox.style.display = 'flex';
       }
       return;
@@ -456,7 +456,7 @@ const APP_VERSION = 'v5.0.3';
     if (loadingInd) loadingInd.style.display = 'none';
     if (submitBtn) submitBtn.disabled = false;
     if (errBox && errText) {
-      errText.innerText = 'اسم المستخدم أو كلمة المرور غير صحيحة. يرجى التأكد والمحاولة مجدداً.';
+      errText.innerText = 'تعذر تسجيل الدخول. تحقق من البريد الإلكتروني وكلمة المرور، أو استخدم استعادة كلمة المرور.';
       errBox.style.display = 'flex';
       const card = document.querySelector('.login-gate-card');
       if (card) {
@@ -573,6 +573,8 @@ const APP_VERSION = 'v5.0.3';
       const initials = parts.length > 1 ? (parts[0][0] + parts[1][0]).toUpperCase() : parts[0].slice(0, 2).toUpperCase();
       avatarEl.innerText = initials;
     }
+
+    updateLuxGreeting();
 
     // 2. Update Dropdown Header UI
     const ddName = document.getElementById('dd-user-name');
@@ -756,15 +758,6 @@ function refreshDataHub() {
     const badge = document.getElementById('gf-status-badge');
     const status = document.getElementById('data-hub-archive-status');
     if (status) status.textContent = badge ? (badge.textContent || '—') : '—';
-    if (typeof populateDeleteMonthOptions === 'function') populateDeleteMonthOptions();
-    /* إعادة عكس حالة الأرشيف بعد تحميله: شارة الأرشيف تتحدث بشكل غير متزامن عند فتح الصفحة */
-    setTimeout(function () {
-      try {
-        var b2 = document.getElementById('gf-status-badge');
-        var s2 = document.getElementById('data-hub-archive-status');
-        if (s2 && b2 && b2.textContent) s2.textContent = b2.textContent;
-      } catch (e2) {}
-    }, 2500);
   } catch (e) {}
 }
 
@@ -1233,20 +1226,15 @@ function switchSection(section, element) {
   // ===================== LUXURY HEADER GREETING, ACTIONS MENU, SIDEBAR COLLAPSE & INSIGHTS =====================
   function updateLuxGreeting() {
     try {
-      const hr = new Date().getHours();
+      const hr = Number(new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Riyadh',hour:'numeric',hourCycle:'h23'}).format(new Date()));
       const greetWord = hr < 12 ? 'صباح الخير' : 'مساء الخير';
-      const userEl = document.getElementById('nav-user-name');
-      let firstName = 'محمود';
-      if (userEl && userEl.innerText) {
-        const raw = userEl.innerText.split('(')[0].trim();
-        if (raw && !raw.includes('جاري')) firstName = raw.split(' ')[0];
-      }
+      const firstName = getActiveSessionUser()?.name?.trim().split(/\s+/)[0];
       const gLine = document.getElementById('lux-greeting-line');
-      if (gLine) gLine.innerText = `${greetWord}، ${firstName}`;
+      if (gLine) gLine.innerText = firstName ? `${greetWord}، ${firstName}` : greetWord;
       const gDate = document.getElementById('lux-greeting-date');
       if (gDate) {
         const formatted = new Intl.DateTimeFormat('ar-SA-u-nu-latn', {
-          weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+          weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', timeZone: 'Asia/Riyadh'
         }).format(new Date());
         gDate.innerText = formatted;
       }

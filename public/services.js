@@ -2446,6 +2446,7 @@
 
   // Init Charts
   function initDefaultCharts() {
+    if (typeof Chart === 'undefined') return;
     // 12 Months / Category Bar & Line
     const ctxPerf = document.getElementById('performanceChart').getContext('2d');
     if (perfChartInstance) { perfChartInstance.destroy(); perfChartInstance = null; }

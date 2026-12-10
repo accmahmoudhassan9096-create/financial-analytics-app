@@ -1,5 +1,5 @@
 /* Financial Analytics Service Worker - Network-first with offline cache fallback */
-const CACHE_NAME = 'fa-app-cache-v4.7.4';
+const CACHE_NAME = 'fa-app-cache-v4.7.5';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -7,15 +7,15 @@ const CORE_ASSETS = [
   './tokens.css?v=4.6.4',
   './styles.css?v=4.6.4',
   './premium.css?v=4.6.4',
-  './core.js?v=4.7.4',
-  './dashboard.js?v=4.6.0',
+  './core.js?v=4.7.5',
+  './dashboard.js?v=4.7.5',
   './branches.js?v=4.3.5',
   './comparisons.js?v=4.3.5',
   './forecast.js?v=4.3.5',
   './contracts.js?v=4.3.5',
-  './services.js?v=4.7.4',
-  './data-io.js?v=4.7.4',
-  './filters.js?v=4.7.4',
+  './services.js?v=4.7.5',
+  './data-io.js?v=4.7.5',
+  './filters.js?v=4.7.5',
   './filters-modern.js?v=4.3.5',
   './trial-balance.js?v=4.3.5',
   './fleet.js?v=4.4.1',
@@ -36,7 +36,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+      Promise.all(keys.filter((k) => k.startsWith('fa-app-cache-') && k !== CACHE_NAME).map((k) => caches.delete(k)))
     ).then(() => self.clients.claim())
   );
 });

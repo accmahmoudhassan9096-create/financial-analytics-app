@@ -217,8 +217,8 @@
   let systemNotifications = [
     {
       id: 'notif_archive_safe',
-      title: 'الأرشيف التراكمي آمن ومثبت',
-      message: 'تم تفعيل التخزين المحلي التراكمي بنجاح (IndexedDB v3). حركاتك وبياناتك التاريخية لن تضيع أبداً عند إعادة تحميل الصفحة.',
+      title: 'الأرشيف على هذا الجهاز',
+      message: 'قد يحفظ المتصفح نسخة محلية على هذا الجهاز. هذه النسخة ليست بديلاً عن قاعدة البيانات أو النسخة الاحتياطية.',
       time: 'منذ قليل',
       type: 'success',
       icon: 'fa-solid fa-database',
@@ -411,9 +411,12 @@
     switchSection('dashboard');
   }
 
-  function showCumulativeArchiveStatus() {
-    const count = (masterOriginalData || globalData || []).length;
-    showToast(`الأرشيف التراكمي آمن: مسجل حالياً ${count} حركة محفوظة محلياً في IndexedDB v3`, 'info');
+  async function showCumulativeArchiveStatus() {
+    const owner = getActiveSessionUser()?.id;
+    if (!owner || !hasAnalyticsOwnerSession(owner)) return;
+    const rows = await retrieveCumulativeTransactions();
+    if (!hasAnalyticsOwnerSession(owner)) return;
+    showToast(rows?.length ? `أرشيف الجهاز المحفوظ: ${rows.length.toLocaleString('ar-SA')} حركة.` : 'لا توجد حركات في أرشيف هذا الجهاز.', 'info');
   }
 
   // Initial render of notifications
@@ -913,7 +916,7 @@
         if (clearPill) clearPill.style.display = 'inline-flex';
       } else {
         badge.classList.remove('filtered');
-        txt.innerText = `كافة البيانات: ${baseSource.length} حركة`;
+        txt.innerText = `الحركات المعروضة: ${baseSource.length} حركة`;
         if (clearPill) clearPill.style.display = 'none';
       }
     }
@@ -1515,8 +1518,10 @@
         txt.innerHTML = 'مصفى: <strong>' + (currentFilteredData || []).length + '</strong> من <strong>' + total + '</strong> حركة';
       } else {
         badge.classList.remove('filtered');
-        txt.innerHTML = 'الأرشيف التراكمي: <strong>' + total + '</strong> حركة (' + distinctDays.size + ' أيام)';
+        txt.innerHTML = 'الحركات المعروضة: <strong>' + total + '</strong> حركة (' + distinctDays.size + ' أيام)';
       }
+      const summary = document.getElementById('data-hub-archive-status');
+      if (summary) summary.textContent = txt.textContent;
     }
   }
 

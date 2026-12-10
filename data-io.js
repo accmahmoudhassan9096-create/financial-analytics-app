@@ -654,7 +654,13 @@ function processFile(file) {
       window.masterOriginalData = masterOriginalData = values;
       window.globalData = globalData = values;
       window.__currentDatasetVersion = Date.now(); window.__tabRenderCache = {};
-      populateGlobalFilterOptions(true); applyGlobalFilters(); updateArchiveBadge();
+      try {
+        populateGlobalFilterOptions(true); applyGlobalFilters(); updateArchiveBadge();
+        return true;
+      } catch (err) {
+        console.warn('Analytics rendering failed', err);
+        return false;
+      }
     };
     const cached = archiveWindowCache.get(key) || await rangeArchive(key);
     if (!stillCurrent()) return false;
@@ -699,10 +705,10 @@ function processFile(file) {
       }));
 
       if (!stillCurrent()) return false;
-      apply(formatted);
+      const drawn = apply(formatted);
       archiveWindowCache.clear(); archiveWindowCache.set(key,formatted);
       const saved = await rangeArchive(key,formatted);
-      setStatus(`${from} إلى ${to} | ${formatted.length.toLocaleString('ar-SA')} حركة | ${saved ? 'محفوظة على هذا الجهاز' : 'غير محفوظة على الجهاز'}`);
+      setStatus(`${from} إلى ${to} | ${formatted.length.toLocaleString('ar-SA')} حركة | ${saved ? 'محفوظة على هذا الجهاز' : 'غير محفوظة على الجهاز'}${drawn ? '' : ' | تعذر عرض بعض التقارير'}`);
       return true;
     } catch (_) {
       setStatus(`${from} إلى ${to} | ${cached ? 'تعذر التحديث، تعرض نسخة الجهاز' : 'تعذر تحميل الفترة'}`);
