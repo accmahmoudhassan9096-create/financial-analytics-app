@@ -2588,57 +2588,16 @@
 
   // Load Real Car Rental Dataset (XML / XLSX) or Stored Persistent Archive
   async function loadDefaultData() {
-    try {
-      const stored = await retrieveCumulativeTransactions();
-      if (stored && Array.isArray(stored) && stored.length > 0) {
-        window.isUsingSampleTransactions = false;
-        masterOriginalData = stored;
-        globalData = stored;
-        window.masterOriginalData = stored;
-        window.globalData = stored;
-        populateGlobalFilterOptions(false);
-        applyGlobalFilters();
-        updateArchiveBadge();
-        console.info('Loaded cumulative archive from persistent storage: ' + stored.length + ' records');
-        return;
-      }
-    } catch (e) {
-      console.warn('Could not load stored archive:', e);
-    }
-
-    // If local archive is empty, try restoring automatically from Supabase before falling back to 1-day sample
-    try {
-      if (typeof syncFromSupabase === 'function') {
-        const synced = await syncFromSupabase(true);
-        if (synced) return;
-      }
-    } catch (e) {
-      console.warn('Auto-restore from Supabase skipped:', e);
-    }
-
-    // Always ensure operational data is available for instant analysis
-    try {
-      window.isUsingSampleTransactions = true;
-      let res = await fetch('sample_car_rental.xml');
-      if (!res.ok) {
-        res = await fetch('public/sample_car_rental.xml');
-      }
-      if (res.ok) {
-        const xmlText = await res.text();
-        await parseSpreadsheetMLText(xmlText, false);
-        return;
-      }
-    } catch (e) {
-      console.warn('Sample car rental XML fallback fetch failed:', e);
-    }
-
-    const currentActive = getActiveMasterData();
-    if (currentActive.length > 0) {
-      populateGlobalFilterOptions(false);
-      applyGlobalFilters();
-    } else {
-      processRawJsonData([], false);
-    }
+    if (!isUserAuthenticated()) return;
+    const end = new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Riyadh',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+    const startDate = new Date(end + 'T00:00:00Z');
+    startDate.setUTCDate(startDate.getUTCDate() - 6);
+    const start = startDate.toISOString().slice(0,10);
+    const fromInput = document.getElementById('cloud-range-from');
+    const toInput = document.getElementById('cloud-range-to');
+    if (fromInput) fromInput.value = start;
+    if (toInput) toInput.value = end;
+    await syncFromSupabase(false, {from:start,to:end});
   }
 
   // Handle Uploaded File

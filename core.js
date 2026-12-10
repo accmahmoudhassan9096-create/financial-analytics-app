@@ -10,7 +10,7 @@
 // Core module: state, init, auth, RBAC, users, section routing. Source: app.js lines 1-1185.
 // app.js — السكربت الرئيسي المستخرج من index.html (Split step 2a — نقل حرفي دون أي تعديل منطقي)
 // Main application script extracted verbatim from index.html. Loaded before executive-report.js.
-const APP_VERSION = 'v5.0.2';
+const APP_VERSION = 'v5.0.3';
   // State
   let globalData = [];
   let currentFilteredData = [];
@@ -54,7 +54,7 @@ const APP_VERSION = 'v5.0.2';
   let _isAutoSavingDaily = false;
 
   // Initialize
-  window.addEventListener('DOMContentLoaded', () => {
+  window.addEventListener('DOMContentLoaded', async () => {
     document.querySelectorAll('#app-version-sidebar, #app-version-hero, #app-version-settings').forEach(el => el.textContent = APP_VERSION);
     try { console.info('%cمنصة التحليل المالي ' + APP_VERSION, 'color:#0284c7;font-weight:bold;'); } catch (e) {}
     if (localStorage.getItem('fa_theme') === 'dark') {
@@ -62,13 +62,12 @@ const APP_VERSION = 'v5.0.2';
       document.querySelectorAll('[title="المظهر الليلي"] i').forEach(i => i.className = 'fa-regular fa-sun dark-toggle-icon');
     }
     initDefaultCharts();
-    loadDefaultData();
-    initCompanyFleet();
-    restoreDailyUploadIndicator();
     try { const t = document.getElementById('auto-save-toggle'); if (t) t.checked = isAutoSaveEnabled(); } catch (e) {}
 
-    // Strict Authentication Gate Check
+    showLoginGate();
+    try { verifiedAppProfile = await checkAppProfile(); } catch (_) {}
     if (isUserAuthenticated()) {
+      loadDefaultData();
       currentUser = getActiveSessionUser();
       hideLoginGate();
     const searchInputEl = document.getElementById('gf-search');
@@ -217,95 +216,31 @@ const APP_VERSION = 'v5.0.2';
 
   // Default initial users
   // Default initial users with secure role-based credentials
-  const DEFAULT_USERS = [
-    {
-      id: 'usr-admin',
-      name: 'محمود حسن (المدير التنفيذي)',
-      username: 'admin',
-      email: 'admin@platform.com',
-      password: 'admin123456',
-      role: 'admin',
-      allowedBranch: null,
-      isActive: true
-    },
-    {
-      id: 'usr-auditor',
-      name: 'سارة الغامدي (المدير المالي)',
-      username: 'sarah',
-      email: 'sarah.auditor@platform.com',
-      password: 'sarah123456',
-      role: 'auditor',
-      allowedBranch: null,
-      isActive: true
-    },
-    {
-      id: 'usr-ops',
-      name: 'خالد العتيبي (مدير التشغيل)',
-      username: 'khalid',
-      email: 'khalid.ops@platform.com',
-      password: 'khalid123456',
-      role: 'operations',
-      allowedBranch: null,
-      isActive: true
-    },
-    {
-      id: 'usr-branch',
-      name: 'فهد الشمري (مشرف فرع)',
-      username: 'fahad',
-      email: 'fahad.branch@platform.com',
-      password: 'fahad123456',
-      role: 'viewer',
-      allowedBranch: 'فرع الرياض',
-      isActive: true
-    }
-  ];
-
-  // Initialize users list with credentials check
   let currentUsersList = [];
   try {
-    const stored = JSON.parse(localStorage.getItem('fa_users_list') || 'null');
-    if (Array.isArray(stored) && stored.length > 0) {
-      currentUsersList = stored;
-      // Ensure all default users exist with default credentials if not present
-      DEFAULT_USERS.forEach(defU => {
-        const existing = currentUsersList.find(u => u.id === defU.id || (u.email && u.email.toLowerCase() === defU.email.toLowerCase()) || (u.username && u.username.toLowerCase() === defU.username.toLowerCase()));
-        if (existing) {
-          if (!existing.password) existing.password = defU.password;
-          if (!existing.username) existing.username = defU.username;
-        } else {
-          currentUsersList.push(defU);
-        }
-      });
-    } else {
-      currentUsersList = DEFAULT_USERS.slice();
-    }
-  } catch (e) {
-    currentUsersList = DEFAULT_USERS.slice();
-  }
-  localStorage.setItem('fa_users_list', JSON.stringify(currentUsersList));
+    localStorage.removeItem('fa_users_list');
+    localStorage.removeItem('fa_active_user');
+    localStorage.removeItem('fa_session_token');
+    sessionStorage.removeItem('fa_active_user');
+    sessionStorage.removeItem('fa_session_token');
+  } catch (_) {}
 
-  // Current session user (No bypass fallback!)
   let currentUser = null;
+  let verifiedAppProfile = null;
+  let archiveLoadGeneration = 0;
+  function isUserAuthenticated() { return Boolean(verifiedAppProfile); }
+  function getActiveSessionUser() { return verifiedAppProfile; }
 
-  function isUserAuthenticated() {
-    const token = localStorage.getItem('fa_session_token') || sessionStorage.getItem('fa_session_token');
-    const userStr = localStorage.getItem('fa_active_user') || sessionStorage.getItem('fa_active_user');
-    if (!token || !userStr) return false;
-    try {
-      const u = JSON.parse(userStr);
-      return !!(u && u.id && u.role);
-    } catch (e) {
-      return false;
-    }
-  }
-
-  function getActiveSessionUser() {
-    try {
-      const userStr = localStorage.getItem('fa_active_user') || sessionStorage.getItem('fa_active_user');
-      return userStr ? JSON.parse(userStr) : null;
-    } catch (e) {
-      return null;
-    }
+  async function checkAppProfile() {
+    if (!supabaseClient) await initSupabase();
+    if (!supabaseClient) return null;
+    const res = await supabaseClient.auth.getUser();
+    if (res.error || !res.data?.user) return null;
+    const u = res.data.user;
+    const {data:p,error} = await supabaseClient.from('user_profiles')
+      .select('id,email,full_name,role,allowed_branch,is_active').eq('id',u.id).single();
+    if (error || !p || !p.is_active || !ROLES_CONFIG[p.role] || (['viewer','operations'].includes(p.role) && !p.allowed_branch)) return null;
+    return {id:u.id,email:u.email,name:p.full_name || u.email,username:u.email,role:p.role,allowedBranch:p.allowed_branch,isActive:true,isSupabaseAuth:true};
   }
 
   function showLoginGate() {
@@ -379,66 +314,20 @@ const APP_VERSION = 'v5.0.2';
     if (loadingInd) loadingInd.style.display = 'inline-block';
     if (submitBtn) submitBtn.disabled = true;
 
-    // 1. Try local registered users
-    const matchedUser = currentUsersList.find(u =>
-      (u.username && u.username.toLowerCase() === usernameOrEmail.toLowerCase()) ||
-      (u.email && u.email.toLowerCase() === usernameOrEmail.toLowerCase())
-    );
-
-    if (matchedUser && matchedUser.password === password) {
-      if (matchedUser.isActive === false) {
-        if (errBox && errText) {
-          errText.innerText = '⛔ هذا الحساب معطل حالياً من قبل الإدارة. يرجى مراجعة المسؤول.';
-          errBox.style.display = 'flex';
-        }
-        if (loadingInd) loadingInd.style.display = 'none';
-        if (submitBtn) submitBtn.disabled = false;
-        return;
+    try {
+      if (!supabaseClient) await initSupabase();
+      if (!supabaseClient || !usernameOrEmail.includes('@')) throw Error('email required');
+      const {error} = await supabaseClient.auth.signInWithPassword({email:usernameOrEmail,password});
+      if (error) throw error;
+      verifiedAppProfile = await checkAppProfile();
+      if (!verifiedAppProfile) {
+        await supabaseClient.auth.signOut({scope:'local'});
+        throw Error('profile not authorized');
       }
-
-      loginSuccess(matchedUser, rememberMe);
+      loginSuccess(verifiedAppProfile, rememberMe);
+      loadDefaultData();
       return;
-    }
-
-    // 2. Try Supabase Auth if client is active
-    if (typeof supabaseClient !== 'undefined' && supabaseClient) {
-      try {
-        const { data, error } = await supabaseClient.auth.signInWithPassword({
-          email: usernameOrEmail,
-          password: password
-        });
-        if (!error && data && data.user) {
-          const { data: profile } = await supabaseClient.from('user_profiles').select('*').eq('id', data.user.id).single();
-          const role = (profile && profile.role) ? profile.role : (data.user.user_metadata?.role || 'admin');
-          const allowedBranch = profile ? profile.allowed_branch : null;
-
-          const authenticatedUser = {
-            id: data.user.id,
-            name: profile?.full_name || data.user.user_metadata?.full_name || usernameOrEmail.split('@')[0],
-            username: usernameOrEmail.split('@')[0],
-            email: data.user.email,
-            password: password,
-            role: role,
-            allowedBranch: allowedBranch,
-            isActive: true,
-            isSupabaseAuth: true
-          };
-
-          const existingIdx = currentUsersList.findIndex(u => u.email.toLowerCase() === authenticatedUser.email.toLowerCase());
-          if (existingIdx >= 0) {
-            currentUsersList[existingIdx] = authenticatedUser;
-          } else {
-            currentUsersList.push(authenticatedUser);
-          }
-          localStorage.setItem('fa_users_list', JSON.stringify(currentUsersList));
-
-          loginSuccess(authenticatedUser, rememberMe);
-          return;
-        }
-      } catch (sbErr) {
-        console.warn('Supabase auth attempt error:', sbErr);
-      }
-    }
+    } catch (_) {}
 
     // Authentication Failed
     if (loadingInd) loadingInd.style.display = 'none';
@@ -456,33 +345,9 @@ const APP_VERSION = 'v5.0.2';
   }
 
   function loginSuccess(user, rememberMe) {
-    currentUser = user;
-    user.lastLogin = new Date().toISOString();
-    localStorage.setItem('fa_users_list', JSON.stringify(currentUsersList));
-
-    const token = 'fa_session_' + Date.now() + '_' + Math.random().toString(36).substring(2);
-    const safeUser = {
-      id: user.id,
-      name: user.name,
-      username: user.username,
-      email: user.email,
-      role: user.role,
-      allowedBranch: user.allowedBranch,
-      isActive: user.isActive
-    };
-
-    if (rememberMe) {
-      localStorage.setItem('fa_session_token', token);
-      localStorage.setItem('fa_active_user', JSON.stringify(safeUser));
-      sessionStorage.removeItem('fa_session_token');
-      sessionStorage.removeItem('fa_active_user');
-    } else {
-      sessionStorage.setItem('fa_session_token', token);
-      sessionStorage.setItem('fa_active_user', JSON.stringify(safeUser));
-      localStorage.removeItem('fa_session_token');
-      localStorage.removeItem('fa_active_user');
-    }
-
+    if (!verifiedAppProfile || verifiedAppProfile.id !== user?.id) return;
+    currentUser = verifiedAppProfile;
+    user = currentUser;
     hideLoginGate();
     const searchInputEl = document.getElementById('gf-search');
     if (searchInputEl && searchInputEl.value && searchInputEl.value.includes('@')) {
@@ -511,6 +376,13 @@ const APP_VERSION = 'v5.0.2';
   }
 
   function handleLogout() {
+    verifiedAppProfile = null;
+    archiveLoadGeneration++;
+    window.masterOriginalData = masterOriginalData = [];
+    window.globalData = globalData = [];
+    window.currentFilteredData = currentFilteredData = [];
+    window.companyFleet = [];
+    if (typeof archiveWindowCache !== 'undefined') archiveWindowCache.clear();
     localStorage.removeItem('fa_session_token');
     localStorage.removeItem('fa_active_user');
     sessionStorage.removeItem('fa_session_token');
