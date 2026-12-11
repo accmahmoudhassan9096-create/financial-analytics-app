@@ -501,6 +501,7 @@ const APP_VERSION = 'v5.0.3';
 
   function clearAnalyticsSession() {
     verifiedAppProfile = null;
+    window.clearSheetComparison?.();
     archiveLoadGeneration++;
     window.masterOriginalData = masterOriginalData = [];
     window.globalData = globalData = [];
