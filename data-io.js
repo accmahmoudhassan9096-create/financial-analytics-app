@@ -703,6 +703,7 @@ function processFile(file) {
     finally { if (db) db.close(); }
   }
   async function syncFromSupabase(_silent=false, range={}) {
+    window.clearSheetComparison?.();
     if (!isUserAuthenticated() || !supabaseClient) return false;
     const from = range.from || document.getElementById('cloud-range-from')?.value;
     const to = range.to || document.getElementById('cloud-range-to')?.value;

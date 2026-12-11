@@ -810,6 +810,7 @@
   }
 
   function applyGlobalFilters() {
+    window.clearSheetComparison?.();
     if (typeof invalidateTabRenderCache === 'function') invalidateTabRenderCache();
     const baseSource = getActiveMasterData();
     if (!baseSource || baseSource.length === 0) {
