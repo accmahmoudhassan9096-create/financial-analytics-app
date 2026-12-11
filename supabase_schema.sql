@@ -23,7 +23,7 @@ CREATE TABLE IF NOT EXISTS financial_transactions (
     contract_no VARCHAR(50),                    -- رقم العقد
     payment_method VARCHAR(100),                -- طريقة الدفع القياسية
     from_account VARCHAR(100),                  -- من حساب (الصندوق، الراجحي...)
-    created_by VARCHAR(100),                    -- الموظف (أضيف بواسطة)
+    created_by VARCHAR(255),                    -- الموظف (أضيف بواسطة)
     notes TEXT,                                 -- البيان والتفاصيل
     sheet_date DATE DEFAULT CURRENT_DATE,       -- تاريخ الشيت
     uploaded_at TIMESTAMPTZ DEFAULT NOW()       -- تاريخ ووقت الرفع للقاعدة

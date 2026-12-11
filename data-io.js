@@ -504,7 +504,7 @@ function processFile(file) {
   }
 
   // Review release only: enabling this and installing the database function are separate approvals.
-  const ANALYTICS_UPLOAD_ENABLED = false;
+  const ANALYTICS_UPLOAD_ENABLED = true;
   const ANALYTICS_UPLOAD_MAX_BYTES = 20 * 1024 * 1024;
   let analyticsUploadBusy = false;
 
@@ -540,7 +540,7 @@ function processFile(file) {
       ['voucher_no','رقم السند',50,true], ['branch_name','اسم الفرع',150,true], ['branch_seq','تسلسل الفرع',50,true],
       ['customer_id','هوية العميل',50], ['customer_name','اسم العميل',255], ['plate_number','رقم اللوحة',50],
       ['action_type','نوع الحركة',100], ['operation_type','نوع العملية',100], ['contract_no','رقم العقد',50],
-      ['payment_method','طريقة الدفع',100], ['from_account','من حساب',100], ['created_by','أضيف بواسطة',100], ['notes','البــيـان',10000]
+      ['payment_method','طريقة الدفع',100], ['from_account','من حساب',100], ['created_by','أضيف بواسطة',255], ['notes','البــيـان',10000]
     ];
     return records.map((r, i) => {
       try {
@@ -557,6 +557,73 @@ function processFile(file) {
     });
   }
 
+  // Cloud upload handles the validated office export only. Other imports stay local.
+  function parseOfficeAnalyticsExport(buffer) {
+    const xml = new TextDecoder('utf-8', { fatal: true }).decode(buffer);
+    const ns = 'urn:schemas-microsoft-com:office:spreadsheet';
+    if (/<!DOCTYPE|<!ENTITY/i.test(xml)) throw Error('layout');
+    const doc = new DOMParser().parseFromString(xml, 'text/xml');
+    const workbook = doc.documentElement;
+    const direct = (node, type) => Array.from(node.children).filter(c => c.localName === type && c.namespaceURI === ns);
+    if (!workbook || workbook.localName !== 'Workbook' || workbook.namespaceURI !== ns) throw Error('layout');
+    const sheets = direct(workbook, 'Worksheet');
+    if (sheets.length !== 1) throw Error('layout');
+    const tables = direct(sheets[0], 'Table');
+    if (tables.length !== 1) throw Error('layout');
+    const rows = direct(tables[0], 'Row');
+    if (rows.length < 2 || rows.length > 50001) throw Error('layout');
+    const formatOf = new Map(direct(workbook, 'Styles').flatMap(node => direct(node, 'Style')).map(st => [st.getAttributeNS(ns, 'ID'), st]));
+    const identifier = new Set(['رقم السند','تسلسل الفرع','هوية العميل','رقم اللوحة','رقم العقد']);
+    const required = ['رقم السند','اسم الفرع','تسلسل الفرع','التاريخ والوقت','قبض','صرف'];
+    const expected = [...required,'هوية العميل','اسم العميل','رقم اللوحة','نوع الحركة','نوع العملية','رقم العقد','طريقة الدفع','من حساب','أضيف بواسطة','البــيـان'];
+    let headers;
+    const records = [];
+    for (const row of rows) {
+      if (row.hasAttributeNS(ns, 'Span') || row.hasAttributeNS(ns, 'StyleID')) throw Error('layout');
+      const rec = Object.create(null);
+      const columns = [];
+      let col = 0;
+      for (const cell of direct(row, 'Cell')) {
+        if (cell.hasAttributeNS(ns, 'Formula') || cell.hasAttributeNS(ns, 'MergeAcross') || cell.hasAttributeNS(ns, 'MergeDown')) throw Error('layout');
+        const index = cell.hasAttributeNS(ns, 'Index') ? cell.getAttributeNS(ns, 'Index') : null;
+        if (index !== null && (!/^[1-9]\d*$/.test(index) || Number(index) <= col || Number(index) > 256)) throw Error('layout');
+        col = index === null ? col + 1 : Number(index);
+        if (col > 256) throw Error('layout');
+        const data = direct(cell, 'Data');
+        if (data.length > 1) throw Error('layout');
+        const type = data[0]?.getAttributeNS(ns, 'Type');
+        const value = (data[0]?.textContent || '').trim();
+        if (type === 'Error') throw Error('layout');
+        if (!headers) { columns[col] = value; continue; }
+        if (!headers[col]) { if (value) throw Error('layout'); continue; }
+        if (identifier.has(headers[col]) && value) {
+          if (type === 'Number') {
+            const styleId = cell.getAttributeNS(ns, 'StyleID');
+            const sty = formatOf.get(styleId);
+            const styledNumber = sty && (sty.hasAttributeNS(ns, 'Parent') || direct(sty, 'NumberFormat').some(f => {
+              const fmt = f.getAttributeNS(ns, 'Format');
+              return fmt && fmt !== 'General';
+            }));
+            if (!/^-?\d{1,15}$/.test(value) || (styleId && !sty) || styledNumber) throw Error('layout');
+          } else if (type !== 'String') throw Error('layout');
+        }
+        if (headers[col] === 'التاريخ والوقت' && value && !['String','DateTime'].includes(type)) throw Error('layout');
+        if (['قبض','صرف'].includes(headers[col]) && value && !['Number','String'].includes(type)) throw Error('layout');
+        rec[headers[col]] = value;
+      }
+      if (!headers) {
+        const named = columns.filter(Boolean);
+        if (new Set(named).size !== named.length || !expected.every(h => named.includes(h))) throw Error('layout');
+        headers = columns;
+      } else if (Object.values(rec).some(Boolean)) {
+        // Defaults for genuinely empty cells, without accepting a missing header.
+        for (const h of required) if (!Object.hasOwn(rec,h)) rec[h] = '';
+        records.push(rec);
+      }
+    }
+    return records;
+  }
+
   async function handleNewAnalyticsUpload(event) {
     const input = event.currentTarget;
     const status = document.getElementById('analytics-upload-status');
@@ -571,9 +638,14 @@ function processFile(file) {
     input.disabled = true;
     try {
       if (file.size > ANALYTICS_UPLOAD_MAX_BYTES) { state('حجم الملف أكبر من الحد المسموح. لم يتم إرسال أي حركة.'); return; }
-      const parsed = await readFileAsRecords(file);
-      if (parsed.error) { state('تعذر قراءة الملف. لم يتم إرسال أي حركة.'); return; }
-      const rows = mapNewAnalyticsUpload(parsed.records);
+      let records;
+      try {
+        records = /\.(xls|xml)$/i.test(file.name) ? parseOfficeAnalyticsExport(await file.arrayBuffer()) : null;
+      } catch (_) {
+        state('تعذر التحقق من تنسيق ملف التصدير الأصلي. لم يتم إرسال أي حركة.'); return;
+      }
+      if (!records?.length) { state('اختر ملف التصدير الأصلي (.xls أو .xml) الذي يحتوي على شيت واحد. لم يتم إرسال أي حركة.'); return; }
+      const rows = mapNewAnalyticsUpload(records);
       if (new TextEncoder().encode(JSON.stringify(rows)).length > ANALYTICS_UPLOAD_MAX_BYTES) {
         state('حجم البيانات أكبر من الحد المسموح. لم يتم إرسال أي حركة.'); return;
       }

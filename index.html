@@ -373,8 +373,8 @@
               <i class="fa-solid fa-database"></i> <span>الحفظ السحابي موقوف مؤقتًا</span>
             </button>
             <label id="analytics-cloud-upload" hidden>
-              رفع ملف جديد إلى سحابة التحليل
-              <input id="analytics-cloud-upload-file" type="file" accept=".xlsx,.xls,.xml,.csv,.txt" onchange="handleNewAnalyticsUpload(event)" disabled>
+              حفظ ملف التصدير الأصلي في السحابة (.xls أو .xml)
+              <input id="analytics-cloud-upload-file" type="file" accept=".xls,.xml" onchange="handleNewAnalyticsUpload(event)" disabled>
             </label>
             <button type="button" id="btn-sync-supabase" onclick="closeActionsDropdown(); syncFromSupabase()">
               <i class="fa-solid fa-arrows-rotate"></i> <span>مزامنة من Supabase</span>
@@ -3855,7 +3855,7 @@
 <script src="forecast.js?v=4.4.0"></script>
 <script src="contracts.js?v=4.4.0"></script>
 <script src="services.js?v=4.7.5"></script>
-<script src="data-io.js?v=4.7.5"></script>
+<script src="data-io.js?v=4.7.6"></script>
 <script src="filters.js?v=4.7.5"></script>
   <script src="filters-modern.js?v=4.4.0"></script>
 <script src="trial-balance.js?v=4.4.0"></script>
