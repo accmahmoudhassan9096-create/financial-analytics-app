@@ -451,6 +451,7 @@ function handleFleetFileSelect(e) {
       let year = '';
       let category = 'اقتصادي';
       let branch = 'الفرع الرئيسي';
+      let readinessBranch = '';
       let fleetStatus = 'متاحة للإيجار';
       let fahsExpiry = '';
       let rukhaExpiry = '';
@@ -488,7 +489,7 @@ function handleFleetFileSelect(e) {
         } else if (!colType && /فئة|الفئة|نوع.*سيار|category|class|segment/i.test(key)) {
           category = vStr;
         } else if (/فرع|الفرع|branch/i.test(key)) {
-          branch = vStr;
+          branch = readinessBranch = vStr;
         }
       }
 
@@ -529,6 +530,8 @@ function handleFleetFileSelect(e) {
         dailyRate: dailyRate,
         branch: branch,
         fleetStatus: fleetStatus || 'متاحة للإيجار',
+        readinessStatus: fleetStatus.trim(),
+        readinessBranch,
         idleDays: idleDays,
         lastMoveDate: lastMoveDate,
         expiry: {
@@ -587,6 +590,7 @@ function handleFleetFileSelect(e) {
 
     syncFleetExpiryNotifications();
     renderFleetView();
+    window.ManagementReports?.renderFleet();
     if (typeof runOpportunityCalculation === 'function') {
       runOpportunityCalculation();
     }
@@ -788,6 +792,7 @@ function handleFleetFileSelect(e) {
         updateFleetBadges();
         syncFleetExpiryNotifications();
         if (typeof currentActiveTab !== 'undefined' && currentActiveTab === 'fleet') renderFleetView();
+        window.ManagementReports?.renderFleet();
       }
     });
   }
@@ -848,6 +853,7 @@ function handleFleetFileSelect(e) {
       try { localStorage.removeItem('fa_company_fleet'); } catch (e) {}
       updateFleetBadges();
       renderFleetView();
+      window.ManagementReports?.renderFleet();
       if (typeof runOpportunityCalculation === 'function') runOpportunityCalculation();
       showToast('تم تفريغ أسطول الشركة بنجاح.', 'info');
     }
