@@ -504,7 +504,7 @@ function processFile(file) {
   }
 
   // Review release only: enabling this and installing the database function are separate approvals.
-  const ANALYTICS_UPLOAD_ENABLED = false;
+  const ANALYTICS_UPLOAD_ENABLED = true;
   const ANALYTICS_UPLOAD_MAX_BYTES = 20 * 1024 * 1024;
   let analyticsUploadBusy = false;
 
