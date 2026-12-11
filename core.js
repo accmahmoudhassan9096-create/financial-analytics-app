@@ -173,7 +173,7 @@ const APP_VERSION = 'v5.0.3';
         'dashboard', 'trial-balance', 'comparisons', 'forecast', 'opportunity', 'risk',
         'fleet', 'contracts', 'branches', 'branch-evolution',
         'reports', 'exec-report', 'revenue', 'expense', 'cashflow', 'debts', 'discounts',
-        'table', 'settings', 'help', 'liquidity-report', 'fleet-readiness',
+        'table', 'settings', 'help', 'liquidity-report', 'fleet-readiness', 'branch-performance',
         'operations', 'analytics', 'finance', 'data-hub', 'admin'
       ],
       canUploadDaily: true,
@@ -196,7 +196,7 @@ const APP_VERSION = 'v5.0.3';
       allowedSections: [
         'dashboard', 'trial-balance', 'comparisons', 'forecast', 'risk',
         'reports', 'exec-report', 'revenue', 'expense', 'cashflow', 'debts', 'discounts',
-        'table', 'help', 'operations', 'analytics', 'finance', 'data-hub', 'liquidity-report'
+        'table', 'help', 'operations', 'analytics', 'finance', 'data-hub', 'liquidity-report', 'branch-performance'
       ],
       canUploadDaily: false,
       canUploadFleet: false,
@@ -708,6 +708,7 @@ const SECTION_GROUPS = {
     { id: 'opportunity', label: 'تكلفة الفرصة البديلة', icon: 'fa-lightbulb' }
   ] },
   finance: { label: 'المالية والتقارير', icon: 'fa-scale-balanced', children: [
+    { id: 'branch-performance', label: 'أداء الفروع', icon: 'fa-building' },
     { id: 'liquidity-report', label: 'السيولة والتحصيل', icon: 'fa-money-bill-wave' },
     { id: 'fleet-readiness', label: 'تشغيل الأسطول والجاهزية', icon: 'fa-car-side' },
     { id: 'trial-balance', label: 'ميزان المراجعة', icon: 'fa-scale-balanced' },
@@ -726,7 +727,7 @@ const SECTION_GROUPS = {
   ] }
 };
 // خريطة القسم ← مجموعته (تشمل المركز نفسه).
-const SECTION_GROUP_OF = { 'operations': 'operations', 'table': 'operations', 'contracts': 'operations', 'analytics': 'analytics', 'comparisons': 'analytics', 'branches': 'analytics', 'branch-evolution': 'analytics', 'forecast': 'analytics', 'opportunity': 'analytics', 'risk': 'analytics', 'finance': 'finance', 'liquidity-report': 'finance', 'fleet-readiness': 'finance', 'trial-balance': 'finance', 'reports': 'finance', 'exec-report': 'finance', 'revenue': 'finance', 'expense': 'finance', 'cashflow': 'finance', 'debts': 'finance', 'discounts': 'finance', 'admin': 'admin', 'users': 'admin', 'settings': 'admin', 'help': 'admin' };
+const SECTION_GROUP_OF = { 'operations': 'operations', 'table': 'operations', 'contracts': 'operations', 'analytics': 'analytics', 'comparisons': 'analytics', 'branches': 'analytics', 'branch-evolution': 'analytics', 'forecast': 'analytics', 'opportunity': 'analytics', 'risk': 'analytics', 'finance': 'finance', 'branch-performance': 'finance', 'liquidity-report': 'finance', 'fleet-readiness': 'finance', 'trial-balance': 'finance', 'reports': 'finance', 'exec-report': 'finance', 'revenue': 'finance', 'expense': 'finance', 'cashflow': 'finance', 'debts': 'finance', 'discounts': 'finance', 'admin': 'admin', 'users': 'admin', 'settings': 'admin', 'help': 'admin' };
 function roleCan(cap) {
   try {
     if (!currentUser) return false;
@@ -816,6 +817,7 @@ function switchSection(section, element) {
       'section-branch-evolution',
       'section-contracts',
       'section-fleet',
+      'section-branch-performance',
       'section-liquidity-report',
       'section-fleet-readiness',
       'section-reports',
@@ -871,7 +873,8 @@ function switchSection(section, element) {
     if (section === 'risk') setHero('مركز المخاطر المالية','إنذار مبكر لمخاطر السيولة وتركيز الإيرادات وجودة البيانات');
     if (section === 'liquidity-report') setHero('السيولة والتحصيل','متابعة حركة النقد المسجلة ومصادر التحصيل');
     if (section === 'fleet-readiness') setHero('تشغيل الأسطول والجاهزية','لقطة تشغيلية حسب الفرع والفئة');
-    window.ManagementReports?.open(section === 'liquidity-report' || section === 'fleet-readiness' ? section : '');
+    if (section === 'branch-performance') setHero('أداء الفروع','مؤشرات التحصيل والعقود والخصومات');
+    window.ManagementReports?.open(section);
     if (section === 'operations') { setHero('العمليات', 'سجل العمليات اليومية وتحليل العقود في مكان واحد'); } else if (section === 'analytics') { setHero('التحليلات', 'المقارنات ومقارنة الفروع وتطور الفرع والتوقعات والفرصة البديلة'); } else if (section === 'finance') { setHero('المالية والتقارير', 'ميزان المراجعة والتقارير المالية والمديونيات والخصومات والتقرير التنفيذي'); } else if (section === 'data-hub') { setHero('مركز البيانات والرفع', 'رفع شيتات العمليات والأسطول وميزان المراجعة ومتابعة الأرشيف التراكمي'); } else if (section === 'admin') { setHero('الإدارة', 'إدارة المستخدمين والصلاحيات وإعدادات المنصة والمساعدة'); } else if (section === 'branch-evolution') {
       setHero('مسار وتطور أداء الفرع عبر الزمن (Branch Evolution)', 'تتبع منحنى نمو الفرع يوماً بيوم أو شهراً بشهر مع نسب التغير والكاش والعقود');
     } else if (section === 'trial-balance') {

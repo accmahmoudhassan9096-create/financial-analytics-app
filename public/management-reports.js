@@ -94,10 +94,12 @@
     }
     return [...listByPlate.values()].sort((a,b)=>cmp.compare(a.branch,b.branch)||cmp.compare(a.plate,b.plate));
   }
-  let seq = 0, renderedProfile = '', cashData = null;
+  let seq = 0, branchSeq=0, renderedProfile = '', cashData = null;
   function clear() {
-    seq++; cashData = null; renderedProfile = '';
-    for (const id of ['mr-cash-result','mr-cash-detail','mr-fleet-result','mr-fleet-filters']) $(id)?.replaceChildren();
+    seq++; branchSeq++; cashData = null; renderedProfile = '';
+    if($('mr-branch-run')) $('mr-branch-run').disabled=false;
+    if($('mr-branch-status')) $('mr-branch-status').textContent='اختر الشهر ثم اضغط عرض أداء الفروع.';
+    for (const id of ['mr-cash-result','mr-cash-detail','mr-fleet-result','mr-fleet-filters','mr-branch-result']) $(id)?.replaceChildren();
     if ($('mr-cash-run')) $('mr-cash-run').disabled = false;
     if ($('mr-cash-status')) $('mr-cash-status').textContent = 'اختر الفترة ثم اضغط عرض التقرير.';
     if ($('mr-fleet-status')) $('mr-fleet-status').textContent = '';
@@ -216,16 +218,126 @@
     }
     [b,c,s].forEach(x=>x.sel.addEventListener('change',draw)); draw();
   }
+  const branchReport='branch-performance';
+  function months(month) {
+    const start=ord(month+'-01'), y=ord(today())-1;
+    if (!Number.isInteger(start) || start>y) return null;
+    const d=new Date(start*86400000), current=d.getUTCMonth();
+    const prev=Date.UTC(d.getUTCFullYear(),current-1,1)/86400000;
+    const next=Date.UTC(d.getUTCFullYear(),current+1,1)/86400000;
+    const days=Math.min(start-prev,next-start,y-start+1);
+    return {a:start,b:start+days-1,p:prev,q:prev+days-1,days};
+  }
+  function branchBucket() {return {inflow:0n,outflow:0n,discount:0n,discountRows:0,unknownDiscount:0,open:0,close:0,extend:0,missingId:0,days:new Set(),count:0};}
+  function branchSummaries(days, counts, r) {
+    const by=new Map(), daily=new Map();
+    const get=name=>{if(!by.has(name))by.set(name,{name,active:branchBucket(),prior:branchBucket()});return by.get(name);};
+    const count=x=>{if(typeof x!=='string'||!/^\d+$/.test(x)||!Number.isSafeInteger(Number(x)))throw Error('count');return Number(x);};
+    const int=x=>{if(typeof x!=='string'||! /^-?\d+$/.test(x))throw Error('amount');return BigInt(x);};
+    for(const x of days.flat()) {
+      const n=ord(x.sheet_date);
+      if(!Number.isInteger(n)||!(n>=r.p&&n<=r.q||n>=r.a&&n<=r.b)||x.invalid_amounts!==false)throw Error('date');
+      const key=clean(x.branch_name),a=get(key),b=n>=r.a?a.active:a.prior;
+      if(b.days.has(x.sheet_date))throw Error('duplicate group');
+      const recv=int(x.received_cents),paid=int(x.paid_cents),total=count(x.movement_count);
+      if(total<=0)throw Error('count');
+      b.inflow+=recv;b.outflow+=paid;b.count+=total;b.days.add(x.sheet_date);
+      b.discount+=int(x.positive_discount_cents);b.discountRows+=count(x.positive_discount_rows);
+      b.unknownDiscount+=count(x.unclear_discount_rows);b.missingId+=count(x.missing_contract_ids);
+      if(!daily.has(x.sheet_date))daily.set(x.sheet_date,{count:0,recv:0n,paid:0n});
+      const d=daily.get(x.sheet_date);d.count+=total;d.recv+=recv;d.paid+=paid;
+    }
+    counts.forEach((one,i)=>{const seen=new Set();for(const x of one){
+      const k=clean(x.branch_name),a=by.get(k),b=i===0?a?.prior:a?.active;
+      if(!b?.count||seen.has(k))throw Error('contract groups');seen.add(k);
+      b.open=count(x.opened);b.close=count(x.closed);b.extend=count(x.extended);
+    }});
+    const branches=[...by.values()].sort((x,y)=>cmp.compare(x.name,y.name));
+    for(const b of branches){const {active:a,prior:p}=b;b.comparable=a.days.size===r.days&&p.days.size===r.days&&p.inflow>0n;
+      b.downCash=b.comparable&&a.inflow<p.inflow;
+      b.downOpen=b.comparable&&!a.missingId&&!p.missingId&&p.open>0&&a.open<p.open;
+    }
+    return {branches,daily};
+  }
+  function rankText(rows,getter,format) {
+    let top=null,leaders=[];
+    for(const r of rows){const v=getter(r);if(v==null||v<=0)continue;if(top===null||v>top){top=v;leaders=[r.name];}else if(v===top)leaders.push(r.name);}
+    return top===null?'غير متاح':`${leaders.join('، ')} (${format(top)})`;
+  }
+  const pct=new Intl.NumberFormat('ar-SA',{style:'percent',maximumFractionDigits:1,signDisplay:'exceptZero'});
+  function renderBranch(data,r) {
+    const out=$('mr-branch-result'), {branches}=data;
+    const dates=[r.a,r.b,r.p,r.q].map(n=>'\u2066'+day(n)+'\u2069');
+    $('mr-branch-status').textContent=`${dates[0]} إلى ${dates[1]} | السابقة: ${dates[2]} إلى ${dates[3]}. الأيام بلا سجلات ليست صفراً.`;
+    if(!branches.length){out.append(node('p','لا توجد سجلات في الفترتين.'));return;}
+    const observed=branches.filter(x=>x.name!=='غير محدد'&&x.active.count);
+    out.append(cards([['الأكثر فتحًا / مقدمات العقود المسجلة',rankText(observed,x=>x.active.open,n=>ar.format(n))],['الأكثر إغلاقًا',rankText(observed,x=>x.active.close,n=>ar.format(n))],['الأكثر تمديدًا',rankText(observed,x=>x.active.extend,n=>ar.format(n))],['أعلى خصومات موجبة مسجلة',rankText(observed,x=>x.active.discount,money)]]));
+    out.append(node('p','الترتيب على السجلات المتاحة؛ العقود تُعدّ مرة لكل فرع ونوع حركة. سندات الفتح تشمل «مقدم عقد» ولا تثبت تاريخ إنشاء العقد. مبلغ الخصومات مجموع القيم الموجبة المسجلة فقط.'));
+    out.append(node('p','نسبة التشغيل الشهرية غير متاحة من هذا الأرشيف؛ يلزم سجل يومي موثّق لحالة السيارات بكل فرع. لقطة الأسطول على الجهاز لا تمثل الشهر.'));
+    if(has(fleet)) {
+      const byBranch=new Map();
+      for(const c of fleetRows(window.companyFleet,getActiveSessionUser())) {
+        if(c.branch==='غير محدد')continue;
+        if(!byBranch.has(c.branch))byBranch.set(c.branch,{name:c.branch,total:0,rented:0,unknown:0});
+        const b=byBranch.get(c.branch);b.total++;if(c.status==='rented')b.rented++;if(c.status==='unknown')b.unknown++;
+      }
+      const options=[...byBranch.values()].filter(x=>!x.unknown).sort((a,b)=>b.rented*a.total-a.rented*b.total);
+      if(options.length>1) {
+        const label=x=>`${options.filter(y=>y.rented*x.total===x.rented*y.total).map(y=>y.name).join('، ')} (${new Intl.NumberFormat('ar-SA',{style:'percent',maximumFractionDigits:1}).format(x.rented/x.total)})`;
+        out.append(node('p','أعلى وأقل تشغيل في لقطة الجهاز فقط، من الفروع التي حالاتها معلومة بالكامل في اللقطة:'));
+        out.append(cards([['الأعلى في اللقطة',label(options[0])],['الأقل في اللقطة',label(options.at(-1))]]));
+      }else out.append(node('p','ترتيب التشغيل في لقطة الجهاز غير متاح: نحتاج فرعين على الأقل بحالات مؤكدة في اللقطة.'));
+    }
+    const total=(b,k)=>b.count?money(b[k]):'غير متاح';
+    paginate(out,'مقارنة الفروع',['الفرع','أيام بسجلات: الحالية / السابقة','المقبوضات','مقبوضات السابقة','نمو المقبوضات','فتح / إغلاق / تمديد','خصومات مسجلة','إشارة للمراجعة'],branches,x=>{
+      const {active:a,prior:p}=x;
+      const notes=[];
+      if (a.days.size!==r.days||p.days.size!==r.days) notes.push('راجع تغطية البيانات، لا حكم على الأداء');
+      else if(!x.comparable) notes.push('لا يوجد أساس موجب للنمو');
+      else if(x.downCash&&x.downOpen) notes.push('مرشح لمراجعة الدعم: انخفض التحصيل وفتح العقود المسجل');
+      else if(x.downCash) notes.push('راجع انخفاض المقبوضات');
+      if(a.missingId)notes.push(`${ar.format(a.missingId)} حركة عقد بلا رقم`);
+      if(a.unknownDiscount)notes.push(`${ar.format(a.unknownDiscount)} حركة خصم بلا مبلغ موجب مسجل`);
+      return [x.name,`الحالية ${ar.format(a.days.size)} من ${ar.format(r.days)}؛ السابقة ${ar.format(p.days.size)} من ${ar.format(r.days)}`,total(a,'inflow'),total(p,'inflow'),x.comparable?pct.format(Number((a.inflow-p.inflow)*1000000n/p.inflow)/1000000):'غير متاح',a.count?`فتح ${ar.format(a.open)}؛ إغلاق ${ar.format(a.close)}؛ تمديد ${ar.format(a.extend)}`:'غير متاح',a.discountRows?money(a.discount):'لا مبالغ موجبة مسجلة',notes.join('؛ ')||'لا إشارة حسب القواعد المعروضة'];
+    });
+  }
+  async function runBranch(e) {
+    e.preventDefault();
+    if(!has(branchReport)||typeof supabaseClient==='undefined'||!supabaseClient)return;
+    const owner=identity(getActiveSessionUser()), ticket=++branchSeq;
+    const still=()=>branchSeq===ticket&&identity(getActiveSessionUser())===owner&&has(branchReport);
+    const status=$('mr-branch-status'), btn=$('mr-branch-run');
+    const tell=t=>{if(still())status.textContent=t;};
+    $('mr-branch-result').replaceChildren();
+    const r=months($('mr-branch-month').value);
+    if(!r){btn.disabled=false;tell('اختر شهرًا فيه يوم منقضٍ واحد على الأقل.');return;}
+    tell('جارٍ التحقق من سجلات الفترتين في السحابة…');btn.disabled=true;
+    try {
+      const windows=[[r.p,r.q],[r.a,r.b]];
+      const call=async(name,convert=x=>x)=>Promise.all(windows.map(async([a,b])=>{
+        const resp=await supabaseClient.rpc(name,convert({p_from:day(a),p_to:day(b)}));
+        if(resp.error||!Array.isArray(resp.data))throw Error('read');return resp.data;
+      }));
+      const [days,counts,refs]=await Promise.all([call('analytics_branch_sheet_days'),call('analytics_branch_contract_counts'),call('analytics_compare_sheet_days',x=>({...x,p_branches:null}))]);
+      if(!still())return;
+      const summaries=branchSummaries(days,counts,r);
+      checkReference(summaries,refs.flat());renderBranch(summaries,r);
+    } catch(_){if(still()){$('mr-branch-result').replaceChildren();tell('تعذر التحقق من التقرير كاملًا. حاول مرة أخرى أو اختر شهرًا آخر.');}}
+    finally {if(still())btn.disabled=false;}
+  }
   function open(id) {
     if (!has(id)) return;
     const key=identity(getActiveSessionUser());
     if (renderedProfile!==key) {clear();renderedProfile=key;}
     if (id===fleet) renderFleet();
+    if (id===branchReport && !$('mr-branch-month').value) $('mr-branch-month').value=day(ord(today())-1).slice(0,7);
     if (id===cash && !$('mr-from').value) {
       const n=ord(today()); $('mr-from').value=day(n-7); $('mr-to').value=day(n-1);
     }
   }
   document.addEventListener('DOMContentLoaded',()=>{
+    $('mr-branch-form')?.addEventListener('submit',runBranch);
+    $('mr-branch-month')?.addEventListener('input',()=>{branchSeq++;$('mr-branch-result').replaceChildren();$('mr-branch-run').disabled=false;$('mr-branch-status').textContent='اضغط عرض أداء الفروع لتحديث الشهر.';});
     $('mr-cash-form')?.addEventListener('submit',runCash);
     ['mr-from','mr-to'].forEach(id=>$(id)?.addEventListener('input',()=>{
       seq++; cashData=null; $('mr-cash-result').replaceChildren(); $('mr-cash-detail').replaceChildren();
