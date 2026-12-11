@@ -344,5 +344,12 @@
       $('mr-cash-run').disabled=false; $('mr-cash-status').textContent='اضغط عرض التقرير لتحديث الفترة.';
     }));
   });
-  window.ManagementReports={clear,open,renderFleet};
+  function homeFleetSnapshot(list=window.companyFleet) {
+    if(!has(fleet))return null;
+    const rows=fleetRows(list,getActiveSessionUser());
+    const counts={rented:0,available:0,unavailable:0,unknown:0};
+    rows.forEach(x=>counts[x.status]++);
+    return rows.length?counts:null;
+  }
+  window.ManagementReports={clear,open,renderFleet,homeFleetSnapshot};
 })();

@@ -516,6 +516,7 @@ const APP_VERSION = 'v5.0.3';
     verifiedAppProfile = null;
     window.clearSheetComparison?.();
     window.ManagementReports?.clear();
+    window.AnalyticsHome?.clear();
     archiveLoadGeneration++;
     window.masterOriginalData = masterOriginalData = [];
     window.globalData = globalData = [];
@@ -571,6 +572,7 @@ const APP_VERSION = 'v5.0.3';
     }
     if (currentUser && (currentUser.id !== user.id || currentUser.role !== user.role || currentUser.allowedBranch !== user.allowedBranch)) window.ManagementReports?.clear();
     currentUser = user;
+    window.AnalyticsHome?.permissions();
 
     const roleInfo = ROLES_CONFIG[user.role] || ROLES_CONFIG.viewer;
 
@@ -790,7 +792,10 @@ function switchSection(section, element) {
       return;
     }
     const alreadyActive = currentActiveTab === section && document.getElementById('section-' + section)?.style.display !== 'none';
-    if (alreadyActive && !element) return;
+    if (alreadyActive && !element) {
+      window.AnalyticsHome?.open(section);
+      return;
+    }
     document.querySelectorAll('.sidebar-item').forEach(el => el.classList.remove('active'));
     if (element) {
       element.classList.add('active');
@@ -875,6 +880,7 @@ function switchSection(section, element) {
     if (section === 'fleet-readiness') setHero('تشغيل الأسطول والجاهزية','لقطة تشغيلية حسب الفرع والفئة');
     if (section === 'branch-performance') setHero('أداء الفروع','مؤشرات التحصيل والعقود والخصومات');
     window.ManagementReports?.open(section);
+    window.AnalyticsHome?.open(section);
     if (section === 'operations') { setHero('العمليات', 'سجل العمليات اليومية وتحليل العقود في مكان واحد'); } else if (section === 'analytics') { setHero('التحليلات', 'المقارنات ومقارنة الفروع وتطور الفرع والتوقعات والفرصة البديلة'); } else if (section === 'finance') { setHero('المالية والتقارير', 'ميزان المراجعة والتقارير المالية والمديونيات والخصومات والتقرير التنفيذي'); } else if (section === 'data-hub') { setHero('مركز البيانات والرفع', 'رفع شيتات العمليات والأسطول وميزان المراجعة ومتابعة الأرشيف التراكمي'); } else if (section === 'admin') { setHero('الإدارة', 'إدارة المستخدمين والصلاحيات وإعدادات المنصة والمساعدة'); } else if (section === 'branch-evolution') {
       setHero('مسار وتطور أداء الفرع عبر الزمن (Branch Evolution)', 'تتبع منحنى نمو الفرع يوماً بيوم أو شهراً بشهر مع نسب التغير والكاش والعقود');
     } else if (section === 'trial-balance') {
