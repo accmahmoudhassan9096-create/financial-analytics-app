@@ -1,8 +1,8 @@
 {
-  "name": "منصة التحليل المالي - رؤية أعمق لقرارات أفضل",
+  "name": "منصة التحليل المالي",
   "short_name": "التحليل المالي",
-  "description": "منصة الذكاء المالي، التدفقات النقدية، الفروع، وإدارة أسطول السيارات",
-  "start_url": "./index.html",
+  "description": "لوحة التحليل المالي ومتابعة الحركات والفروع",
+  "start_url": "./",
   "display": "standalone",
   "dir": "rtl",
   "lang": "ar",
@@ -13,18 +13,21 @@
       "src": "favicon-192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     },
     {
       "src": "favicon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     },
     {
-      "src": "favicon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml"
+      "src": "app-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
-  ]
+  ],
+  "id": "./index.html",
+  "scope": "./"
 }
