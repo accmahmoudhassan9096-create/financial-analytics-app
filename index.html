@@ -36,6 +36,7 @@
 <link rel="stylesheet" href="premium.css?v=4.6.4">
 <link rel="stylesheet" href="mobile-layout.css?v=1">
 <link rel="stylesheet" href="management-reports.css?v=1">
+<link rel="stylesheet" href="home-reports.css?v=1">
 </head>
 <body class="app-locked">
 <div id="toast-wrap" aria-live="polite"></div>
@@ -428,6 +429,36 @@
       </div>
     </header>
 
+    <section id="analytics-home" class="ah-home" aria-labelledby="ah-title" hidden>
+      <header class="ah-top">
+        <div><p class="ah-kicker"><i class="fa-solid fa-chart-simple" aria-hidden="true"></i> لوحة الإدارة</p><h1 id="ah-title">نظرة على الشركة</h1><p>الحركة المالية وتشغيل الأسطول، ثم التفاصيل من التقارير.</p></div>
+      </header>
+      <div class="ah-panes">
+        <section class="ah-pane" id="ah-money" aria-labelledby="ah-money-title" hidden>
+          <div class="ah-row"><h2 id="ah-money-title">الحركة المالية</h2><button type="button" id="ah-refresh" class="ah-textbtn">تحديث</button></div>
+          <p id="ah-range" class="ah-meta"></p>
+          <p id="ah-money-status" class="ah-status" role="status"></p>
+          <div class="ah-metrics" id="ah-money-metrics" hidden>
+            <div><span>مقبوضات</span><b id="ah-in"></b></div><div><span>مدفوعات</span><b id="ah-out"></b></div><div class="ah-total"><span>صافي الحركة</span><b id="ah-net"></b></div>
+          </div>
+        </section>
+        <section class="ah-pane" id="ah-fleet" aria-labelledby="ah-fleet-title" hidden>
+          <div class="ah-row"><h2 id="ah-fleet-title">تشغيل الأسطول</h2></div>
+          <p class="ah-meta">لقطة الملف المستورد على هذا الجهاز، وليست حالة مباشرة.</p>
+          <p id="ah-fleet-status" class="ah-status" role="status"></p>
+          <div class="ah-metrics ah-fleet-metrics" id="ah-fleet-metrics" hidden>
+            <div><span>مؤجرة</span><b id="ah-rented"></b></div><div><span>متاحة وغير مؤجرة</span><b id="ah-available"></b></div><div><span>غير جاهزة</span><b id="ah-unavailable"></b></div><div><span>غير مؤكدة</span><b id="ah-unknown"></b></div>
+          </div>
+        </section>
+      </div>
+      <nav id="ah-links" aria-label="التقارير السريعة"><h2>التقارير السريعة</h2><div class="ah-tiles">
+        <button type="button" data-ah-route="liquidity-report" hidden><i class="fa-solid fa-wallet" aria-hidden="true"></i><span><strong>السيولة والتحصيل</strong><small>من طريقة الدفع إلى السند</small></span><span aria-hidden="true">‹</span></button>
+        <button type="button" data-ah-route="branch-performance" hidden><i class="fa-solid fa-building" aria-hidden="true"></i><span><strong>أداء الفروع</strong><small>العقود والنمو والخصومات</small></span><span aria-hidden="true">‹</span></button>
+        <button type="button" data-ah-route="fleet-readiness" hidden><i class="fa-solid fa-car" aria-hidden="true"></i><span><strong>جاهزية الأسطول</strong><small>حالة السيارات حسب الفرع</small></span><span aria-hidden="true">‹</span></button>
+        <button type="button" data-ah-route="table" hidden><i class="fa-solid fa-list-check" aria-hidden="true"></i><span><strong>سجل العمليات</strong><small>تفاصيل الحركات المسجلة</small></span><span aria-hidden="true">‹</span></button>
+      </div></nav>
+    </section>
+
     <section class="cloud-window" style="padding:10px 14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center" aria-label="فترة عرض الحركات">
       <label>من <input id="cloud-range-from" type="date"></label>
       <label>إلى <input id="cloud-range-to" type="date"></label>
@@ -715,6 +746,8 @@
 
       <!-- DASHBOARD SECTION -->
       <div id="section-dashboard">
+        <details class="ah-legacy">
+          <summary>المؤشرات والرسوم التفصيلية</summary>
         <!-- Live Executive Pulse Ticker Bar -->
         <div class="pulse-ticker-bar">
           <div class="pulse-item">
@@ -791,10 +824,10 @@
 
         <!-- 4 Top KPI Cards Row (Net Profit Featured in Champagne Gold) -->
         <div class="kpi-row lux-kpi-row">
-          <!-- صافي الأرباح (البطاقة الرئيسية المميزة بالذهبي) -->
+          <!-- صافي الحركة حسب الحركات المعروضة -->
           <div class="kpi-card kpi-card--featured">
             <div class="kpi-header">
-              <span class="kpi-title">صافي الأرباح</span>
+              <span class="kpi-title">صافي الحركة المسجلة</span>
               <div class="kpi-icon-badge badge-profit"><i class="fa-solid fa-sack-dollar"></i></div>
             </div>
             <div class="kpi-value kpi-value--gold" id="kpi-profit">0</div>
@@ -804,7 +837,7 @@
           <!-- إجمالي الإيرادات -->
           <div class="kpi-card">
             <div class="kpi-header">
-              <span class="kpi-title">إجمالي الإيرادات</span>
+              <span class="kpi-title">المقبوضات المسجلة</span>
               <div class="kpi-icon-badge badge-revenue"><i class="fa-solid fa-coins"></i></div>
             </div>
             <div class="kpi-value" id="kpi-revenue">0</div>
@@ -814,7 +847,7 @@
           <!-- إجمالي المصروفات -->
           <div class="kpi-card">
             <div class="kpi-header">
-              <span class="kpi-title">إجمالي المصروفات</span>
+              <span class="kpi-title">المدفوعات المسجلة</span>
               <div class="kpi-icon-badge badge-expense"><i class="fa-solid fa-wallet"></i></div>
             </div>
             <div class="kpi-value" id="kpi-expense">0</div>
@@ -824,7 +857,7 @@
           <!-- نسبة الربحية -->
           <div class="kpi-card">
             <div class="kpi-header">
-              <span class="kpi-title">نسبة الربحية</span>
+              <span class="kpi-title">نسبة صافي الحركة إلى المقبوضات</span>
               <div class="kpi-icon-badge badge-margin"><i class="fa-solid fa-chart-pie"></i></div>
             </div>
             <div class="kpi-value" id="kpi-margin">0%</div>
@@ -1138,6 +1171,7 @@
           </button>
         </div>
       </div>
+        </details>
       </div> <!-- End #section-dashboard -->
 
       <!-- ================= COMPARISONS SECTION ================= -->
@@ -3935,7 +3969,7 @@
   </main>
 </div>
 
-<script src="core.js?v=4.7.11"></script>
+<script src="core.js?v=4.7.12"></script>
 <script src="dashboard.js?v=4.7.5"></script>
 <script src="period-comparison.js?v=2"></script>
 <script src="branches.js?v=4.4.0"></script>
@@ -3948,7 +3982,8 @@
   <script src="filters-modern.js?v=4.4.0"></script>
 <script src="trial-balance.js?v=4.4.0"></script>
 <script src="fleet.js?v=4.4.2"></script>
-<script src="management-reports.js?v=2"></script>
+<script src="management-reports.js?v=3"></script>
+<script src="home-reports.js?v=1"></script>
 <script src="risk.js?v=5.1.0"></script>
 <script src="executive-report.js?v=4.4.0"></script><script src="reports-email.js?v=4.4.0"></script>
 
