@@ -811,8 +811,8 @@
 
         <section class="dashboard-card" aria-labelledby="sheet-comparison-title" style="margin: 14px 0;">
           <div class="card-title-row"><h3 id="sheet-comparison-title">المقارنة حسب تواريخ الشيتات</h3><button type="button" class="btn-glow" id="sheet-comparison-run" onclick="runSheetComparison()">قارن الفترتين</button></div>
-          <p>تقارن تواريخ الأرشيف المحددة بالفترة السابقة مباشرة لنفس عدد الأيام. يمكن اختيار الفرع من الفلاتر العامة.</p>
-          <p id="sheet-comparison-status" role="status" aria-live="polite">اختر «قارن الفترتين» لتحميل مقارنة مباشرة من السحابة.</p>
+          <p style="color:var(--text-main, #334155)">تقارن تواريخ الأرشيف المحددة بالفترة السابقة مباشرة لنفس عدد الأيام. يمكن اختيار الفرع من الفلاتر العامة.</p>
+          <p id="sheet-comparison-status" style="color:var(--text-main, #334155)" role="status" aria-live="polite">اختر «قارن الفترتين» لتحميل مقارنة مباشرة من السحابة.</p>
           <div id="sheet-comparison-grid" hidden style="overflow-x:auto">
             <table style="width:100%; text-align:start"><thead><tr><th scope="col">المؤشر</th><th scope="col">الفترة المحددة</th><th scope="col">الفترة السابقة</th><th scope="col">التغير</th></tr></thead><tbody>
               <tr><th scope="row">المقبوضات</th><td id="sheet-comp-received-now"></td><td id="sheet-comp-received-prior"></td><td id="sheet-comp-received-delta" dir="ltr"></td></tr>
@@ -3864,7 +3864,7 @@
 
 <script src="core.js?v=4.7.7"></script>
 <script src="dashboard.js?v=4.7.5"></script>
-<script src="period-comparison.js?v=1"></script>
+<script src="period-comparison.js?v=2"></script>
 <script src="branches.js?v=4.4.0"></script>
 <script src="comparisons.js?v=4.4.0"></script>
 <script src="forecast.js?v=4.7.7"></script>

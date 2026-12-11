@@ -16,19 +16,21 @@
     if (days<1 || days>31) return null;
     return {a,b,priorA:a-days,priorB:a-1,days,partial:b!==end};
   }
-  function cents(value) {
-    const m=/^(-?)(\d+)(?:\.(\d{1,2}))?$/.exec(String(value??''));
-    if (!m) throw Error('Invalid archived amount');
-    return (m[1] ? -1n : 1n) * (BigInt(m[2])*100n+BigInt((m[3]||'').padEnd(2,'0')));
+  function integer(value) {
+    if(typeof value!=='string'||!/^[-]?\d+$/.test(value)) throw Error('Invalid summary amount');
+    return BigInt(value);
   }
   function totals(rows,slice) {
     const now={days:new Set(), received:0n, paid:0n, count:0n};
     const prior={days:new Set(), received:0n, paid:0n, count:0n};
     for(const r of rows) {
       const d=ordinal(r.sheet_date);
-      if (!Number.isInteger(d) || d<slice.priorA || d>slice.b) throw Error('Unexpected archive date');
+      if (!Number.isInteger(d)||d<slice.priorA||d>slice.b||r.invalid_amounts!==false) throw Error('Invalid archive summary');
       const t=d>=slice.a?now:prior;
-      t.days.add(d); t.received+=cents(r.inflow); t.paid+=cents(r.outflow); t.count++;
+      if(t.days.has(d)) throw Error('Repeated summary date');
+      const count=integer(r.movement_count);
+      if(count<=0n) throw Error('Invalid movement count');
+      t.days.add(d); t.received+=integer(r.received_cents); t.paid+=integer(r.paid_cents); t.count+=count;
     }
     return {now,prior,coverage:now.days.size===slice.days&&prior.days.size===slice.days};
   }
@@ -76,24 +78,10 @@
     const label=`${day(dates.a)} إلى ${day(dates.b)} مقابل ${day(dates.priorA)} إلى ${day(dates.priorB)} | ${scope.selected.length?scope.selected.join('، '):'كل الفروع المسموح بها'}${dates.partial?' | استُبعد اليوم الحالي وما بعده.':''}`;
     btn.disabled=true; status.textContent='جاري التحقق من بيانات الفترتين في السحابة...';
     try {
-      const rows=[];
-      let cursor=null;
-      for(let page=0;;page++) {
-        if(!still()) return;
-        if(page>=80) throw Error('Comparison window too large');
-        let q=supabaseClient.from('financial_transactions').select('id,sheet_date,branch_name,inflow,outflow')
-          .gte('sheet_date',day(dates.priorA)).lte('sheet_date',day(dates.b)).order('id',{ascending:true}).limit(1000);
-        if(scope.selected.length===1) q=q.eq('branch_name',scope.selected[0]);
-        else if(scope.selected.length>1) q=q.in('branch_name',scope.selected);
-        if(cursor!==null) q=q.gt('id',cursor);
-        const {data,error}=await q;
-        if(error || !Array.isArray(data)) throw Error('Comparison read failed');
-        for(const r of data) {
-          if(!Number.isSafeInteger(Number(r.id))||(cursor!==null&&Number(r.id)<=cursor)||(scope.selected.length&&!scope.selected.includes(r.branch_name))) throw Error('Unexpected comparison row');
-          cursor=Number(r.id); rows.push(r);
-        }
-        if(data.length===0) break;
-      }
+      const {data:rows,error}=await supabaseClient.rpc('analytics_compare_sheet_days',{
+        p_from:day(dates.priorA),p_to:day(dates.b),p_branches:scope.selected.length?scope.selected:null
+      });
+      if(error || !Array.isArray(rows) || rows.length > 62) throw Error('Comparison read failed');
       if(!still()) return;
       const pair=totals(rows,dates);
       if(!pair.coverage) {
