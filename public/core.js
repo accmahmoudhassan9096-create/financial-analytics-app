@@ -137,9 +137,22 @@ const APP_VERSION = 'v5.0.3';
     switchSection(h, el);
   });
 
-  function toggleSidebar() {
-    document.body.classList.toggle('sidebar-open');
+  function setMobileSidebar(open, restoreFocus=false) {
+    document.body.classList.toggle('sidebar-open',open);
+    const button=document.querySelector('.mobile-menu-btn');
+    button?.setAttribute('aria-expanded',String(open));
+    if(open) {
+      closeActionsDropdown();
+      document.getElementById('user-dropdown-menu')?.classList.remove('show');
+      if(typeof closeAllMultiSelectDropdowns==='function') closeAllMultiSelectDropdowns();
+      document.querySelector('.mobile-sidebar-close')?.focus({preventScroll:true});
+    } else if(restoreFocus) button?.focus({preventScroll:true});
   }
+  function toggleSidebar() { setMobileSidebar(!document.body.classList.contains('sidebar-open'),true); }
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape'&&document.body.classList.contains('sidebar-open')) setMobileSidebar(false,true);
+    if((e.key==='Enter'||e.key===' ')&&e.target.id==='user-profile-pill') {e.preventDefault();toggleUserDropdown(e);}
+  });
 
   // Switch Sections — كل تبويب يعرض شاشة ومحتوى مختلف بالكامل دون تكرار
   let currentActiveTab = 'dashboard';
@@ -785,7 +798,7 @@ function switchSection(section, element) {
     const groupItem = document.querySelector(`.sidebar-item[onclick*="'${groupId}'"]`);
     if (groupItem) groupItem.classList.add('active');
   }
-  document.body.classList.remove('sidebar-open');
+  setMobileSidebar(false);
     try { history.replaceState(null, '', '#/' + section); } catch (e) { try { location.hash = '/' + section; } catch (err) {} }
     currentActiveTab = section;
 
@@ -1261,13 +1274,16 @@ function switchSection(section, element) {
     if (e) { e.stopPropagation(); e.preventDefault(); }
     const menu = document.getElementById('lux-actions-menu');
     if (!menu) return;
-    menu.style.display = (menu.style.display === 'none' || !menu.style.display) ? 'flex' : 'none';
+    const open=menu.style.display==='none'||!menu.style.display;
+    menu.style.display=open?'flex':'none';
+    document.getElementById('lux-actions-trigger')?.setAttribute('aria-expanded',String(open));
   }
   window.toggleActionsDropdown = toggleActionsDropdown;
 
   function closeActionsDropdown() {
     const menu = document.getElementById('lux-actions-menu');
     if (menu) menu.style.display = 'none';
+    document.getElementById('lux-actions-trigger')?.setAttribute('aria-expanded','false');
   }
   window.closeActionsDropdown = closeActionsDropdown;
   document.addEventListener('click', function (e) {
