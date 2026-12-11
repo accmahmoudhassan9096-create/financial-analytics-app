@@ -34,6 +34,7 @@
 <link rel="stylesheet" href="tokens.css?v=4.6.4">
 <link rel="stylesheet" href="styles.css?v=4.6.4">
 <link rel="stylesheet" href="premium.css?v=4.6.4">
+<link rel="stylesheet" href="mobile-layout.css?v=1">
 </head>
 <body class="app-locked">
 <div id="toast-wrap" aria-live="polite"></div>
@@ -169,7 +170,8 @@
 
 <div class="app-layout">
   <!-- Right Navigation Sidebar (Fixed & Categorized) -->
-  <aside class="sidebar">
+  <aside class="sidebar" id="app-sidebar" aria-label="القائمة الرئيسية">
+    <button type="button" class="mobile-only mobile-sidebar-close" onclick="setMobileSidebar(false, true)">إغلاق القائمة</button>
     <div class="sidebar-brand">
       <div class="brand-icon">
         <i class="fa-solid fa-chart-pie"></i>
@@ -249,11 +251,12 @@
     <div id="sidebar-backdrop" onclick="toggleSidebar()"></div>
     <!-- Top Navbar (Modernized English Header) -->
     <header class="top-navbar">
-      <button class="mobile-menu-btn" onclick="toggleSidebar()" aria-label="Menu"><i class="fa-solid fa-bars"></i></button>
+      <button class="mobile-menu-btn" onclick="toggleSidebar()" aria-label="فتح القائمة" aria-controls="app-sidebar" aria-expanded="false"><i class="fa-solid fa-bars"></i></button>
       
+      <span class="mobile-nav-label">التحليل المالي</span>
       <!-- User Profile & RBAC Dropdown Component -->
       <div style="position: relative;" id="user-profile-wrapper">
-        <div class="profile-pill" id="user-profile-pill" onclick="toggleUserDropdown(event)" data-tooltip="إدارة الحساب والصلاحيات (اضغط للتبديل)" data-tooltip-pos="down">
+        <div class="profile-pill" id="user-profile-pill" role="button" tabindex="0" aria-label="الحساب" onclick="toggleUserDropdown(event)" data-tooltip="إدارة الحساب والصلاحيات (اضغط للتبديل)" data-tooltip-pos="down">
           <div class="profile-avatar" id="header-user-avatar">MH</div>
           <div class="profile-info">
             <span class="profile-name" id="header-user-name">Mahmoud Hassan</span>
@@ -368,7 +371,7 @@
 
         <!-- Actions Dropdown (Export, Sync, Fleet) -->
         <div class="lux-actions-dropdown-wrap" style="position:relative;">
-          <button type="button" class="lux-actions-trigger" id="lux-actions-trigger" onclick="toggleActionsDropdown(event)">
+          <button type="button" class="lux-actions-trigger" id="lux-actions-trigger" aria-controls="lux-actions-menu" aria-expanded="false" onclick="toggleActionsDropdown(event)">
             <i class="fa-solid fa-ellipsis-vertical"></i>
             <span>إجراءات</span>
             <i class="fa-solid fa-chevron-down" style="font-size:11px; opacity:0.7;"></i>
@@ -392,6 +395,9 @@
               حفظ ملف التصدير الأصلي في السحابة (.xls أو .xml)
               <input id="analytics-cloud-upload-file" type="file" accept=".xls,.xml" onchange="handleNewAnalyticsUpload(event)" disabled>
             </label>
+            <button type="button" class="mobile-only" onclick="closeActionsDropdown();toggleDarkMode()">تبديل المظهر</button>
+            <button type="button" class="mobile-only" onclick="closeActionsDropdown();openSupabaseModal()">حالة قاعدة البيانات</button>
+            <button type="button" class="mobile-only" onclick="closeActionsDropdown();toggleStethoscopeModal()">فحص المنصة</button>
             <button type="button" id="btn-sync-supabase" onclick="closeActionsDropdown(); syncFromSupabase()">
               <i class="fa-solid fa-arrows-rotate"></i> <span>مزامنة من Supabase</span>
             </button>
@@ -421,7 +427,7 @@
       </div>
     </header>
 
-    <section style="padding:10px 14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center" aria-label="فترة عرض الحركات">
+    <section class="cloud-window" style="padding:10px 14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center" aria-label="فترة عرض الحركات">
       <label>من <input id="cloud-range-from" type="date"></label>
       <label>إلى <input id="cloud-range-to" type="date"></label>
       <button type="button" class="btn-outline-white" onclick="syncFromSupabase()">عرض الفترة</button>
@@ -3849,7 +3855,8 @@
             </button>
           </div>
           </div>
-          <div style="overflow-x: auto; max-height: 520px;">
+          <p class="mobile-table-hint">مرّر الجدول يمينًا ويسارًا لعرض كل الأعمدة.</p>
+          <div id="operations-table-scroll" tabindex="0" role="region" aria-label="جدول العمليات، قابل للتمرير" style="overflow-x: auto; max-height: 520px;">
             <table id="data-table">
               <thead>
                 <tr>
@@ -3878,7 +3885,7 @@
   </main>
 </div>
 
-<script src="core.js?v=4.7.7"></script>
+<script src="core.js?v=4.7.9"></script>
 <script src="dashboard.js?v=4.7.5"></script>
 <script src="period-comparison.js?v=2"></script>
 <script src="branches.js?v=4.4.0"></script>
