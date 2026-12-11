@@ -1,6 +1,10 @@
 -- Review only; do not deploy before real 9050 login, isolated staging and approval.
 -- Deliberately leaves existing rows and the direct-write fence in place.
 begin;
+set local lock_timeout = '5s';
+-- The original SpreadsheetML export can exceed 100 characters in created_by.
+-- Widen the column without truncating the export or changing existing values.
+alter table public.financial_transactions alter column created_by type varchar(255);
 create schema analytics_ingest;
 revoke all on schema analytics_ingest from public, anon, authenticated;
 create table analytics_ingest.receipts (
@@ -53,6 +57,7 @@ begin
       or (v->>'outflow')::numeric <> round((v->>'outflow')::numeric,2)
       or abs((v->>'inflow')::numeric) >= 10000000000000
       or abs((v->>'outflow')::numeric) >= 10000000000000
+      or length(v->>'created_by') > 255
       or length(v->>'notes') > 10000) then
     return jsonb_build_object('status','invalid_rows');
   end if;
