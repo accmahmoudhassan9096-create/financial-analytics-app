@@ -796,19 +796,40 @@ async function renderUsersManagement() {
       .order('created_at', { ascending: true });
     if (error) throw error;
     const users = Array.isArray(data) ? data : [];
+    const me = getActiveSessionUser();
+    const roleOptions = selected => ['admin', 'auditor', 'operations', 'viewer'].map(r => {
+      const info = ROLES_CONFIG[r] || ROLES_CONFIG.viewer;
+      return '<option value="' + r + '"' + (r === selected ? ' selected' : '') + '>' + esc(info.name) + '</option>';
+    }).join('');
     tbody.innerHTML = users.length ? users.map(u => {
       const role = ROLES_CONFIG[u.role] || ROLES_CONFIG.viewer;
+      const isMe = Boolean(me && me.id === u.id);
       const state = u.is_active
         ? '<span style="color:#10b981;font-weight:700;">نشط</span>'
         : '<span style="color:#ef4444;font-weight:700;">موقوف</span>';
-      return '<tr style="border-bottom:1px solid #f1f5f9;">' +
+      const roleCell = isMe
+        ? '<span class="role-badge ' + role.badgeClass + '" style="font-size:0.72rem;"><i class="fa-solid ' + role.icon + '"></i> ' + esc(role.name) + '</span>'
+        : '<select data-um-role style="width:100%;padding:6px 8px;border-radius:8px;border:1px solid #cbd5e1;font-family:inherit;font-size:0.78rem;">' + roleOptions(u.role) + '</select>';
+      const branchCell = isMe
+        ? esc(u.allowed_branch || 'كل الفروع')
+        : '<input data-um-branch value="' + esc(u.allowed_branch || '') + '" placeholder="كل الفروع" style="width:100%;padding:6px 8px;border-radius:8px;border:1px solid #cbd5e1;font-family:inherit;font-size:0.78rem;" />';
+      const actions = isMe
+        ? '<div style="display:flex;flex-direction:column;gap:4px;align-items:center;"><span style="color:#64748b;font-weight:700;">حسابك الحالي</span><a href="' + dash + '/auth/users" target="_blank" rel="noopener" style="color:#0284c7;font-size:0.72rem;">فتح Supabase</a></div>'
+        : '<div style="display:flex;gap:6px;justify-content:center;"><button type="button" data-um-save style="padding:5px 10px;border-radius:8px;border:1px solid #0284c7;background:#0284c7;color:#fff;font-family:inherit;font-size:0.75rem;font-weight:700;cursor:pointer;">حفظ</button><button type="button" data-um-toggle style="padding:5px 10px;border-radius:8px;border:1px solid ' + (u.is_active ? '#ef4444' : '#10b981') + ';background:transparent;color:' + (u.is_active ? '#ef4444' : '#10b981') + ';font-family:inherit;font-size:0.75rem;font-weight:700;cursor:pointer;">' + (u.is_active ? 'إيقاف' : 'تفعيل') + '</button></div>';
+      return '<tr data-um-row data-user-id="' + esc(u.id) + '" data-is-active="' + (u.is_active ? 'true' : 'false') + '" style="border-bottom:1px solid #f1f5f9;">' +
         '<td style="padding:10px;"><div style="font-weight:700;">' + esc(u.full_name || '—') + '</div><div style="font-size:0.72rem;">' + state + '</div></td>' +
         '<td style="padding:10px;direction:ltr;text-align:right;">' + esc(u.email || '') + '</td>' +
-        '<td style="padding:10px;text-align:center;"><span class="role-badge ' + role.badgeClass + '" style="font-size:0.72rem;"><i class="fa-solid ' + role.icon + '"></i> ' + esc(role.name) + '</span></td>' +
-        '<td style="padding:10px;text-align:center;">' + esc(u.allowed_branch || 'كل الفروع') + '</td>' +
-        '<td style="padding:10px;text-align:center;"><a href="' + dash + '/auth/users" target="_blank" rel="noopener" style="color:#0284c7;font-weight:700;text-decoration:none;">إدارة</a></td>' +
+        '<td style="padding:10px;text-align:center;min-width:170px;">' + roleCell + '</td>' +
+        '<td style="padding:10px;text-align:center;min-width:130px;">' + branchCell + '</td>' +
+        '<td style="padding:10px;text-align:center;min-width:140px;">' + actions + '</td>' +
         '</tr>';
     }).join('') : '<tr><td colspan="5" style="padding:14px;text-align:center;color:#64748b;">لا يوجد مستخدمون مسجلون.</td></tr>';
+    tbody.querySelectorAll('[data-um-row]').forEach(tr => {
+      const save = tr.querySelector('[data-um-save]');
+      const toggle = tr.querySelector('[data-um-toggle]');
+      if (save) save.addEventListener('click', () => updateManagedUser(tr, false));
+      if (toggle) toggle.addEventListener('click', () => updateManagedUser(tr, true));
+    });
     const count = r => users.filter(u => u.role === r).length;
     const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
     set('kpi-total-users', users.length);
@@ -818,6 +839,29 @@ async function renderUsersManagement() {
   } catch (_) {
     tbody.innerHTML = '<tr><td colspan="5" style="padding:14px;text-align:center;color:#ef4444;">تعذر تحميل قائمة المستخدمين.</td></tr>';
   }
+}
+
+async function updateManagedUser(tr, toggleActive) {
+  const id = tr?.dataset?.userId;
+  const me = getActiveSessionUser();
+  if (!tr || !id || (me && me.id === id)) return;
+  if (!supabaseClient) await initSupabase();
+  if (!supabaseClient) { showToast('تعذر الاتصال بـ Supabase.', 'error'); return; }
+  const role = tr.querySelector('[data-um-role]')?.value || 'viewer';
+  const branchText = (tr.querySelector('[data-um-branch]')?.value || '').trim();
+  if (['viewer', 'operations'].includes(role) && !branchText) {
+    showToast('هذا الدور لازم يكون له فرع محدد قبل الحفظ.', 'error');
+    return;
+  }
+  const changes = { role, allowed_branch: branchText || null, updated_at: new Date().toISOString() };
+  if (toggleActive) changes.is_active = tr.dataset.isActive !== 'true';
+  const { error } = await supabaseClient.from('user_profiles').update(changes).eq('id', id);
+  if (error) {
+    showToast('تعذر حفظ التعديل: ' + (error.message || 'خطأ غير معروف'), 'error');
+    return;
+  }
+  showToast(toggleActive ? 'تم تحديث حالة المستخدم.' : 'تم حفظ دور وصلاحيات المستخدم.', 'success');
+  await renderUsersManagement();
 }
 
 function switchSection(section, element) {
