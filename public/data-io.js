@@ -665,7 +665,7 @@ function processFile(file) {
         state('حجم البيانات أكبر من الحد المسموح. لم يتم إرسال أي حركة.'); return;
       }
       if (admin() !== owner || !supabaseClient) return;
-      if (!confirm(`حفظ ${rows.length.toLocaleString('ar-SA')} حركة من هذا الملف فقط في قاعدة بيانات التحليل؟`)) {
+      if (!confirm(`حفظ ${rows.length.toLocaleString('en-US')} حركة من هذا الملف فقط في قاعدة بيانات التحليل؟`)) {
         state('أُلغي الحفظ. لم يتم إرسال أي حركة.'); return;
       }
       if (admin() !== owner) return;
@@ -674,7 +674,7 @@ function processFile(file) {
       if (admin() !== owner) return;
       if (error) { state('تعذر تأكيد الحفظ. احتفظ بالملف وأعد رفعه كما هو؛ إعادة نفس الملف لا تكرر الحركات.'); return; }
       if (data?.status === 'saved' && data.inserted === rows.length) {
-        state(`حُفظت ${data.inserted.toLocaleString('ar-SA')} حركة من هذا الملف في Supabase.`);
+        state(`حُفظت ${data.inserted.toLocaleString('en-US')} حركة من هذا الملف في Supabase.`);
         try { await syncFromSupabase(true); } catch (_) {}
       } else if (data?.status === 'already_saved') state('حُفظ هذا الملف بالفعل. لم تُضف حركات مكررة.');
       else if (data?.status === 'overlap_needs_review') state('الملف يتداخل مع سندات موجودة. لم يُحفظ أي صف؛ راجع التداخل قبل إعادة المحاولة.');
@@ -723,10 +723,10 @@ function processFile(file) {
         row.style.cssText = 'display:flex;justify-content:space-between;gap:10px;align-items:center;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;background:#f8fafc;';
         const right = document.createElement('span');
         right.style.fontWeight = '700';
-        right.textContent = (Number(r.inserted) || 0).toLocaleString('ar-SA') + ' حركة — ' + (r.actor_email || 'غير معروف');
+        right.textContent = (Number(r.inserted) || 0).toLocaleString('en-US') + ' حركة — ' + (r.actor_email || 'غير معروف');
         const left = document.createElement('span');
         left.style.cssText = 'color:#64748b;font-size:0.75rem;white-space:nowrap;';
-        left.textContent = r.received_at ? new Date(r.received_at).toLocaleString('ar-EG') : '—';
+        left.textContent = r.received_at ? new Date(r.received_at).toLocaleString('ar-SA-u-nu-latn') : '—';
         row.appendChild(right);
         row.appendChild(left);
         host.appendChild(row);
@@ -920,7 +920,7 @@ function processFile(file) {
         if (!data?.length) break;
         if (cursor === data.at(-1).id || data.at(-1).id == null) throw new Error('Cursor not advancing');
         allRows.push(...data); cursor=data.at(-1).id;
-        setStatus(`${from} إلى ${to} | جارٍ التحميل (${allRows.length.toLocaleString('ar-SA')})`);
+        setStatus(`${from} إلى ${to} | جارٍ التحميل (${allRows.length.toLocaleString('en-US')})`);
         if (data.length<1000) break;
       }
       // Map back to dashboard structure
@@ -949,7 +949,7 @@ function processFile(file) {
         if (!stillCurrent()) return false;
         if (Array.isArray(localArchive) && localArchive.length) {
           const drawnLocal = apply(localArchive);
-          setStatus(`${from} إلى ${to} | لا توجد حركات سحابية في الفترة — يُعرض الأرشيف المحلي على هذا الجهاز (${localArchive.length.toLocaleString('ar-SA')} حركة)`);
+          setStatus(`${from} إلى ${to} | لا توجد حركات سحابية في الفترة — يُعرض الأرشيف المحلي على هذا الجهاز (${localArchive.length.toLocaleString('en-US')} حركة)`);
           return Boolean(drawnLocal);
         }
       }
@@ -957,7 +957,7 @@ function processFile(file) {
       const drawn = apply(formatted);
       archiveWindowCache.clear(); archiveWindowCache.set(key,formatted);
       const saved = await rangeArchive(key,formatted);
-      setStatus(`${from} إلى ${to} | ${formatted.length.toLocaleString('ar-SA')} حركة | ${saved ? 'محفوظة على هذا الجهاز' : 'غير محفوظة على الجهاز'}${drawn ? '' : ' | تعذر عرض بعض التقارير'}`);
+      setStatus(`${from} إلى ${to} | ${formatted.length.toLocaleString('en-US')} حركة | ${saved ? 'محفوظة على هذا الجهاز' : 'غير محفوظة على الجهاز'}${drawn ? '' : ' | تعذر عرض بعض التقارير'}`);
       return true;
     } catch (_) {
       setStatus(`${from} إلى ${to} | ${cached ? 'تعذر التحديث، تعرض نسخة الجهاز' : 'تعذر تحميل الفترة'}`);

@@ -11,7 +11,7 @@
     lastInspectedType: null,
 
     log(msg, type = 'info') {
-      const timeStr = new Date().toLocaleTimeString('ar-SA');
+      const timeStr = new Date().toLocaleTimeString('ar-SA-u-nu-latn');
       const entry = { time: timeStr, text: msg, type: type };
       this.logs.unshift(entry);
       if (this.logs.length > 100) this.logs.pop();
@@ -481,7 +481,7 @@
     const kpis = opts.kpis || [];
     const tables = opts.tables || [];
     const todayStr = new Date().toISOString().split('T')[0];
-    const nowTimeStr = new Date().toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' });
+    const nowTimeStr = new Date().toLocaleTimeString('ar-SA-u-nu-latn', { hour: '2-digit', minute: '2-digit' });
 
     const kpiCardsHtml = kpis.map(k => `
       <div class="kpi-card" style="border-top: 3px solid ${k.color || '#0284c7'};">

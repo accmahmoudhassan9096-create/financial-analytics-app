@@ -40,8 +40,8 @@
     const tenths=(abs+b/2n)/b;
     return (tenths===0n?'':v<0n?'-':'+')+String(tenths/10n)+'.'+String(tenths%10n)+'%';
   }
-  const fmt = new Intl.NumberFormat('ar-SA',{maximumFractionDigits:0});
-  const money = v => (v<0n?'−':'')+fmt.format((v<0n?-v:v)/100n)+'٫'+new Intl.NumberFormat('ar-SA',{minimumIntegerDigits:2}).format((v<0n?-v:v)%100n)+' ر.س';
+  const fmt = new Intl.NumberFormat('en-US',{maximumFractionDigits:0});
+  const money = v => (v<0n?'−':'')+fmt.format((v<0n?-v:v)/100n)+'٫'+new Intl.NumberFormat('en-US',{minimumIntegerDigits:2}).format((v<0n?-v:v)%100n)+' ر.س';
   let generation=0;
   const get = id => document.getElementById(id);
   function wipe(message) {

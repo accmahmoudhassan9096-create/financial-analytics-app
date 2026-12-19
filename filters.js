@@ -416,7 +416,7 @@
     if (!owner || !hasAnalyticsOwnerSession(owner)) return;
     const rows = await retrieveCumulativeTransactions();
     if (!hasAnalyticsOwnerSession(owner)) return;
-    showToast(rows?.length ? `أرشيف الجهاز المحفوظ: ${rows.length.toLocaleString('ar-SA')} حركة.` : 'لا توجد حركات في أرشيف هذا الجهاز.', 'info');
+    showToast(rows?.length ? `أرشيف الجهاز المحفوظ: ${rows.length.toLocaleString('en-US')} حركة.` : 'لا توجد حركات في أرشيف هذا الجهاز.', 'info');
   }
 
   // Initial render of notifications
@@ -1217,7 +1217,7 @@
         name: fileName,
         count: recordsCount,
         days: daysCount,
-        time: new Date().toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' })
+        time: new Date().toLocaleTimeString('ar-SA-u-nu-latn', { hour: '2-digit', minute: '2-digit' })
       }));
     } catch (e) {}
   }
@@ -1584,8 +1584,8 @@
     const scopeLabel = scope === 'day' ? ('يوم ' + day) : scope === 'month' ? ('شهر ' + month) : 'كل البيانات';
     const targetLabel = source === 'both' ? 'من المنصة و Supabase' : source === 'local' ? 'من هذا الجهاز' : 'من Supabase';
     const lines = [];
-    if (source !== 'cloud') lines.push('• ' + localCount.toLocaleString('ar-SA') + ' حركة محلية');
-    if (source !== 'local') lines.push('• ' + cloudCount.toLocaleString('ar-SA') + ' حركة في Supabase');
+    if (source !== 'cloud') lines.push('• ' + localCount.toLocaleString('en-US') + ' حركة محلية');
+    if (source !== 'local') lines.push('• ' + cloudCount.toLocaleString('en-US') + ' حركة في Supabase');
     if (!confirm('هتحذف ' + scopeLabel + ' ' + targetLabel + ':\n' + lines.join('\n') + '\n\nالحذف نهائي ولا يمكن الرجوع فيه. متأكد؟')) return;
     if (scope === 'all' && !confirm('تأكيد أخير: حذف كل البيانات ' + targetLabel + '؟')) return;
 
@@ -1658,9 +1658,9 @@
 
     // 6) تقرير النتيجة
     const done = [];
-    if (source !== 'cloud') done.push('حُذفت ' + localDeleted.toLocaleString('ar-SA') + ' حركة محلية');
-    if (source !== 'local') done.push(cloudError ? ('فشل حذف السحابة: ' + cloudError) : ('حُذفت ' + cloudDeleted.toLocaleString('ar-SA') + ' حركة من Supabase'));
-    setStatus(done.join(' | ') + ' — ' + new Date().toLocaleTimeString('ar-EG'));
+    if (source !== 'cloud') done.push('حُذفت ' + localDeleted.toLocaleString('en-US') + ' حركة محلية');
+    if (source !== 'local') done.push(cloudError ? ('فشل حذف السحابة: ' + cloudError) : ('حُذفت ' + cloudDeleted.toLocaleString('en-US') + ' حركة من Supabase'));
+    setStatus(done.join(' | ') + ' — ' + new Date().toLocaleTimeString('ar-SA-u-nu-latn'));
     showToast(cloudError ? 'تم الحذف المحلي، لكن حذف السحابة فشل.' : 'تم الحذف بنجاح.', cloudError ? 'warning' : 'success', 6000);
     if (!cloudError && source !== 'local' && scope !== 'all') {
       showToast('لو هترفع نفس الملف تاني، امسح سجل الإيصالات من SQL Editor: delete from analytics_ingest.receipts;', 'info', 9000);

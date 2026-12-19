@@ -3,8 +3,8 @@
   'use strict';
   const cash = 'liquidity-report', fleet = 'fleet-readiness';
   const $ = id => document.getElementById(id);
-  const ar = new Intl.NumberFormat('ar-SA', { maximumFractionDigits: 0 });
-  const two = new Intl.NumberFormat('ar-SA', { minimumIntegerDigits: 2, maximumFractionDigits: 0 });
+  const ar = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
+  const two = new Intl.NumberFormat('en-US', { minimumIntegerDigits: 2, maximumFractionDigits: 0 });
   const cmp = new Intl.Collator('ar');
   const day = n => new Date(n * 86400000).toISOString().slice(0, 10);
   const string = x => typeof x === 'string' ? x.trim() : '';
@@ -197,7 +197,7 @@
     let imported='غير مسجل';
     try {
       const st=JSON.parse(localStorage.getItem('fa_fleet_filter_stats')||'null');
-      if (st?.acceptedTotal === window.companyFleet?.length && Number.isFinite(Date.parse(st.updatedAt))) imported=new Intl.DateTimeFormat('ar-SA',{timeZone:'Asia/Riyadh',calendar:'gregory',dateStyle:'medium',timeStyle:'short'}).format(new Date(st.updatedAt));
+      if (st?.acceptedTotal === window.companyFleet?.length && Number.isFinite(Date.parse(st.updatedAt))) imported=new Intl.DateTimeFormat('ar-SA-u-nu-latn',{timeZone:'Asia/Riyadh',calendar:'gregory',dateStyle:'medium',timeStyle:'short'}).format(new Date(st.updatedAt));
     } catch (_) {}
     const status=$('mr-fleet-status'), ctl=$('mr-fleet-filters'), out=$('mr-fleet-result');
     ctl.replaceChildren(); out.replaceChildren();
@@ -212,7 +212,7 @@
       const visible=scoped.filter(x=>!s.sel.value||x.status===s.sel.value);
       const counts={rented:0,available:0,unavailable:0,unknown:0}; scoped.forEach(x=>counts[x.status]++);
       out.replaceChildren(cards(Object.entries(states).map(([k,label])=>[label,ar.format(counts[k])])));
-      out.append(node('p',`سيارات نطاق الفرع والفئة: ${ar.format(scoped.length)}. المؤجرة من إجمالي سيارات النطاق: ${scoped.length&&counts.unknown===0 ? new Intl.NumberFormat('ar-SA',{style:'percent',maximumFractionDigits:1}).format(counts.rented / scoped.length) : 'غير متاح'}. الحالات غير المؤكدة ليست سيارات جاهزة.`));
+      out.append(node('p',`سيارات نطاق الفرع والفئة: ${ar.format(scoped.length)}. المؤجرة من إجمالي سيارات النطاق: ${scoped.length&&counts.unknown===0 ? new Intl.NumberFormat('en-US',{style:'percent',maximumFractionDigits:1}).format(counts.rented / scoped.length) : 'غير متاح'}. الحالات غير المؤكدة ليست سيارات جاهزة.`));
       if(visible.length) paginate(out,'السيارات في لقطة الأسطول',['اللوحة','الفرع','الفئة','الحالة'],visible,x=>[x.plate,x.branch,x.category,states[x.status]]);
       else out.append(node('p','لا توجد سيارات تطابق الاختيار.'));
     }
@@ -264,7 +264,7 @@
     for(const r of rows){const v=getter(r);if(v==null||v<=0)continue;if(top===null||v>top){top=v;leaders=[r.name];}else if(v===top)leaders.push(r.name);}
     return top===null?'غير متاح':`${leaders.join('، ')} (${format(top)})`;
   }
-  const pct=new Intl.NumberFormat('ar-SA',{style:'percent',maximumFractionDigits:1,signDisplay:'exceptZero'});
+  const pct=new Intl.NumberFormat('en-US',{style:'percent',maximumFractionDigits:1,signDisplay:'exceptZero'});
   function renderBranch(data,r) {
     const out=$('mr-branch-result'), {branches}=data;
     const dates=[r.a,r.b,r.p,r.q].map(n=>'\u2066'+day(n)+'\u2069');
@@ -283,7 +283,7 @@
       }
       const options=[...byBranch.values()].filter(x=>!x.unknown).sort((a,b)=>b.rented*a.total-a.rented*b.total);
       if(options.length>1) {
-        const label=x=>`${options.filter(y=>y.rented*x.total===x.rented*y.total).map(y=>y.name).join('، ')} (${new Intl.NumberFormat('ar-SA',{style:'percent',maximumFractionDigits:1}).format(x.rented/x.total)})`;
+        const label=x=>`${options.filter(y=>y.rented*x.total===x.rented*y.total).map(y=>y.name).join('، ')} (${new Intl.NumberFormat('en-US',{style:'percent',maximumFractionDigits:1}).format(x.rented/x.total)})`;
         out.append(node('p','أعلى وأقل تشغيل في لقطة الجهاز فقط، من الفروع التي حالاتها معلومة بالكامل في اللقطة:'));
         out.append(cards([['الأعلى في اللقطة',label(options[0])],['الأقل في اللقطة',label(options.at(-1))]]));
       }else out.append(node('p','ترتيب التشغيل في لقطة الجهاز غير متاح: نحتاج فرعين على الأقل بحالات مؤكدة في اللقطة.'));
