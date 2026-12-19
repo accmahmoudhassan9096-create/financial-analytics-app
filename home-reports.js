@@ -5,9 +5,9 @@
   const profile=()=>typeof getActiveSessionUser==='function'?getActiveSessionUser():null;
   const key=p=>p?JSON.stringify([p.id,p.role,p.allowedBranch]):'';
   const can=route=>!!profile()&&canUserAccessSection(route);
-  const count=new Intl.NumberFormat('ar-SA');
-  const decimals=new Intl.NumberFormat('ar-SA',{minimumIntegerDigits:2,maximumFractionDigits:0,useGrouping:false});
-  const amount=n=>`${n<0n?'−':''}${count.format((n<0n?-n:n)/100n)}٫${decimals.format((n<0n?-n:n)%100n)} ر.س`;
+  const count=new Intl.NumberFormat('en-US');
+  const decimals=new Intl.NumberFormat('en-US',{minimumIntegerDigits:2,maximumFractionDigits:0,useGrouping:false});
+  const amount=n=>`${n<0n?'−':''}${count.format((n<0n?-n:n)/100n)}.${decimals.format((n<0n?-n:n)%100n)} ر.س`;
   const iso=n=>new Date(n*86400000).toISOString().slice(0,10);
   const dateFmt=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Riyadh',year:'numeric',month:'2-digit',day:'2-digit'});
   const bar=s=>'\u2066'+s+'\u2069';
