@@ -1,7 +1,7 @@
   // Global Chart.js performance & typography defaults
   if (typeof Chart !== 'undefined' && Chart.defaults) {
     Chart.defaults.font.family = "'IBM Plex Sans Arabic', 'Cairo', sans-serif";
-    Chart.defaults.animation = { duration: 600 };
+    Chart.defaults.animation = { duration: 300 };
     if (Chart.defaults.elements && Chart.defaults.elements.line) { Chart.defaults.elements.line.borderWidth = 2; }
     if (Chart.defaults.scale && Chart.defaults.scale.grid) { Chart.defaults.scale.grid.color = 'rgba(148,163,184,0.08)'; }
   }

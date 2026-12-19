@@ -821,7 +821,7 @@ function processFile(file) {
       let cursor = null;
       for (;;) {
         if (!stillCurrent()) return false;
-        let q=supabaseClient.from('financial_transactions').select('*')
+        let q=supabaseClient.from('financial_transactions').select('id,voucher_no,branch_name,branch_seq,sheet_date,txn_date,customer_id,customer_name,plate_number,action_type,operation_type,inflow,outflow,contract_no,notes,payment_method,from_account,created_by')
           .gte('sheet_date',from).lte('sheet_date',to)
           .order('id',{ascending:true}).limit(1000);
         if (cursor !== null) q=q.gt('id',cursor);
