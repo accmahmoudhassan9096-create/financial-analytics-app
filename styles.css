@@ -1687,6 +1687,10 @@
       justify-content: space-between;
       flex-wrap: wrap;
       gap: 10px;
+      row-gap: 8px;
+      position: relative;
+      z-index: 30;
+      margin-top: 10px;
       background: #ffffff;
       border: 1px solid var(--border-color);
       padding: 10px 16px;
@@ -1703,6 +1707,12 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 7px;
+    }
+    .global-filter-bar > .filter-controls-group { flex: 1 1 auto; }
+    .global-filter-bar > div:nth-of-type(2) { margin-inline-start: auto; }
+    #gf-active-chips { flex-basis: 100%; }
+    @media (max-width: 640px) {
+      .global-filter-bar > div:nth-of-type(2) { margin-inline-start: 0; }
     }
 
     /* ==================== MODERN COMPACT MULTI-SELECT FILTER SYSTEM ==================== */

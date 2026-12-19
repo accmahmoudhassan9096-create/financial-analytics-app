@@ -2598,14 +2598,7 @@
   // Load the on-device archive only. Cloud sync runs only when the user explicitly asks for it.
   async function loadDefaultData() {
     if (!isUserAuthenticated()) return;
-    const end = new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Riyadh',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
-    const startDate = new Date(end + 'T00:00:00Z');
-    startDate.setUTCDate(startDate.getUTCDate() - 6);
-    const start = startDate.toISOString().slice(0,10);
-    const fromInput = document.getElementById('cloud-range-from');
-    const toInput = document.getElementById('cloud-range-to');
-    if (fromInput && !fromInput.value) fromInput.value = start;
-    if (toInput && !toInput.value) toInput.value = end;
+    if (!document.getElementById('cloud-range-from')?.value) setCloudRangeLastSevenDays();
     try {
       const rows = await retrieveCumulativeTransactions();
       if (!isUserAuthenticated() || !Array.isArray(rows) || !rows.length) return;
@@ -2618,6 +2611,22 @@
       applyGlobalFilters();
       updateArchiveBadge();
     } catch (_) {}
+  }
+
+  function setCloudRangeLastSevenDays() {
+    const end = new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Riyadh',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+    const startDate = new Date(end + 'T00:00:00Z');
+    startDate.setUTCDate(startDate.getUTCDate() - 6);
+    const start = startDate.toISOString().slice(0,10);
+    const fromInput = document.getElementById('cloud-range-from');
+    const toInput = document.getElementById('cloud-range-to');
+    if (fromInput) fromInput.value = start;
+    if (toInput) toInput.value = end;
+    return { from: start, to: end };
+  }
+
+  function syncLastSevenDays() {
+    syncFromSupabase(false, setCloudRangeLastSevenDays());
   }
 
   // Handle Uploaded File

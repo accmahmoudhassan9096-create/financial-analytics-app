@@ -427,6 +427,256 @@
       </div>
     </header>
 
+    <!-- شريط الفلاتر العامة وشريط الفترة في أعلى الصفحة -->
+<div class="global-filter-bar" id="universal-filter-bar">
+      <div class="filter-controls-group">
+        <span style="font-size: 0.78rem; font-weight: 800; color: #0284c7; display: flex; align-items: center; gap: 5px; margin-left: 2px;">
+          <i class="fa-solid fa-sliders" style="font-size: 0.8rem;"></i> <span>فلاتر المنظومة:</span>
+        </span>
+
+        <!-- Month Multi-Select Filter -->
+        <div class="ms-dropdown-container" id="ms-container-month" data-filter="month">
+          <input type="hidden" id="gf-month" value="" />
+          <button type="button" class="ms-dropdown-btn" id="ms-btn-month" onclick="toggleMultiSelectDropdown('month', event)" title="تصفية حسب الشهور (متعدد)">
+            <i class="fa-solid fa-calendar-days ms-icon ms-icon-month"></i>
+            <span class="ms-btn-label" id="ms-label-month">الشهور (الكل)</span>
+            <span class="ms-badge" id="ms-badge-month" style="display: none;">0</span>
+            <i class="fa-solid fa-chevron-down ms-chevron"></i>
+          </button>
+          <div class="ms-dropdown-menu" id="ms-menu-month" style="display: none;">
+            <div class="ms-menu-header">
+              <span class="ms-menu-title"><i class="fa-solid fa-calendar-days" style="color: #6366f1;"></i> تصفية الشهور</span>
+              <div class="ms-menu-actions">
+                <button type="button" class="ms-quick-btn" onclick="selectAllMultiOptions('month', true)">الكل</button>
+                <span class="ms-divider">|</span>
+                <button type="button" class="ms-quick-btn" onclick="selectAllMultiOptions('month', false)">إلغاء</button>
+              </div>
+            </div>
+            <div class="ms-search-wrap">
+              <i class="fa-solid fa-magnifying-glass ms-search-icon"></i>
+              <input type="text" class="ms-search-input" autocomplete="new-password" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="بحث بالشهور..." oninput="filterMultiDropdownList('month', this.value)" />
+            </div>
+            <div class="ms-list" id="ms-list-month"></div>
+          </div>
+        </div>
+
+        <!-- Day Multi-Select Filter -->
+        <div class="ms-dropdown-container" id="ms-container-day" data-filter="day">
+          <input type="hidden" id="gf-day" value="" />
+          <button type="button" class="ms-dropdown-btn" id="ms-btn-day" onclick="toggleMultiSelectDropdown('day', event)" title="تصفية حسب الأيام (متعدد)">
+            <i class="fa-solid fa-calendar-day ms-icon ms-icon-day"></i>
+            <span class="ms-btn-label" id="ms-label-day">الأيام (الكل)</span>
+            <span class="ms-badge" id="ms-badge-day" style="display: none;">0</span>
+            <i class="fa-solid fa-chevron-down ms-chevron"></i>
+          </button>
+          <div class="ms-dropdown-menu" id="ms-menu-day" style="display: none;">
+            <div class="ms-menu-header">
+              <span class="ms-menu-title"><i class="fa-solid fa-calendar-day" style="color: #0284c7;"></i> تصفية الأيام</span>
+              <div class="ms-menu-actions">
+                <button type="button" class="ms-quick-btn" onclick="selectAllMultiOptions('day', true)">الكل</button>
+                <span class="ms-divider">|</span>
+                <button type="button" class="ms-quick-btn" onclick="selectAllMultiOptions('day', false)">إلغاء</button>
+              </div>
+            </div>
+            <div class="ms-search-wrap">
+              <i class="fa-solid fa-magnifying-glass ms-search-icon"></i>
+              <input type="text" class="ms-search-input" autocomplete="new-password" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="بحث بالأيام..." oninput="filterMultiDropdownList('day', this.value)" />
+            </div>
+            <div class="ms-list" id="ms-list-day"></div>
+          </div>
+        </div>
+
+        <!-- Branch Multi-Select Filter -->
+        <div class="ms-dropdown-container" id="ms-container-branch" data-filter="branch">
+          <input type="hidden" id="gf-branch" value="" />
+          <button type="button" class="ms-dropdown-btn" id="ms-btn-branch" onclick="toggleMultiSelectDropdown('branch', event)" title="تصفية حسب الفروع (متعدد)">
+            <i class="fa-solid fa-building-columns ms-icon ms-icon-branch"></i>
+            <span class="ms-btn-label" id="ms-label-branch">الفروع (الكل)</span>
+            <span class="ms-badge" id="ms-badge-branch" style="display: none;">0</span>
+            <i class="fa-solid fa-chevron-down ms-chevron"></i>
+          </button>
+          <div class="ms-dropdown-menu" id="ms-menu-branch" style="display: none;">
+            <div class="ms-menu-header">
+              <span class="ms-menu-title"><i class="fa-solid fa-building-columns" style="color: #10b981;"></i> تصفية الفروع</span>
+              <div class="ms-menu-actions">
+                <button type="button" class="ms-quick-btn" onclick="selectAllMultiOptions('branch', true)">الكل</button>
+                <span class="ms-divider">|</span>
+                <button type="button" class="ms-quick-btn" onclick="selectAllMultiOptions('branch', false)">إلغاء</button>
+              </div>
+            </div>
+            <div class="ms-search-wrap">
+              <i class="fa-solid fa-magnifying-glass ms-search-icon"></i>
+              <input type="text" class="ms-search-input" autocomplete="new-password" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="بحث بالفروع..." oninput="filterMultiDropdownList('branch', this.value)" />
+            </div>
+            <div class="ms-list" id="ms-list-branch"></div>
+          </div>
+        </div>
+
+        <!-- Advanced Filters Toggle -->
+        <button type="button" id="gf-adv-toggle-btn" class="gf-adv-toggle-btn" onclick="toggleAdvancedFiltersPanel()" title="إظهار أو إخفاء الفلاتر المتقدمة">
+          <i class="fa-solid fa-sliders"></i>
+          <span>فلاتر متقدمة</span>
+          <span id="gf-adv-count" class="gf-adv-count" style="display:none;">0</span>
+        </button>
+
+        <!-- Collapsible Advanced Filters Drawer -->
+        <div id="gf-advanced-panel" class="gf-advanced-panel" style="display:none;">
+        <!-- Action Multi-Select Filter -->
+        <div class="ms-dropdown-container" id="ms-container-action" data-filter="action">
+          <input type="hidden" id="gf-action" value="" />
+          <button type="button" class="ms-dropdown-btn" id="ms-btn-action" onclick="toggleMultiSelectDropdown('action', event)" title="تصفية حسب نوع الحركة (متعدد)">
+            <i class="fa-solid fa-rectangle-list ms-icon ms-icon-action"></i>
+            <span class="ms-btn-label" id="ms-label-action">نوع الحركة (الكل)</span>
+            <span class="ms-badge" id="ms-badge-action" style="display: none;">0</span>
+            <i class="fa-solid fa-chevron-down ms-chevron"></i>
+          </button>
+          <div class="ms-dropdown-menu" id="ms-menu-action" style="display: none;">
+            <div class="ms-menu-header">
+              <span class="ms-menu-title"><i class="fa-solid fa-rectangle-list" style="color: #f59e0b;"></i> تصفية الحركات</span>
+              <div class="ms-menu-actions">
+                <button type="button" class="ms-quick-btn" onclick="selectAllMultiOptions('action', true)">الكل</button>
+                <span class="ms-divider">|</span>
+                <button type="button" class="ms-quick-btn" onclick="selectAllMultiOptions('action', false)">إلغاء</button>
+              </div>
+            </div>
+            <div class="ms-search-wrap">
+              <i class="fa-solid fa-magnifying-glass ms-search-icon"></i>
+              <input type="text" class="ms-search-input" autocomplete="new-password" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="بحث بالحركات..." oninput="filterMultiDropdownList('action', this.value)" />
+            </div>
+            <div class="ms-list" id="ms-list-action"></div>
+          </div>
+        </div>
+
+        <!-- Payment Method Multi-Select Filter -->
+        <div class="ms-dropdown-container" id="ms-container-payment" data-filter="payment">
+          <input type="hidden" id="gf-payment" value="" />
+          <button type="button" class="ms-dropdown-btn" id="ms-btn-payment" onclick="toggleMultiSelectDropdown('payment', event)" title="تصفية حسب وسائل الدفع (متعدد)">
+            <i class="fa-solid fa-credit-card ms-icon ms-icon-payment"></i>
+            <span class="ms-btn-label" id="ms-label-payment">وسائل الدفع (الكل)</span>
+            <span class="ms-badge" id="ms-badge-payment" style="display: none;">0</span>
+            <i class="fa-solid fa-chevron-down ms-chevron"></i>
+          </button>
+          <div class="ms-dropdown-menu" id="ms-menu-payment" style="display: none;">
+            <div class="ms-menu-header">
+              <span class="ms-menu-title"><i class="fa-solid fa-credit-card" style="color: #8b5cf6;"></i> طرق الدفع</span>
+              <div class="ms-menu-actions">
+                <button type="button" class="ms-quick-btn" onclick="selectAllMultiOptions('payment', true)">الكل</button>
+                <span class="ms-divider">|</span>
+                <button type="button" class="ms-quick-btn" onclick="selectAllMultiOptions('payment', false)">إلغاء</button>
+              </div>
+            </div>
+            <div class="ms-search-wrap">
+              <i class="fa-solid fa-magnifying-glass ms-search-icon"></i>
+              <input type="text" class="ms-search-input" autocomplete="new-password" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="بحث بطرق الدفع..." oninput="filterMultiDropdownList('payment', this.value)" />
+            </div>
+            <div class="ms-list" id="ms-list-payment"></div>
+          </div>
+        </div>
+
+        <!-- Employee Multi-Select Filter -->
+        <div class="ms-dropdown-container" id="ms-container-employee" data-filter="employee">
+          <input type="hidden" id="gf-employee" value="" />
+          <button type="button" class="ms-dropdown-btn" id="ms-btn-employee" onclick="toggleMultiSelectDropdown('employee', event)" title="تصفية حسب كادر الموظفين (متعدد)">
+            <i class="fa-solid fa-user-tie ms-icon ms-icon-employee"></i>
+            <span class="ms-btn-label" id="ms-label-employee">الموظفون (الكل)</span>
+            <span class="ms-badge" id="ms-badge-employee" style="display: none;">0</span>
+            <i class="fa-solid fa-chevron-down ms-chevron"></i>
+          </button>
+          <div class="ms-dropdown-menu" id="ms-menu-employee" style="display: none;">
+            <div class="ms-menu-header">
+              <span class="ms-menu-title"><i class="fa-solid fa-user-tie" style="color: #06b6d4;"></i> كادر الموظفين</span>
+              <div class="ms-menu-actions">
+                <button type="button" class="ms-quick-btn" onclick="selectAllMultiOptions('employee', true)">الكل</button>
+                <span class="ms-divider">|</span>
+                <button type="button" class="ms-quick-btn" onclick="selectAllMultiOptions('employee', false)">إلغاء</button>
+              </div>
+            </div>
+            <div class="ms-search-wrap">
+              <i class="fa-solid fa-magnifying-glass ms-search-icon"></i>
+              <input type="text" class="ms-search-input" autocomplete="new-password" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="بحث بالموظفين..." oninput="filterMultiDropdownList('employee', this.value)" />
+            </div>
+            <div class="ms-list" id="ms-list-employee"></div>
+          </div>
+        </div>
+
+        <!-- Text Search -->
+        <div style="position: relative; display: inline-flex; align-items: center;" id="gf-search-wrapper">
+          <i class="fa-solid fa-magnifying-glass" style="position: absolute; right: 10px; font-size: 0.72rem; color: #94a3b8; pointer-events: none;"></i>
+          <input type="search" id="gf-search" name="universal_search_no_autofill" class="filter-search-input" style="padding-right: 28px; padding-left: 24px;" placeholder="عميل، لوحة، عقد، سند..." autocomplete="off" readonly onfocus="this.removeAttribute('readonly')" data-lpignore="true" data-1p-ignore="true" data-form-type="other" autocorrect="off" autocapitalize="off" spellcheck="false" oninput="handleGlobalSearchInput()" />
+          <i id="gf-search-clear-btn" class="fa-solid fa-circle-xmark" style="position: absolute; left: 8px; font-size: 0.75rem; color: #94a3b8; cursor: pointer; display: none;" onclick="clearGlobalSearchInput()" title="مسح نص البحث"></i>
+        </div>
+
+        </div>
+        <!-- Save Filter Preset & Reset -->
+        <button type="button" class="gf-preset-save-btn" onclick="saveCurrentFilterPreset()" data-tooltip="حفظ الفلتر الحالي كاختصار سريع" title="حفظ الفلتر">
+          <i class="fa-solid fa-bookmark"></i>
+        </button>
+        <button class="filter-btn-reset-icon" onclick="resetGlobalFilters()" data-tooltip="إعادة ضبط وإلغاء كافة الفلاتر" aria-label="إلغاء الفلاتر">
+          <i class="fa-solid fa-rotate-left"></i>
+        </button>
+      </div>
+
+      <div style="display: flex; align-items: center; gap: 10px;">
+        <span id="gf-status-badge" class="filter-count-badge" title="عدد الحركات في البيانات المعروضة حاليًا">
+          <i class="fa-solid fa-database"></i> <span id="gf-count-text">الحركات المعروضة: 0</span>
+        </span>
+        <button type="button" id="gf-collapse-btn" class="gf-collapse-btn" onclick="toggleGlobalFiltersCollapse()" title="طي أو إظهار شريط الفلاتر">
+          <i class="fa-solid fa-chevron-up"></i> <span>طي الفلاتر</span>
+        </button>
+        <button type="button" id="gf-clear-pill" class="gf-clear-pill" onclick="resetGlobalFilters()" title="مسح كافة الفلاتر النشطة">
+          <i class="fa-solid fa-filter-circle-xmark"></i>
+          <span>مسح الفلاتر</span>
+        </button>
+      </div>
+
+      <!-- Active Filter Chips -->
+      <div id="gf-active-chips" class="gf-active-chips" style="display:none;"></div>
+
+      <!-- Saved Filter Presets Bar -->
+      <div id="gf-presets-bar" class="gf-presets-bar" style="display:none;"></div>
+
+      <!-- Contract Champions Quick Bar / فلاتر أبطال عقود الفروع السريعة -->
+      <div id="contract-champions-bar" class="contract-champions-bar">
+        <span style="font-size: 0.78rem; font-weight: 800; color: #475569; display: inline-flex; align-items: center; gap: 6px;">
+          <i class="fa-solid fa-trophy" style="color: #f59e0b;"></i>
+          <span>أبطال العقود:</span>
+        </span>
+        
+        <button type="button" class="contract-leader-btn contract-leader-btn-new" id="btn-leader-new" onclick="filterByContractLeader('new')" data-tooltip="اضغط لتصفية المنظومة على أكثر فرع فتح عقود جديدة" data-tooltip-pos="down">
+          <span>🟢 أكثر فرع فتح عقود:</span>
+          <b id="lead-new-branch">-</b>
+          <span class="badge" id="lead-new-count" style="background: rgba(4,120,87,0.14); padding: 1px 7px; border-radius: 12px; font-size: 0.72rem;">0 عقد</span>
+        </button>
+
+        <button type="button" class="contract-leader-btn contract-leader-btn-ext" id="btn-leader-ext" onclick="filterByContractLeader('ext')" data-tooltip="اضغط لتصفية المنظومة على أكثر فرع عنده تمديدات" data-tooltip-pos="down">
+          <span>🔵 أكثر فرع عنده تمديدات:</span>
+          <b id="lead-ext-branch">-</b>
+          <span class="badge" id="lead-ext-count" style="background: rgba(2,132,199,0.14); padding: 1px 7px; border-radius: 12px; font-size: 0.72rem;">0 تمديد</span>
+        </button>
+
+        <button type="button" class="contract-leader-btn contract-leader-btn-closed" id="btn-leader-closed" onclick="filterByContractLeader('closed')" data-tooltip="اضغط لتصفية المنظومة على أكثر فرع أغلق عقود" data-tooltip-pos="down">
+          <span>🟠 أكثر فرع أغلق عقود:</span>
+          <b id="lead-closed-branch">-</b>
+          <span class="badge" id="lead-closed-count" style="background: rgba(180,83,9,0.14); padding: 1px 7px; border-radius: 12px; font-size: 0.72rem;">0 إغلاق</span>
+        </button>
+
+        <button type="button" onclick="switchSection('contracts')" class="contract-leader-btn" style="background: #ffffff; border: 1px solid #cbd5e1; color: #0284c7; margin-right: auto; padding: 4px 10px; border-radius: 8px; font-weight: 700; font-size: 0.76rem; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;">
+          <i class="fa-solid fa-file-contract"></i>
+          <span>لوحة العقود التفصيلية</span>
+          <i class="fa-solid fa-arrow-left" style="font-size:0.7rem;"></i>
+        </button>
+      </div>
+    </div>
+<section class="cloud-window" style="padding:10px 14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center" aria-label="فترة عرض الحركات">
+      <label>من <input id="cloud-range-from" type="date"></label>
+      <label>إلى <input id="cloud-range-to" type="date"></label>
+      <button type="button" class="btn-outline-white" onclick="syncFromSupabase()">عرض الفترة</button>
+      <button type="button" class="btn-outline-white" onclick="syncLastSevenDays()">آخر 7 أيام</button>
+      <output id="analytics-upload-status" aria-live="polite"></output>
+      <output id="cloud-range-status" aria-live="polite"></output>
+      <span>التواريخ هي تواريخ الشيتات. تقارير الحركات تخص الفترة المعروضة فقط.</span>
+    </section>
+
     <section id="analytics-home" class="ah-home" aria-labelledby="ah-title" hidden>
       <header class="ah-top">
         <div><p class="ah-kicker"><i class="fa-solid fa-chart-simple" aria-hidden="true"></i> لوحة الإدارة</p><h1 id="ah-title">نظرة على الشركة</h1><p>الحركة المالية وتشغيل الأسطول، ثم التفاصيل من التقارير.</p></div>
@@ -465,15 +715,7 @@
       </div></nav>
     </section>
 
-    <section class="cloud-window" style="padding:10px 14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center" aria-label="فترة عرض الحركات">
-      <label>من <input id="cloud-range-from" type="date"></label>
-      <label>إلى <input id="cloud-range-to" type="date"></label>
-      <button type="button" class="btn-outline-white" onclick="syncFromSupabase()">عرض الفترة</button>
-      <button type="button" class="btn-outline-white" onclick="loadDefaultData()">آخر ٧ أيام</button>
-      <output id="analytics-upload-status" aria-live="polite"></output>
-      <output id="cloud-range-status" aria-live="polite"></output>
-      <span>التواريخ هي تواريخ الشيتات. تقارير الحركات تخص الفترة المعروضة فقط.</span>
-    </section>
+
 
     <!-- Slim Executive Greeting Strip (Actions moved into Top Header) -->
     <section class="hero-banner lux-greeting-bar">
@@ -510,245 +752,7 @@
         </div>
       </div>
 
-      <div class="global-filter-bar" id="universal-filter-bar">
-        <div class="filter-controls-group">
-          <span style="font-size: 0.78rem; font-weight: 800; color: #0284c7; display: flex; align-items: center; gap: 5px; margin-left: 2px;">
-            <i class="fa-solid fa-sliders" style="font-size: 0.8rem;"></i> <span>فلاتر المنظومة:</span>
-          </span>
 
-          <!-- Month Multi-Select Filter -->
-          <div class="ms-dropdown-container" id="ms-container-month" data-filter="month">
-            <input type="hidden" id="gf-month" value="" />
-            <button type="button" class="ms-dropdown-btn" id="ms-btn-month" onclick="toggleMultiSelectDropdown('month', event)" title="تصفية حسب الشهور (متعدد)">
-              <i class="fa-solid fa-calendar-days ms-icon ms-icon-month"></i>
-              <span class="ms-btn-label" id="ms-label-month">الشهور (الكل)</span>
-              <span class="ms-badge" id="ms-badge-month" style="display: none;">0</span>
-              <i class="fa-solid fa-chevron-down ms-chevron"></i>
-            </button>
-            <div class="ms-dropdown-menu" id="ms-menu-month" style="display: none;">
-              <div class="ms-menu-header">
-                <span class="ms-menu-title"><i class="fa-solid fa-calendar-days" style="color: #6366f1;"></i> تصفية الشهور</span>
-                <div class="ms-menu-actions">
-                  <button type="button" class="ms-quick-btn" onclick="selectAllMultiOptions('month', true)">الكل</button>
-                  <span class="ms-divider">|</span>
-                  <button type="button" class="ms-quick-btn" onclick="selectAllMultiOptions('month', false)">إلغاء</button>
-                </div>
-              </div>
-              <div class="ms-search-wrap">
-                <i class="fa-solid fa-magnifying-glass ms-search-icon"></i>
-                <input type="text" class="ms-search-input" autocomplete="new-password" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="بحث بالشهور..." oninput="filterMultiDropdownList('month', this.value)" />
-              </div>
-              <div class="ms-list" id="ms-list-month"></div>
-            </div>
-          </div>
-
-          <!-- Day Multi-Select Filter -->
-          <div class="ms-dropdown-container" id="ms-container-day" data-filter="day">
-            <input type="hidden" id="gf-day" value="" />
-            <button type="button" class="ms-dropdown-btn" id="ms-btn-day" onclick="toggleMultiSelectDropdown('day', event)" title="تصفية حسب الأيام (متعدد)">
-              <i class="fa-solid fa-calendar-day ms-icon ms-icon-day"></i>
-              <span class="ms-btn-label" id="ms-label-day">الأيام (الكل)</span>
-              <span class="ms-badge" id="ms-badge-day" style="display: none;">0</span>
-              <i class="fa-solid fa-chevron-down ms-chevron"></i>
-            </button>
-            <div class="ms-dropdown-menu" id="ms-menu-day" style="display: none;">
-              <div class="ms-menu-header">
-                <span class="ms-menu-title"><i class="fa-solid fa-calendar-day" style="color: #0284c7;"></i> تصفية الأيام</span>
-                <div class="ms-menu-actions">
-                  <button type="button" class="ms-quick-btn" onclick="selectAllMultiOptions('day', true)">الكل</button>
-                  <span class="ms-divider">|</span>
-                  <button type="button" class="ms-quick-btn" onclick="selectAllMultiOptions('day', false)">إلغاء</button>
-                </div>
-              </div>
-              <div class="ms-search-wrap">
-                <i class="fa-solid fa-magnifying-glass ms-search-icon"></i>
-                <input type="text" class="ms-search-input" autocomplete="new-password" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="بحث بالأيام..." oninput="filterMultiDropdownList('day', this.value)" />
-              </div>
-              <div class="ms-list" id="ms-list-day"></div>
-            </div>
-          </div>
-
-          <!-- Branch Multi-Select Filter -->
-          <div class="ms-dropdown-container" id="ms-container-branch" data-filter="branch">
-            <input type="hidden" id="gf-branch" value="" />
-            <button type="button" class="ms-dropdown-btn" id="ms-btn-branch" onclick="toggleMultiSelectDropdown('branch', event)" title="تصفية حسب الفروع (متعدد)">
-              <i class="fa-solid fa-building-columns ms-icon ms-icon-branch"></i>
-              <span class="ms-btn-label" id="ms-label-branch">الفروع (الكل)</span>
-              <span class="ms-badge" id="ms-badge-branch" style="display: none;">0</span>
-              <i class="fa-solid fa-chevron-down ms-chevron"></i>
-            </button>
-            <div class="ms-dropdown-menu" id="ms-menu-branch" style="display: none;">
-              <div class="ms-menu-header">
-                <span class="ms-menu-title"><i class="fa-solid fa-building-columns" style="color: #10b981;"></i> تصفية الفروع</span>
-                <div class="ms-menu-actions">
-                  <button type="button" class="ms-quick-btn" onclick="selectAllMultiOptions('branch', true)">الكل</button>
-                  <span class="ms-divider">|</span>
-                  <button type="button" class="ms-quick-btn" onclick="selectAllMultiOptions('branch', false)">إلغاء</button>
-                </div>
-              </div>
-              <div class="ms-search-wrap">
-                <i class="fa-solid fa-magnifying-glass ms-search-icon"></i>
-                <input type="text" class="ms-search-input" autocomplete="new-password" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="بحث بالفروع..." oninput="filterMultiDropdownList('branch', this.value)" />
-              </div>
-              <div class="ms-list" id="ms-list-branch"></div>
-            </div>
-          </div>
-
-          <!-- Advanced Filters Toggle -->
-          <button type="button" id="gf-adv-toggle-btn" class="gf-adv-toggle-btn" onclick="toggleAdvancedFiltersPanel()" title="إظهار أو إخفاء الفلاتر المتقدمة">
-            <i class="fa-solid fa-sliders"></i>
-            <span>فلاتر متقدمة</span>
-            <span id="gf-adv-count" class="gf-adv-count" style="display:none;">0</span>
-          </button>
-
-          <!-- Collapsible Advanced Filters Drawer -->
-          <div id="gf-advanced-panel" class="gf-advanced-panel" style="display:none;">
-          <!-- Action Multi-Select Filter -->
-          <div class="ms-dropdown-container" id="ms-container-action" data-filter="action">
-            <input type="hidden" id="gf-action" value="" />
-            <button type="button" class="ms-dropdown-btn" id="ms-btn-action" onclick="toggleMultiSelectDropdown('action', event)" title="تصفية حسب نوع الحركة (متعدد)">
-              <i class="fa-solid fa-rectangle-list ms-icon ms-icon-action"></i>
-              <span class="ms-btn-label" id="ms-label-action">نوع الحركة (الكل)</span>
-              <span class="ms-badge" id="ms-badge-action" style="display: none;">0</span>
-              <i class="fa-solid fa-chevron-down ms-chevron"></i>
-            </button>
-            <div class="ms-dropdown-menu" id="ms-menu-action" style="display: none;">
-              <div class="ms-menu-header">
-                <span class="ms-menu-title"><i class="fa-solid fa-rectangle-list" style="color: #f59e0b;"></i> تصفية الحركات</span>
-                <div class="ms-menu-actions">
-                  <button type="button" class="ms-quick-btn" onclick="selectAllMultiOptions('action', true)">الكل</button>
-                  <span class="ms-divider">|</span>
-                  <button type="button" class="ms-quick-btn" onclick="selectAllMultiOptions('action', false)">إلغاء</button>
-                </div>
-              </div>
-              <div class="ms-search-wrap">
-                <i class="fa-solid fa-magnifying-glass ms-search-icon"></i>
-                <input type="text" class="ms-search-input" autocomplete="new-password" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="بحث بالحركات..." oninput="filterMultiDropdownList('action', this.value)" />
-              </div>
-              <div class="ms-list" id="ms-list-action"></div>
-            </div>
-          </div>
-
-          <!-- Payment Method Multi-Select Filter -->
-          <div class="ms-dropdown-container" id="ms-container-payment" data-filter="payment">
-            <input type="hidden" id="gf-payment" value="" />
-            <button type="button" class="ms-dropdown-btn" id="ms-btn-payment" onclick="toggleMultiSelectDropdown('payment', event)" title="تصفية حسب وسائل الدفع (متعدد)">
-              <i class="fa-solid fa-credit-card ms-icon ms-icon-payment"></i>
-              <span class="ms-btn-label" id="ms-label-payment">وسائل الدفع (الكل)</span>
-              <span class="ms-badge" id="ms-badge-payment" style="display: none;">0</span>
-              <i class="fa-solid fa-chevron-down ms-chevron"></i>
-            </button>
-            <div class="ms-dropdown-menu" id="ms-menu-payment" style="display: none;">
-              <div class="ms-menu-header">
-                <span class="ms-menu-title"><i class="fa-solid fa-credit-card" style="color: #8b5cf6;"></i> طرق الدفع</span>
-                <div class="ms-menu-actions">
-                  <button type="button" class="ms-quick-btn" onclick="selectAllMultiOptions('payment', true)">الكل</button>
-                  <span class="ms-divider">|</span>
-                  <button type="button" class="ms-quick-btn" onclick="selectAllMultiOptions('payment', false)">إلغاء</button>
-                </div>
-              </div>
-              <div class="ms-search-wrap">
-                <i class="fa-solid fa-magnifying-glass ms-search-icon"></i>
-                <input type="text" class="ms-search-input" autocomplete="new-password" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="بحث بطرق الدفع..." oninput="filterMultiDropdownList('payment', this.value)" />
-              </div>
-              <div class="ms-list" id="ms-list-payment"></div>
-            </div>
-          </div>
-
-          <!-- Employee Multi-Select Filter -->
-          <div class="ms-dropdown-container" id="ms-container-employee" data-filter="employee">
-            <input type="hidden" id="gf-employee" value="" />
-            <button type="button" class="ms-dropdown-btn" id="ms-btn-employee" onclick="toggleMultiSelectDropdown('employee', event)" title="تصفية حسب كادر الموظفين (متعدد)">
-              <i class="fa-solid fa-user-tie ms-icon ms-icon-employee"></i>
-              <span class="ms-btn-label" id="ms-label-employee">الموظفون (الكل)</span>
-              <span class="ms-badge" id="ms-badge-employee" style="display: none;">0</span>
-              <i class="fa-solid fa-chevron-down ms-chevron"></i>
-            </button>
-            <div class="ms-dropdown-menu" id="ms-menu-employee" style="display: none;">
-              <div class="ms-menu-header">
-                <span class="ms-menu-title"><i class="fa-solid fa-user-tie" style="color: #06b6d4;"></i> كادر الموظفين</span>
-                <div class="ms-menu-actions">
-                  <button type="button" class="ms-quick-btn" onclick="selectAllMultiOptions('employee', true)">الكل</button>
-                  <span class="ms-divider">|</span>
-                  <button type="button" class="ms-quick-btn" onclick="selectAllMultiOptions('employee', false)">إلغاء</button>
-                </div>
-              </div>
-              <div class="ms-search-wrap">
-                <i class="fa-solid fa-magnifying-glass ms-search-icon"></i>
-                <input type="text" class="ms-search-input" autocomplete="new-password" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="بحث بالموظفين..." oninput="filterMultiDropdownList('employee', this.value)" />
-              </div>
-              <div class="ms-list" id="ms-list-employee"></div>
-            </div>
-          </div>
-
-          <!-- Text Search -->
-          <div style="position: relative; display: inline-flex; align-items: center;" id="gf-search-wrapper">
-            <i class="fa-solid fa-magnifying-glass" style="position: absolute; right: 10px; font-size: 0.72rem; color: #94a3b8; pointer-events: none;"></i>
-            <input type="search" id="gf-search" name="universal_search_no_autofill" class="filter-search-input" style="padding-right: 28px; padding-left: 24px;" placeholder="عميل، لوحة، عقد، سند..." autocomplete="off" readonly onfocus="this.removeAttribute('readonly')" data-lpignore="true" data-1p-ignore="true" data-form-type="other" autocorrect="off" autocapitalize="off" spellcheck="false" oninput="handleGlobalSearchInput()" />
-            <i id="gf-search-clear-btn" class="fa-solid fa-circle-xmark" style="position: absolute; left: 8px; font-size: 0.75rem; color: #94a3b8; cursor: pointer; display: none;" onclick="clearGlobalSearchInput()" title="مسح نص البحث"></i>
-          </div>
-
-          </div>
-          <!-- Save Filter Preset & Reset -->
-          <button type="button" class="gf-preset-save-btn" onclick="saveCurrentFilterPreset()" data-tooltip="حفظ الفلتر الحالي كاختصار سريع" title="حفظ الفلتر">
-            <i class="fa-solid fa-bookmark"></i>
-          </button>
-          <button class="filter-btn-reset-icon" onclick="resetGlobalFilters()" data-tooltip="إعادة ضبط وإلغاء كافة الفلاتر" aria-label="إلغاء الفلاتر">
-            <i class="fa-solid fa-rotate-left"></i>
-          </button>
-        </div>
-
-        <div style="display: flex; align-items: center; gap: 10px;">
-          <span id="gf-status-badge" class="filter-count-badge" title="عدد الحركات في البيانات المعروضة حاليًا">
-            <i class="fa-solid fa-database"></i> <span id="gf-count-text">الحركات المعروضة: 0</span>
-          </span>
-          <button type="button" id="gf-collapse-btn" class="gf-collapse-btn" onclick="toggleGlobalFiltersCollapse()" title="طي أو إظهار شريط الفلاتر">
-            <i class="fa-solid fa-chevron-up"></i> <span>طي الفلاتر</span>
-          </button>
-          <button type="button" id="gf-clear-pill" class="gf-clear-pill" onclick="resetGlobalFilters()" title="مسح كافة الفلاتر النشطة">
-            <i class="fa-solid fa-filter-circle-xmark"></i>
-            <span>مسح الفلاتر</span>
-          </button>
-        </div>
-
-        <!-- Active Filter Chips -->
-        <div id="gf-active-chips" class="gf-active-chips" style="display:none;"></div>
-
-        <!-- Saved Filter Presets Bar -->
-        <div id="gf-presets-bar" class="gf-presets-bar" style="display:none;"></div>
-
-        <!-- Contract Champions Quick Bar / فلاتر أبطال عقود الفروع السريعة -->
-        <div id="contract-champions-bar" class="contract-champions-bar">
-          <span style="font-size: 0.78rem; font-weight: 800; color: #475569; display: inline-flex; align-items: center; gap: 6px;">
-            <i class="fa-solid fa-trophy" style="color: #f59e0b;"></i>
-            <span>أبطال العقود:</span>
-          </span>
-          
-          <button type="button" class="contract-leader-btn contract-leader-btn-new" id="btn-leader-new" onclick="filterByContractLeader('new')" data-tooltip="اضغط لتصفية المنظومة على أكثر فرع فتح عقود جديدة" data-tooltip-pos="down">
-            <span>🟢 أكثر فرع فتح عقود:</span>
-            <b id="lead-new-branch">-</b>
-            <span class="badge" id="lead-new-count" style="background: rgba(4,120,87,0.14); padding: 1px 7px; border-radius: 12px; font-size: 0.72rem;">0 عقد</span>
-          </button>
-
-          <button type="button" class="contract-leader-btn contract-leader-btn-ext" id="btn-leader-ext" onclick="filterByContractLeader('ext')" data-tooltip="اضغط لتصفية المنظومة على أكثر فرع عنده تمديدات" data-tooltip-pos="down">
-            <span>🔵 أكثر فرع عنده تمديدات:</span>
-            <b id="lead-ext-branch">-</b>
-            <span class="badge" id="lead-ext-count" style="background: rgba(2,132,199,0.14); padding: 1px 7px; border-radius: 12px; font-size: 0.72rem;">0 تمديد</span>
-          </button>
-
-          <button type="button" class="contract-leader-btn contract-leader-btn-closed" id="btn-leader-closed" onclick="filterByContractLeader('closed')" data-tooltip="اضغط لتصفية المنظومة على أكثر فرع أغلق عقود" data-tooltip-pos="down">
-            <span>🟠 أكثر فرع أغلق عقود:</span>
-            <b id="lead-closed-branch">-</b>
-            <span class="badge" id="lead-closed-count" style="background: rgba(180,83,9,0.14); padding: 1px 7px; border-radius: 12px; font-size: 0.72rem;">0 إغلاق</span>
-          </button>
-
-          <button type="button" onclick="switchSection('contracts')" class="contract-leader-btn" style="background: #ffffff; border: 1px solid #cbd5e1; color: #0284c7; margin-right: auto; padding: 4px 10px; border-radius: 8px; font-weight: 700; font-size: 0.76rem; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;">
-            <i class="fa-solid fa-file-contract"></i>
-            <span>لوحة العقود التفصيلية</span>
-            <i class="fa-solid fa-arrow-left" style="font-size:0.7rem;"></i>
-          </button>
-        </div>
-      </div>
 
       <!-- DASHBOARD SECTION -->
       <div id="section-dashboard">
