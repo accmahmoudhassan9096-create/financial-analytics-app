@@ -2595,7 +2595,7 @@
     }
   }
 
-  // Load Real Car Rental Dataset (XML / XLSX) or Stored Persistent Archive
+  // Load the on-device archive only. Cloud sync runs only when the user explicitly asks for it.
   async function loadDefaultData() {
     if (!isUserAuthenticated()) return;
     const end = new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Riyadh',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
@@ -2604,9 +2604,20 @@
     const start = startDate.toISOString().slice(0,10);
     const fromInput = document.getElementById('cloud-range-from');
     const toInput = document.getElementById('cloud-range-to');
-    if (fromInput) fromInput.value = start;
-    if (toInput) toInput.value = end;
-    await syncFromSupabase(false, {from:start,to:end});
+    if (fromInput && !fromInput.value) fromInput.value = start;
+    if (toInput && !toInput.value) toInput.value = end;
+    try {
+      const rows = await retrieveCumulativeTransactions();
+      if (!isUserAuthenticated() || !Array.isArray(rows) || !rows.length) return;
+      window.isUsingSampleTransactions = false;
+      window.masterOriginalData = masterOriginalData = rows;
+      window.globalData = globalData = rows;
+      window.__currentDatasetVersion = Date.now();
+      window.__tabRenderCache = {};
+      populateGlobalFilterOptions(true);
+      applyGlobalFilters();
+      updateArchiveBadge();
+    } catch (_) {}
   }
 
   // Handle Uploaded File
