@@ -1509,6 +1509,36 @@
     return null;
   }
 
+  async function fetchCloudRowsForPurge(client, bounds) {
+    const all = [];
+    let cursor = null;
+    for (;;) {
+      let q = client.from('financial_transactions').select('*').order('id', { ascending: true }).limit(1000);
+      q = bounds ? q.gte('sheet_date', bounds.from).lt('sheet_date', bounds.to) : q.gte('id', 0);
+      if (cursor !== null) q = q.gt('id', cursor);
+      const { data, error } = await q;
+      if (error) throw error;
+      if (!data || !data.length) break;
+      all.push(...data);
+      cursor = data[data.length - 1].id;
+      if (data.length < 1000) break;
+    }
+    return all;
+  }
+
+  function downloadPurgeBackup(payload) {
+    const stamp = new Date().toISOString().replace(/[:T]/g, '-').slice(0, 16);
+    const blob = new Blob([JSON.stringify({ app: 'financial-analytics-app', kind: 'pre-delete-backup', exportedAt: new Date().toISOString(), ...payload })], { type: 'application/json;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'financial-analytics-pre-delete-' + stamp + '.json';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
   async function purgeAnalyticsData() {
     const statusEl = document.getElementById('delete-data-status');
     const setStatus = t => { if (statusEl) statusEl.textContent = t; };
@@ -1559,7 +1589,22 @@
     if (!confirm('هتحذف ' + scopeLabel + ' ' + targetLabel + ':\n' + lines.join('\n') + '\n\nالحذف نهائي ولا يمكن الرجوع فيه. متأكد؟')) return;
     if (scope === 'all' && !confirm('تأكيد أخير: حذف كل البيانات ' + targetLabel + '؟')) return;
 
-    // 3) الحذف المحلي (الأرشيف والواجهة)
+    // 3) نسخة احتياطية إلزامية قبل الحذف
+    try {
+      const backup = {
+        scope,
+        source,
+        bounds,
+        localRows: source !== 'cloud' ? localSource.filter(matchLocal) : [],
+        cloudRows: source !== 'local' ? await fetchCloudRowsForPurge(client, bounds) : []
+      };
+      downloadPurgeBackup(backup);
+    } catch (err) {
+      showToast('تعذر إنشاء النسخة الاحتياطية قبل الحذف، وتم إلغاء العملية: ' + (err.message || ''), 'error', 8000);
+      return;
+    }
+
+    // 4) الحذف المحلي (الأرشيف والواجهة)
     let localDeleted = 0;
     if (source !== 'cloud') {
       const remaining = localSource.filter(r => !matchLocal(r));
@@ -1599,7 +1644,7 @@
       updateArchiveBadge();
     }
 
-    // 4) الحذف من Supabase
+    // 5) الحذف من Supabase
     let cloudDeleted = 0;
     let cloudError = '';
     if (source !== 'local') {
@@ -1611,7 +1656,7 @@
       try { if (typeof window.clearRangeArchive === 'function') await window.clearRangeArchive(); } catch (e) {}
     }
 
-    // 5) تقرير النتيجة
+    // 6) تقرير النتيجة
     const done = [];
     if (source !== 'cloud') done.push('حُذفت ' + localDeleted.toLocaleString('ar-SA') + ' حركة محلية');
     if (source !== 'local') done.push(cloudError ? ('فشل حذف السحابة: ' + cloudError) : ('حُذفت ' + cloudDeleted.toLocaleString('ar-SA') + ' حركة من Supabase'));

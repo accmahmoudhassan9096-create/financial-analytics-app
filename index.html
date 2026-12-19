@@ -3188,6 +3188,12 @@
           </div>
           <p id="delete-data-status" role="status" style="font-size: 0.8rem; color: #64748b; margin-top: 10px;">—</p>
         </div>
+        <div class="dashboard-card" id="hub-card-receipts">
+          <div class="card-title-row"><h3><i class="fa-solid fa-clock-rotate-left"></i><span>سجل الرفعات السحابية</span></h3></div>
+          <p style="font-size: 0.8rem; color: #64748b; margin-bottom: 12px;">آخر الدفعات المحفوظة في Supabase ومين رفعها.</p>
+          <button type="button" class="btn-outline-white" style="color:#0f172a;border-color:#cbd5e1;background:#fff;" onclick="loadUploadReceipts()"><i class="fa-solid fa-rotate"></i><span>تحديث السجل</span></button>
+          <div id="upload-receipts-list" style="margin-top: 12px; display: flex; flex-direction: column; gap: 8px; font-size: 0.82rem;">—</div>
+        </div>
         <div class="dashboard-card">
           <div class="card-title-row"><h3><i class="fa-solid fa-database"></i><span>عرض الحركات</span></h3></div>
           <p style="font-size: 0.8rem; color: #64748b; margin-bottom: 12px;"><span id="data-hub-archive-status">—</span></p>

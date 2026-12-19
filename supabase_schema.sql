@@ -125,14 +125,22 @@ WITH CHECK (
     get_current_user_role() = 'admin'
 );
 
--- السياسة 2: قراءة وإضافة الشيتات للمدير المالي (Auditor)
-CREATE POLICY "Auditor Insert and Read Transactions"
+-- السياسة 2أ: قراءة الحركات للمدير المالي (Auditor)
+DROP POLICY IF EXISTS "Auditor Read Transactions" ON financial_transactions;
+CREATE POLICY "Auditor Read Transactions"
 ON financial_transactions
-FOR ALL
+FOR SELECT
 TO authenticated
 USING (
     get_current_user_role() = 'auditor'
-)
+);
+
+-- السياسة 2ب: إضافة الحركات للمدير المالي فقط (بدون تعديل أو حذف)
+DROP POLICY IF EXISTS "Auditor Insert Transactions" ON financial_transactions;
+CREATE POLICY "Auditor Insert Transactions"
+ON financial_transactions
+FOR INSERT
+TO authenticated
 WITH CHECK (
     get_current_user_role() = 'auditor'
 );
@@ -150,14 +158,8 @@ USING (
     )
 );
 
--- السياسة 4: إتاحة القراءة والإدخال للوضع التجريبي أو بدون تسجيل دخول (Public / Anon)
--- يمكنك تعطيل هذه السياسة لاحقاً إذا رغبت بحصر النظام بالكامل على المستخدمين المسجلين فقط
-CREATE POLICY "Public Fallback Policy"
-ON financial_transactions
-FOR ALL
-TO anon
-USING (true)
-WITH CHECK (true);
+-- السياسة 4: اتشالت سياسة anon المفتوحة (كانت FOR ALL بـ USING(true)).
+-- المنظومة الآن مقفولة على المستخدمين المسجلين فقط، والـ DROP موجود في أعلى القسم.
 
 -- تفعيل RLS على جدول ملفات المستخدمين والصلاحيات
 ALTER TABLE user_profiles ENABLE ROW LEVEL SECURITY;
@@ -179,8 +181,4 @@ TO authenticated
 USING (get_current_user_role() = 'admin')
 WITH CHECK (get_current_user_role() = 'admin');
 
-CREATE POLICY "Public can read profiles"
-ON user_profiles
-FOR SELECT
-TO anon
-USING (true);
+-- ملاحظة: سياسة قراءة البروفايلات للـ anon اتشالت (كانت تسمح لأي زائر بقراءة كل بيانات المستخدمين).

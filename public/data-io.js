@@ -533,7 +533,7 @@ function processFile(file) {
     return instant.toISOString();
   }
 
-  function mapNewAnalyticsUpload(records) {
+  function mapNewAnalyticsUpload(records, errorSink) {
     if (!Array.isArray(records) || !records.length || records.length > 50000) throw Error('rows');
     const fields = [
       ['voucher_no','رقم السند',50,true], ['branch_name','اسم الفرع',150,true], ['branch_seq','تسلسل الفرع',50,true],
@@ -541,7 +541,7 @@ function processFile(file) {
       ['action_type','نوع الحركة',100], ['operation_type','نوع العملية',100], ['contract_no','رقم العقد',50],
       ['payment_method','طريقة الدفع',100], ['from_account','من حساب',100], ['created_by','أضيف بواسطة',255], ['notes','البــيـان',10000]
     ];
-    return records.map((r, i) => {
+    const rows = records.map((r, i) => {
       try {
         if (!r || typeof r !== 'object' || !Object.hasOwn(r, 'التاريخ والوقت') || !Object.hasOwn(r, 'قبض') || !Object.hasOwn(r, 'صرف')) throw Error('columns');
         const row = {txn_date: spreadsheetTimestamp(r['التاريخ والوقت']), inflow: spreadsheetAmount(r['قبض']), outflow: spreadsheetAmount(r['صرف'])};
@@ -552,8 +552,18 @@ function processFile(file) {
           row[dest] = text;
         }
         return row;
-      } catch (_) { throw Error(`row:${i+1}`); }
+      } catch (err) {
+        const code = String(err && err.message || '');
+        const reason = code === 'columns' ? 'أعمدة ناقصة أو غير متوقعة'
+          : code === 'amount' ? 'مبلغ غير صالح'
+          : code === 'date' ? 'تاريخ غير صالح'
+          : code === 'field' ? 'حقل غير صالح أو أطول من المسموح'
+          : 'صف غير صالح';
+        if (errorSink && typeof errorSink.push === 'function') { errorSink.push({ row: i + 1, reason }); return null; }
+        throw Error(`row:${i+1}`);
+      }
     });
+    return (errorSink && typeof errorSink.push === 'function') ? rows.filter(Boolean) : rows;
   }
 
   // Cloud upload handles the validated office export only. Other imports stay local.
@@ -644,7 +654,13 @@ function processFile(file) {
         state('تعذر التحقق من تنسيق ملف التصدير الأصلي. لم يتم إرسال أي حركة.'); return;
       }
       if (!records?.length) { state('اختر ملف التصدير الأصلي (.xls أو .xml) الذي يحتوي على شيت واحد. لم يتم إرسال أي حركة.'); return; }
-      const rows = mapNewAnalyticsUpload(records);
+      const rowErrors = [];
+      const rows = mapNewAnalyticsUpload(records, rowErrors);
+      if (rowErrors.length) {
+        state(`الملف فيه ${rowErrors.length} صف غير صالح — لم يتم إرسال أي حركة.`);
+        offerUploadErrorReport(rowErrors);
+        return;
+      }
       if (new TextEncoder().encode(JSON.stringify(rows)).length > ANALYTICS_UPLOAD_MAX_BYTES) {
         state('حجم البيانات أكبر من الحد المسموح. لم يتم إرسال أي حركة.'); return;
       }
@@ -675,6 +691,54 @@ function processFile(file) {
       analyticsUploadBusy = false;
     }
   }
+
+  function offerUploadErrorReport(errors) {
+    const status = document.getElementById('analytics-upload-status');
+    if (!status || !Array.isArray(errors) || !errors.length) return;
+    const csv = '\uFEFFالصف,السبب\n' + errors.map(e => e.row + ',"' + String(e.reason || '').replace(/"/g, '""') + '"').join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'upload-errors.csv';
+    a.textContent = ' تنزيل تقرير الصفوف المرفوضة (CSV)';
+    a.style.cssText = 'margin-inline-start:8px;color:#0284c7;font-weight:700;text-decoration:underline;cursor:pointer;';
+    a.addEventListener('click', () => setTimeout(() => URL.revokeObjectURL(url), 1000));
+    status.appendChild(a);
+  }
+
+  async function loadUploadReceipts() {
+    const host = document.getElementById('upload-receipts-list');
+    if (!host) return;
+    host.textContent = 'جارٍ التحميل…';
+    try {
+      if (!supabaseClient) await initSupabase();
+      if (!supabaseClient) throw Error('no client');
+      const { data, error } = await supabaseClient.rpc('list_analytics_receipts', { p_limit: 50 });
+      if (error) throw error;
+      host.innerHTML = '';
+      if (!Array.isArray(data) || !data.length) { host.textContent = 'لا توجد رفعات مسجلة.'; return; }
+      data.forEach(r => {
+        const row = document.createElement('div');
+        row.style.cssText = 'display:flex;justify-content:space-between;gap:10px;align-items:center;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;background:#f8fafc;';
+        const right = document.createElement('span');
+        right.style.fontWeight = '700';
+        right.textContent = (Number(r.inserted) || 0).toLocaleString('ar-SA') + ' حركة — ' + (r.actor_email || 'غير معروف');
+        const left = document.createElement('span');
+        left.style.cssText = 'color:#64748b;font-size:0.75rem;white-space:nowrap;';
+        left.textContent = r.received_at ? new Date(r.received_at).toLocaleString('ar-EG') : '—';
+        row.appendChild(right);
+        row.appendChild(left);
+        host.appendChild(row);
+      });
+    } catch (err) {
+      const msg = String(err && (err.message || err.code) || '');
+      host.textContent = /function|schema cache|does not exist|PGRST202|42883/i.test(msg)
+        ? 'سجل الرفعات غير مفعّل بعد: شغّل ملف supabase/migrations/2026-12-19_receipts_read_rpc.sql في Supabase.'
+        : 'تعذر تحميل سجل الرفعات: ' + msg;
+    }
+  }
+  window.loadUploadReceipts = loadUploadReceipts;
 
   const archiveWindowCache = new Map();
   function openRangeArchive() {
