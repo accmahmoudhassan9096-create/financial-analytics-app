@@ -3156,6 +3156,12 @@
           <p style="font-size: 0.8rem; color: #64748b; margin-bottom: 12px;">ارفع ملف ميزان المراجعة (Excel أو XML أو CSV) للتشخيص والتنبؤ.</p>
           <button class="btn-glow" onclick="triggerTrialBalanceUpload()"><i class="fa-solid fa-scale-balanced"></i> اختيار ملف ميزان المراجعة</button>
         </div>
+        <div class="dashboard-card" id="hub-card-push-cloud">
+          <div class="card-title-row"><h3><i class="fa-solid fa-cloud-arrow-up"></i><span>رفع الأرشيف المحلي إلى السحابة</span></h3></div>
+          <p style="font-size: 0.8rem; color: #64748b; margin-bottom: 12px;">ابعت الحركات المحفوظة على هذا الجهاز إلى Supabase عبر مسار الرفع المحمي (تحقق + منع تكرار + إيصالات). للنقل من المتصفح للسحابة بعد رفع الشيت اليومي.</p>
+          <button type="button" class="btn-glow" onclick="pushLocalArchiveToCloud()"><i class="fa-solid fa-cloud-arrow-up"></i> رفع الأرشيف للسحابة</button>
+          <p id="push-cloud-status" role="status" style="font-size: 0.8rem; color: #64748b; margin-top: 10px;">—</p>
+        </div>
         <div class="dashboard-card" id="hub-card-delete">
           <div class="card-title-row"><h3><i class="fa-solid fa-trash-can"></i><span>حذف البيانات</span></h3></div>
           <p style="font-size: 0.8rem; color: #64748b; margin-bottom: 12px;">احذف يوم أو شهر أو كل البيانات من هذا الجهاز و/أو من Supabase. الحذف نهائي ولا يمكن الرجوع فيه.</p>

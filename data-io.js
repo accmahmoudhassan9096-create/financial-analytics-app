@@ -740,6 +740,96 @@ function processFile(file) {
   }
   window.loadUploadReceipts = loadUploadReceipts;
 
+  function archiveTxnDate(r) {
+    const parsed = (typeof extractRowDate === 'function') ? extractRowDate(r) : null;
+    const candidates = [r['التاريخ والوقت'], r['تاريخ الحركة'], r['التاريخ'], parsed?.fullDate ? parsed.fullDate + 'T00:00:00' : ''];
+    for (const c of candidates) {
+      if (c === undefined || c === null || String(c).trim() === '') continue;
+      try { return spreadsheetTimestamp(c); } catch (_) {}
+    }
+    throw Error('date');
+  }
+
+  function archiveRowToUploadRow(r) {
+    const text = k => String(r?.[k] ?? '').trim();
+    const row = {
+      voucher_no: text('رقم السند'),
+      branch_name: text('اسم الفرع'),
+      branch_seq: text('تسلسل الفرع'),
+      txn_date: archiveTxnDate(r),
+      customer_id: text('هوية العميل'),
+      customer_name: text('اسم العميل'),
+      plate_number: text('رقم اللوحة'),
+      action_type: text('نوع الحركة'),
+      operation_type: text('نوع العملية'),
+      inflow: spreadsheetAmount(r?.['قبض']),
+      outflow: spreadsheetAmount(r?.['صرف']),
+      contract_no: text('رقم العقد'),
+      payment_method: text('طريقة الدفع'),
+      from_account: text('من حساب'),
+      created_by: text('أضيف بواسطة'),
+      notes: text('البــيـان')
+    };
+    if (!row.voucher_no || !row.branch_name || !row.branch_seq) throw Error('required');
+    if (Array.from(row.created_by).length > 255 || Array.from(row.notes).length > 10000) throw Error('field');
+    return row;
+  }
+
+  async function pushLocalArchiveToCloud() {
+    const status = document.getElementById('push-cloud-status');
+    const setStatus = t => { if (status) status.textContent = t; };
+    const user = getActiveSessionUser();
+    if (!user || user.role !== 'admin') { showToast('الرفع للسحابة متاح للمدير فقط.', 'error'); return; }
+    if (!supabaseClient) await initSupabase();
+    if (!supabaseClient) { showToast('تعذر الاتصال بـ Supabase.', 'error'); return; }
+    setStatus('جارٍ قراءة الأرشيف المحلي…');
+    const archive = await retrieveCumulativeTransactions();
+    if (!Array.isArray(archive) || !archive.length) {
+      setStatus('لا يوجد أرشيف محلي على هذا الجهاز. ارفع شيت يومي أولًا.');
+      showToast('لا يوجد أرشيف محلي.', 'info');
+      return;
+    }
+
+    const valid = [];
+    let skipped = 0;
+    for (const r of archive) {
+      try { valid.push(archiveRowToUploadRow(r)); } catch (_) { skipped++; }
+    }
+    if (!valid.length) { setStatus('كل الصفوف المحلية غير صالحة للرفع (' + skipped + '). راجع الملفات المرفوعة.'); return; }
+    const msg = 'هترفع ' + valid.length.toLocaleString('en-US') + ' حركة من الأرشيف المحلي إلى Supabase' +
+      (skipped ? ' (وهيتم تخطي ' + skipped + ' صف غير صالح)' : '') + '.\n\nإعادة رفع نفس البيانات لا تكرر الحركات. متأكد؟';
+    if (!confirm(msg)) { setStatus('أُلغي الرفع.'); return; }
+
+    const chunks = [];
+    let current = [], currentSize = 2;
+    for (const row of valid) {
+      const rowSize = JSON.stringify(row).length + 1;
+      if (current.length && (current.length >= 2000 || currentSize + rowSize > 8 * 1024 * 1024)) {
+        chunks.push(current); current = []; currentSize = 2;
+      }
+      current.push(row); currentSize += rowSize;
+    }
+    if (current.length) chunks.push(current);
+
+    let saved = 0, already = 0, done = 0, failure = '';
+    const reasons = { overlap_needs_review: 'تداخل مع سندات موجودة', invalid_rows: 'صفوف غير صالحة', invalid_batch: 'دفعة غير صالحة', batch_size: 'حجم الدفعة غير مناسب' };
+    for (const chunk of chunks) {
+      setStatus('جارٍ الرفع… ' + done.toLocaleString('en-US') + ' / ' + valid.length.toLocaleString('en-US'));
+      const { data, error } = await supabaseClient.rpc('submit_analytics_upload', { p_rows: chunk });
+      if (error) { failure = error.message || 'خطأ في الاتصال'; break; }
+      if (data?.status === 'saved') { saved += Number(data.inserted) || 0; done += chunk.length; }
+      else if (data?.status === 'already_saved') { already += chunk.length; done += chunk.length; }
+      else { failure = reasons[data?.status] || ('حالة غير معروفة: ' + (data?.status || '—')); break; }
+    }
+    const summary = 'تم الحفظ: ' + saved.toLocaleString('en-US') + ' حركة' +
+      (already ? ' | موجودة مسبقًا: ' + already.toLocaleString('en-US') : '') +
+      (skipped ? ' | متخطاة: ' + skipped.toLocaleString('en-US') : '') +
+      (failure ? ' | توقف: ' + failure : ' | تقدر تعمل مزامنة من Supabase لعرضها');
+    setStatus(summary);
+    showToast(failure ? 'توقف الرفع: ' + failure : 'تم رفع الأرشيف إلى السحابة.', failure ? 'warning' : 'success');
+  }
+  window.pushLocalArchiveToCloud = pushLocalArchiveToCloud;
+
   const archiveWindowCache = new Map();
   function openRangeArchive() {
     return new Promise((resolve,reject) => {

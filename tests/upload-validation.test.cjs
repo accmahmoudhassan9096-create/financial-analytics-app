@@ -53,3 +53,13 @@ test('upload mapping still throws on the first bad row without an error sink', (
   const env = load();
   assert.throws(() => env.mapNewAnalyticsUpload([row(), row({ 'قبض': 'abc' })]), /row:2/);
 });
+
+test('archive rows map to the guarded upload shape', () => {
+  const env = load();
+  const mapped = env.archiveRowToUploadRow({ 'رقم السند': '1', 'اسم الفرع': 'أ', 'تسلسل الفرع': '2', 'التاريخ والوقت': '2026-01-15T10:30:00', 'قبض': '100', 'صرف': '0', 'البــيـان': 'x' });
+  assert.equal(mapped.voucher_no, '1');
+  assert.equal(mapped.inflow, 100);
+  assert.equal(mapped.outflow, 0);
+  assert.match(mapped.txn_date, /^2026-01-15T/);
+  assert.throws(() => env.archiveRowToUploadRow({ 'التاريخ والوقت': '2026-01-15T10:30:00' }), /required/);
+});
