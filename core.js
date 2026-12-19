@@ -174,7 +174,7 @@ const APP_VERSION = 'v5.0.3';
         'fleet', 'contracts', 'branches', 'branch-evolution',
         'reports', 'exec-report', 'revenue', 'expense', 'cashflow', 'debts', 'discounts',
         'table', 'settings', 'help', 'liquidity-report', 'fleet-readiness', 'branch-performance',
-        'operations', 'analytics', 'finance', 'data-hub', 'admin'
+        'operations', 'analytics', 'finance', 'data-hub', 'admin', 'users'
       ],
       canUploadDaily: true,
       canUploadFleet: true,
