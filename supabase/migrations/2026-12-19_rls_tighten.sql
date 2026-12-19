@@ -24,3 +24,6 @@ drop policy if exists "Public Fallback Policy" on public.financial_transactions;
 -- 4) تأكد إن anon ممنوع من الجداول
 revoke all on public.financial_transactions from anon;
 revoke all on public.user_profiles from anon;
+
+-- 5) إزالة قراءة البروفايلات للزوار (anon)
+drop policy if exists "Public can read profiles" on public.user_profiles;
