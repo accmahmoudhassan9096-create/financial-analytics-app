@@ -33,13 +33,13 @@
   }
   async function loadCash(force=false){
     if(!can(cash)||section!=='dashboard')return;
-    const today=dateFmt.format(new Date()), end=Date.parse(today+'T00:00:00Z')/86400000-1;
-    const from=iso(end-6),to=iso(end), k=key(profile()), current=k+today;
+    const today=dateFmt.format(new Date());
+    const from=today.slice(0,7)+'-01',to=today, k=key(profile()), current=k+today;
     if(!force&&loaded===current)return;
     const ticket=++generation;loaded=current;
     const still=()=>ticket===generation&&key(profile())===k&&can(cash);
     const status=$('ah-money-status'), metrics=$('ah-money-metrics'), refresh=$('ah-refresh');
-    $('ah-range').textContent=`${bar(from)} إلى ${bar(to)} | حسب تاريخ الشيت بتوقيت الرياض`;
+    $('ah-range').textContent=`${bar(from)} إلى ${bar(to)} (الشهر الحالي) | حسب تاريخ الشيت بتوقيت الرياض`;
     metrics.hidden=true;
     for(const id of ['ah-in','ah-out','ah-net'])$(id).textContent='';
     status.textContent='جارٍ التحقق من سجلات الأرشيف…';refresh.disabled=true;
@@ -47,7 +47,7 @@
       if(typeof supabaseClient==='undefined'||!supabaseClient)throw Error('not available');
       const x=await supabaseClient.rpc('analytics_compare_sheet_days',{p_from:from,p_to:to,p_branches:null});
       if(!still())return;
-      if(x.error||!Array.isArray(x.data)||x.data.length>7)throw Error('invalid response');
+      if(x.error||!Array.isArray(x.data)||x.data.length>31)throw Error('invalid response');
       const seen=new Set();let p=0n,m=0n;
       for(const r of x.data){
         const d=r.sheet_date;
@@ -57,7 +57,8 @@
       }
       if(!seen.size){status.textContent='لا توجد سجلات في الفترة؛ المبالغ غير متاحة وليست صفرًا.';return;}
       $('ah-in').textContent=amount(p);$('ah-out').textContent=amount(m);$('ah-net').textContent=amount(p-m);
-      status.textContent=`أيام بها سجلات: ${count.format(seen.size)} من ٧. هذه حركة مسجلة فقط، وليست رصيدًا أو ربحًا.`;
+      const totalDays=Math.round((Date.parse(to+'T00:00:00Z')-Date.parse(from+'T00:00:00Z'))/86400000)+1;
+      status.textContent=`أيام بها سجلات: ${count.format(seen.size)} من ${count.format(totalDays)}. هذه حركة مسجلة فقط، وليست رصيدًا أو ربحًا.`;
       metrics.hidden=false;
     }catch(_){if(still()){loaded='';status.textContent='تعذر جلب الملخص. اضغط تحديث للمحاولة مرة أخرى.';}}
     finally{if(still())refresh.disabled=false;}
