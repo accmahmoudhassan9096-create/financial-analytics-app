@@ -421,8 +421,7 @@ function processFile(file) {
     const msg = String(err.message || '');
     return err.code === '42P01' || err.code === 'PGRST205' ||
       msg.includes('relation "public.financial_transactions" does not exist') ||
-      msg.includes('Could not find the table') ||
-      msg.includes('financial_transactions');
+      msg.includes('Could not find the table');
   }
 
   async function initSupabase() {

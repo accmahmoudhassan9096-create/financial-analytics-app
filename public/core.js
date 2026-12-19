@@ -782,6 +782,44 @@ function refreshDataHub() {
   } catch (e) {}
 }
 
+async function renderUsersManagement() {
+  const tbody = document.getElementById('users-management-tbody');
+  if (!tbody) return;
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const dash = 'https://supabase.com/dashboard/project/tijugxjcyfkdoifkniri';
+  tbody.innerHTML = '<tr><td colspan="5" style="padding:14px;text-align:center;color:#64748b;">جارٍ التحميل…</td></tr>';
+  try {
+    if (!supabaseClient) await initSupabase();
+    if (!supabaseClient) throw Error('no client');
+    const { data, error } = await supabaseClient.from('user_profiles')
+      .select('id,email,full_name,role,allowed_branch,is_active')
+      .order('created_at', { ascending: true });
+    if (error) throw error;
+    const users = Array.isArray(data) ? data : [];
+    tbody.innerHTML = users.length ? users.map(u => {
+      const role = ROLES_CONFIG[u.role] || ROLES_CONFIG.viewer;
+      const state = u.is_active
+        ? '<span style="color:#10b981;font-weight:700;">نشط</span>'
+        : '<span style="color:#ef4444;font-weight:700;">موقوف</span>';
+      return '<tr style="border-bottom:1px solid #f1f5f9;">' +
+        '<td style="padding:10px;"><div style="font-weight:700;">' + esc(u.full_name || '—') + '</div><div style="font-size:0.72rem;">' + state + '</div></td>' +
+        '<td style="padding:10px;direction:ltr;text-align:right;">' + esc(u.email || '') + '</td>' +
+        '<td style="padding:10px;text-align:center;"><span class="role-badge ' + role.badgeClass + '" style="font-size:0.72rem;"><i class="fa-solid ' + role.icon + '"></i> ' + esc(role.name) + '</span></td>' +
+        '<td style="padding:10px;text-align:center;">' + esc(u.allowed_branch || 'كل الفروع') + '</td>' +
+        '<td style="padding:10px;text-align:center;"><a href="' + dash + '/auth/users" target="_blank" rel="noopener" style="color:#0284c7;font-weight:700;text-decoration:none;">إدارة</a></td>' +
+        '</tr>';
+    }).join('') : '<tr><td colspan="5" style="padding:14px;text-align:center;color:#64748b;">لا يوجد مستخدمون مسجلون.</td></tr>';
+    const count = r => users.filter(u => u.role === r).length;
+    const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+    set('kpi-total-users', users.length);
+    set('kpi-admin-users', count('admin'));
+    set('kpi-auditor-users', count('auditor'));
+    set('kpi-ops-users', count('operations') + count('viewer'));
+  } catch (_) {
+    tbody.innerHTML = '<tr><td colspan="5" style="padding:14px;text-align:center;color:#ef4444;">تعذر تحميل قائمة المستخدمين.</td></tr>';
+  }
+}
+
 function switchSection(section, element) {
     if (!isUserAuthenticated()) {
       showLoginGate();
@@ -872,6 +910,7 @@ function switchSection(section, element) {
     }
         ensureGroupSubTabs(section);
       if (section === 'data-hub') refreshDataHub();
+      if (section === 'users') renderUsersManagement();
     window.scrollTo(0, 0);
 
     if(section==='exec-report')setHero('التقرير التنفيذي الشامل','نظرة تنفيذية شاملة على الأداء المالي والتشغيلي');
