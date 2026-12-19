@@ -37,10 +37,10 @@
 ### 108–~1185 — واجهة ودخول وصلاحيات ومستخدمون
 
 - `toggleSidebar` (108) و`currentActiveTab` (113).
-- راية RBAC (116) و`ROLES_CONFIG` (119) و`DEFAULT_USERS` و`currentUsersList` و`currentUser`.
+- راية RBAC (116) و`ROLES_CONFIG` (119) و`currentUser` و`verifiedAppProfile` (المستخدمون بقوا في Supabase بدل localStorage).
 - دوال بوابة الدخول: `showLoginGate` و`hideLoginGate` و`handleGateLogin` و`loginSuccess` و`handleLogout`.
 - الصلاحيات: `applyUserPermissions` و`canUserAccessSection`.
-- إدارة المستخدمين: `switchUserPersona` و`renderUsersManagementView` و`handleCreateUserForm` و`deleteUser` و`syncUsersFromSupabase`.
+- إدارة المستخدمين: `renderUsersManagement` و`updateManagedUser` (تعديل الدور/الفرع/التفعيل من المنصة) — إنشاء الحسابات من لوحة Supabase.
 - نوافذ المصادقة: `openAuthModal` و`closeAuthModal` و`switchAuthTab` و`updateAuthFormVisibility` و`handleAuthLogin` و`handleAuthRegister`.
 - `switchSection` — آلية تبديل التبويبات الرئيسية (يستدعيها الشريط الجانبي).
 

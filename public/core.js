@@ -98,6 +98,7 @@ const APP_VERSION = 'v5.0.3';
       searchInputEl.value = '';
     }
       applyUserPermissions(currentUser);
+      resetSessionIdleTimer();
       try {
         const h = location.hash.replace('#/', '').replace('#', '');
         if (h && canUserAccessSection(h)) {
@@ -492,6 +493,7 @@ const APP_VERSION = 'v5.0.3';
     }
     applyUserPermissions(user);
     restoreDailyUploadIndicator();
+    resetSessionIdleTimer();
 
     const roleName = ROLES_CONFIG[user.role]?.name || user.role;
     showToast(`مرحباً بك: ${user.name} (${roleName}) - تم تسجيل الدخول بنجاح!`, 'success');
@@ -531,6 +533,25 @@ const APP_VERSION = 'v5.0.3';
     currentUser = null;
     showLoginGate();
   }
+
+  // Idle session timeout: sign out after SESSION_IDLE_MINUTES without activity.
+  const SESSION_IDLE_MINUTES = 60;
+  let _sessionIdleTimer = null, _lastSessionActivity = 0;
+  function resetSessionIdleTimer() {
+    if (!isUserAuthenticated()) return;
+    clearTimeout(_sessionIdleTimer);
+    _sessionIdleTimer = setTimeout(() => {
+      if (!isUserAuthenticated()) return;
+      showToast('انتهت الجلسة بسبب عدم النشاط. سجّل الدخول من جديد.', 'info', 6000);
+      handleLogout();
+    }, SESSION_IDLE_MINUTES * 60000);
+  }
+  ['click', 'keydown', 'mousemove', 'scroll', 'touchstart'].forEach(ev => document.addEventListener(ev, () => {
+    const now = Date.now();
+    if (now - _lastSessionActivity < 30000) return;
+    _lastSessionActivity = now;
+    resetSessionIdleTimer();
+  }, { passive: true }));
 
   function handleLogout() {
     clearAnalyticsSession();

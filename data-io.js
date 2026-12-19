@@ -665,7 +665,15 @@ function processFile(file) {
         state('حجم البيانات أكبر من الحد المسموح. لم يتم إرسال أي حركة.'); return;
       }
       if (admin() !== owner || !supabaseClient) return;
-      if (!confirm(`حفظ ${rows.length.toLocaleString('en-US')} حركة من هذا الملف فقط في قاعدة بيانات التحليل؟`)) {
+      const dates = rows.map(r => r.txn_date).sort();
+      const money = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 });
+      const inflowSum = rows.reduce((s, r) => s + r.inflow, 0);
+      const outflowSum = rows.reduce((s, r) => s + r.outflow, 0);
+      const preview = `حفظ ${rows.length.toLocaleString('en-US')} حركة من هذا الملف فقط في قاعدة بيانات التحليل؟\n\n` +
+        `الفترة: ${dates[0].slice(0, 10)} → ${dates[dates.length - 1].slice(0, 10)}\n` +
+        `إجمالي قبض: ${money.format(Math.round(inflowSum * 100) / 100)}\n` +
+        `إجمالي صرف: ${money.format(Math.round(outflowSum * 100) / 100)}`;
+      if (!confirm(preview)) {
         state('أُلغي الحفظ. لم يتم إرسال أي حركة.'); return;
       }
       if (admin() !== owner) return;

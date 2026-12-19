@@ -48,5 +48,13 @@ body.dark-theme .ah-home,body.dark-mode .ah-home,[data-theme=dark] .ah-home{--ah
 .ah-empty-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 body.dark-theme .ah-metrics>div,body.dark-mode .ah-metrics>div,[data-theme=dark] .ah-metrics>div{box-shadow:none}
 body.dark-theme .ah-skeleton,body.dark-mode .ah-skeleton,[data-theme=dark] .ah-skeleton{background:rgba(255,255,255,.10)}
+.ah-row-tools{display:flex;align-items:center;gap:8px}
+.ah-spark{color:#10b981;display:inline-flex;align-items:center}
+.ah-spark svg{display:block}
+.ah-delta{font-size:.68rem;font-weight:700;color:var(--ah-muted)}
+.ah-delta.up{color:#059669}
+.ah-delta.down{color:#dc2626}
+body.dark-theme .ah-delta.up,body.dark-mode .ah-delta.up,[data-theme=dark] .ah-delta.up{color:#34d399}
+body.dark-theme .ah-delta.down,body.dark-mode .ah-delta.down,[data-theme=dark] .ah-delta.down{color:#f87171}
 @media(min-width:1000px){.ah-tiles{grid-template-columns:repeat(4,minmax(0,1fr))}.ah-metrics:not(.ah-fleet-metrics){grid-template-columns:repeat(4,minmax(0,1fr))}.ah-total{grid-column:auto}}
 @media(max-width:640px){.ah-home{margin:8px 10px 14px;gap:9px}.ah-top{padding:10px 13px}.ah-pane,#ah-links{padding:9px}.ah-panes{gap:9px}}

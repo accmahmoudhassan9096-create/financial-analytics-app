@@ -46,6 +46,8 @@
     if(skeleton)skeleton.hidden=false;
     $('ah-branch-breakdown').hidden=true;
     for(const id of ['ah-in','ah-out','ah-net','ah-count'])$(id).textContent='';
+    for(const id of ['ah-in-delta','ah-out-delta','ah-net-delta']){const el=$(id);if(el){el.textContent='';el.className='ah-delta';}}
+    const spark=$('ah-spark');if(spark)spark.innerHTML='';
     status.textContent='جارٍ التحقق من سجلات الأرشيف…';refresh.disabled=true;
     try{
       if(typeof supabaseClient==='undefined'||!supabaseClient)throw Error('not available');
@@ -59,15 +61,54 @@
         if(typeof d!=='string'||!Number.isInteger(ordinal)||iso(ordinal)!==d||d<from||d>to||seen.has(d)||r.invalid_amounts!==false||int(r.movement_count)<=0n)throw Error('invalid response');
         seen.add(d);p+=int(r.received_cents);m+=int(r.paid_cents);moves+=int(r.movement_count);
       }
+      renderSparkline(x.data);
       if(!seen.size){status.textContent='لا توجد سجلات في الفترة؛ المبالغ غير متاحة وليست صفرًا.';if(emptyState)emptyState.hidden=false;return;}
       $('ah-in').textContent=amount(p);$('ah-out').textContent=amount(m);$('ah-net').textContent=amount(p-m);$('ah-count').textContent=count.format(Number(moves));
       const totalDays=Math.round((Date.parse(to+'T00:00:00Z')-Date.parse(from+'T00:00:00Z'))/86400000)+1;
       status.textContent=`أيام بها سجلات: ${count.format(seen.size)} من ${count.format(totalDays)}. هذه حركة مسجلة فقط، وليست رصيدًا أو ربحًا.`;
       metrics.hidden=false;
-      await loadBranchRevenue(from,to,still);
+      await Promise.all([loadPreviousMonthDeltas(from,still,p,m), loadBranchRevenue(from,to,still)]);
     }catch(_){if(still()){loaded='';status.textContent='تعذر جلب الملخص. اضغط تحديث للمحاولة مرة أخرى.';}}
     finally{if(still()){refresh.disabled=false;if(skeleton)skeleton.hidden=true;}}
   }
+  function renderSparkline(days){
+    const host=$('ah-spark');
+    if(!host)return;
+    const pts=(days||[]).slice().sort((a,b)=>String(a.sheet_date).localeCompare(String(b.sheet_date))).map(d=>Number(BigInt(d.received_cents)));
+    if(pts.length<2){host.innerHTML='';return;}
+    const w=110,h=30,pad=3;
+    const min=Math.min(...pts),max=Math.max(...pts),span=(max-min)||1;
+    const xy=pts.map((v,i)=>[(pad+i*(w-2*pad)/(pts.length-1)).toFixed(1),(h-pad-((v-min)/span)*(h-2*pad)).toFixed(1)]);
+    host.innerHTML='<svg viewBox="0 0 '+w+' '+h+'" width="'+w+'" height="'+h+'" role="img" aria-label="اتجاه المقبوضات اليومية"><polyline fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" points="'+xy.map(p=>p.join(',')).join(' ')+'"/><circle cx="'+xy[xy.length-1][0]+'" cy="'+xy[xy.length-1][1]+'" r="2.5" fill="currentColor"/></svg>';
+  }
+
+  function setDelta(id,now,old){
+    const el=$(id);
+    if(!el)return;
+    if(old===null||old===undefined){el.textContent='';el.className='ah-delta';return;}
+    if(old===0n){el.textContent=now>0n?'جديد ▲':'';el.className='ah-delta up';return;}
+    const pct=(Number(now-old)/Number(old))*100;
+    el.textContent=(pct>=0?'▲ ':'▼ ')+Math.abs(pct).toFixed(1)+'% عن الشهر السابق';
+    el.className='ah-delta '+(pct>=0?'up':'down');
+  }
+
+  async function loadPreviousMonthDeltas(from,still,p,m){
+    if(typeof supabaseClient==='undefined'||!supabaseClient)return;
+    try{
+      const startMs=Date.parse(from+'T00:00:00Z');
+      if(!Number.isFinite(startMs))return;
+      const prevTo=new Date(startMs-86400000).toISOString().slice(0,10);
+      const prevFrom=prevTo.slice(0,7)+'-01';
+      const z=await supabaseClient.rpc('analytics_compare_sheet_days',{p_from:prevFrom,p_to:prevTo,p_branches:null});
+      if(!still()||z.error||!Array.isArray(z.data))return;
+      let pp=0n,mm=0n;
+      for(const r of z.data){ if(r.invalid_amounts!==false)return; pp+=int(r.received_cents); mm+=int(r.paid_cents); }
+      setDelta('ah-in-delta',p,pp);
+      setDelta('ah-out-delta',m,mm);
+      setDelta('ah-net-delta',p-m,pp-mm);
+    }catch(_){}
+  }
+
   async function loadBranchRevenue(from,to,still){
     const box=$('ah-branch-breakdown');
     if(!box)return;

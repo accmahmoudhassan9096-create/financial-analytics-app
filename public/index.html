@@ -684,13 +684,13 @@
       </header>
       <div class="ah-panes">
         <section class="ah-pane" id="ah-money" aria-labelledby="ah-money-title" hidden>
-          <div class="ah-row"><h2 id="ah-money-title">الحركة المالية</h2><button type="button" id="ah-refresh" class="ah-textbtn">تحديث</button></div>
+          <div class="ah-row"><h2 id="ah-money-title">الحركة المالية</h2><div class="ah-row-tools"><span id="ah-spark" class="ah-spark" aria-hidden="true"></span><button type="button" id="ah-refresh" class="ah-textbtn">تحديث</button></div></div>
           <p id="ah-range" class="ah-meta"></p>
           <p id="ah-money-status" class="ah-status" role="status"></p>
           <div class="ah-metrics" id="ah-money-metrics" hidden>
-            <div><span><i class="fa-solid fa-arrow-trend-up" aria-hidden="true"></i> مقبوضات</span><b id="ah-in"></b></div>
-            <div><span><i class="fa-solid fa-arrow-trend-down" aria-hidden="true"></i> مدفوعات</span><b id="ah-out"></b></div>
-            <div class="ah-total"><span><i class="fa-solid fa-scale-balanced" aria-hidden="true"></i> صافي الحركة</span><b id="ah-net"></b></div>
+            <div><span><i class="fa-solid fa-arrow-trend-up" aria-hidden="true"></i> مقبوضات</span><b id="ah-in"></b><small class="ah-delta" id="ah-in-delta"></small></div>
+            <div><span><i class="fa-solid fa-arrow-trend-down" aria-hidden="true"></i> مدفوعات</span><b id="ah-out"></b><small class="ah-delta" id="ah-out-delta"></small></div>
+            <div class="ah-total"><span><i class="fa-solid fa-scale-balanced" aria-hidden="true"></i> صافي الحركة</span><b id="ah-net"></b><small class="ah-delta" id="ah-net-delta"></small></div>
             <div><span><i class="fa-solid fa-list-ol" aria-hidden="true"></i> عدد الحركات</span><b id="ah-count"></b></div>
           </div>
           <div id="ah-money-skeleton" class="ah-skeleton-row" hidden>
@@ -4074,6 +4074,18 @@
   </main>
 </div>
 
+  <!-- Command Palette (Ctrl+K) -->
+  <div id="cmd-palette" class="cmd-palette" hidden>
+    <div class="cmd-box" role="dialog" aria-modal="true" aria-label="البحث السريع">
+      <div class="cmd-input-row">
+        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+        <input id="cmd-input" type="text" placeholder="ابحث عن قسم أو إجراء… (Esc للإغلاق)" autocomplete="off" spellcheck="false" />
+        <kbd>Ctrl K</kbd>
+      </div>
+      <div id="cmd-list" class="cmd-list" role="listbox"></div>
+    </div>
+  </div>
+
   <!-- Chart.js & SheetJS for full client-side parsing and rendering -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
@@ -4097,6 +4109,7 @@
 <script src="risk.js?v=5.1.0"></script>
 <script src="executive-report.js?v=4.4.0"></script><script src="reports-email.js?v=4.4.0"></script>
 <script src="extra-reports.js?v=1"></script>
+<script src="command-palette.js?v=1"></script>
 
 <!-- Supabase Configuration Modal -->
 <div class="modal-overlay" id="supabase-modal" onclick="closeSupabaseModalOnOverlay(event)">
