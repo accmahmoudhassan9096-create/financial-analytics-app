@@ -688,7 +688,22 @@
           <p id="ah-range" class="ah-meta"></p>
           <p id="ah-money-status" class="ah-status" role="status"></p>
           <div class="ah-metrics" id="ah-money-metrics" hidden>
-            <div><span>مقبوضات</span><b id="ah-in"></b></div><div><span>مدفوعات</span><b id="ah-out"></b></div><div class="ah-total"><span>صافي الحركة</span><b id="ah-net"></b></div>
+            <div><span><i class="fa-solid fa-arrow-trend-up" aria-hidden="true"></i> مقبوضات</span><b id="ah-in"></b></div>
+            <div><span><i class="fa-solid fa-arrow-trend-down" aria-hidden="true"></i> مدفوعات</span><b id="ah-out"></b></div>
+            <div class="ah-total"><span><i class="fa-solid fa-scale-balanced" aria-hidden="true"></i> صافي الحركة</span><b id="ah-net"></b></div>
+            <div><span><i class="fa-solid fa-list-ol" aria-hidden="true"></i> عدد الحركات</span><b id="ah-count"></b></div>
+          </div>
+          <div id="ah-money-skeleton" class="ah-skeleton-row" hidden>
+            <div class="skeleton ah-skeleton"></div><div class="skeleton ah-skeleton"></div><div class="skeleton ah-skeleton"></div><div class="skeleton ah-skeleton"></div>
+          </div>
+          <div id="ah-money-empty" class="empty-state ah-empty" hidden>
+            <span class="empty-state__icon"><i class="fa-regular fa-folder-open" aria-hidden="true"></i></span>
+            <p class="empty-state__title">مفيش حركات للشهر الحالي لحد الآن</p>
+            <p class="empty-state__desc">ارفع شيت العمليات اليومية أو اعمل مزامنة لفترة من السحابة.</p>
+            <div class="ah-empty-actions">
+              <button type="button" class="ah-textbtn" onclick="triggerFileUpload()"><i class="fa-solid fa-cloud-arrow-up"></i> ارفع الشيت</button>
+              <button type="button" class="ah-textbtn" onclick="syncFromSupabase()"><i class="fa-solid fa-arrows-rotate"></i> مزامنة الفترة</button>
+            </div>
           </div>
           <div id="ah-branch-breakdown" hidden>
             <div class="ah-branch-cards">

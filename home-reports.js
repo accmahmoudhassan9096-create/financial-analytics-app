@@ -39,31 +39,34 @@
     const ticket=++generation;loaded=current;
     const still=()=>ticket===generation&&key(profile())===k&&can(cash);
     const status=$('ah-money-status'), metrics=$('ah-money-metrics'), refresh=$('ah-refresh');
+    const skeleton=$('ah-money-skeleton'), emptyState=$('ah-money-empty');
     $('ah-range').textContent=`${bar(from)} إلى ${bar(to)} (الشهر الحالي) | حسب تاريخ الشيت بتوقيت الرياض`;
     metrics.hidden=true;
+    if(emptyState)emptyState.hidden=true;
+    if(skeleton)skeleton.hidden=false;
     $('ah-branch-breakdown').hidden=true;
-    for(const id of ['ah-in','ah-out','ah-net'])$(id).textContent='';
+    for(const id of ['ah-in','ah-out','ah-net','ah-count'])$(id).textContent='';
     status.textContent='جارٍ التحقق من سجلات الأرشيف…';refresh.disabled=true;
     try{
       if(typeof supabaseClient==='undefined'||!supabaseClient)throw Error('not available');
       const x=await supabaseClient.rpc('analytics_compare_sheet_days',{p_from:from,p_to:to,p_branches:null});
       if(!still())return;
       if(x.error||!Array.isArray(x.data)||x.data.length>31)throw Error('invalid response');
-      const seen=new Set();let p=0n,m=0n;
+      const seen=new Set();let p=0n,m=0n,moves=0n;
       for(const r of x.data){
         const d=r.sheet_date;
         const ordinal=Date.parse(d+'T00:00:00Z')/86400000;
         if(typeof d!=='string'||!Number.isInteger(ordinal)||iso(ordinal)!==d||d<from||d>to||seen.has(d)||r.invalid_amounts!==false||int(r.movement_count)<=0n)throw Error('invalid response');
-        seen.add(d);p+=int(r.received_cents);m+=int(r.paid_cents);
+        seen.add(d);p+=int(r.received_cents);m+=int(r.paid_cents);moves+=int(r.movement_count);
       }
-      if(!seen.size){status.textContent='لا توجد سجلات في الفترة؛ المبالغ غير متاحة وليست صفرًا.';return;}
-      $('ah-in').textContent=amount(p);$('ah-out').textContent=amount(m);$('ah-net').textContent=amount(p-m);
+      if(!seen.size){status.textContent='لا توجد سجلات في الفترة؛ المبالغ غير متاحة وليست صفرًا.';if(emptyState)emptyState.hidden=false;return;}
+      $('ah-in').textContent=amount(p);$('ah-out').textContent=amount(m);$('ah-net').textContent=amount(p-m);$('ah-count').textContent=count.format(Number(moves));
       const totalDays=Math.round((Date.parse(to+'T00:00:00Z')-Date.parse(from+'T00:00:00Z'))/86400000)+1;
       status.textContent=`أيام بها سجلات: ${count.format(seen.size)} من ${count.format(totalDays)}. هذه حركة مسجلة فقط، وليست رصيدًا أو ربحًا.`;
       metrics.hidden=false;
       await loadBranchRevenue(from,to,still);
     }catch(_){if(still()){loaded='';status.textContent='تعذر جلب الملخص. اضغط تحديث للمحاولة مرة أخرى.';}}
-    finally{if(still())refresh.disabled=false;}
+    finally{if(still()){refresh.disabled=false;if(skeleton)skeleton.hidden=true;}}
   }
   async function loadBranchRevenue(from,to,still){
     const box=$('ah-branch-breakdown');
