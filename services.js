@@ -2595,22 +2595,42 @@
     }
   }
 
-  // Load the on-device archive only. Cloud sync runs only when the user explicitly asks for it.
+  // On startup show only the current month from the on-device archive.
+  // Anything else (older months, cloud windows) loads only on an explicit request.
   async function loadDefaultData() {
     if (!isUserAuthenticated()) return;
     if (!document.getElementById('cloud-range-from')?.value) setCloudRangeLastSevenDays();
     try {
       const rows = await retrieveCumulativeTransactions();
-      if (!isUserAuthenticated() || !Array.isArray(rows) || !rows.length) return;
-      window.isUsingSampleTransactions = false;
-      window.masterOriginalData = masterOriginalData = rows;
-      window.globalData = globalData = rows;
-      window.__currentDatasetVersion = Date.now();
-      window.__tabRenderCache = {};
-      populateGlobalFilterOptions(true);
-      applyGlobalFilters();
-      updateArchiveBadge();
+      if (!isUserAuthenticated() || !Array.isArray(rows)) return;
+      const month = new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Riyadh',year:'numeric',month:'2-digit'}).format(new Date());
+      const scoped = rows.filter(r => {
+        const d = (typeof extractRowDate === 'function') ? extractRowDate(r) : null;
+        return d && d.yearMonth === month;
+      });
+      applyArchiveRows(scoped);
     } catch (_) {}
+  }
+
+  async function loadFullLocalArchive() {
+    if (!isUserAuthenticated()) return;
+    try {
+      const rows = await retrieveCumulativeTransactions();
+      if (!isUserAuthenticated() || !Array.isArray(rows)) return;
+      applyArchiveRows(rows);
+      showToast(`تم تحميل الأرشيف المحلي بالكامل (${rows.length.toLocaleString('en-US')} حركة).`, 'info');
+    } catch (_) {}
+  }
+
+  function applyArchiveRows(rows) {
+    window.isUsingSampleTransactions = false;
+    window.masterOriginalData = masterOriginalData = rows || [];
+    window.globalData = globalData = rows || [];
+    window.__currentDatasetVersion = Date.now();
+    window.__tabRenderCache = {};
+    populateGlobalFilterOptions(true);
+    applyGlobalFilters();
+    updateArchiveBadge();
   }
 
   function setCloudRangeLastSevenDays() {
