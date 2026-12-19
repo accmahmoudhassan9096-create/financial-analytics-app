@@ -1480,6 +1480,149 @@
     showToast('تم بنجاح تفريغ أرشيف الحركات اليومية بالكامل. يمكنك الآن رفع شيتات جديدة.', 'info', 6000);
   }
 
+  // ===================== SAFE DATA PURGE (LOCAL + SUPABASE) =====================
+  function onDeleteScopeChange() {
+    const scope = document.getElementById('delete-data-scope')?.value || 'day';
+    const dayWrap = document.getElementById('delete-data-day-wrap');
+    const monthWrap = document.getElementById('delete-data-month-wrap');
+    if (dayWrap) dayWrap.style.display = scope === 'day' ? '' : 'none';
+    if (monthWrap) monthWrap.style.display = scope === 'month' ? '' : 'none';
+  }
+  window.onDeleteScopeChange = onDeleteScopeChange;
+
+  function deleteRangeBounds(scope, day, month) {
+    if (scope === 'day') {
+      const d = new Date(day + 'T00:00:00Z');
+      if (isNaN(+d)) return null;
+      const next = new Date(d);
+      next.setUTCDate(next.getUTCDate() + 1);
+      return { from: day, to: next.toISOString().slice(0, 10) };
+    }
+    if (scope === 'month') {
+      const m = /^(\d{4})-(\d{2})$/.exec(month);
+      if (!m) return null;
+      const y = parseInt(m[1], 10), mo = parseInt(m[2], 10);
+      const nextY = mo === 12 ? y + 1 : y;
+      const nextM = mo === 12 ? 1 : mo + 1;
+      return { from: month + '-01', to: nextY + '-' + String(nextM).padStart(2, '0') + '-01' };
+    }
+    return null;
+  }
+
+  async function purgeAnalyticsData() {
+    const statusEl = document.getElementById('delete-data-status');
+    const setStatus = t => { if (statusEl) statusEl.textContent = t; };
+    const sessionUser = (typeof getActiveSessionUser === 'function') ? getActiveSessionUser() : null;
+    if (!sessionUser || sessionUser.role !== 'admin') {
+      showToast('الحذف متاح للمدير فقط.', 'error');
+      return;
+    }
+
+    const scope = document.getElementById('delete-data-scope')?.value || 'day';
+    const source = document.getElementById('delete-data-source')?.value || 'both';
+    const day = document.getElementById('delete-data-day')?.value || '';
+    const month = document.getElementById('delete-data-month')?.value || '';
+    if (scope === 'day' && !/^\d{4}-\d{2}-\d{2}$/.test(day)) { showToast('اختر اليوم المطلوب حذفه أولاً.', 'warning'); return; }
+    if (scope === 'month' && !/^\d{4}-\d{2}$/.test(month)) { showToast('اختر الشهر المطلوب حذفه أولاً.', 'warning'); return; }
+
+    const bounds = deleteRangeBounds(scope, day, month);
+    const client = window.supabaseClient || (typeof supabaseClient !== 'undefined' ? supabaseClient : null);
+    if (source !== 'local' && !client) { showToast('تعذر الاتصال بـ Supabase.', 'error'); return; }
+
+    // 1) عدّ الحركات المستهدفة قبل أي حذف
+    let cloudCount = 0;
+    if (source !== 'local') {
+      let q = client.from('financial_transactions').select('id', { count: 'exact', head: true });
+      q = bounds ? q.gte('sheet_date', bounds.from).lt('sheet_date', bounds.to) : q.gte('id', 0);
+      const { count, error } = await q;
+      if (error) { showToast('تعذر قراءة عدد الحركات من السحابة: ' + (error.message || ''), 'error'); return; }
+      cloudCount = count || 0;
+    }
+
+    const localSource = (Array.isArray(masterOriginalData) && masterOriginalData.length > 0) ? masterOriginalData : (globalData || []);
+    const matchLocal = r => {
+      if (scope === 'all') return true;
+      const d = (typeof extractRowDate === 'function') ? extractRowDate(r) : null;
+      if (!d) return false;
+      return scope === 'day' ? d.fullDate === day : d.yearMonth === month;
+    };
+    const localCount = source === 'cloud' ? 0 : localSource.filter(matchLocal).length;
+
+    if (localCount === 0 && cloudCount === 0) { showToast('لا توجد بيانات مطابقة للحذف.', 'info'); return; }
+
+    // 2) تأكيد صريح
+    const scopeLabel = scope === 'day' ? ('يوم ' + day) : scope === 'month' ? ('شهر ' + month) : 'كل البيانات';
+    const targetLabel = source === 'both' ? 'من المنصة و Supabase' : source === 'local' ? 'من هذا الجهاز' : 'من Supabase';
+    const lines = [];
+    if (source !== 'cloud') lines.push('• ' + localCount.toLocaleString('ar-SA') + ' حركة محلية');
+    if (source !== 'local') lines.push('• ' + cloudCount.toLocaleString('ar-SA') + ' حركة في Supabase');
+    if (!confirm('هتحذف ' + scopeLabel + ' ' + targetLabel + ':\n' + lines.join('\n') + '\n\nالحذف نهائي ولا يمكن الرجوع فيه. متأكد؟')) return;
+    if (scope === 'all' && !confirm('تأكيد أخير: حذف كل البيانات ' + targetLabel + '؟')) return;
+
+    // 3) الحذف المحلي (الأرشيف والواجهة)
+    let localDeleted = 0;
+    if (source !== 'cloud') {
+      const remaining = localSource.filter(r => !matchLocal(r));
+      localDeleted = localSource.length - remaining.length;
+      masterOriginalData = remaining;
+      globalData = remaining;
+      currentFilteredData = remaining;
+      window.masterOriginalData = remaining;
+      window.globalData = remaining;
+      window.__currentDatasetVersion = Date.now();
+      window.__tabRenderCache = {};
+      if (remaining.length === 0) {
+        try {
+          const db = await openTransactionsDB();
+          if (db) {
+            await new Promise(resolve => {
+              const tx = db.transaction(TRANSACTIONS_STORE_NAME, 'readwrite');
+              tx.objectStore(TRANSACTIONS_STORE_NAME).clear();
+              tx.oncomplete = tx.onerror = tx.onabort = () => { db.close(); resolve(); };
+            });
+          }
+        } catch (e) {}
+        try {
+          localStorage.removeItem('fa_cumulative_transactions');
+          localStorage.removeItem('fa_has_stored_archive');
+          localStorage.removeItem('fa_archive_records_count');
+          localStorage.removeItem('fa_archive_saved_at');
+          localStorage.removeItem('fa_last_daily_sheet');
+          clearChunkedLocalStorage('fa_cumulative_part_');
+        } catch (e) {}
+      } else {
+        await persistCumulativeTransactions(remaining);
+      }
+      try { if (typeof window.clearRangeArchive === 'function') await window.clearRangeArchive(); } catch (e) {}
+      populateGlobalFilterOptions(false);
+      applyGlobalFilters();
+      updateArchiveBadge();
+    }
+
+    // 4) الحذف من Supabase
+    let cloudDeleted = 0;
+    let cloudError = '';
+    if (source !== 'local') {
+      let del = client.from('financial_transactions').delete();
+      del = bounds ? del.gte('sheet_date', bounds.from).lt('sheet_date', bounds.to) : del.gte('id', 0);
+      const { error } = await del;
+      if (error) cloudError = error.message || 'خطأ غير معروف';
+      else cloudDeleted = cloudCount;
+      try { if (typeof window.clearRangeArchive === 'function') await window.clearRangeArchive(); } catch (e) {}
+    }
+
+    // 5) تقرير النتيجة
+    const done = [];
+    if (source !== 'cloud') done.push('حُذفت ' + localDeleted.toLocaleString('ar-SA') + ' حركة محلية');
+    if (source !== 'local') done.push(cloudError ? ('فشل حذف السحابة: ' + cloudError) : ('حُذفت ' + cloudDeleted.toLocaleString('ar-SA') + ' حركة من Supabase'));
+    setStatus(done.join(' | ') + ' — ' + new Date().toLocaleTimeString('ar-EG'));
+    showToast(cloudError ? 'تم الحذف المحلي، لكن حذف السحابة فشل.' : 'تم الحذف بنجاح.', cloudError ? 'warning' : 'success', 6000);
+    if (!cloudError && source !== 'local' && scope !== 'all') {
+      showToast('لو هترفع نفس الملف تاني، امسح سجل الإيصالات من SQL Editor: delete from analytics_ingest.receipts;', 'info', 9000);
+    }
+  }
+  window.purgeAnalyticsData = purgeAnalyticsData;
+
   function purgeSoldCarsFromOperations(data) {
     if (!data || !Array.isArray(data)) return;
     const soldPlates = new Set();

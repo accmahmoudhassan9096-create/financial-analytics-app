@@ -701,6 +701,20 @@ function processFile(file) {
     } catch (_) { return null; }
     finally { if (db) db.close(); }
   }
+  async function clearRangeArchive() {
+    archiveWindowCache.clear();
+    let db;
+    try {
+      db = await openRangeArchive();
+      await new Promise(resolve => {
+        const tx = db.transaction('windows', 'readwrite');
+        tx.objectStore('windows').clear();
+        tx.oncomplete = tx.onerror = tx.onabort = () => resolve();
+      });
+    } catch (_) {} finally { if (db) db.close(); }
+  }
+  window.clearRangeArchive = clearRangeArchive;
+
   async function syncFromSupabase(_silent=false, range={}) {
     window.clearSheetComparison?.();
     if (!isUserAuthenticated() || !supabaseClient) return false;

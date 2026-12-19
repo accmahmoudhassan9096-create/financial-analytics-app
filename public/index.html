@@ -3158,6 +3158,36 @@
           <p style="font-size: 0.8rem; color: #64748b; margin-bottom: 12px;">ارفع ملف ميزان المراجعة (Excel أو XML أو CSV) للتشخيص والتنبؤ.</p>
           <button class="btn-glow" onclick="triggerTrialBalanceUpload()"><i class="fa-solid fa-scale-balanced"></i> اختيار ملف ميزان المراجعة</button>
         </div>
+        <div class="dashboard-card" id="hub-card-delete">
+          <div class="card-title-row"><h3><i class="fa-solid fa-trash-can"></i><span>حذف البيانات</span></h3></div>
+          <p style="font-size: 0.8rem; color: #64748b; margin-bottom: 12px;">احذف يوم أو شهر أو كل البيانات من هذا الجهاز و/أو من Supabase. الحذف نهائي ولا يمكن الرجوع فيه.</p>
+          <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end;">
+            <label style="font-size: 0.78rem; font-weight: 700; color: #475569;">النطاق:
+              <select id="delete-data-scope" onchange="onDeleteScopeChange()" style="display: block; margin-top: 4px; padding: 8px 12px; border-radius: 8px; border: 1px solid #cbd5e1; font-family: inherit; font-size: 0.82rem;">
+                <option value="day">يوم محدد</option>
+                <option value="month">شهر محدد</option>
+                <option value="all">كل البيانات</option>
+              </select>
+            </label>
+            <label id="delete-data-day-wrap" style="font-size: 0.78rem; font-weight: 700; color: #475569;">اليوم:
+              <input type="date" id="delete-data-day" style="display: block; margin-top: 4px; padding: 8px 12px; border-radius: 8px; border: 1px solid #cbd5e1; font-family: inherit; font-size: 0.82rem;" />
+            </label>
+            <label id="delete-data-month-wrap" style="display: none; font-size: 0.78rem; font-weight: 700; color: #475569;">الشهر:
+              <input type="month" id="delete-data-month" style="display: block; margin-top: 4px; padding: 8px 12px; border-radius: 8px; border: 1px solid #cbd5e1; font-family: inherit; font-size: 0.82rem;" />
+            </label>
+            <label style="font-size: 0.78rem; font-weight: 700; color: #475569;">المصدر:
+              <select id="delete-data-source" style="display: block; margin-top: 4px; padding: 8px 12px; border-radius: 8px; border: 1px solid #cbd5e1; font-family: inherit; font-size: 0.82rem;">
+                <option value="both">المنصة + Supabase</option>
+                <option value="local">المنصة (هذا الجهاز)</option>
+                <option value="cloud">Supabase (السحابة)</option>
+              </select>
+            </label>
+            <button type="button" onclick="purgeAnalyticsData()" style="padding: 9px 16px; border-radius: 8px; border: 1px solid #dc2626; background: #dc2626; color: #fff; font-family: inherit; font-weight: 700; font-size: 0.82rem; cursor: pointer;">
+              <i class="fa-solid fa-trash-can"></i> حذف البيانات المحددة
+            </button>
+          </div>
+          <p id="delete-data-status" role="status" style="font-size: 0.8rem; color: #64748b; margin-top: 10px;">—</p>
+        </div>
         <div class="dashboard-card">
           <div class="card-title-row"><h3><i class="fa-solid fa-database"></i><span>عرض الحركات</span></h3></div>
           <p style="font-size: 0.8rem; color: #64748b; margin-bottom: 12px;"><span id="data-hub-archive-status">—</span></p>
