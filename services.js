@@ -2600,6 +2600,7 @@
   async function loadDefaultData() {
     if (!isUserAuthenticated()) return;
     if (!document.getElementById('cloud-range-from')?.value) setCloudRangeLastSevenDays();
+    if (typeof checkScheduledBackup === 'function') checkScheduledBackup();
     try {
       const rows = await retrieveCumulativeTransactions();
       if (!isUserAuthenticated() || !Array.isArray(rows)) return;

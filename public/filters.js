@@ -1660,6 +1660,7 @@
     const done = [];
     if (source !== 'cloud') done.push('حُذفت ' + localDeleted.toLocaleString('en-US') + ' حركة محلية');
     if (source !== 'local') done.push(cloudError ? ('فشل حذف السحابة: ' + cloudError) : ('حُذفت ' + cloudDeleted.toLocaleString('en-US') + ' حركة من Supabase'));
+    if (typeof logAudit === 'function') logAudit('data_purge', { scope, source, bounds, local_deleted: localDeleted, cloud_deleted: cloudDeleted, cloud_error: cloudError || null });
     setStatus(done.join(' | ') + ' — ' + new Date().toLocaleTimeString('ar-SA-u-nu-latn'));
     showToast(cloudError ? 'تم الحذف المحلي، لكن حذف السحابة فشل.' : 'تم الحذف بنجاح.', cloudError ? 'warning' : 'success', 6000);
     if (!cloudError && source !== 'local' && scope !== 'all') {
@@ -2023,21 +2024,60 @@
         }
       }
 
+      // تنبيهات إضافية: صافي الشهر سالب / شيت أمس ناقص / فرع متراجع
+      const amountOf = v => { const n = Number(String(v ?? '').replace(/[^\d.-]/g, '')); return Number.isFinite(n) ? n : 0; };
+      const dateFmt = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Riyadh', year: 'numeric', month: '2-digit', day: '2-digit' });
+      const todayStr = dateFmt.format(new Date());
+      const ym = todayStr.slice(0, 7);
+      const dayOfMonth = Number(todayStr.slice(8, 10));
+      const prevFirstOrd = Math.floor(Date.parse(ym + '-01T00:00:00Z') / 86400000) - 1;
+      const prevYm = new Date(prevFirstOrd * 86400000).toISOString().slice(0, 7);
+      const daysWithData = new Set();
+      let monthNet = 0;
+      const branchNow = new Map(), branchPrev = new Map();
+      rows.forEach(r => {
+        const d = (typeof extractRowDate === 'function') ? extractRowDate(r) : null;
+        if (!d || !d.fullDate) return;
+        const b = String(r['اسم الفرع'] || 'غير محدد').trim() || 'غير محدد';
+        const inv = amountOf(r['قبض'] ?? r['القبض']);
+        const outv = amountOf(r['صرف'] ?? r['الصرف']);
+        if (d.yearMonth === ym) {
+          daysWithData.add(d.fullDate);
+          monthNet += inv - outv;
+          branchNow.set(b, (branchNow.get(b) || 0) + inv);
+        } else if (d.yearMonth === prevYm && Number(d.day) <= dayOfMonth) {
+          branchPrev.set(b, (branchPrev.get(b) || 0) + inv);
+        }
+      });
+      const yesterday = new Date(Date.parse(todayStr + 'T00:00:00Z') - 86400000).toISOString().slice(0, 10);
+      const staleSheet = daysWithData.size > 0 && !daysWithData.has(yesterday) && !daysWithData.has(todayStr);
+      let declined = [];
+      if (branchNow.size > 0) {
+        branchPrev.forEach((prevVal, b) => {
+          const nowVal = branchNow.get(b) || 0;
+          if (prevVal >= 1000 && nowVal < prevVal * 0.7) declined.push(b);
+        });
+      }
+      declined = declined.slice(0, 3);
+
       systemNotifications = systemNotifications.filter(n => n.id !== 'notif_smart_audit');
-      if (dupCount > 0 || highDiscCount > 0) {
-        const parts = [];
-        if (dupCount > 0) parts.push(`${dupCount} سند مكرر محتمل`);
-        if (highDiscCount > 0) parts.push(`${highDiscCount} خصم استثنائي (>= 500 ر.س)`);
+      const parts = [];
+      if (dupCount > 0) parts.push(`${dupCount} سند مكرر محتمل`);
+      if (highDiscCount > 0) parts.push(`${highDiscCount} خصم استثنائي (>= 500 ر.س)`);
+      if (staleSheet) parts.push('لا توجد حركات مسجلة ليوم أمس');
+      if (monthNet < 0) parts.push('صافي الشهر الحالي سالب');
+      if (declined.length) parts.push('فروع متراجعة عن الشهر الماضي: ' + declined.map(b => String(b).replace(/[<>&"]/g, '')).join('، '));
+      if (parts.length) {
         systemNotifications.unshift({
           id: 'notif_smart_audit',
-          title: 'تنبيه التدقيق المالي التلقائي',
-          message: `تم رصد: ${parts.join(' و ')}.`,
+          title: 'تنبيهات ذكية من المنصة',
+          message: `تم رصد: ${parts.join(' · ')}.`,
           time: 'فحص فوري',
           type: 'warning',
           icon: 'fa-solid fa-shield-halved',
           read: false,
-          actionName: 'مراجعة الخصومات',
-          actionFn: "switchSection('discounts'); closeNotificationsPanel();"
+          actionName: highDiscCount > 0 ? 'مراجعة الخصومات' : 'لوحة القيادة',
+          actionFn: highDiscCount > 0 ? "switchSection('discounts'); closeNotificationsPanel();" : "switchSection('dashboard'); closeNotificationsPanel();"
         });
         if (typeof renderNotificationsUI === 'function') renderNotificationsUI();
       }

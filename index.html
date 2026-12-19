@@ -3975,6 +3975,18 @@
           </div>
         </div>
 
+        <!-- Audit Log Card -->
+        <div class="user-card">
+          <div style="font-weight: 800; font-size: 0.95rem; color: #0f172a; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <i class="fa-solid fa-clipboard-list" style="color: #8b5cf6;"></i>
+              <span>سجل التدقيق (آخر 50 حدث)</span>
+            </div>
+            <button type="button" class="ah-textbtn" onclick="renderAuditLog()" title="تحديث السجل"><i class="fa-solid fa-rotate"></i></button>
+          </div>
+          <div id="audit-log-list" style="display: flex; flex-direction: column; gap: 8px; font-size: 0.82rem;">—</div>
+        </div>
+
         <!-- Permissions Matrix Card (مصفوفة الصلاحيات المعتمدة) -->
         <div class="user-card">
           <div style="font-weight: 800; font-size: 0.95rem; color: #0f172a; margin-bottom: 14px; display: flex; align-items: center; gap: 8px;">

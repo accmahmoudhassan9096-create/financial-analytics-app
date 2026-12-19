@@ -888,9 +888,44 @@ async function updateManagedUser(tr, toggleActive) {
     showToast('تعذر حفظ التعديل: ' + (error.message || 'خطأ غير معروف'), 'error');
     return;
   }
+  if (typeof logAudit === 'function') logAudit(toggleActive ? 'user_toggle' : 'user_update', { target: id, role, allowed_branch: branchText || null, is_active: toggleActive ? changes.is_active : undefined });
   showToast(toggleActive ? 'تم تحديث حالة المستخدم.' : 'تم حفظ دور وصلاحيات المستخدم.', 'success');
   await renderUsersManagement();
 }
+
+async function renderAuditLog() {
+  const host = document.getElementById('audit-log-list');
+  if (!host) return;
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  host.textContent = 'جارٍ التحميل…';
+  try {
+    if (!supabaseClient) await initSupabase();
+    if (!supabaseClient) throw Error('no client');
+    const { data, error } = await supabaseClient.from('audit_log').select('id,actor,action,details,created_at').order('created_at', { ascending: false }).limit(50);
+    if (error) throw error;
+    const rows = Array.isArray(data) ? data : [];
+    const actorIds = [...new Set(rows.map(r => r.actor).filter(Boolean))];
+    const names = new Map();
+    if (actorIds.length) {
+      const { data: profiles } = await supabaseClient.from('user_profiles').select('id,email,full_name').in('id', actorIds);
+      (profiles || []).forEach(p => names.set(p.id, p.full_name || p.email || ''));
+    }
+    const labels = { user_update: 'تعديل مستخدم', user_toggle: 'تفعيل/إيقاف مستخدم', data_purge: 'حذف بيانات', archive_push: 'رفع أرشيف للسحابة', cloud_upload: 'رفع ملف للسحابة' };
+    host.innerHTML = rows.length ? rows.map(r => {
+      const detail = r.details && Object.keys(r.details).length ? esc(JSON.stringify(r.details)) : '';
+      return '<div style="display:flex;justify-content:space-between;gap:10px;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;background:#f8fafc;font-size:0.8rem;">' +
+        '<span style="min-width:0;"><b>' + esc(labels[r.action] || r.action) + '</b> — ' + esc(names.get(r.actor) || 'غير معروف') +
+        (detail ? '<div style="color:#64748b;font-size:0.72rem;overflow-wrap:anywhere;">' + detail + '</div>' : '') + '</span>' +
+        '<span style="color:#64748b;white-space:nowrap;font-size:0.72rem;">' + (r.created_at ? new Date(r.created_at).toLocaleString('ar-SA-u-nu-latn') : '') + '</span></div>';
+    }).join('') : 'لا توجد أحداث مسجلة بعد.';
+  } catch (err) {
+    const msg = String(err && (err.message || err.code) || '');
+    host.textContent = /does not exist|schema cache|42P01|PGRST205/i.test(msg)
+      ? 'سجل التدقيق غير مفعّل بعد: شغّل ملف supabase/migrations/2026-12-19_audit_log.sql في Supabase.'
+      : 'تعذر تحميل سجل التدقيق.';
+  }
+}
+window.renderAuditLog = renderAuditLog;
 
 function switchSection(section, element) {
     if (!isUserAuthenticated()) {
@@ -982,7 +1017,7 @@ function switchSection(section, element) {
     }
         ensureGroupSubTabs(section);
       if (section === 'data-hub') refreshDataHub();
-      if (section === 'users') renderUsersManagement();
+      if (section === 'users') { renderUsersManagement(); renderAuditLog(); }
     window.scrollTo(0, 0);
 
     if(section==='exec-report')setHero('التقرير التنفيذي الشامل','نظرة تنفيذية شاملة على الأداء المالي والتشغيلي');

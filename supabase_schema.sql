@@ -182,3 +182,32 @@ USING (get_current_user_role() = 'admin')
 WITH CHECK (get_current_user_role() = 'admin');
 
 -- ملاحظة: سياسة قراءة البروفايلات للـ anon اتشالت (كانت تسمح لأي زائر بقراءة كل بيانات المستخدمين).
+
+-- ========================================================
+-- 4. سجل التدقيق (Audit Log)
+-- ========================================================
+CREATE TABLE IF NOT EXISTS audit_log (
+    id BIGSERIAL PRIMARY KEY,
+    actor UUID DEFAULT auth.uid() REFERENCES auth.users(id) ON DELETE SET NULL,
+    action TEXT NOT NULL,
+    details JSONB NOT NULL DEFAULT '{}'::jsonb,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_audit_created ON audit_log (created_at DESC);
+
+ALTER TABLE audit_log ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "Audit admin read" ON audit_log;
+CREATE POLICY "Audit admin read"
+ON audit_log
+FOR SELECT
+TO authenticated
+USING (get_current_user_role() = 'admin');
+
+DROP POLICY IF EXISTS "Audit authenticated insert" ON audit_log;
+CREATE POLICY "Audit authenticated insert"
+ON audit_log
+FOR INSERT
+TO authenticated
+WITH CHECK (actor = auth.uid());

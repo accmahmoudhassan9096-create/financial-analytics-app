@@ -682,7 +682,8 @@ function processFile(file) {
       if (admin() !== owner) return;
       if (error) { state('تعذر تأكيد الحفظ. احتفظ بالملف وأعد رفعه كما هو؛ إعادة نفس الملف لا تكرر الحركات.'); return; }
       if (data?.status === 'saved' && data.inserted === rows.length) {
-        state(`حُفظت ${data.inserted.toLocaleString('en-US')} حركة من هذا الملف في Supabase.`);
+        if (typeof logAudit === 'function') logAudit('cloud_upload', { inserted: data.inserted });
+      state(`حُفظت ${data.inserted.toLocaleString('en-US')} حركة من هذا الملف في Supabase.`);
         try { await syncFromSupabase(true); } catch (_) {}
       } else if (data?.status === 'already_saved') state('حُفظ هذا الملف بالفعل. لم تُضف حركات مكررة.');
       else if (data?.status === 'overlap_needs_review') state('الملف يتداخل مع سندات موجودة. لم يُحفظ أي صف؛ راجع التداخل قبل إعادة المحاولة.');
@@ -833,6 +834,7 @@ function processFile(file) {
       (already ? ' | موجودة مسبقًا: ' + already.toLocaleString('en-US') : '') +
       (skipped ? ' | متخطاة: ' + skipped.toLocaleString('en-US') : '') +
       (failure ? ' | توقف: ' + failure : ' | تقدر تعمل مزامنة من Supabase لعرضها');
+    if (typeof logAudit === 'function') logAudit('archive_push', { saved, already, skipped, failure: failure || null });
     setStatus(summary);
     showToast(failure ? 'توقف الرفع: ' + failure : 'تم رفع الأرشيف إلى السحابة.', failure ? 'warning' : 'success');
   }
@@ -895,6 +897,31 @@ function processFile(file) {
     }
   }
   window.runArchiveDriftCheck = runArchiveDriftCheck;
+
+  async function logAudit(action, details) {
+    try {
+      if (!supabaseClient) await initSupabase();
+      const user = (typeof getActiveSessionUser === 'function') ? getActiveSessionUser() : null;
+      if (!supabaseClient || !user) return false;
+      const { error } = await supabaseClient.from('audit_log').insert({ actor: user.id, action: String(action || ''), details: details || {} });
+      return !error;
+    } catch (_) { return false; }
+  }
+  window.logAudit = logAudit;
+
+  function checkScheduledBackup() {
+    try {
+      if (!getActiveSessionUser()) return;
+      const last = localStorage.getItem('fa_last_auto_backup');
+      const due = !last || (Date.now() - Date.parse(last)) > 7 * 86400000;
+      if (!due) return;
+      const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Riyadh', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+      if (localStorage.getItem('fa_backup_reminder_day') === today) return;
+      localStorage.setItem('fa_backup_reminder_day', today);
+      showToast('النسخة الاحتياطية الأسبوعية مستحقة: الإعدادات ← "تصدير البيانات المحمّلة (JSON)".', 'info', 9000);
+    } catch (_) {}
+  }
+  window.checkScheduledBackup = checkScheduledBackup;
 
   const archiveWindowCache = new Map();
   function openRangeArchive() {
@@ -1076,6 +1103,7 @@ function processFile(file) {
       a.click();
       a.remove();
       URL.revokeObjectURL(url);
+      try { localStorage.setItem('fa_last_auto_backup', new Date().toISOString()); } catch (e) {}
       if (typeof showToast === 'function') showToast(`تم تصدير النسخة الاحتياطية (${master.length} حركة + ${fleet.length} سيارة)`, 'success');
     } catch (err) {
       if (typeof showToast === 'function') showToast('تعذر تصدير النسخة الاحتياطية: ' + err.message, 'error');
