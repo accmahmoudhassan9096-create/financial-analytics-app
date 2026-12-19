@@ -41,6 +41,7 @@
     const status=$('ah-money-status'), metrics=$('ah-money-metrics'), refresh=$('ah-refresh');
     $('ah-range').textContent=`${bar(from)} إلى ${bar(to)} (الشهر الحالي) | حسب تاريخ الشيت بتوقيت الرياض`;
     metrics.hidden=true;
+    $('ah-branch-breakdown').hidden=true;
     for(const id of ['ah-in','ah-out','ah-net'])$(id).textContent='';
     status.textContent='جارٍ التحقق من سجلات الأرشيف…';refresh.disabled=true;
     try{
@@ -60,9 +61,51 @@
       const totalDays=Math.round((Date.parse(to+'T00:00:00Z')-Date.parse(from+'T00:00:00Z'))/86400000)+1;
       status.textContent=`أيام بها سجلات: ${count.format(seen.size)} من ${count.format(totalDays)}. هذه حركة مسجلة فقط، وليست رصيدًا أو ربحًا.`;
       metrics.hidden=false;
+      await loadBranchRevenue(from,to,still);
     }catch(_){if(still()){loaded='';status.textContent='تعذر جلب الملخص. اضغط تحديث للمحاولة مرة أخرى.';}}
     finally{if(still())refresh.disabled=false;}
   }
+  async function loadBranchRevenue(from,to,still){
+    const box=$('ah-branch-breakdown');
+    if(!box)return;
+    box.hidden=true;
+    try{
+      if(typeof supabaseClient==='undefined'||!supabaseClient)return;
+      const y=await supabaseClient.rpc('analytics_branch_sheet_days',{p_from:from,p_to:to});
+      if(!still())return;
+      if(y.error||!Array.isArray(y.data))return;
+      const map=new Map();
+      for(const r of y.data){
+        if(!r||r.invalid_amounts!==false||typeof r.received_cents!=='string'||!/^-?\d+$/.test(r.received_cents))return;
+        const name=(typeof r.branch_name==='string'&&r.branch_name.trim())?r.branch_name.trim():'غير محدد';
+        map.set(name,(map.get(name)||0n)+BigInt(r.received_cents));
+      }
+      if(!map.size)return;
+      const items=[...map.entries()].map(([name,cents])=>({name,cents})).sort((a,b)=>b.cents>a.cents?1:b.cents<a.cents?-1:0);
+      const total=items.reduce((s,x)=>s+x.cents,0n);
+      const totalEl=$('ah-rev-total'),topEl=$('ah-rev-top'),lowEl=$('ah-rev-low'),list=$('ah-branch-list');
+      if(totalEl)totalEl.textContent=amount(total);
+      if(topEl)topEl.textContent=items[0].name+' · '+amount(items[0].cents);
+      if(lowEl)lowEl.textContent=items.length>1?items[items.length-1].name+' · '+amount(items[items.length-1].cents):'—';
+      if(list){
+        list.replaceChildren();
+        const totalNum=Number(total)||0;
+        for(const x of items){
+          const pct=totalNum>0?(Number(x.cents)/totalNum)*100:0;
+          const row=document.createElement('div');row.className='ah-branch-row';
+          const name=document.createElement('span');name.className='ah-branch-name';name.textContent=x.name;
+          const barWrap=document.createElement('div');barWrap.className='ah-branch-bar';
+          const bar=document.createElement('div');bar.className='ah-branch-fill';bar.style.width=Math.max(pct,0.5)+'%';
+          barWrap.appendChild(bar);
+          const val=document.createElement('span');val.className='ah-branch-val';val.textContent=pct.toFixed(1)+'% · '+amount(x.cents);
+          row.append(name,barWrap,val);
+          list.appendChild(row);
+        }
+      }
+      box.hidden=false;
+    }catch(_){}
+  }
+
   async function loadFleet(){
     if(!can(fleet)||section!=='dashboard')return;
     const ticket=++fleetGeneration, k=key(profile());
