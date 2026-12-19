@@ -854,6 +854,15 @@ function processFile(file) {
         'أضيف بواسطة': d.created_by || ''
       }));
 
+      if (!formatted.length) {
+        const localArchive = (typeof retrieveCumulativeTransactions === 'function') ? await retrieveCumulativeTransactions() : null;
+        if (!stillCurrent()) return false;
+        if (Array.isArray(localArchive) && localArchive.length) {
+          const drawnLocal = apply(localArchive);
+          setStatus(`${from} إلى ${to} | لا توجد حركات سحابية في الفترة — يُعرض الأرشيف المحلي على هذا الجهاز (${localArchive.length.toLocaleString('ar-SA')} حركة)`);
+          return Boolean(drawnLocal);
+        }
+      }
       if (!stillCurrent()) return false;
       const drawn = apply(formatted);
       archiveWindowCache.clear(); archiveWindowCache.set(key,formatted);
