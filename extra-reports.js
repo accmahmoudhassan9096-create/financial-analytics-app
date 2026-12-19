@@ -154,11 +154,94 @@
     setStatus('ag-status', n ? n.toLocaleString('en-US') + ' حركة مستحقة حتى ' + asOf : 'لا توجد حركات بحالة "مستحق قبض" أو "مستحق دفع" في البيانات الحالية.', n ? 'ok' : 'error');
   }
 
+  // ---------- 5) كشف الحركات الشاذة ----------
+  function computeAnomalies(list) {
+    const out = [];
+    if (!Array.isArray(list) || !list.length) return out;
+    const keyOf = r => [first(r, ['رقم السند', 'voucher_no']), first(r, ['اسم الفرع', 'الفرع']), first(r, ['تسلسل الفرع']), dateOf(r)].join('|');
+    const keyCounts = new Map();
+    list.forEach(r => { if (first(r, ['رقم السند', 'voucher_no'])) { const k = keyOf(r); keyCounts.set(k, (keyCounts.get(k) || 0) + 1); } });
+    const amounts = [];
+    list.forEach(r => [inflow(r), outflow(r)].forEach(v => { if (v > 0) amounts.push(v); }));
+    amounts.sort((a, b) => a - b);
+    const q = p => amounts.length ? amounts[Math.min(amounts.length - 1, Math.max(0, Math.floor(p * (amounts.length - 1))))] : 0;
+    const q1 = q(0.25), q3 = q(0.75), iqr = q3 - q1, highCut = q3 + 3 * iqr;
+    const now = Date.parse(today() + 'T00:00:00Z');
+    list.forEach((r, i) => {
+      const reasons = [];
+      const k = keyOf(r);
+      if (first(r, ['رقم السند', 'voucher_no']) && (keyCounts.get(k) || 0) > 1) reasons.push('سند مكرر');
+      const inv = inflow(r), outv = outflow(r), big = Math.max(inv, outv);
+      if (inv < 0 || outv < 0) reasons.push('مبلغ سالب');
+      else if (!inv && !outv) reasons.push('بدون مبلغ');
+      if (big > 0 && iqr > 0 && big > highCut) reasons.push('مبلغ شاذ إحصائيًا');
+      const d = dateOf(r);
+      if (!d) reasons.push('بدون تاريخ');
+      else if (Date.parse(d + 'T00:00:00Z') > now) reasons.push('تاريخ مستقبلي');
+      if (!first(r, ['رقم السند', 'voucher_no'])) reasons.push('بدون رقم سند');
+      if (!first(r, ['اسم الفرع', 'الفرع'])) reasons.push('بدون فرع');
+      if (reasons.length) out.push({ row: i + 1, reasons, data: r });
+    });
+    return out;
+  }
+  function renderAnomalies() {
+    const list = rows();
+    const found = computeAnomalies(list);
+    const byReason = {};
+    found.forEach(a => a.reasons.forEach(x => { byReason[x] = (byReason[x] || 0) + 1; }));
+    $('an-summary').innerHTML = chips([
+      ['إجمالي الحركات', fmt(list.length)],
+      ['حركات مشتبهة', fmt(found.length)],
+      ...Object.entries(byReason).map(([k, v]) => [k, fmt(v)])
+    ]);
+    $('an-result').innerHTML = table(['#', 'التاريخ', 'الفرع', 'رقم السند', 'قبض', 'صرف', 'الأسباب'],
+      found.slice(0, 500).map(a => [
+        esc(fmt(a.row)), esc(dateOf(a.data) || '—'), esc(first(a.data, ['اسم الفرع', 'الفرع']) || '—'), esc(first(a.data, ['رقم السند']) || '—'),
+        esc(fmt(inflow(a.data))), esc(fmt(outflow(a.data))), '<span style="color:#b45309;font-weight:700;">' + esc(a.reasons.join(' · ')) + '</span>'
+      ]));
+    setStatus('an-status', !list.length ? 'لا توجد بيانات. ارفع شيت أولًا.'
+      : (found.length ? found.length.toLocaleString('en-US') + ' حركة مشتبهة من ' + list.length.toLocaleString('en-US') + (found.length > 500 ? ' (يُعرض أول 500)' : '')
+        : 'مفيش شذوذ واضح في البيانات المعروضة'), 'ok');
+  }
+
+  // ---------- 6) مقارنة الشهور (MoM) ----------
+  function monthSummary(list) {
+    const map = new Map();
+    (list || []).forEach(r => {
+      const d = dateOf(r);
+      if (!d) return;
+      const ym = d.slice(0, 7);
+      const item = map.get(ym) || { ym, count: 0, recv: 0, paid: 0 };
+      item.count++; item.recv += inflow(r); item.paid += outflow(r);
+      map.set(ym, item);
+    });
+    const months = [...map.values()].sort((a, b) => a.ym.localeCompare(b.ym));
+    months.forEach((m, i) => {
+      const prev = months[i - 1];
+      m.net = m.recv - m.paid;
+      m.recvPct = prev && prev.recv ? ((m.recv - prev.recv) / prev.recv) * 100 : null;
+      m.paidPct = prev && prev.paid ? ((m.paid - prev.paid) / prev.paid) * 100 : null;
+      m.netPct = prev && prev.net ? ((m.net - prev.net) / Math.abs(prev.net)) * 100 : null;
+    });
+    return months;
+  }
+  const pctCell = v => (v === null || v === undefined)
+    ? '<span style="color:#94a3b8;">—</span>'
+    : '<span style="color:' + (v >= 0 ? '#059669' : '#dc2626') + ';font-weight:700;">' + (v >= 0 ? '▲ ' : '▼ ') + Math.abs(v).toFixed(1) + '%</span>';
+  function renderMonthComparison() {
+    const months = monthSummary(rows());
+    $('mc-result').innerHTML = table(['الشهر', 'عدد الحركات', 'المقبوضات', 'التغير', 'المدفوعات', 'التغير', 'الصافي', 'التغير'],
+      months.map(m => [esc(m.ym), esc(fmt(m.count)), esc(fmt(m.recv)), pctCell(m.recvPct), esc(fmt(m.paid)), pctCell(m.paidPct), esc(fmt(m.net)), pctCell(m.netPct)]));
+    setStatus('mc-status', months.length ? months.length.toLocaleString('en-US') + ' شهر في البيانات المعروضة' : 'لا توجد بيانات. ارفع شيت أولًا.', months.length ? 'ok' : 'error');
+  }
+
   function open(id) {
     if (id === 'plate-profit') renderPlateProfit();
     else if (id === 'payment-mix') renderPaymentMix();
     else if (id === 'aging') { const el = $('ag-asof'); if (el && !el.value) el.value = today(); renderAging(); }
+    else if (id === 'anomalies') renderAnomalies();
+    else if (id === 'month-comparison') renderMonthComparison();
     else if (id === 'customer-statement' && ($('cs-query')?.value || '').trim()) renderCustomerStatement();
   }
-  window.ExtraReports = { open, renderCustomerStatement, downloadCustomerStatement, renderPlateProfit, renderPaymentMix, renderAging };
+  window.ExtraReports = { open, renderCustomerStatement, downloadCustomerStatement, renderPlateProfit, renderPaymentMix, renderAging, renderAnomalies, renderMonthComparison, _anomalies: computeAnomalies, _monthSummary: monthSummary };
 })();

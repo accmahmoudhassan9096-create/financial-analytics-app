@@ -176,7 +176,7 @@ const APP_VERSION = 'v5.0.3';
         'reports', 'exec-report', 'revenue', 'expense', 'cashflow', 'debts', 'discounts',
         'table', 'settings', 'help', 'liquidity-report', 'fleet-readiness', 'branch-performance',
         'operations', 'analytics', 'finance', 'data-hub', 'admin', 'users',
-        'customer-statement', 'plate-profit', 'payment-mix', 'aging'
+        'customer-statement', 'plate-profit', 'payment-mix', 'aging', 'anomalies', 'month-comparison'
       ],
       canUploadDaily: true,
       canUploadFleet: true,
@@ -733,7 +733,9 @@ const SECTION_GROUPS = {
     { id: 'customer-statement', label: 'كشف حساب عميل', icon: 'fa-user-magnifying-glass' },
     { id: 'plate-profit', label: 'ربحية اللوحات', icon: 'fa-car' },
     { id: 'payment-mix', label: 'مزيج طرق الدفع', icon: 'fa-credit-card' },
-    { id: 'aging', label: 'أعمار الذمم', icon: 'fa-hourglass-half' }
+    { id: 'aging', label: 'أعمار الذمم', icon: 'fa-hourglass-half' },
+    { id: 'anomalies', label: 'الحركات الشاذة', icon: 'fa-triangle-exclamation' },
+    { id: 'month-comparison', label: 'مقارنة الشهور', icon: 'fa-chart-column' }
   ] },
   finance: { label: 'المالية والتقارير', icon: 'fa-scale-balanced', children: [
     { id: 'branch-performance', label: 'أداء الفروع', icon: 'fa-building' },
@@ -755,7 +757,7 @@ const SECTION_GROUPS = {
   ] }
 };
 // خريطة القسم ← مجموعته (تشمل المركز نفسه).
-const SECTION_GROUP_OF = { 'operations': 'operations', 'table': 'operations', 'contracts': 'operations', 'analytics': 'analytics', 'comparisons': 'analytics', 'branches': 'analytics', 'branch-evolution': 'analytics', 'forecast': 'analytics', 'opportunity': 'analytics', 'risk': 'analytics', 'finance': 'finance', 'branch-performance': 'finance', 'liquidity-report': 'finance', 'fleet-readiness': 'finance', 'trial-balance': 'finance', 'reports': 'finance', 'exec-report': 'finance', 'revenue': 'finance', 'expense': 'finance', 'cashflow': 'finance', 'debts': 'finance', 'discounts': 'finance', 'admin': 'admin', 'users': 'admin', 'settings': 'admin', 'help': 'admin', 'customer-statement': 'analytics', 'plate-profit': 'analytics', 'payment-mix': 'analytics', 'aging': 'analytics' };
+const SECTION_GROUP_OF = { 'operations': 'operations', 'table': 'operations', 'contracts': 'operations', 'analytics': 'analytics', 'comparisons': 'analytics', 'branches': 'analytics', 'branch-evolution': 'analytics', 'forecast': 'analytics', 'opportunity': 'analytics', 'risk': 'analytics', 'finance': 'finance', 'branch-performance': 'finance', 'liquidity-report': 'finance', 'fleet-readiness': 'finance', 'trial-balance': 'finance', 'reports': 'finance', 'exec-report': 'finance', 'revenue': 'finance', 'expense': 'finance', 'cashflow': 'finance', 'debts': 'finance', 'discounts': 'finance', 'admin': 'admin', 'users': 'admin', 'settings': 'admin', 'help': 'admin', 'customer-statement': 'analytics', 'plate-profit': 'analytics', 'payment-mix': 'analytics', 'aging': 'analytics', 'anomalies': 'analytics', 'month-comparison': 'analytics' };
 function roleCan(cap) {
   try {
     if (!currentUser) return false;
@@ -942,7 +944,7 @@ function switchSection(section, element) {
       'section-table',
       'section-settings',
       'section-help',
-      'section-users', 'section-exec-report', 'section-operations', 'section-analytics', 'section-risk', 'section-finance', 'section-data-hub', 'section-admin', 'section-customer-statement', 'section-plate-profit', 'section-payment-mix', 'section-aging'
+      'section-users', 'section-exec-report', 'section-operations', 'section-analytics', 'section-risk', 'section-finance', 'section-data-hub', 'section-admin', 'section-customer-statement', 'section-plate-profit', 'section-payment-mix', 'section-aging', 'section-anomalies', 'section-month-comparison'
     ];
 
     // الاحتفاظ بعناصر الأقسام: نخفي القسم السابق فقط بدل إعادة فحص DOM الكبير كاملًا.
@@ -1029,8 +1031,8 @@ function switchSection(section, element) {
       setHero('إعدادات المنصة وقاعدة البيانات', 'إدارة المظهر والوضع الليلي، والربط السحابي مع Supabase');
     } else if (section === 'help') {
       setHero('دليل ومساعدة المنصة', 'شرح سريع لكيفية استخدام التحليلات المالية ورفع الشيت اليومي');
-    } else if (['customer-statement', 'plate-profit', 'payment-mix', 'aging'].includes(section)) {
-      setHero('تقارير إضافية', 'كشف حساب العميل، ربحية اللوحات، مزيج طرق الدفع، وأعمار الذمم');
+    } else if (['customer-statement', 'plate-profit', 'payment-mix', 'aging', 'anomalies', 'month-comparison'].includes(section)) {
+      setHero('تقارير إضافية', 'كشف حساب العميل، ربحية اللوحات، مزيج طرق الدفع، أعمار الذمم، الحركات الشاذة، ومقارنة الشهور');
     }
 
     const resizeVisibleCharts = () => {

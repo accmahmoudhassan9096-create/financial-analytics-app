@@ -3184,6 +3184,21 @@
           <p style="font-size: 0.8rem; color: #64748b; margin-bottom: 12px;">ارفع ملف ميزان المراجعة (Excel أو XML أو CSV) للتشخيص والتنبؤ.</p>
           <button class="btn-glow" onclick="triggerTrialBalanceUpload()"><i class="fa-solid fa-scale-balanced"></i> اختيار ملف ميزان المراجعة</button>
         </div>
+        <div class="dashboard-card" id="hub-card-drift">
+          <div class="card-title-row"><h3><i class="fa-solid fa-code-compare"></i><span>فحص الانحراف بين الجهاز والسحابة</span></h3></div>
+          <p style="font-size: 0.8rem; color: #64748b; margin-bottom: 12px;">يقارن عدد الحركات لكل يوم بين الأرشيف المحلي و Supabase في الفترة المحددة (أقصى 62 يومًا).</p>
+          <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end;">
+            <label style="font-size: 0.78rem; font-weight: 700; color: #475569;">من:
+              <input type="date" id="drift-from" style="display: block; margin-top: 4px; padding: 8px 12px; border-radius: 8px; border: 1px solid #cbd5e1; font-family: inherit; font-size: 0.82rem;" />
+            </label>
+            <label style="font-size: 0.78rem; font-weight: 700; color: #475569;">إلى:
+              <input type="date" id="drift-to" style="display: block; margin-top: 4px; padding: 8px 12px; border-radius: 8px; border: 1px solid #cbd5e1; font-family: inherit; font-size: 0.82rem;" />
+            </label>
+            <button type="button" onclick="runArchiveDriftCheck()" style="padding: 9px 16px; border-radius: 8px; border: 1px solid #0284c7; background: #0284c7; color: #fff; font-family: inherit; font-weight: 700; font-size: 0.82rem; cursor: pointer;"><i class="fa-solid fa-code-compare"></i> فحص الآن</button>
+          </div>
+          <p id="drift-status" role="status" style="font-size: 0.8rem; color: #64748b; margin-top: 10px;">—</p>
+          <div id="drift-result" style="overflow-x: auto;"></div>
+        </div>
         <div class="dashboard-card" id="hub-card-push-cloud">
           <div class="card-title-row"><h3><i class="fa-solid fa-cloud-arrow-up"></i><span>رفع الأرشيف المحلي إلى السحابة</span></h3></div>
           <p style="font-size: 0.8rem; color: #64748b; margin-bottom: 12px;">ابعت الحركات المحفوظة على هذا الجهاز إلى Supabase عبر مسار الرفع المحمي (تحقق + منع تكرار + إيصالات). للنقل من المتصفح للسحابة بعد رفع الشيت اليومي.</p>
@@ -3322,6 +3337,27 @@
           </div>
           <p id="ag-status" role="status" style="font-size: 0.8rem; color: #64748b; margin-top: 10px;">—</p>
           <div id="ag-result" style="overflow-x: auto;"></div>
+        </div>
+      </div>
+
+      <div id="section-anomalies" style="display: none; flex-direction: column; gap: 14px;">
+        <div class="dashboard-card">
+          <div class="card-title-row"><h3><i class="fa-solid fa-triangle-exclamation"></i><span>كشف الحركات الشاذة</span></h3></div>
+          <p style="font-size: 0.8rem; color: #64748b; margin-bottom: 12px;">فحص ذكي للبيانات المعروضة: سندات مكررة، مبالغ شاذة إحصائيًا، مبالغ سالبة، تواريخ غير صالحة، وبيانات ناقصة.</p>
+          <button type="button" class="btn-glow" onclick="ExtraReports.renderAnomalies()"><i class="fa-solid fa-arrows-rotate"></i> فحص البيانات</button>
+          <p id="an-status" role="status" style="font-size: 0.8rem; color: #64748b; margin-top: 10px;">—</p>
+          <div id="an-summary"></div>
+          <div id="an-result" style="overflow-x: auto;"></div>
+        </div>
+      </div>
+
+      <div id="section-month-comparison" style="display: none; flex-direction: column; gap: 14px;">
+        <div class="dashboard-card">
+          <div class="card-title-row"><h3><i class="fa-solid fa-chart-column"></i><span>مقارنة الشهور (MoM)</span></h3></div>
+          <p style="font-size: 0.8rem; color: #64748b; margin-bottom: 12px;">إجماليات كل شهر مع نسبة التغير عن الشهر السابق في المقبوضات والمدفوعات والصافي.</p>
+          <button type="button" class="btn-glow" onclick="ExtraReports.renderMonthComparison()"><i class="fa-solid fa-arrows-rotate"></i> تحديث التقرير</button>
+          <p id="mc-status" role="status" style="font-size: 0.8rem; color: #64748b; margin-top: 10px;">—</p>
+          <div id="mc-result" style="overflow-x: auto;"></div>
         </div>
       </div>
 

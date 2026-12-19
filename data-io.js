@@ -838,6 +838,64 @@ function processFile(file) {
   }
   window.pushLocalArchiveToCloud = pushLocalArchiveToCloud;
 
+  async function runArchiveDriftCheck() {
+    const status = document.getElementById('drift-status');
+    const result = document.getElementById('drift-result');
+    const setStatus = t => { if (status) status.textContent = t; };
+    const user = getActiveSessionUser();
+    if (!user || user.role !== 'admin') { showToast('فحص الانحراف متاح للمدير فقط.', 'error'); return; }
+    const fromInput = document.getElementById('drift-from');
+    const toInput = document.getElementById('drift-to');
+    const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Riyadh', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+    let from = fromInput?.value || '';
+    let to = toInput?.value || '';
+    if (!from) from = today.slice(0, 7) + '-01';
+    if (!to) to = today;
+    if (fromInput && !fromInput.value) fromInput.value = from;
+    if (toInput && !toInput.value) toInput.value = to;
+    const valid = v => /^\d{4}-\d{2}-\d{2}$/.test(v) && Number.isFinite(Date.parse(v + 'T00:00:00Z'));
+    if (!valid(from) || !valid(to) || to < from) { showToast('حدد فترة صالحة أولًا.', 'warning'); return; }
+    if ((Date.parse(to + 'T00:00:00Z') - Date.parse(from + 'T00:00:00Z')) / 86400000 > 61) {
+      showToast('أقصى فترة للفحص 62 يومًا.', 'warning'); return;
+    }
+    if (!supabaseClient) await initSupabase();
+    if (!supabaseClient) { showToast('تعذر الاتصال بـ Supabase.', 'error'); return; }
+    setStatus('جارٍ مقارنة الأرشيف المحلي بالسحابة…');
+    if (result) result.innerHTML = '';
+    try {
+      const archive = await retrieveCumulativeTransactions();
+      const local = new Map();
+      (archive || []).forEach(r => {
+        const d = (typeof extractRowDate === 'function') ? extractRowDate(r) : null;
+        if (!d || !d.fullDate || d.fullDate < from || d.fullDate > to) return;
+        local.set(d.fullDate, (local.get(d.fullDate) || 0) + 1);
+      });
+      const { data, error } = await supabaseClient.rpc('analytics_compare_sheet_days', { p_from: from, p_to: to, p_branches: null });
+      if (error) throw error;
+      const cloud = new Map();
+      (data || []).forEach(r => { if (r && r.sheet_date) cloud.set(String(r.sheet_date), Number(r.movement_count) || 0); });
+      const allDays = [...new Set([...local.keys(), ...cloud.keys()])].sort();
+      const compared = allDays.map(d => {
+        const l = local.get(d) || 0, c = cloud.get(d) || 0;
+        return { d, l, c, diff: l - c };
+      });
+      const mismatch = compared.filter(x => x.diff !== 0);
+      if (result) {
+        result.innerHTML = '<table style="width:100%;border-collapse:collapse;font-size:0.8rem;"><thead><tr style="background:#f8fafc;border-bottom:2px solid #e2e8f0;color:#475569;">' +
+          '<th style="padding:8px;text-align:right;">اليوم</th><th style="padding:8px;text-align:right;">محلي</th><th style="padding:8px;text-align:right;">Supabase</th><th style="padding:8px;text-align:right;">الفرق</th></tr></thead><tbody>' +
+          (compared.length ? compared.map(x => '<tr style="border-bottom:1px solid #f1f5f9;"><td style="padding:8px;">' + x.d + '</td><td style="padding:8px;">' + x.l + '</td><td style="padding:8px;">' + x.c + '</td><td style="padding:8px;font-weight:700;color:' +
+            (x.diff === 0 ? '#047857' : '#dc2626') + ';">' + (x.diff === 0 ? 'مطابق' : (x.diff > 0 ? '+' : '') + x.diff) + '</td></tr>').join('')
+            : '<tr><td colspan="4" style="padding:14px;text-align:center;color:#64748b;">لا توجد حركات في الفترة على الجهاز أو السحابة.</td></tr>') +
+          '</tbody></table>';
+      }
+      setStatus(mismatch.length ? ('فيه ' + mismatch.length + ' يوم غير متطابق — راجع الجدول.') : 'الأرشيف المحلي مطابق للسحابة في الفترة المحددة.');
+      showToast(mismatch.length ? 'فيه فرق بين المحلي والسحابة.' : 'مطابق تمامًا.', mismatch.length ? 'warning' : 'success');
+    } catch (err) {
+      setStatus('تعذر الفحص: ' + (err.message || ''));
+    }
+  }
+  window.runArchiveDriftCheck = runArchiveDriftCheck;
+
   const archiveWindowCache = new Map();
   function openRangeArchive() {
     return new Promise((resolve,reject) => {

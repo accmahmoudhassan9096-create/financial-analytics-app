@@ -65,3 +65,32 @@ test('customer statement searches by name and reports the summary', () => {
   reports.renderCustomerStatement();
   assert.match(els['cs-status'].textContent, /لا توجد/);
 });
+
+test('anomaly detection flags duplicates, bad amounts and missing fields', () => {
+  const { reports } = load(fixture());
+  const rows = [
+    { 'التاريخ والوقت': '2026-01-10T10:00:00', 'رقم السند': '1', 'اسم الفرع': 'أ', 'تسلسل الفرع': '1', 'قبض': '100', 'صرف': '0' },
+    { 'التاريخ والوقت': '2026-01-10T10:00:00', 'رقم السند': '1', 'اسم الفرع': 'أ', 'تسلسل الفرع': '1', 'قبض': '100', 'صرف': '0' },
+    { 'التاريخ والوقت': '2026-01-11T10:00:00', 'رقم السند': '2', 'اسم الفرع': 'أ', 'تسلسل الفرع': '2', 'قبض': '-5', 'صرف': '0' },
+    { 'التاريخ والوقت': '2026-01-12T10:00:00', 'قبض': '10', 'صرف': '0' }
+  ];
+  const found = reports._anomalies(rows);
+  const reasons = found.flatMap(a => a.reasons);
+  assert.equal(found.filter(a => a.reasons.includes('سند مكرر')).length, 2);
+  assert.ok(reasons.includes('مبلغ سالب'));
+  assert.ok(reasons.includes('بدون رقم سند'));
+  assert.ok(reasons.includes('بدون فرع'));
+  assert.ok(!found.some(a => a.row === 1 && a.reasons.length === 0));
+});
+
+test('month summary aggregates per month and computes deltas', () => {
+  const { reports } = load(fixture());
+  const months = reports._monthSummary(fixture().now);
+  assert.equal(months.length, 2);
+  assert.equal(months[0].ym, '2026-01');
+  assert.equal(months[0].count, 2);
+  assert.equal(months[0].recv, 150);
+  assert.equal(months[1].ym, '2026-02');
+  assert.equal(months[1].paid, 90);
+  assert.equal(months[1].recvPct, ((30 - 150) / 150) * 100);
+});
