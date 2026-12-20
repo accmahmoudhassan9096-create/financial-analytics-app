@@ -824,6 +824,7 @@ async function renderUsersManagement() {
       .order('created_at', { ascending: true });
     if (error) throw error;
     const users = Array.isArray(data) ? data : [];
+    window.currentUsersList = users.map(u => ({ name: u.full_name || u.email || '', email: u.email || '', role: u.role || '' }));
     const me = getActiveSessionUser();
     const roleOptions = selected => ['admin', 'auditor', 'operations', 'viewer'].map(r => {
       const info = ROLES_CONFIG[r] || ROLES_CONFIG.viewer;

@@ -681,7 +681,12 @@
     <section id="analytics-home" class="ah-home" aria-labelledby="ah-title" hidden>
       <header class="ah-top">
         <div><p class="ah-kicker"><i class="fa-solid fa-chart-simple" aria-hidden="true"></i> لوحة الإدارة</p><h1 id="ah-title">نظرة على الشركة</h1><p>الحركة المالية وتشغيل الأسطول، ثم التفاصيل من التقارير.</p></div>
+        <button type="button" id="ah-customize-btn" class="ah-textbtn"><i class="fa-solid fa-sliders" aria-hidden="true"></i> تخصيص</button>
       </header>
+      <div id="ah-customize-panel" class="ah-customize" hidden>
+        <div class="ah-row"><span style="font-weight:800;font-size:.92rem;">تخصيص كروت الرئيسية</span><button type="button" id="ah-customize-reset" class="ah-textbtn">إرجاع الافتراضي</button></div>
+        <div id="ah-customize-list" class="ah-customize-list"></div>
+      </div>
       <div class="ah-panes">
         <section class="ah-pane" id="ah-money" aria-labelledby="ah-money-title" hidden>
           <div class="ah-row"><h2 id="ah-money-title">الحركة المالية</h2><div class="ah-row-tools"><span id="ah-spark" class="ah-spark" aria-hidden="true"></span><button type="button" id="ah-refresh" class="ah-textbtn">تحديث</button></div></div>

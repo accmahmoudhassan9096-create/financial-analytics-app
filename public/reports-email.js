@@ -63,6 +63,12 @@
       } catch (e) {}
     }
     if (!list.length) {
+      try {
+        var cu = (typeof getActiveSessionUser === 'function') ? getActiveSessionUser() : null;
+        if (cu && cu.email) list = [{ name: cu.name || '', email: cu.email, role: cu.role || '' }];
+      } catch (e) {}
+    }
+    if (!list.length) {
       // احتياطي أخير: المستخدمون التجريبيون الأربعة المعرّفون في core.js.
       list = [
         { name: 'محمود حسن', username: 'admin', email: 'admin@platform.com', role: 'admin' },
