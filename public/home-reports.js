@@ -41,6 +41,8 @@
     const status=$('ah-money-status'), metrics=$('ah-money-metrics'), refresh=$('ah-refresh');
     const skeleton=$('ah-money-skeleton'), emptyState=$('ah-money-empty');
     $('ah-range').textContent=`${bar(from)} إلى ${bar(to)} (الشهر الحالي) | حسب تاريخ الشيت بتوقيت الرياض`;
+    const prevPromise=fetchPreviousMonthTotals(from);
+    const branchPromise=loadBranchRevenue(from,to,still);
     metrics.hidden=true;
     if(emptyState)emptyState.hidden=true;
     if(skeleton)skeleton.hidden=false;
@@ -67,7 +69,9 @@
       const totalDays=Math.round((Date.parse(to+'T00:00:00Z')-Date.parse(from+'T00:00:00Z'))/86400000)+1;
       status.textContent=`أيام بها سجلات: ${count.format(seen.size)} من ${count.format(totalDays)}. هذه حركة مسجلة فقط، وليست رصيدًا أو ربحًا.`;
       metrics.hidden=false;
-      await Promise.all([loadPreviousMonthDeltas(from,still,p,m), loadBranchRevenue(from,to,still)]);
+      const prev=await prevPromise;
+      if(still()&&prev){setDelta('ah-in-delta',p,prev.p);setDelta('ah-out-delta',m,prev.m);setDelta('ah-net-delta',p-m,prev.p-prev.m);}
+      await branchPromise;
     }catch(_){if(still()){loaded='';status.textContent='تعذر جلب الملخص. اضغط تحديث للمحاولة مرة أخرى.';}}
     finally{if(still()){refresh.disabled=false;if(skeleton)skeleton.hidden=true;}}
   }
@@ -92,21 +96,19 @@
     el.className='ah-delta '+(pct>=0?'up':'down');
   }
 
-  async function loadPreviousMonthDeltas(from,still,p,m){
-    if(typeof supabaseClient==='undefined'||!supabaseClient)return;
+  async function fetchPreviousMonthTotals(from){
+    if(typeof supabaseClient==='undefined'||!supabaseClient)return null;
     try{
       const startMs=Date.parse(from+'T00:00:00Z');
-      if(!Number.isFinite(startMs))return;
+      if(!Number.isFinite(startMs))return null;
       const prevTo=new Date(startMs-86400000).toISOString().slice(0,10);
       const prevFrom=prevTo.slice(0,7)+'-01';
       const z=await supabaseClient.rpc('analytics_compare_sheet_days',{p_from:prevFrom,p_to:prevTo,p_branches:null});
-      if(!still()||z.error||!Array.isArray(z.data))return;
+      if(z.error||!Array.isArray(z.data))return null;
       let pp=0n,mm=0n;
-      for(const r of z.data){ if(r.invalid_amounts!==false)return; pp+=int(r.received_cents); mm+=int(r.paid_cents); }
-      setDelta('ah-in-delta',p,pp);
-      setDelta('ah-out-delta',m,mm);
-      setDelta('ah-net-delta',p-m,pp-mm);
-    }catch(_){}
+      for(const r of z.data){ if(r.invalid_amounts!==false)return null; pp+=int(r.received_cents); mm+=int(r.paid_cents); }
+      return {p:pp,m:mm};
+    }catch(_){ return null; }
   }
 
   async function loadBranchRevenue(from,to,still){

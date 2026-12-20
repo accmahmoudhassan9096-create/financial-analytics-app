@@ -1275,7 +1275,10 @@
     if (e.target.id === 'branch-modal') closeBranchModal();
   }
 
-  function exportBranchTransactionsToExcel() {
+  async function exportBranchTransactionsToExcel() {
+
+
+    if (!window.XLSX) { try { await ensureXLSX(); } catch (_) { return; } }
     if (!activeBranchDeepDiveData || !activeBranchDeepDiveData.rows) return;
     const ws = XLSX.utils.json_to_sheet(activeBranchDeepDiveData.rows);
     const wb = XLSX.utils.book_new();

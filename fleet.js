@@ -19,7 +19,9 @@
       .replace(/[\u06F0-\u06F9]/g, d => String(d.charCodeAt(0) - 0x06F0))
       .replace(/[أإآ]/g,'ا').toUpperCase();
   }
-function handleFleetFileSelect(e) {
+async function handleFleetFileSelect(e) {
+
+  if (!window.XLSX) { try { await ensureXLSX(); } catch (_) { return; } }
     const file = e.target.files[0];
     if (!file) return;
     if (!/\.(xlsx|xls|xml|csv|txt)$/i.test(file.name)) {
@@ -859,7 +861,10 @@ function handleFleetFileSelect(e) {
     }
   }
 
-  function downloadFleetTemplate() {
+  async function downloadFleetTemplate() {
+
+
+    if (!window.XLSX) { try { await ensureXLSX(); } catch (_) { return; } }
     const templateData = [
       { 'رقم اللوحة': 'ر ن ط 5199', 'الموديل': 'تويوتا يارس', 'سنة الصنع': 2024, 'فئة السيارة': 'اقتصادي', 'الإيجار اليومي': 120, 'حالة السيارة': 'مؤجرة', 'الفرع التابع له': 'فرع المطار' },
       { 'رقم اللوحة': 'ر د ن 4056', 'الموديل': 'هيونداي إلنترا', 'سنة الصنع': 2024, 'فئة السيارة': 'سيدان وسط', 'الإيجار اليومي': 140, 'حالة السيارة': 'متاحة للإيجار', 'الفرع التابع له': 'فرع العليا' },
@@ -1586,7 +1591,10 @@ function handleFleetFileSelect(e) {
     }
   }
 
-  function exportFleetPerformanceToExcel() {
+  async function exportFleetPerformanceToExcel() {
+
+
+    if (!window.XLSX) { try { await ensureXLSX(); } catch (_) { return; } }
     if (!cachedFleetMergedData || cachedFleetMergedData.length === 0) {
       showToast('لا توجد بيانات أسطول لتصديرها.', 'error');
       return;

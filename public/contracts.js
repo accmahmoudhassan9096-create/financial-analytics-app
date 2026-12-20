@@ -732,7 +732,9 @@
   }
 
   // Export Table to Excel
-  function exportToExcel() {
+  async function exportToExcel() {
+
+    if (!window.XLSX) { try { await ensureXLSX(); } catch (_) { return; } }
     if (!globalData || globalData.length === 0) {
       showToast('لا توجد بيانات متاحة للتصدير','error');
       return;

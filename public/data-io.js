@@ -251,6 +251,9 @@
   }
 
   async function processFilesBatch(files) {
+
+
+    if (!window.XLSX) { try { await ensureXLSX(); } catch (_) { return; } }
     if (!hasAnalyticsOwnerSession()) return;
     if (!files || files.length === 0) return;
     const validFiles = files.filter(f => /\.(xlsx|xls|xml|csv|txt)$/i.test(f.name));
@@ -410,6 +413,27 @@ function processFile(file) {
   // ===================== SUPABASE INTEGRATION =====================
   const DEFAULT_SUPABASE_URL = 'https://tijugxjcyfkdoifkniri.supabase.co';
   const DEFAULT_SUPABASE_ANON_KEY = 'sb_publishable_x_GdWf6RQK-MGud1meWThg_roCXkmVM';
+
+  // Excel engine is loaded on first use so the initial page stays light.
+  let _xlsxPromise = null;
+  function ensureXLSX() {
+    if (window.XLSX) return Promise.resolve(window.XLSX);
+    if (_xlsxPromise) return _xlsxPromise;
+    _xlsxPromise = new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
+      s.async = true;
+      s.onload = () => (window.XLSX ? resolve(window.XLSX) : reject(Error('XLSX missing')));
+      s.onerror = () => reject(Error('XLSX load failed'));
+      document.head.appendChild(s);
+    }).catch(err => {
+      _xlsxPromise = null;
+      if (typeof showToast === 'function') showToast('تعذر تحميل محرك Excel. تحقق من الإنترنت وحاول تاني.', 'error');
+      throw err;
+    });
+    return _xlsxPromise;
+  }
+  window.ensureXLSX = ensureXLSX;
   let supabaseClient = null;
 
   function normalizeSupabaseUrl(raw) {

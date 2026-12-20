@@ -165,6 +165,9 @@
   }
 
   async function inspectFileWithStethoscope(file) {
+
+
+    if (!window.XLSX) { try { await ensureXLSX(); } catch (_) { return; } }
     const resultsContainer = document.getElementById('steth-file-results');
     if (!resultsContainer) return;
     resultsContainer.style.display = 'block';
@@ -847,7 +850,9 @@
   }
 
   // ===================== TAB-SPECIFIC EXCEL EXPORT ENGINE =====================
-  function exportCurrentTabExcel() {
+  async function exportCurrentTabExcel() {
+
+    if (!window.XLSX) { try { await ensureXLSX(); } catch (_) { return; } }
     const active = (typeof currentActiveTab !== 'undefined' && currentActiveTab) ? currentActiveTab : 'dashboard';
     const dataset = (typeof getActiveDataset === 'function') ? getActiveDataset() : (currentFilteredData || globalData || []);
     const wb = XLSX.utils.book_new();

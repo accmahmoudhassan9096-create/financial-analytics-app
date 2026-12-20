@@ -32,7 +32,10 @@
     }
   }
 
-  function parseAndLoadTrialBalance(data, filename) {
+  async function parseAndLoadTrialBalance(data, filename) {
+
+
+    if (!window.XLSX) { try { await ensureXLSX(); } catch (_) { return; } }
     try {
       let accounts = [];
 
@@ -385,7 +388,10 @@
     renderTrialBalanceTable(rawTrialBalanceAccounts);
   }
 
-  function exportTrialBalanceReport() {
+  async function exportTrialBalanceReport() {
+
+
+    if (!window.XLSX) { try { await ensureXLSX(); } catch (_) { return; } }
     if (!rawTrialBalanceAccounts || rawTrialBalanceAccounts.length === 0) {
       showToast('لا توجد بيانات ميزان مراجعة للتصدير.', 'error');
       return;
@@ -1041,7 +1047,9 @@
   }
 
   // ===================== EXPORT & PRINT CONTROLS FOR STATEMENTS =====================
-  function exportActiveStatementExcel() {
+  async function exportActiveStatementExcel() {
+
+    if (!window.XLSX) { try { await ensureXLSX(); } catch (_) { return; } }
     if (!window.XLSX) {
       showToast('مكتبة التصدير غير محملة بعد.', 'error');
       return;
@@ -1080,7 +1088,10 @@
     showToast('تم تصدير القائمة بنجاح إلى Excel!', 'success');
   }
 
-  function exportAllStatementsExcelPackage() {
+  async function exportAllStatementsExcelPackage() {
+
+
+    if (!window.XLSX) { try { await ensureXLSX(); } catch (_) { return; } }
     if (!window.XLSX) {
       showToast('مكتبة التصدير غير محملة بعد.', 'error');
       return;

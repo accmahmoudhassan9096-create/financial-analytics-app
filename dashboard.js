@@ -1082,7 +1082,10 @@
     });
   }
 
-  function exportBranchContractsLeaderboard() {
+  async function exportBranchContractsLeaderboard() {
+
+
+    if (!window.XLSX) { try { await ensureXLSX(); } catch (_) { return; } }
     if (!cachedLeaderboardData || cachedLeaderboardData.length === 0) {
       showToast('لا توجد بيانات فروع لتصديرها.', 'error');
       return;
@@ -1105,7 +1108,10 @@
     showToast('تم تصدير تقرير ترتيب الفروع في العقود بنجاح!', 'success');
   }
 
-  function exportCurrentContractTable() {
+  async function exportCurrentContractTable() {
+
+
+    if (!window.XLSX) { try { await ensureXLSX(); } catch (_) { return; } }
     const list = cachedContractGroups[currentContractTableTab] || [];
     if (list.length === 0) {
       showToast('لا توجد عقود مسجلة للتصدير.', 'info');

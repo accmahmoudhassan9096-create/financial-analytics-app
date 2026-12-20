@@ -347,7 +347,10 @@
     });
   }
 
-  function exportOpportunityReport() {
+  async function exportOpportunityReport() {
+
+
+    if (!window.XLSX) { try { await ensureXLSX(); } catch (_) { return; } }
     if (!cachedOpportunityBranchData || cachedOpportunityBranchData.length === 0) return;
     const ws = XLSX.utils.json_to_sheet(cachedOpportunityBranchData.map(b => ({
       'الفرع': b.branch,
