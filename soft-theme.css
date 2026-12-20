@@ -1,0 +1,152 @@
+/* ==========================================================================
+   soft-theme.css — طبقة الشكل «العصري الناعم» فوق الأنماط الأساسية.
+   تُحمَّل آخر ملف CSS حتى تسود، وتُترك الـ layout الأساسي كما هو.
+   ========================================================================== */
+
+:root {
+  --bg-main: #f5f9fd;
+  --card-bg: #ffffff;
+  --text-main: #0f2340;
+  --text-muted: #5b708d;
+  --primary-blue: #0284c7;
+  --primary-cyan: #06b6d4;
+  --accent-green: #0ea77b;
+  --accent-red: #e5484d;
+  --accent-orange: #e8a13a;
+  --border-color: #e4edf7;
+  --radius-card: 18px;
+  --shadow-card: 0 10px 30px rgba(15, 40, 80, 0.06);
+  --shadow-hover: 0 16px 40px rgba(15, 40, 80, 0.10);
+  --font-sans: 'IBM Plex Sans Arabic', 'Cairo', sans-serif;
+}
+
+body {
+  font-family: 'IBM Plex Sans Arabic', 'Cairo', sans-serif !important;
+  background:
+    radial-gradient(1100px 520px at 90% -10%, rgba(2, 132, 199, 0.10), transparent 60%),
+    radial-gradient(900px 480px at -10% 0%, rgba(14, 167, 123, 0.08), transparent 55%),
+    #f5f9fd !important;
+  color: var(--text-main);
+}
+
+h1, h2, h3, h4, .card-title-row h3, .hero-text h1, .ah-home h2 {
+  font-family: 'Cairo', 'IBM Plex Sans Arabic', sans-serif !important;
+}
+
+/* ---------- الهيدر ---------- */
+.top-navbar {
+  background: rgba(255, 255, 255, 0.82) !important;
+  backdrop-filter: blur(16px) saturate(140%);
+  border-bottom: 1px solid rgba(228, 237, 247, 0.9) !important;
+  box-shadow: 0 10px 30px rgba(15, 40, 80, 0.06) !important;
+}
+
+/* ---------- القائمة الجانبية ---------- */
+.sidebar {
+  background: linear-gradient(180deg, #08182c 0%, #0a2038 55%, #0b2745 100%) !important;
+  border-inline-start: 1px solid rgba(255, 255, 255, 0.06);
+}
+.sidebar-item {
+  border-radius: 12px !important;
+  margin: 2px 8px;
+  transition: background 0.18s ease, color 0.18s ease, transform 0.18s ease;
+}
+.sidebar-item:hover { background: rgba(56, 189, 248, 0.10) !important; color: #e2f1ff !important; }
+.sidebar-item.active {
+  background: linear-gradient(90deg, rgba(6, 182, 212, 0.28), rgba(2, 132, 199, 0.18)) !important;
+  color: #ffffff !important;
+  box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.25), 0 8px 20px rgba(2, 8, 23, 0.35);
+}
+
+/* ---------- الكروت ---------- */
+.dashboard-card, .user-card, .ah-pane, #ah-links, .lux-card, .card {
+  border-radius: var(--radius-card) !important;
+  border: 1px solid var(--border-color) !important;
+  box-shadow: var(--shadow-card) !important;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+.dashboard-card:hover, .user-card:hover { box-shadow: var(--shadow-hover) !important; }
+.kpi-card, .stat-card, .metric-card, .fmr-card, .opp-kpi-card { border-radius: 16px !important; }
+
+/* ---------- الرئيسية ---------- */
+.ah-home { margin: 14px 20px 18px; }
+.ah-top {
+  border-radius: 20px !important;
+  background: linear-gradient(128deg, #0b2b4d 0%, #0d5c56 100%) !important;
+  box-shadow: 0 16px 36px rgba(11, 43, 77, 0.18);
+}
+.ah-panes { gap: 14px; }
+
+/* ---------- الأزرار ---------- */
+.btn-glow {
+  background: linear-gradient(135deg, #14b8a6 0%, #0284c7 100%) !important;
+  border-radius: 12px !important;
+  box-shadow: 0 8px 18px rgba(2, 132, 199, 0.22);
+  transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+}
+.btn-glow:hover { transform: translateY(-1px); filter: brightness(1.04); box-shadow: 0 12px 24px rgba(2, 132, 199, 0.28); }
+.btn-outline-white { border-radius: 12px !important; }
+
+/* ---------- الحقول ---------- */
+input, select, textarea { border-radius: 10px !important; }
+input:focus, select:focus, textarea:focus {
+  outline: none !important;
+  border-color: #7cc7ef !important;
+  box-shadow: 0 0 0 4px rgba(2, 132, 199, 0.12) !important;
+}
+
+/* ---------- شريط الفلاتر ---------- */
+.global-filter-bar {
+  background: rgba(255, 255, 255, 0.86) !important;
+  backdrop-filter: blur(12px);
+  border-radius: 16px !important;
+  border: 1px solid var(--border-color) !important;
+  box-shadow: var(--shadow-card) !important;
+}
+.ms-dropdown-btn { border-radius: 10px !important; }
+.ms-dropdown-menu {
+  border-radius: 14px !important;
+  border: 1px solid var(--border-color) !important;
+  box-shadow: 0 18px 40px rgba(15, 40, 80, 0.16) !important;
+}
+
+/* ---------- الهيرو ---------- */
+.hero-banner {
+  background-image: linear-gradient(135deg, #0a2342 0%, #0d3b66 50%, #0d7490 100%) !important;
+  border-radius: 20px !important;
+  box-shadow: 0 18px 40px rgba(10, 35, 66, 0.22) !important;
+}
+.lux-greeting-bar { border-radius: 18px !important; }
+
+/* ---------- الجداول ---------- */
+table thead th { font-weight: 800; }
+table tbody tr:hover { background: rgba(2, 132, 199, 0.04); }
+
+/* ---------- الشيبس والبادجات ---------- */
+.role-badge, .lux-chip, .filter-count-badge, .ms-badge { border-radius: 999px !important; }
+
+/* ---------- القوائم المنسدلة ---------- */
+.lux-actions-menu, #user-dropdown-menu {
+  border-radius: 14px !important;
+  box-shadow: 0 18px 40px rgba(15, 40, 80, 0.18) !important;
+}
+
+/* ---------- سكرول ناعم ---------- */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: #c9d9ea; border-radius: 999px; border: 2px solid transparent; background-clip: padding-box; }
+::-webkit-scrollbar-thumb:hover { background: #a9c2da; background-clip: padding-box; border: 2px solid transparent; }
+::-webkit-scrollbar-track { background: transparent; }
+
+/* ---------- الوضع الليلي ---------- */
+body.dark-theme, [data-theme=dark] {
+  --bg-main: #0b1220;
+  --card-bg: #131d31;
+  --text-main: #eef3fb;
+  --text-muted: #a9b8d0;
+  --border-color: #26344d;
+}
+body.dark-theme .dashboard-card, body.dark-theme .user-card { background: #131d31 !important; border-color: #26344d !important; }
+body.dark-theme .top-navbar { background: rgba(15, 23, 42, 0.85) !important; border-bottom-color: #26344d !important; }
+body.dark-theme .global-filter-bar { background: rgba(19, 29, 49, 0.9) !important; border-color: #26344d !important; }
+body.dark-theme input, body.dark-theme select, body.dark-theme textarea { background: #0f1a2d !important; color: #eef3fb !important; border-color: #26344d !important; }
+body.dark-theme .hero-banner { background-image: linear-gradient(135deg, #06121f 0%, #0a2138 50%, #0b3a45 100%) !important; }
