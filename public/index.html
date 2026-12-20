@@ -3366,6 +3366,54 @@
         </div>
       </div>
 
+      <div id="section-report-builder" style="display: none; flex-direction: column; gap: 14px;">
+        <div class="dashboard-card">
+          <div class="card-title-row"><h3><i class="fa-solid fa-table-columns"></i><span>باني التقارير المخصصة</span></h3></div>
+          <p style="font-size: 0.8rem; color: #64748b; margin-bottom: 12px;">اختر الفلاتر والأعمدة واعمل معاينة، وبعدين تصدّر CSV/Excel أو تحفظ التقرير للاستخدام لاحقًا. بيشتغل على البيانات المعروضة حاليًا.</p>
+          <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end;">
+            <label style="font-size: 0.78rem; font-weight: 700; color: #475569;">من:
+              <input type="date" id="rb-from" style="display: block; margin-top: 4px; padding: 8px 12px; border-radius: 8px; border: 1px solid #cbd5e1; font-family: inherit; font-size: 0.82rem;" />
+            </label>
+            <label style="font-size: 0.78rem; font-weight: 700; color: #475569;">إلى:
+              <input type="date" id="rb-to" style="display: block; margin-top: 4px; padding: 8px 12px; border-radius: 8px; border: 1px solid #cbd5e1; font-family: inherit; font-size: 0.82rem;" />
+            </label>
+            <label style="font-size: 0.78rem; font-weight: 700; color: #475569;">الفرع:
+              <select id="rb-branch" style="display: block; margin-top: 4px; padding: 8px 12px; border-radius: 8px; border: 1px solid #cbd5e1; font-family: inherit; font-size: 0.82rem;"><option value="">الكل</option></select>
+            </label>
+            <label style="font-size: 0.78rem; font-weight: 700; color: #475569;">نوع الحركة:
+              <select id="rb-action" style="display: block; margin-top: 4px; padding: 8px 12px; border-radius: 8px; border: 1px solid #cbd5e1; font-family: inherit; font-size: 0.82rem;"><option value="">الكل</option></select>
+            </label>
+            <label style="font-size: 0.78rem; font-weight: 700; color: #475569;">طريقة الدفع:
+              <select id="rb-payment" style="display: block; margin-top: 4px; padding: 8px 12px; border-radius: 8px; border: 1px solid #cbd5e1; font-family: inherit; font-size: 0.82rem;"><option value="">الكل</option></select>
+            </label>
+            <label style="font-size: 0.78rem; font-weight: 700; color: #475569;">بحث:
+              <input id="rb-search" placeholder="عميل، سند، بيان…" style="display: block; margin-top: 4px; padding: 8px 12px; border-radius: 8px; border: 1px solid #cbd5e1; font-family: inherit; font-size: 0.82rem; min-width: 180px;" />
+            </label>
+          </div>
+          <div style="margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px;">
+            <button type="button" id="rb-run" class="btn-glow"><i class="fa-solid fa-play"></i> معاينة التقرير</button>
+            <button type="button" id="rb-export-csv" class="btn-outline-white" style="color: #0f172a; border-color: #cbd5e1; background: #fff;"><i class="fa-solid fa-file-csv"></i> تصدير CSV</button>
+            <button type="button" id="rb-export-excel" class="btn-outline-white" style="color: #0f172a; border-color: #cbd5e1; background: #fff;"><i class="fa-solid fa-file-excel"></i> تصدير Excel</button>
+            <button type="button" id="rb-save" class="btn-outline-white" style="color: #0f172a; border-color: #cbd5e1; background: #fff;"><i class="fa-solid fa-bookmark"></i> حفظ التقرير</button>
+            <button type="button" id="rb-reset" class="btn-outline-white" style="color: #0f172a; border-color: #cbd5e1; background: #fff;"><i class="fa-solid fa-rotate-left"></i> إعادة ضبط</button>
+          </div>
+          <div style="margin-top: 12px;">
+            <div style="font-size: 0.78rem; font-weight: 800; color: #475569; margin-bottom: 6px;">الأعمدة:</div>
+            <div id="rb-columns" style="display: flex; flex-wrap: wrap; gap: 10px;"></div>
+          </div>
+          <p id="rb-status" role="status" style="font-size: 0.8rem; color: #64748b; margin-top: 10px;">—</p>
+          <div id="rb-summary"></div>
+        </div>
+        <div class="dashboard-card">
+          <div class="card-title-row"><h3><i class="fa-solid fa-table-list"></i><span>نتيجة التقرير</span></h3></div>
+          <div id="rb-result" style="overflow-x: auto;"></div>
+        </div>
+        <div class="dashboard-card">
+          <div class="card-title-row"><h3><i class="fa-solid fa-bookmark"></i><span>التقارير المحفوظة</span></h3></div>
+          <div id="rb-saved" style="display: flex; flex-direction: column; gap: 8px; font-size: 0.82rem;">—</div>
+        </div>
+      </div>
+
       <!-- ================= TRIAL BALANCE COMPREHENSIVE ANALYTICS SECTION ================= -->
       <div id="section-trial-balance" style="display: none; flex-direction: column; gap: 16px;">
         
@@ -4162,6 +4210,7 @@
 <script src="executive-report.js?v=4.4.0"></script><script src="reports-email.js?v=4.4.0"></script>
 <script src="extra-reports.js?v=1"></script>
 <script src="command-palette.js?v=1"></script>
+<script src="report-builder.js?v=1"></script>
 
 <!-- Supabase Configuration Modal -->
 <div class="modal-overlay" id="supabase-modal" onclick="closeSupabaseModalOnOverlay(event)">
