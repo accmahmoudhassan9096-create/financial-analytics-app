@@ -39,7 +39,7 @@
 </head>
 <body class="app-locked">
 <div id="toast-wrap" aria-live="polite"></div>
-<button type="button" id="fa-install-button" hidden style="position:fixed;z-index:2147483000;inset-inline-end:max(12px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));min-height:44px;padding:7px 16px;border-radius:10px;border:1px solid #7dd3fc;background:#091931;color:#fff;font:600 14px system-ui;cursor:pointer;box-shadow:0 3px 12px #0005">تثبيت التطبيق</button>
+
 <dialog id="fa-connection-lost" style="max-width:min(360px,calc(100vw - 32px));padding:18px;border-radius:12px;background:#091931;color:white;font:16px system-ui" aria-labelledby="fa-connection-title">
   <h2 id="fa-connection-title" style="font-size:1.1rem">انقطع الاتصال بالإنترنت</h2>
   <p>أعد الاتصال ثم أعد فتح المنصة للتحقق من الدخول وتحديث البيانات.</p>
@@ -242,6 +242,9 @@
       </div>
 
     <div class="sidebar-footer">
+      <button type="button" id="fa-install-button" hidden class="sidebar-item" style="width:100%;border:1px solid rgba(125,211,252,.35);background:rgba(56,189,248,.12);color:#7dd3fc;cursor:pointer;font-family:inherit;">
+        <i class="fa-solid fa-download"></i><span>تثبيت التطبيق</span>
+      </button>
       <a class="sidebar-item" onclick="handleLogout()" style="color: #f87171; cursor: pointer;"><i class="fa-solid fa-arrow-right-from-bracket"></i><span id="sidebar-logout-text">تسجيل الخروج وقفل المنظومة</span></a>
       <div class="version-row"><span>الإصدار</span><b id="app-version-sidebar">v5.0.0</b><span>Nov 2026</span></div>
     </div>
