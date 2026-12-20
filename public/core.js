@@ -934,10 +934,12 @@ window.renderAuditLog = renderAuditLog;
 async function invokeAdminUsers(payload) {
   if (!supabaseClient) await initSupabase();
   if (!supabaseClient) throw Error('تعذر الاتصال بـ Supabase.');
-  const { data, error } = await supabaseClient.functions.invoke('admin-users', { body: payload });
+  // اسم الـ Edge Function المنشور فعلاً على المشروع.
+  const ADMIN_USERS_FUNCTION = 'clever-api';
+  const { data, error } = await supabaseClient.functions.invoke(ADMIN_USERS_FUNCTION, { body: payload });
   if (error) {
     const msg = String(error.message || '');
-    throw Error(/not found|404|Failed to send/i.test(msg) ? 'دالة admin-users غير منشورة على Supabase بعد (supabase functions deploy admin-users).' : msg);
+    throw Error(/not found|404|Failed to send/i.test(msg) ? 'دالة إدارة المستخدمين (clever-api) غير منشورة على Supabase بعد.' : msg);
   }
   if (data && data.error) throw Error(String(data.error));
   return data;
