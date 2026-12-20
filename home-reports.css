@@ -61,5 +61,22 @@ body.dark-theme .ah-skeleton,body.dark-mode .ah-skeleton,[data-theme=dark] .ah-s
 .ah-delta.down{color:#dc2626}
 body.dark-theme .ah-delta.up,body.dark-mode .ah-delta.up,[data-theme=dark] .ah-delta.up{color:#34d399}
 body.dark-theme .ah-delta.down,body.dark-mode .ah-delta.down,[data-theme=dark] .ah-delta.down{color:#f87171}
+
+/* ---------- لوحة الرئيسية التفاعلية ---------- */
+.ah-viz{display:grid;gap:10px;border:1px solid var(--ah-border);border-radius:var(--radius-card,15px);background:var(--ah-card);padding:12px;min-width:0}
+.ah-viz-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.ah-viz-head h2{font-size:1rem;font-weight:800}
+.ah-viz-controls{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.ah-viz-controls select{padding:6px 10px;border-radius:8px;border:1px solid var(--ah-border);background:var(--ah-tile);color:var(--ah-fg);font:inherit;font-size:.78rem}
+.ah-viz-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:7px}
+.ah-viz-kpis>div{padding:8px 10px;border-radius:10px;background:var(--ah-tile);border:1px solid var(--ah-border);display:grid;gap:3px;min-width:0}
+.ah-viz-kpis span{font-size:.72rem;color:var(--ah-muted);font-weight:600}
+.ah-viz-kpis b{font-size:.95rem;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.ah-viz-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:10px}
+.ah-viz-card{border:1px solid var(--ah-border);border-radius:12px;padding:10px;background:var(--ah-card);display:grid;gap:8px;min-width:0}
+.ah-viz-title{font-size:.8rem;font-weight:800;color:var(--ah-fg)}
+.ah-viz-canvas{position:relative;height:190px;min-width:0}
+.ah-viz-canvas canvas{width:100%!important;height:100%!important}
+@media(max-width:640px){.ah-viz-canvas{height:160px}}
 @media(min-width:1000px){.ah-tiles{grid-template-columns:repeat(4,minmax(0,1fr))}.ah-metrics:not(.ah-fleet-metrics){grid-template-columns:repeat(4,minmax(0,1fr))}.ah-total{grid-column:auto}}
 @media(max-width:640px){.ah-home{margin:8px 10px 14px;gap:9px}.ah-top{padding:10px 13px}.ah-pane,#ah-links{padding:9px}.ah-panes{gap:9px}}

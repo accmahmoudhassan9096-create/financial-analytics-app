@@ -732,6 +732,27 @@
           </div>
         </section>
       </div>
+      <section id="ah-viz" class="ah-viz" aria-labelledby="ah-viz-title">
+        <div class="ah-viz-head">
+          <h2 id="ah-viz-title"><i class="fa-solid fa-chart-pie" aria-hidden="true"></i> لوحة تفاعلية</h2>
+          <div class="ah-viz-controls">
+            <select id="ah-viz-period" aria-label="الفترة">
+              <option value="month" selected>الشهر الحالي</option>
+              <option value="30">آخر 30 يوم</option>
+              <option value="90">آخر 90 يوم</option>
+              <option value="all">كل الفترات</option>
+            </select>
+            <select id="ah-viz-branch" aria-label="الفرع"><option value="">كل الفروع</option></select>
+            <button type="button" id="ah-viz-type" class="ah-textbtn" title="تبديل نوع الرسم"><i class="fa-solid fa-chart-line"></i></button>
+          </div>
+        </div>
+        <div class="ah-viz-kpis" id="ah-viz-kpis"></div>
+        <div class="ah-viz-grid">
+          <div class="ah-viz-card"><div class="ah-viz-title">الحركة اليومية</div><div class="ah-viz-canvas"><canvas id="ah-chart-daily"></canvas></div></div>
+          <div class="ah-viz-card"><div class="ah-viz-title">توزيع الفروع (قبض)</div><div class="ah-viz-canvas"><canvas id="ah-chart-branches"></canvas></div></div>
+          <div class="ah-viz-card"><div class="ah-viz-title">طرق الدفع</div><div class="ah-viz-canvas"><canvas id="ah-chart-pay"></canvas></div></div>
+        </div>
+      </section>
       <nav id="ah-links" aria-label="التقارير السريعة"><h2>التقارير السريعة</h2><div class="ah-tiles">
         <button type="button" data-ah-route="liquidity-report" hidden><i class="fa-solid fa-wallet" aria-hidden="true"></i><span><strong>السيولة والتحصيل</strong><small>من طريقة الدفع إلى السند</small></span><span aria-hidden="true">‹</span></button>
         <button type="button" data-ah-route="branch-performance" hidden><i class="fa-solid fa-building" aria-hidden="true"></i><span><strong>أداء الفروع</strong><small>العقود والنمو والخصومات</small></span><span aria-hidden="true">‹</span></button>
@@ -4233,6 +4254,7 @@
 <script src="extra-reports.js?v=1"></script>
 <script src="command-palette.js?v=1"></script>
 <script src="report-builder.js?v=1"></script>
+<script src="home-dashboard.js?v=1"></script>
 
 <!-- Supabase Configuration Modal -->
 <div class="modal-overlay" id="supabase-modal" onclick="closeSupabaseModalOnOverlay(event)">

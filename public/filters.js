@@ -928,6 +928,7 @@
     if (typeof updateFinancialRiskAnalysis === 'function') updateFinancialRiskAnalysis(filtered);
     if (typeof renderActiveFilterChips === 'function') renderActiveFilterChips();
     if (typeof updateLeaderBtnActiveState === 'function') updateLeaderBtnActiveState();
+    if (typeof window.HomeDashboard?.scheduleRefresh === 'function') window.HomeDashboard.scheduleRefresh();
   }
 
   function resetGlobalFilters() {
