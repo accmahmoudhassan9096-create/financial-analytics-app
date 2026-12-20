@@ -845,7 +845,7 @@ async function renderUsersManagement() {
         : '<input data-um-branch value="' + esc(u.allowed_branch || '') + '" placeholder="كل الفروع" style="width:100%;padding:6px 8px;border-radius:8px;border:1px solid #cbd5e1;font-family:inherit;font-size:0.78rem;" />';
       const actions = isMe
         ? '<div style="display:flex;flex-direction:column;gap:4px;align-items:center;"><span style="color:#64748b;font-weight:700;">حسابك الحالي</span><a href="' + dash + '/auth/users" target="_blank" rel="noopener" style="color:#0284c7;font-size:0.72rem;">فتح Supabase</a></div>'
-        : '<div style="display:flex;gap:6px;justify-content:center;"><button type="button" data-um-save style="padding:5px 10px;border-radius:8px;border:1px solid #0284c7;background:#0284c7;color:#fff;font-family:inherit;font-size:0.75rem;font-weight:700;cursor:pointer;">حفظ</button><button type="button" data-um-toggle style="padding:5px 10px;border-radius:8px;border:1px solid ' + (u.is_active ? '#ef4444' : '#10b981') + ';background:transparent;color:' + (u.is_active ? '#ef4444' : '#10b981') + ';font-family:inherit;font-size:0.75rem;font-weight:700;cursor:pointer;">' + (u.is_active ? 'إيقاف' : 'تفعيل') + '</button></div>';
+        : '<div style="display:flex;gap:6px;justify-content:center;"><button type="button" data-um-save style="padding:5px 10px;border-radius:8px;border:1px solid #0284c7;background:#0284c7;color:#fff;font-family:inherit;font-size:0.75rem;font-weight:700;cursor:pointer;">حفظ</button><button type="button" data-um-toggle style="padding:5px 10px;border-radius:8px;border:1px solid ' + (u.is_active ? '#ef4444' : '#10b981') + ';background:transparent;color:' + (u.is_active ? '#ef4444' : '#10b981') + ';font-family:inherit;font-size:0.75rem;font-weight:700;cursor:pointer;">' + (u.is_active ? 'إيقاف' : 'تفعيل') + '</button><button type="button" data-um-reset title="إعادة تعيين كلمة المرور" style="padding:5px 8px;border-radius:8px;border:1px solid #8b5cf6;background:transparent;color:#8b5cf6;font-family:inherit;font-size:0.75rem;font-weight:700;cursor:pointer;"><i class="fa-solid fa-key"></i></button></div>';
       return '<tr data-um-row data-user-id="' + esc(u.id) + '" data-is-active="' + (u.is_active ? 'true' : 'false') + '" style="border-bottom:1px solid #f1f5f9;">' +
         '<td style="padding:10px;"><div style="font-weight:700;">' + esc(u.full_name || '—') + '</div><div style="font-size:0.72rem;">' + state + '</div></td>' +
         '<td style="padding:10px;direction:ltr;text-align:right;">' + esc(u.email || '') + '</td>' +
@@ -857,8 +857,10 @@ async function renderUsersManagement() {
     tbody.querySelectorAll('[data-um-row]').forEach(tr => {
       const save = tr.querySelector('[data-um-save]');
       const toggle = tr.querySelector('[data-um-toggle]');
+      const reset = tr.querySelector('[data-um-reset]');
       if (save) save.addEventListener('click', () => updateManagedUser(tr, false));
       if (toggle) toggle.addEventListener('click', () => updateManagedUser(tr, true));
+      if (reset) reset.addEventListener('click', () => resetManagedUserPassword(tr.dataset.userId));
     });
     const count = r => users.filter(u => u.role === r).length;
     const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
@@ -928,6 +930,59 @@ async function renderAuditLog() {
   }
 }
 window.renderAuditLog = renderAuditLog;
+
+async function invokeAdminUsers(payload) {
+  if (!supabaseClient) await initSupabase();
+  if (!supabaseClient) throw Error('تعذر الاتصال بـ Supabase.');
+  const { data, error } = await supabaseClient.functions.invoke('admin-users', { body: payload });
+  if (error) {
+    const msg = String(error.message || '');
+    throw Error(/not found|404|Failed to send/i.test(msg) ? 'دالة admin-users غير منشورة على Supabase بعد (supabase functions deploy admin-users).' : msg);
+  }
+  if (data && data.error) throw Error(String(data.error));
+  return data;
+}
+
+async function createUserFromForm() {
+  const status = document.getElementById('nu-status');
+  const set = (t, c) => { if (status) { status.textContent = t; status.style.color = c || '#64748b'; } };
+  const payload = {
+    action: 'create',
+    full_name: document.getElementById('nu-name')?.value?.trim() || '',
+    email: document.getElementById('nu-email')?.value?.trim() || '',
+    password: document.getElementById('nu-password')?.value || '',
+    role: document.getElementById('nu-role')?.value || 'viewer',
+    branch: document.getElementById('nu-branch')?.value?.trim() || ''
+  };
+  set('جارٍ إنشاء المستخدم…');
+  try {
+    await invokeAdminUsers(payload);
+    set('تم إنشاء المستخدم بنجاح.', '#047857');
+    showToast('تم إنشاء المستخدم بنجاح.', 'success');
+    ['nu-name', 'nu-email', 'nu-password', 'nu-branch'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+    await renderUsersManagement();
+    await renderAuditLog();
+  } catch (err) {
+    set(err.message || 'تعذر إنشاء المستخدم.', '#dc2626');
+    showToast(err.message || 'تعذر إنشاء المستخدم.', 'error');
+  }
+}
+window.createUserFromForm = createUserFromForm;
+
+async function resetManagedUserPassword(id) {
+  if (!id) return;
+  const pwd = prompt('كلمة المرور الجديدة (8 أحرف على الأقل):');
+  if (!pwd) return;
+  if (pwd.length < 8) { showToast('كلمة المرور قصيرة جدًا.', 'error'); return; }
+  try {
+    await invokeAdminUsers({ action: 'reset_password', id, password: pwd });
+    showToast('تم تحديث كلمة المرور.', 'success');
+    if (typeof logAudit === 'function') logAudit('user_password_reset', { target: id });
+  } catch (err) {
+    showToast(err.message || 'تعذر تحديث كلمة المرور.', 'error');
+  }
+}
+window.resetManagedUserPassword = resetManagedUserPassword;
 
 function switchSection(section, element) {
     if (!isUserAuthenticated()) {

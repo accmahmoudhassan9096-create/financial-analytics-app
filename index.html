@@ -3245,6 +3245,7 @@
           <p style="font-size: 0.8rem; color: #64748b; margin-bottom: 12px;">آخر الدفعات المحفوظة في Supabase ومين رفعها.</p>
           <button type="button" class="btn-outline-white" style="color:#0f172a;border-color:#cbd5e1;background:#fff;" onclick="loadUploadReceipts()"><i class="fa-solid fa-rotate"></i><span>تحديث السجل</span></button>
           <div id="upload-receipts-list" style="margin-top: 12px; display: flex; flex-direction: column; gap: 8px; font-size: 0.82rem;">—</div>
+          <p style="font-size: 0.75rem; color: #64748b; margin-top: 8px;">كل دفعة مربوطة ببصمة رقمية (digest) — عدد الحركات وتوقيت الحفظ والمستخدم موثقين، لكن مفيش ربط بصفوف الحركات نفسها.</p>
         </div>
         <div class="dashboard-card">
           <div class="card-title-row"><h3><i class="fa-solid fa-database"></i><span>عرض الحركات</span></h3></div>
@@ -3991,7 +3992,24 @@
               </div>
               <div style="background: #fef3c7; border: 1px solid #f59e0b; color: #b45309; border-radius: 8px; padding: 10px 12px;">
                 <i class="fa-solid fa-shield-halved"></i>
-                لأسباب أمنية، المنصة لا تنشئ حسابات دخول من المتصفح.
+                إنشاء الحساب من المنصة يحتاج نشر دالة admin-users على Supabase، أو استخدم لوحة Supabase مباشرة.
+              </div>
+              <div style="border-top: 1px dashed #cbd5e1; padding-top: 10px; display: flex; flex-direction: column; gap: 8px;">
+                <div style="font-weight: 700; color: #0f172a;">إنشاء مستخدم جديد من المنصة:</div>
+                <input id="nu-name" placeholder="الاسم الكامل" style="width: 100%; padding: 8px 12px; border-radius: 8px; border: 1px solid #cbd5e1; font-family: inherit; font-size: 0.82rem;" />
+                <input id="nu-email" type="email" placeholder="البريد الإلكتروني" style="width: 100%; padding: 8px 12px; border-radius: 8px; border: 1px solid #cbd5e1; font-family: inherit; font-size: 0.82rem;" />
+                <input id="nu-password" type="password" placeholder="كلمة المرور (8 أحرف على الأقل)" style="width: 100%; padding: 8px 12px; border-radius: 8px; border: 1px solid #cbd5e1; font-family: inherit; font-size: 0.82rem;" />
+                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                  <select id="nu-role" style="flex: 1; padding: 8px 12px; border-radius: 8px; border: 1px solid #cbd5e1; font-family: inherit; font-size: 0.82rem;">
+                    <option value="admin">أدمن</option>
+                    <option value="auditor">مدقق مالي</option>
+                    <option value="operations">تشغيل</option>
+                    <option value="viewer" selected>مشاهد</option>
+                  </select>
+                  <input id="nu-branch" placeholder="الفرع (للمشاهد/التشغيل)" style="flex: 1; padding: 8px 12px; border-radius: 8px; border: 1px solid #cbd5e1; font-family: inherit; font-size: 0.82rem;" />
+                </div>
+                <button type="button" class="btn-glow" style="width: 100%;" onclick="createUserFromForm()"><i class="fa-solid fa-user-plus"></i> إنشاء المستخدم</button>
+                <p id="nu-status" role="status" style="margin: 0; font-size: 0.78rem; color: #64748b;">—</p>
               </div>
               <button type="button" class="btn-glow" style="margin-top: 6px; width: 100%;" onclick="renderUsersManagement()">
                 <i class="fa-solid fa-rotate"></i>

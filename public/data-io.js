@@ -757,10 +757,32 @@ function processFile(file) {
         const right = document.createElement('span');
         right.style.fontWeight = '700';
         right.textContent = (Number(r.inserted) || 0).toLocaleString('en-US') + ' حركة — ' + (r.actor_email || 'غير معروف');
+        const digest = document.createElement('code');
+        digest.style.cssText = 'color:#64748b;font-size:0.7rem;direction:ltr;';
+        digest.textContent = r.digest_short ? String(r.digest_short).slice(0, 12) : '';
+        const copy = document.createElement('button');
+        copy.type = 'button';
+        copy.className = 'ah-textbtn';
+        copy.style.cssText = 'min-height:26px;padding:0 8px;font-size:0.68rem;';
+        copy.textContent = 'نسخ';
+        copy.title = 'نسخ بصمة الدفعة';
+        copy.addEventListener('click', () => {
+          const text = String(r.digest_short || '');
+          if (!text) return;
+          (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject())
+            .then(() => showToast('تم نسخ بصمة الدفعة.', 'success'))
+            .catch(() => showToast('تعذر النسخ من المتصفح.', 'error'));
+        });
+        const meta = document.createElement('div');
+        meta.style.cssText = 'display:flex;align-items:center;gap:8px;';
+        meta.append(digest, copy);
+        const wrap = document.createElement('div');
+        wrap.style.cssText = 'display:flex;flex-direction:column;gap:2px;min-width:0;';
+        wrap.append(right, meta);
         const left = document.createElement('span');
         left.style.cssText = 'color:#64748b;font-size:0.75rem;white-space:nowrap;';
         left.textContent = r.received_at ? new Date(r.received_at).toLocaleString('ar-SA-u-nu-latn') : '—';
-        row.appendChild(right);
+        row.appendChild(wrap);
         row.appendChild(left);
         host.appendChild(row);
       });
