@@ -54,6 +54,22 @@ streamlit run app.py
 ```
 ثم افتح http://localhost:8501 — أو على Windows شغّل `run.bat`، أو عبر PowerShell باستخدام `run.ps1`.
 
+## 🏗️ البناء والاختبارات (Build & Tests)
+المنصة الويب بتحمّل حزمة واحدة `app.bundle.<hash>.min.js` مبنية من ملفات JS الأصلية:
+
+```bash
+node build.mjs          # يدمج ويصغّر كل السكربتات ويحدّث index.html تلقائيًا
+powershell -ExecutionPolicy Bypass -File .\sync_public.ps1   # مزامنة نسخة public
+```
+
+> بعد أي تعديل على أي ملف JS شغّل `node build.mjs` قبل النشر، وإلا التغيير مش هيظهر في المنصة.
+
+الاختبارات الآلية:
+
+```bash
+for f in tests/*.test.cjs; do node "$f"; done
+```
+
 ## ☁️ النشر على Cloudflare Pages
 من لوحة Cloudflare: Workers & Pages ← Create application ← Pages ← Connect to Git، اختر هذا المستودع، واترك Build command و Build output directory فارغين، ثم Save and Deploy. إعدادات Worker موجودة في `wrangler.toml`، وتعمل الواجهة بتقنية Stlite (WebAssembly).
 
