@@ -235,13 +235,40 @@
     setStatus('mc-status', months.length ? months.length.toLocaleString('en-US') + ' شهر في البيانات المعروضة' : 'لا توجد بيانات. ارفع شيت أولًا.', months.length ? 'ok' : 'error');
   }
 
+  // ---------- 7) إنتاجية الموظفين ----------
+  function employeeSummary(list) {
+    const map = new Map();
+    (list || []).forEach(r => {
+      const raw = first(r, ['أضيف بواسطة', 'الموظف', 'created_by']);
+      const name = raw.split('SysVR')[0].trim() || 'غير محدد';
+      const item = map.get(name) || { name, count: 0, recv: 0, paid: 0, days: new Set() };
+      item.count++;
+      item.recv += inflow(r);
+      item.paid += outflow(r);
+      const d = dateOf(r);
+      if (d) item.days.add(d);
+      map.set(name, item);
+    });
+    return [...map.values()]
+      .map(x => ({ name: x.name, count: x.count, recv: x.recv, paid: x.paid, days: x.days.size, avg: x.days.size ? x.recv / x.days.size : 0 }))
+      .sort((a, b) => b.recv - a.recv);
+  }
+  function renderEmployeeProductivity() {
+    const list = employeeSummary(rows());
+    $('ep-result').innerHTML = table(['الموظف', 'عدد الحركات', 'الأيام النشطة', 'إجمالي قبض', 'إجمالي صرف', 'متوسط القبض/يوم'], list.map(x => [
+      esc(x.name), esc(fmt(x.count)), esc(fmt(x.days)), esc(fmt(x.recv)), esc(fmt(x.paid)), esc(fmt(x.avg))
+    ]));
+    setStatus('ep-status', list.length ? list.length.toLocaleString('en-US') + ' موظف' : 'لا توجد بيانات. ارفع شيت أولًا.', list.length ? 'ok' : 'error');
+  }
+
   function open(id) {
     if (id === 'plate-profit') renderPlateProfit();
     else if (id === 'payment-mix') renderPaymentMix();
     else if (id === 'aging') { const el = $('ag-asof'); if (el && !el.value) el.value = today(); renderAging(); }
     else if (id === 'anomalies') renderAnomalies();
     else if (id === 'month-comparison') renderMonthComparison();
+    else if (id === 'employee-productivity') renderEmployeeProductivity();
     else if (id === 'customer-statement' && ($('cs-query')?.value || '').trim()) renderCustomerStatement();
   }
-  window.ExtraReports = { open, renderCustomerStatement, downloadCustomerStatement, renderPlateProfit, renderPaymentMix, renderAging, renderAnomalies, renderMonthComparison, _anomalies: computeAnomalies, _monthSummary: monthSummary };
+  window.ExtraReports = { open, renderCustomerStatement, downloadCustomerStatement, renderPlateProfit, renderPaymentMix, renderAging, renderAnomalies, renderMonthComparison, renderEmployeeProductivity, _anomalies: computeAnomalies, _monthSummary: monthSummary, _employees: employeeSummary };
 })();

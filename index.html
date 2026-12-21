@@ -3440,6 +3440,16 @@
         </div>
       </div>
 
+      <div id="section-employee-productivity" style="display: none; flex-direction: column; gap: 14px;">
+        <div class="dashboard-card">
+          <div class="card-title-row"><h3><i class="fa-solid fa-users-gear"></i><span>إنتاجية الموظفين</span></h3></div>
+          <p style="font-size: 0.8rem; color: #64748b; margin-bottom: 12px;">تجميع الحركات لكل موظف: العدد والأيام النشطة وإجمالي القبض والصرف ومتوسط القبض اليومي.</p>
+          <button type="button" class="btn-glow" onclick="ExtraReports.renderEmployeeProductivity()"><i class="fa-solid fa-arrows-rotate"></i> تحديث التقرير</button>
+          <p id="ep-status" role="status" style="font-size: 0.8rem; color: #64748b; margin-top: 10px;">—</p>
+          <div id="ep-result" style="overflow-x: auto;"></div>
+        </div>
+      </div>
+
       <!-- ================= TRIAL BALANCE COMPREHENSIVE ANALYTICS SECTION ================= -->
       <div id="section-trial-balance" style="display: none; flex-direction: column; gap: 16px;">
         

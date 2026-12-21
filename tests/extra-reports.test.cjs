@@ -94,3 +94,19 @@ test('month summary aggregates per month and computes deltas', () => {
   assert.equal(months[1].paid, 90);
   assert.equal(months[1].recvPct, ((30 - 150) / 150) * 100);
 });
+
+test('employee productivity groups per employee with active days and average', () => {
+  const { reports } = load(fixture());
+  const list = reports._employees([
+    { 'أضيف بواسطة': 'أحمد SysVR', 'قبض': '100', 'صرف': '10', 'التاريخ والوقت': '2026-01-10T10:00:00' },
+    { 'أضيف بواسطة': 'أحمد SysVR', 'قبض': '50', 'صرف': '0', 'التاريخ والوقت': '2026-01-11T10:00:00' },
+    { 'أضيف بواسطة': 'سارة', 'قبض': '30', 'صرف': '5', 'التاريخ والوقت': '2026-01-10T10:00:00' }
+  ]);
+  assert.equal(list.length, 2);
+  assert.equal(list[0].name, 'أحمد');
+  assert.equal(list[0].count, 2);
+  assert.equal(list[0].recv, 150);
+  assert.equal(list[0].days, 2);
+  assert.equal(list[0].avg, 75);
+  assert.equal(list[1].name, 'سارة');
+});
