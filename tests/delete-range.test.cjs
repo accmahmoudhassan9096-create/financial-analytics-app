@@ -8,6 +8,7 @@ const load = () => {
     localStorage: { getItem: () => null, setItem() {}, removeItem() {} },
     navigator: {},
     setTimeout() {}, clearTimeout() {},
+    confirm(msg) { env.lastConfirm = msg; return false; },
     console
   };
   vm.createContext(env);
@@ -34,4 +35,17 @@ test('delete range bounds: all scope has no bounds and invalid input is rejected
   assert.equal(env.deleteRangeBounds('all', '', ''), null);
   assert.equal(env.deleteRangeBounds('day', 'not-a-date', ''), null);
   assert.equal(env.deleteRangeBounds('month', '', 'bad'), null);
+});
+
+test('daily upload preview summarizes the file before merging', () => {
+  const env = load();
+  const archive = [{ 'رقم السند': '1', 'اسم الفرع': 'أ', 'تسلسل الفرع': '1', 'التاريخ والوقت': '2026-01-01T10:00:00', 'قبض': '100' }];
+  const records = [
+    { 'رقم السند': '1', 'اسم الفرع': 'أ', 'تسلسل الفرع': '1', 'التاريخ والوقت': '2026-01-01T10:00:00', 'قبض': '100' },
+    { 'رقم السند': '2', 'اسم الفرع': 'أ', 'تسلسل الفرع': '2', 'التاريخ والوقت': '2026-01-02T10:00:00', 'قبض': '50' }
+  ];
+  assert.equal(env.confirmDailyUploadPreview(records, archive, 'sheet.xlsx'), false);
+  assert.match(env.lastConfirm, /معاينة الرفع/);
+  assert.match(env.lastConfirm, /مكررة موجودة بالفعل: 1/);
+  assert.match(env.lastConfirm, /2026-01-01 → 2026-01-02/);
 });

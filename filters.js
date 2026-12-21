@@ -1265,6 +1265,33 @@
   }
   let archiveMergeQueue = Promise.resolve();
 
+  function confirmDailyUploadPreview(records, existingArchive, fileName) {
+    try {
+      const existing = new Set((existingArchive || []).map(r => getTransactionDeduplicationKey(r)));
+      let dup = 0, inflowSum = 0, outflowSum = 0;
+      const days = new Set();
+      (records || []).forEach(r => {
+        if (existing.has(getTransactionDeduplicationKey(r))) dup++;
+        inflowSum += Number(String(r['قبض'] ?? r['القبض'] ?? '').replace(/[^\d.-]/g, '')) || 0;
+        outflowSum += Number(String(r['صرف'] ?? r['الصرف'] ?? '').replace(/[^\d.-]/g, '')) || 0;
+        const d = extractRowDate(r);
+        if (d && d.fullDate) days.add(d.fullDate);
+      });
+      const daysList = [...days].sort();
+      const range = daysList.length ? daysList[0] + ' → ' + daysList[daysList.length - 1] : 'بدون تواريخ صالحة';
+      const nf = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 });
+      return confirm('معاينة الرفع' + (fileName ? ' (' + fileName + ')' : '') + ':\n\n' +
+        '• حركات في الملف: ' + (records || []).length.toLocaleString('en-US') + '\n' +
+        '• مكررة موجودة بالفعل: ' + dup.toLocaleString('en-US') + '\n' +
+        '• عدد الأيام: ' + days.size.toLocaleString('en-US') + ' (' + range + ')\n' +
+        '• إجمالي قبض: ' + nf.format(inflowSum) + '\n' +
+        '• إجمالي صرف: ' + nf.format(outflowSum) + '\n\n' +
+        'هيتم دمجها في الأرشيف المحلي على هذا الجهاز. متأكد؟');
+    } catch (_) {
+      return true;
+    }
+  }
+
   async function mergeDailyArchive(newRecords, fileName, source, owner) {
 
     // The selected cloud window is a view, never the input to the on-device archive.
@@ -1272,6 +1299,11 @@
     const storedArchive = await retrieveCumulativeTransactions();
     if (!hasAnalyticsOwnerSession(owner)) return false;
     const currentArchive = Array.isArray(storedArchive) ? storedArchive : [];
+
+    if (source === 'upload' && !confirmDailyUploadPreview(newRecords, currentArchive, fileName)) {
+      if (typeof restoreDailyUploadIndicator === 'function') restoreDailyUploadIndicator();
+      return false;
+    }
 
     const recordMap = new Map();
     currentArchive.forEach(r => {
